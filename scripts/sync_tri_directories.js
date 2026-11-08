@@ -26,6 +26,7 @@ const filesToSync = [
   'css/culinary_studio.css',
   'tailwind.js',
   'three.min.js',
+  'js/config.js',
   'js/app.js',
   'js/world3d.js',
   'js/world3d_nature_space.js',

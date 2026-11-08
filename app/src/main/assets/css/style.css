@@ -1034,7 +1034,8 @@ button[onclick*="closeModal"] {
   align-items: center !important;
   min-height: 100vh !important;
   width: 100% !important;
-  overflow: hidden !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
   padding: 72px 16px 24px 16px !important;
   box-sizing: border-box !important;
 }
