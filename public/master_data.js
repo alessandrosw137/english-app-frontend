@@ -45688,6 +45688,14 @@ if (typeof window !== 'undefined') {
 
   const NEW_USER_VOCAB = {
     phrasal_verbs: [
+      { term: "I worked up the courage to...", pron: "/aɪ wɜːrkt ʌp ðə ˈkɜːr.ɪdʒ tuː/", category: "Phrasal Verb", meaning: "Tomé valor para... (Reunir el coraje para afrontar una situación difícil)", example: "I worked up the courage to talk to her." },
+      { term: "I mustered up the courage to...", pron: "/aɪ ˈmʌs.tɚd ʌp ðə ˈkɜːr.ɪdʒ tuː/", category: "Phrasal Verb", meaning: "Reuní el valor para... (Armarse de valor ante un gran reto)", example: "I mustered up the courage to ask for a promotion." },
+      { term: "I plucked up the courage to...", pron: "/aɪ plʌkt ʌp ðə ˈkɜːr.ɪdʒ tuː/", category: "Phrasal Verb", meaning: "Junté valor para... (Vencer la timidez y dar el paso al frente)", example: "She plucked up the courage to speak in public." },
+      { term: "Hold back / Hinder", pron: "/hoʊld bæk / ˈhɪn.dɚ/", category: "Phrasal Verb", meaning: "Retroceder / Frenar (Contener el avance o dificultar el progreso)", example: "Don't let fear hold back or hinder your dreams." },
+      { term: "Get past", pron: "/ɡet pæst/", category: "Phrasal Verb", meaning: "Dejar pasar, dejarlo atrás (Superar un tropiezo o bloqueo mental)", example: "You need to get past this disappointment and keep moving forward." },
+      { term: "Split up", pron: "/splɪt ʌp/", category: "Phrasal Verb", meaning: "Separarse (Terminar una relación sentimental o dividirse un grupo)", example: "The couple decided to split up after years of growing apart." },
+      { term: "Rip off", pron: "/rɪp ɔːf/", category: "Phrasal Verb", meaning: "Estafar / Cobro abusivo (Precio excesivo o robo descarado)", example: "Paying ten dollars for bottled water is an absolute rip off." },
+
       { term: "Get rid of", pron: "/ɡet rɪd əv/", category: "Phrasal Verb", meaning: "Deshacerse de / Quitarse de encima", example: "Even the rain doesn't get rid of this muggy heat." },
       { term: "Spit it out", pron: "/spɪt ɪt aʊt/", category: "Phrasal Verb", meaning: "Escúpelo / Dilo de una vez sin rodeos", example: "I know you have something to tell me, so spit it out!" },
       { term: "Swell up (Swelling up)", pron: "/ˈswel.ɪŋ ʌp/", category: "Phrasal Verb", meaning: "Hincharse / Inflamarse", example: "His ankle started swelling up right after the match." },
@@ -45704,6 +45712,9 @@ if (typeof window !== 'undefined') {
       { term: "Juice out of", pron: "/dʒuːs aʊt əv/", category: "Phrasal Verb", meaning: "Sacar jugo de / Exprimir", example: "Squeeze hard to get all the juice out of those oranges." }
     ],
     difficult_verbs: [
+      { term: "Overcome", pron: "/ˌoʊ.vɚˈkʌm/", category: "Verbo", meaning: "Superar (Vencer obstáculos, miedos o dificultades)", example: "She overcame every obstacle and achieved her diploma." },
+      { term: "Longing / To long", pron: "/ˈlɑːŋ.ɪŋ / tuː lɑːŋ/", category: "Verbo", meaning: "Extrañar (a alguien) / Anhelar (Sentir un deseo profundo o añoranza)", example: "I long to return home; the longing grew stronger every day." },
+
       { term: "To grieve", pron: "/tuː ɡriːv/", category: "Verbo", meaning: "Estar de duelo / Lamentar", example: "It takes time to grieve after a loss." },
       { term: "Irk (Irk me)", pron: "/ɝːk/", category: "Verbo", meaning: "Irritar / Molestar", example: "It really irks me when people arrive late." },
       { term: "To taunt", pron: "/tuː tɔːnt/", category: "Verbo", meaning: "Provocar / Burlarse de alguien", example: "Don't let the rival players taunt you." },
@@ -45720,6 +45731,10 @@ if (typeof window !== 'undefined') {
       { term: "Burps / Belches", pron: "/bɝːps / ˈbel.tʃɪz/", category: "Verbo", meaning: "Eructos / Eructar", example: "Drinking soda too fast gives me burps." }
     ],
     power_adjectives: [
+      { term: "Hoarsely", pron: "/ˈhɔːrs.li/", category: "Adjetivo", meaning: "Con voz ronca (Hablar de manera áspera o quebrada por cansancio o emoción)", example: "'I can't talk right now,' he whispered hoarsely." },
+
+      { term: "Wholesome", pron: "/ˈhoʊl.səm/", category: "Adjetivo", meaning: "Tierno / Íntegro (Saludable, puro y reconfortante para el espíritu)", example: "It was a wholesome family movie that left everyone smiling." },
+
       { term: "Rotten", pron: "/ˈrɑː.tən/", category: "Adjetivo", meaning: "Podrido / Echado a perder", example: "Those apples are completely rotten." },
       { term: "Pointless", pron: "/ˈpɔɪnt.ləs/", category: "Adjetivo", meaning: "Sin sentido / Inútil", example: "It is pointless to argue about the past." },
       { term: "Damp", pron: "/dæmp/", category: "Adjetivo", meaning: "Poco mojado / Húmedo", example: "The grass is still damp from the morning dew." },
@@ -45739,6 +45754,8 @@ if (typeof window !== 'undefined') {
       { term: "Nosy", pron: "/ˈnoʊ.zi/", category: "Adjetivo", meaning: "Chismoso / Metiche (To be nosy)", example: "Don't be so nosy about other people's lives." }
     ],
     native_idioms: [
+      { term: "Slow but steady wins the race", pron: "/sloʊ bʌt ˈsted.i wɪnz ðə reɪs/", category: "Idiom", meaning: "Lento pero seguro (La constancia y el esfuerzo continuo superan a la prisa)", example: "Keep practicing daily; slow but steady wins the race." },
+
       { term: "Pick-up line", pron: "/ˈpɪk.ʌp laɪn/", category: "Idiom", meaning: "Piropo / Frase para ligar", example: "That was the funniest pick-up line I've ever heard." },
       { term: "I'm so into you", pron: "/aɪm soʊ ˈɪn.tuː juː/", category: "Idiom", meaning: "Me encantas / Me gustas muchísimo", example: "I can't hide it anymore, I'm so into you." },
       { term: "Grab a bite", pron: "/ɡræb ə baɪt/", category: "Idiom", meaning: "Ir por comida / Comer algo rápido", example: "Let's grab a bite before the movie starts." },
@@ -45762,6 +45779,14 @@ if (typeof window !== 'undefined') {
       { term: "All sorts of things", pron: "/ɔːl sɔːrts əv θɪŋz/", category: "Conector", meaning: "Todo tipo de cosas", example: "The market sells all sorts of things." }
     ],
     false_friends: [
+      { term: "Bloodline", pron: "/ˈblʌd.laɪn/", category: "Sustantivo", meaning: "Descendencia / Linaje (Historia y sucesión familiar)", example: "He takes great pride in honoring his ancient family bloodline." },
+
+      { term: "Lack", pron: "/læk/", category: "Sustantivo", meaning: "Falta (de algo) / Carencia o escasez de un recurso importante", example: "Her lack of experience was compensated by her determination." },
+
+      { term: "Roadblock", pron: "/ˈroʊd.blɑːk/", category: "Sustantivo", meaning: "Obstáculo / Traba (Bloqueo o impedimento en el camino)", example: "We hit a legal roadblock during the contract negotiations." },
+
+      { term: "Setback", pron: "/ˈset.bæk/", category: "Sustantivo", meaning: "Retroceso / Contratiempo / Tropezón (Dificultad o retraso inesperado)", example: "It was just a setback; keep your head up and try again." },
+
       { term: "Fifty-ish (-ish)", pron: "/ˈfɪf.ti.ɪʃ/", category: "Expresión", meaning: "50 y pico / Aproximadamente cincuenta", example: "He's fifty-ish, but he looks much younger." },
       { term: "Culprit", pron: "/ˈkʌl.prɪt/", category: "Sustantivo", meaning: "Culpable / Responsable de un fallo", example: "Police finally caught the culprit." },
       { term: "Mumbler", pron: "/ˈmʌm.blɚ/", category: "Sustantivo", meaning: "Murmurador / Que habla entre dientes", example: "It's hard to understand him because he's a mumbler." },
@@ -45772,6 +45797,8 @@ if (typeof window !== 'undefined') {
       { term: "Fondly", pron: "/ˈfɑːnd.li/", category: "Adverbio", meaning: "Con cariño / Con afecto", example: "I fondly remember our summer vacations." }
     ],
     collocations: [
+      { term: "Weak link", pron: "/wiːk lɪŋk/", category: "Collocation", meaning: "El eslabón más débil / El punto débil (La parte más vulnerable del equipo)", example: "He's the weak link of the team, so we must support him to improve." },
+
       { term: "How can you tell?", pron: "/haʊ kæn juː tel/", category: "Collocation", meaning: "¿Cómo lo sabes? / ¿Cómo te das cuenta?", example: "How can you tell he's lying?" },
       { term: "Shall we?", pron: "/ʃæl wiː/", category: "Collocation", meaning: "¿Vamos? / ¿Empezamos?", example: "The table is ready—shall we?" },
       { term: "How dare you!", pron: "/haʊ der juː/", category: "Collocation", meaning: "¡Cómo te atreves!", example: "How dare you speak to my mother like that!" },

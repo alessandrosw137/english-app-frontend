@@ -10,6 +10,41 @@
   // 1. Phrasal Verbs Extremos de la A a la Z
   const PHRASAL_VERBS_A_Z = [
   {
+    "term": "Get past",
+    "pron": "/ɡet pæst/",
+    "meaning": "Dejar pasar, dejarlo atrás (Superar un tropiezo o bloqueo mental)",
+    "example": "You need to get past this disappointment and keep moving forward."
+  },
+
+  {
+    "term": "Hold back / Hinder",
+    "pron": "/hoʊld bæk / ˈhɪn.dɚ/",
+    "meaning": "Retroceder / Frenar (Contener el avance o dificultar el progreso)",
+    "example": "Don't let fear hold back or hinder your dreams."
+  },
+
+  {
+    "term": "I plucked up the courage to...",
+    "pron": "/aɪ plʌkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+    "meaning": "Junté valor para... (Vencer la timidez y dar el paso al frente)",
+    "example": "She plucked up the courage to speak in public."
+  },
+
+  {
+    "term": "I mustered up the courage to...",
+    "pron": "/aɪ ˈmʌs.tɚd ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+    "meaning": "Reuní el valor para... (Armarse de valor ante un gran reto)",
+    "example": "I mustered up the courage to ask for a promotion."
+  },
+
+  {
+    "term": "I worked up the courage to...",
+    "pron": "/aɪ wɜːrkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+    "meaning": "Tomé valor para... (Reunir el coraje para afrontar una situación difícil)",
+    "example": "I worked up the courage to talk to her."
+  },
+
+  {
     "term": "Abide by",
     "pron": "/əˈbaɪd baɪ/",
     "meaning": "Acatar las reglas al pie de la letra o cumplir con lo acordado",
@@ -3883,6 +3918,76 @@
 
   // 2. Vocabulario Coloquial, Expresiones y Slang de México
   const COLLOQUIAL_VOCABULARY = [
+  {
+    "term": "Hoarsely",
+    "pron": "/ˈhɔːrs.li/",
+    "meaning": "Con voz ronca (Hablar de manera áspera o quebrada por cansancio o emoción)",
+    "example": "'I can't talk right now,' he whispered hoarsely."
+  },
+
+  {
+    "term": "Longing / To long",
+    "pron": "/ˈlɑːŋ.ɪŋ / tuː lɑːŋ/",
+    "meaning": "Extrañar (a alguien) / Anhelar (Sentir un deseo profundo o añoranza)",
+    "example": "I long to return home; the longing grew stronger every day."
+  },
+
+  {
+    "term": "Wholesome",
+    "pron": "/ˈhoʊl.səm/",
+    "meaning": "Tierno / Íntegro (Saludable, puro y reconfortante para el espíritu)",
+    "example": "It was a wholesome family movie that left everyone smiling."
+  },
+
+  {
+    "term": "Bloodline",
+    "pron": "/ˈblʌd.laɪn/",
+    "meaning": "Descendencia / Linaje (Historia y sucesión familiar)",
+    "example": "He takes great pride in honoring his ancient family bloodline."
+  },
+
+  {
+    "term": "Lack",
+    "pron": "/læk/",
+    "meaning": "Falta (de algo) / Carencia o escasez de un recurso importante",
+    "example": "Her lack of experience was compensated by her determination."
+  },
+
+  {
+    "term": "Roadblock",
+    "pron": "/ˈroʊd.blɑːk/",
+    "meaning": "Obstáculo / Traba (Bloqueo o impedimento en el camino)",
+    "example": "We hit a legal roadblock during the contract negotiations."
+  },
+
+  {
+    "term": "Weak link",
+    "pron": "/wiːk lɪŋk/",
+    "meaning": "El eslabón más débil / El punto débil (La parte más vulnerable del equipo)",
+    "example": "He's the weak link of the team, so we must support him to improve."
+  },
+
+  {
+    "term": "Setback",
+    "pron": "/ˈset.bæk/",
+    "meaning": "Retroceso / Contratiempo / Tropezón (Dificultad o retraso inesperado)",
+    "example": "It was just a setback; keep your head up and try again."
+  },
+
+  {
+    "term": "Overcome",
+    "pron": "/ˌoʊ.vɚˈkʌm/",
+    "meaning": "Superar (Vencer obstáculos, miedos o dificultades)",
+    "example": "She overcame every obstacle and achieved her diploma."
+  },
+
+  {
+    "term": "Slow but steady wins the race",
+    "pron": "/sloʊ bʌt ˈsted.i wɪnz ðə reɪs/",
+    "meaning": "Lento pero seguro (La constancia y el esfuerzo continuo superan a la prisa)",
+    "example": "Keep practicing daily; slow but steady wins the race."
+  },
+
   {
     "term": "A las vivas",
     "pron": "/ɑː lɑːs ˈviː.vɑːs/",

@@ -1,8 +1,118 @@
 {
   "version": "2.5.0",
-  "lastUpdated": "2026-11-02T22:05:08.754Z",
+  "lastUpdated": "2026-11-08T21:40:04.025Z",
   "categories": {
     "phrasal_verbs": [
+      {
+        "term": "Hoarsely",
+        "word": "Hoarsely",
+        "pron": "/ˈhɔːrs.li/",
+        "ipa": "/ˈhɔːrs.li/",
+        "meaning": "Con voz ronca (Hablar de manera áspera o quebrada por cansancio o emoción)",
+        "translation": "Con voz ronca (Hablar de manera áspera o quebrada por cansancio o emoción)",
+        "example": "'I can't talk right now,' he whispered hoarsely.",
+        "category": "Adjetivo"
+      },
+      {
+        "term": "Longing / To long",
+        "word": "Longing / To long",
+        "pron": "/ˈlɑːŋ.ɪŋ / tuː lɑːŋ/",
+        "ipa": "/ˈlɑːŋ.ɪŋ / tuː lɑːŋ/",
+        "meaning": "Extrañar (a alguien) / Anhelar (Sentir un deseo profundo o añoranza)",
+        "translation": "Extrañar (a alguien) / Anhelar (Sentir un deseo profundo o añoranza)",
+        "example": "I long to return home; the longing grew stronger every day.",
+        "category": "Verbo"
+      },
+      {
+        "term": "Wholesome",
+        "word": "Wholesome",
+        "pron": "/ˈhoʊl.səm/",
+        "ipa": "/ˈhoʊl.səm/",
+        "meaning": "Tierno / Íntegro (Saludable, puro y reconfortante para el espíritu)",
+        "translation": "Tierno / Íntegro (Saludable, puro y reconfortante para el espíritu)",
+        "example": "It was a wholesome family movie that left everyone smiling.",
+        "category": "Adjetivo"
+      },
+      {
+        "term": "Weak link",
+        "word": "Weak link",
+        "pron": "/wiːk lɪŋk/",
+        "ipa": "/wiːk lɪŋk/",
+        "meaning": "El eslabón más débil / El punto débil (La parte más vulnerable del equipo)",
+        "translation": "El eslabón más débil / El punto débil (La parte más vulnerable del equipo)",
+        "example": "He's the weak link of the team, so we must support him to improve.",
+        "category": "Collocation"
+      },
+      {
+        "term": "Get past",
+        "word": "Get past",
+        "pron": "/ɡet pæst/",
+        "ipa": "/ɡet pæst/",
+        "meaning": "Dejar pasar, dejarlo atrás (Superar un tropiezo o bloqueo mental)",
+        "translation": "Dejar pasar, dejarlo atrás (Superar un tropiezo o bloqueo mental)",
+        "example": "You need to get past this disappointment and keep moving forward.",
+        "category": "Phrasal Verb"
+      },
+      {
+        "term": "Overcome",
+        "word": "Overcome",
+        "pron": "/ˌoʊ.vɚˈkʌm/",
+        "ipa": "/ˌoʊ.vɚˈkʌm/",
+        "meaning": "Superar (Vencer obstáculos, miedos o dificultades)",
+        "translation": "Superar (Vencer obstáculos, miedos o dificultades)",
+        "example": "She overcame every obstacle and achieved her diploma.",
+        "category": "Verbo"
+      },
+      {
+        "term": "Hold back / Hinder",
+        "word": "Hold back / Hinder",
+        "pron": "/hoʊld bæk / ˈhɪn.dɚ/",
+        "ipa": "/hoʊld bæk / ˈhɪn.dɚ/",
+        "meaning": "Retroceder / Frenar (Contener el avance o dificultar el progreso)",
+        "translation": "Retroceder / Frenar (Contener el avance o dificultar el progreso)",
+        "example": "Don't let fear hold back or hinder your dreams.",
+        "category": "Phrasal Verb"
+      },
+      {
+        "term": "Slow but steady wins the race",
+        "word": "Slow but steady wins the race",
+        "pron": "/sloʊ bʌt ˈsted.i wɪnz ðə reɪs/",
+        "ipa": "/sloʊ bʌt ˈsted.i wɪnz ðə reɪs/",
+        "meaning": "Lento pero seguro (La constancia y el esfuerzo continuo superan a la prisa)",
+        "translation": "Lento pero seguro (La constancia y el esfuerzo continuo superan a la prisa)",
+        "example": "Keep practicing daily; slow but steady wins the race.",
+        "category": "Idiom"
+      },
+      {
+        "term": "I plucked up the courage to...",
+        "word": "I plucked up the courage to...",
+        "pron": "/aɪ plʌkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+        "ipa": "/aɪ plʌkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+        "meaning": "Junté valor para... (Vencer la timidez y dar el paso al frente)",
+        "translation": "Junté valor para... (Vencer la timidez y dar el paso al frente)",
+        "example": "She plucked up the courage to speak in public.",
+        "category": "Phrasal Verb"
+      },
+      {
+        "term": "I mustered up the courage to...",
+        "word": "I mustered up the courage to...",
+        "pron": "/aɪ ˈmʌs.tɚd ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+        "ipa": "/aɪ ˈmʌs.tɚd ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+        "meaning": "Reuní el valor para... (Armarse de valor ante un gran reto)",
+        "translation": "Reuní el valor para... (Armarse de valor ante un gran reto)",
+        "example": "I mustered up the courage to ask for a promotion.",
+        "category": "Phrasal Verb"
+      },
+      {
+        "term": "I worked up the courage to...",
+        "word": "I worked up the courage to...",
+        "pron": "/aɪ wɜːrkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+        "ipa": "/aɪ wɜːrkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+        "meaning": "Tomé valor para... (Reunir el coraje para afrontar una situación difícil)",
+        "translation": "Tomé valor para... (Reunir el coraje para afrontar una situación difícil)",
+        "example": "I worked up the courage to talk to her.",
+        "category": "Phrasal Verb"
+      },
       {
         "term": "Abide by",
         "pron": "/əˈbaɪd baɪ/",
@@ -2967,9 +3077,12 @@
       {
         "term": "Rip off",
         "pron": "/rɪp ɔːf/",
-        "meaning": "Cobrar un ojo de la cara / estafar descaradamente",
-        "example": "Ese taxi me cobró el triple, it was a total rip off.",
-        "category": "Phrasal Verb"
+        "meaning": "Estafar / Cobro abusivo (Precio excesivo o robo descarado)",
+        "example": "Paying ten dollars for bottled water is an absolute rip off.",
+        "category": "Phrasal Verb",
+        "word": "Rip off",
+        "ipa": "/rɪp ɔːf/",
+        "translation": "Estafar / Cobro abusivo (Precio excesivo o robo descarado)"
       },
       {
         "term": "Roll back",
@@ -3506,9 +3619,12 @@
       {
         "term": "Split up",
         "pron": "/splɪt ʌp/",
-        "meaning": "Separarse en parejas o cortar la relación amorosa",
-        "example": "Después de diez años de casados decidieron split up por las buenas.",
-        "category": "Phrasal Verb"
+        "meaning": "Separarse (Terminar una relación sentimental o dividirse un grupo)",
+        "example": "The couple decided to split up after years of growing apart.",
+        "category": "Phrasal Verb",
+        "word": "Split up",
+        "ipa": "/splɪt ʌp/",
+        "translation": "Separarse (Terminar una relación sentimental o dividirse un grupo)"
       },
       {
         "term": "Spread out",
@@ -4548,6 +4664,46 @@
       }
     ],
     "nouns": [
+      {
+        "term": "Bloodline",
+        "word": "Bloodline",
+        "pron": "/ˈblʌd.laɪn/",
+        "ipa": "/ˈblʌd.laɪn/",
+        "meaning": "Descendencia / Linaje (Historia y sucesión familiar)",
+        "translation": "Descendencia / Linaje (Historia y sucesión familiar)",
+        "example": "He takes great pride in honoring his ancient family bloodline.",
+        "category": "Sustantivo"
+      },
+      {
+        "term": "Lack",
+        "word": "Lack",
+        "pron": "/læk/",
+        "ipa": "/læk/",
+        "meaning": "Falta (de algo) / Carencia o escasez de un recurso importante",
+        "translation": "Falta (de algo) / Carencia o escasez de un recurso importante",
+        "example": "Her lack of experience was compensated by her determination.",
+        "category": "Sustantivo"
+      },
+      {
+        "term": "Roadblock",
+        "word": "Roadblock",
+        "pron": "/ˈroʊd.blɑːk/",
+        "ipa": "/ˈroʊd.blɑːk/",
+        "meaning": "Obstáculo / Traba (Bloqueo o impedimento en el camino)",
+        "translation": "Obstáculo / Traba (Bloqueo o impedimento en el camino)",
+        "example": "We hit a legal roadblock during the contract negotiations.",
+        "category": "Sustantivo"
+      },
+      {
+        "term": "Setback",
+        "word": "Setback",
+        "pron": "/ˈset.bæk/",
+        "ipa": "/ˈset.bæk/",
+        "meaning": "Retroceso / Contratiempo / Tropezón (Dificultad o retraso inesperado)",
+        "translation": "Retroceso / Contratiempo / Tropezón (Dificultad o retraso inesperado)",
+        "example": "It was just a setback; keep your head up and try again.",
+        "category": "Sustantivo"
+      },
       {
         "term": "Airport",
         "pron": "/ˈer.pɔːrt/",
@@ -11410,6 +11566,156 @@
     ]
   },
   "all": [
+    {
+      "term": "Hoarsely",
+      "word": "Hoarsely",
+      "pron": "/ˈhɔːrs.li/",
+      "ipa": "/ˈhɔːrs.li/",
+      "meaning": "Con voz ronca (Hablar de manera áspera o quebrada por cansancio o emoción)",
+      "translation": "Con voz ronca (Hablar de manera áspera o quebrada por cansancio o emoción)",
+      "example": "'I can't talk right now,' he whispered hoarsely.",
+      "category": "Adjetivo"
+    },
+    {
+      "term": "Longing / To long",
+      "word": "Longing / To long",
+      "pron": "/ˈlɑːŋ.ɪŋ / tuː lɑːŋ/",
+      "ipa": "/ˈlɑːŋ.ɪŋ / tuː lɑːŋ/",
+      "meaning": "Extrañar (a alguien) / Anhelar (Sentir un deseo profundo o añoranza)",
+      "translation": "Extrañar (a alguien) / Anhelar (Sentir un deseo profundo o añoranza)",
+      "example": "I long to return home; the longing grew stronger every day.",
+      "category": "Verbo"
+    },
+    {
+      "term": "Wholesome",
+      "word": "Wholesome",
+      "pron": "/ˈhoʊl.səm/",
+      "ipa": "/ˈhoʊl.səm/",
+      "meaning": "Tierno / Íntegro (Saludable, puro y reconfortante para el espíritu)",
+      "translation": "Tierno / Íntegro (Saludable, puro y reconfortante para el espíritu)",
+      "example": "It was a wholesome family movie that left everyone smiling.",
+      "category": "Adjetivo"
+    },
+    {
+      "term": "Bloodline",
+      "word": "Bloodline",
+      "pron": "/ˈblʌd.laɪn/",
+      "ipa": "/ˈblʌd.laɪn/",
+      "meaning": "Descendencia / Linaje (Historia y sucesión familiar)",
+      "translation": "Descendencia / Linaje (Historia y sucesión familiar)",
+      "example": "He takes great pride in honoring his ancient family bloodline.",
+      "category": "Sustantivo"
+    },
+    {
+      "term": "Lack",
+      "word": "Lack",
+      "pron": "/læk/",
+      "ipa": "/læk/",
+      "meaning": "Falta (de algo) / Carencia o escasez de un recurso importante",
+      "translation": "Falta (de algo) / Carencia o escasez de un recurso importante",
+      "example": "Her lack of experience was compensated by her determination.",
+      "category": "Sustantivo"
+    },
+    {
+      "term": "Roadblock",
+      "word": "Roadblock",
+      "pron": "/ˈroʊd.blɑːk/",
+      "ipa": "/ˈroʊd.blɑːk/",
+      "meaning": "Obstáculo / Traba (Bloqueo o impedimento en el camino)",
+      "translation": "Obstáculo / Traba (Bloqueo o impedimento en el camino)",
+      "example": "We hit a legal roadblock during the contract negotiations.",
+      "category": "Sustantivo"
+    },
+    {
+      "term": "Weak link",
+      "word": "Weak link",
+      "pron": "/wiːk lɪŋk/",
+      "ipa": "/wiːk lɪŋk/",
+      "meaning": "El eslabón más débil / El punto débil (La parte más vulnerable del equipo)",
+      "translation": "El eslabón más débil / El punto débil (La parte más vulnerable del equipo)",
+      "example": "He's the weak link of the team, so we must support him to improve.",
+      "category": "Collocation"
+    },
+    {
+      "term": "Setback",
+      "word": "Setback",
+      "pron": "/ˈset.bæk/",
+      "ipa": "/ˈset.bæk/",
+      "meaning": "Retroceso / Contratiempo / Tropezón (Dificultad o retraso inesperado)",
+      "translation": "Retroceso / Contratiempo / Tropezón (Dificultad o retraso inesperado)",
+      "example": "It was just a setback; keep your head up and try again.",
+      "category": "Sustantivo"
+    },
+    {
+      "term": "Get past",
+      "word": "Get past",
+      "pron": "/ɡet pæst/",
+      "ipa": "/ɡet pæst/",
+      "meaning": "Dejar pasar, dejarlo atrás (Superar un tropiezo o bloqueo mental)",
+      "translation": "Dejar pasar, dejarlo atrás (Superar un tropiezo o bloqueo mental)",
+      "example": "You need to get past this disappointment and keep moving forward.",
+      "category": "Phrasal Verb"
+    },
+    {
+      "term": "Overcome",
+      "word": "Overcome",
+      "pron": "/ˌoʊ.vɚˈkʌm/",
+      "ipa": "/ˌoʊ.vɚˈkʌm/",
+      "meaning": "Superar (Vencer obstáculos, miedos o dificultades)",
+      "translation": "Superar (Vencer obstáculos, miedos o dificultades)",
+      "example": "She overcame every obstacle and achieved her diploma.",
+      "category": "Verbo"
+    },
+    {
+      "term": "Hold back / Hinder",
+      "word": "Hold back / Hinder",
+      "pron": "/hoʊld bæk / ˈhɪn.dɚ/",
+      "ipa": "/hoʊld bæk / ˈhɪn.dɚ/",
+      "meaning": "Retroceder / Frenar (Contener el avance o dificultar el progreso)",
+      "translation": "Retroceder / Frenar (Contener el avance o dificultar el progreso)",
+      "example": "Don't let fear hold back or hinder your dreams.",
+      "category": "Phrasal Verb"
+    },
+    {
+      "term": "Slow but steady wins the race",
+      "word": "Slow but steady wins the race",
+      "pron": "/sloʊ bʌt ˈsted.i wɪnz ðə reɪs/",
+      "ipa": "/sloʊ bʌt ˈsted.i wɪnz ðə reɪs/",
+      "meaning": "Lento pero seguro (La constancia y el esfuerzo continuo superan a la prisa)",
+      "translation": "Lento pero seguro (La constancia y el esfuerzo continuo superan a la prisa)",
+      "example": "Keep practicing daily; slow but steady wins the race.",
+      "category": "Idiom"
+    },
+    {
+      "term": "I plucked up the courage to...",
+      "word": "I plucked up the courage to...",
+      "pron": "/aɪ plʌkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+      "ipa": "/aɪ plʌkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+      "meaning": "Junté valor para... (Vencer la timidez y dar el paso al frente)",
+      "translation": "Junté valor para... (Vencer la timidez y dar el paso al frente)",
+      "example": "She plucked up the courage to speak in public.",
+      "category": "Phrasal Verb"
+    },
+    {
+      "term": "I mustered up the courage to...",
+      "word": "I mustered up the courage to...",
+      "pron": "/aɪ ˈmʌs.tɚd ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+      "ipa": "/aɪ ˈmʌs.tɚd ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+      "meaning": "Reuní el valor para... (Armarse de valor ante un gran reto)",
+      "translation": "Reuní el valor para... (Armarse de valor ante un gran reto)",
+      "example": "I mustered up the courage to ask for a promotion.",
+      "category": "Phrasal Verb"
+    },
+    {
+      "term": "I worked up the courage to...",
+      "word": "I worked up the courage to...",
+      "pron": "/aɪ wɜːrkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+      "ipa": "/aɪ wɜːrkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+      "meaning": "Tomé valor para... (Reunir el coraje para afrontar una situación difícil)",
+      "translation": "Tomé valor para... (Reunir el coraje para afrontar una situación difícil)",
+      "example": "I worked up the courage to talk to her.",
+      "category": "Phrasal Verb"
+    },
     {
       "term": "A gander (Take a gander)",
       "pron": "/ə ˈɡæn.dɚ/",
@@ -19736,9 +20042,12 @@
     {
       "term": "Rip off",
       "pron": "/rɪp ɔːf/",
-      "meaning": "Cobrar un ojo de la cara / estafar descaradamente",
-      "example": "Ese taxi me cobró el triple, it was a total rip off.",
-      "category": "Phrasal Verb"
+      "meaning": "Estafar / Cobro abusivo (Precio excesivo o robo descarado)",
+      "example": "Paying ten dollars for bottled water is an absolute rip off.",
+      "category": "Phrasal Verb",
+      "word": "Rip off",
+      "ipa": "/rɪp ɔːf/",
+      "translation": "Estafar / Cobro abusivo (Precio excesivo o robo descarado)"
     },
     {
       "term": "Roast",
@@ -20681,9 +20990,12 @@
     {
       "term": "Split up",
       "pron": "/splɪt ʌp/",
-      "meaning": "Separarse en parejas o cortar la relación amorosa",
-      "example": "Después de diez años de casados decidieron split up por las buenas.",
-      "category": "Phrasal Verb"
+      "meaning": "Separarse (Terminar una relación sentimental o dividirse un grupo)",
+      "example": "The couple decided to split up after years of growing apart.",
+      "category": "Phrasal Verb",
+      "word": "Split up",
+      "ipa": "/splɪt ʌp/",
+      "translation": "Separarse (Terminar una relación sentimental o dividirse un grupo)"
     },
     {
       "term": "Spontaneous",
@@ -22813,8 +23125,118 @@
       "level": "A1-B2",
       "category": "Phrasal Verb",
       "badge": "Phrasal Verb",
-      "total": 649,
+      "total": 660,
       "items": [
+        {
+          "term": "Hoarsely",
+          "word": "Hoarsely",
+          "pron": "/ˈhɔːrs.li/",
+          "ipa": "/ˈhɔːrs.li/",
+          "meaning": "Con voz ronca (Hablar de manera áspera o quebrada por cansancio o emoción)",
+          "translation": "Con voz ronca (Hablar de manera áspera o quebrada por cansancio o emoción)",
+          "example": "'I can't talk right now,' he whispered hoarsely.",
+          "category": "Adjetivo"
+        },
+        {
+          "term": "Longing / To long",
+          "word": "Longing / To long",
+          "pron": "/ˈlɑːŋ.ɪŋ / tuː lɑːŋ/",
+          "ipa": "/ˈlɑːŋ.ɪŋ / tuː lɑːŋ/",
+          "meaning": "Extrañar (a alguien) / Anhelar (Sentir un deseo profundo o añoranza)",
+          "translation": "Extrañar (a alguien) / Anhelar (Sentir un deseo profundo o añoranza)",
+          "example": "I long to return home; the longing grew stronger every day.",
+          "category": "Verbo"
+        },
+        {
+          "term": "Wholesome",
+          "word": "Wholesome",
+          "pron": "/ˈhoʊl.səm/",
+          "ipa": "/ˈhoʊl.səm/",
+          "meaning": "Tierno / Íntegro (Saludable, puro y reconfortante para el espíritu)",
+          "translation": "Tierno / Íntegro (Saludable, puro y reconfortante para el espíritu)",
+          "example": "It was a wholesome family movie that left everyone smiling.",
+          "category": "Adjetivo"
+        },
+        {
+          "term": "Weak link",
+          "word": "Weak link",
+          "pron": "/wiːk lɪŋk/",
+          "ipa": "/wiːk lɪŋk/",
+          "meaning": "El eslabón más débil / El punto débil (La parte más vulnerable del equipo)",
+          "translation": "El eslabón más débil / El punto débil (La parte más vulnerable del equipo)",
+          "example": "He's the weak link of the team, so we must support him to improve.",
+          "category": "Collocation"
+        },
+        {
+          "term": "Get past",
+          "word": "Get past",
+          "pron": "/ɡet pæst/",
+          "ipa": "/ɡet pæst/",
+          "meaning": "Dejar pasar, dejarlo atrás (Superar un tropiezo o bloqueo mental)",
+          "translation": "Dejar pasar, dejarlo atrás (Superar un tropiezo o bloqueo mental)",
+          "example": "You need to get past this disappointment and keep moving forward.",
+          "category": "Phrasal Verb"
+        },
+        {
+          "term": "Overcome",
+          "word": "Overcome",
+          "pron": "/ˌoʊ.vɚˈkʌm/",
+          "ipa": "/ˌoʊ.vɚˈkʌm/",
+          "meaning": "Superar (Vencer obstáculos, miedos o dificultades)",
+          "translation": "Superar (Vencer obstáculos, miedos o dificultades)",
+          "example": "She overcame every obstacle and achieved her diploma.",
+          "category": "Verbo"
+        },
+        {
+          "term": "Hold back / Hinder",
+          "word": "Hold back / Hinder",
+          "pron": "/hoʊld bæk / ˈhɪn.dɚ/",
+          "ipa": "/hoʊld bæk / ˈhɪn.dɚ/",
+          "meaning": "Retroceder / Frenar (Contener el avance o dificultar el progreso)",
+          "translation": "Retroceder / Frenar (Contener el avance o dificultar el progreso)",
+          "example": "Don't let fear hold back or hinder your dreams.",
+          "category": "Phrasal Verb"
+        },
+        {
+          "term": "Slow but steady wins the race",
+          "word": "Slow but steady wins the race",
+          "pron": "/sloʊ bʌt ˈsted.i wɪnz ðə reɪs/",
+          "ipa": "/sloʊ bʌt ˈsted.i wɪnz ðə reɪs/",
+          "meaning": "Lento pero seguro (La constancia y el esfuerzo continuo superan a la prisa)",
+          "translation": "Lento pero seguro (La constancia y el esfuerzo continuo superan a la prisa)",
+          "example": "Keep practicing daily; slow but steady wins the race.",
+          "category": "Idiom"
+        },
+        {
+          "term": "I plucked up the courage to...",
+          "word": "I plucked up the courage to...",
+          "pron": "/aɪ plʌkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+          "ipa": "/aɪ plʌkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+          "meaning": "Junté valor para... (Vencer la timidez y dar el paso al frente)",
+          "translation": "Junté valor para... (Vencer la timidez y dar el paso al frente)",
+          "example": "She plucked up the courage to speak in public.",
+          "category": "Phrasal Verb"
+        },
+        {
+          "term": "I mustered up the courage to...",
+          "word": "I mustered up the courage to...",
+          "pron": "/aɪ ˈmʌs.tɚd ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+          "ipa": "/aɪ ˈmʌs.tɚd ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+          "meaning": "Reuní el valor para... (Armarse de valor ante un gran reto)",
+          "translation": "Reuní el valor para... (Armarse de valor ante un gran reto)",
+          "example": "I mustered up the courage to ask for a promotion.",
+          "category": "Phrasal Verb"
+        },
+        {
+          "term": "I worked up the courage to...",
+          "word": "I worked up the courage to...",
+          "pron": "/aɪ wɜːrkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+          "ipa": "/aɪ wɜːrkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+          "meaning": "Tomé valor para... (Reunir el coraje para afrontar una situación difícil)",
+          "translation": "Tomé valor para... (Reunir el coraje para afrontar una situación difícil)",
+          "example": "I worked up the courage to talk to her.",
+          "category": "Phrasal Verb"
+        },
         {
           "term": "Abide by",
           "pron": "/əˈbaɪd baɪ/",
@@ -25779,9 +26201,12 @@
         {
           "term": "Rip off",
           "pron": "/rɪp ɔːf/",
-          "meaning": "Cobrar un ojo de la cara / estafar descaradamente",
-          "example": "Ese taxi me cobró el triple, it was a total rip off.",
-          "category": "Phrasal Verb"
+          "meaning": "Estafar / Cobro abusivo (Precio excesivo o robo descarado)",
+          "example": "Paying ten dollars for bottled water is an absolute rip off.",
+          "category": "Phrasal Verb",
+          "word": "Rip off",
+          "ipa": "/rɪp ɔːf/",
+          "translation": "Estafar / Cobro abusivo (Precio excesivo o robo descarado)"
         },
         {
           "term": "Roll back",
@@ -26318,9 +26743,12 @@
         {
           "term": "Split up",
           "pron": "/splɪt ʌp/",
-          "meaning": "Separarse en parejas o cortar la relación amorosa",
-          "example": "Después de diez años de casados decidieron split up por las buenas.",
-          "category": "Phrasal Verb"
+          "meaning": "Separarse (Terminar una relación sentimental o dividirse un grupo)",
+          "example": "The couple decided to split up after years of growing apart.",
+          "category": "Phrasal Verb",
+          "word": "Split up",
+          "ipa": "/splɪt ʌp/",
+          "translation": "Separarse (Terminar una relación sentimental o dividirse un grupo)"
         },
         {
           "term": "Spread out",
@@ -49956,8 +50384,48 @@
       "level": "A1-B2",
       "category": "Sustantivo",
       "badge": "Sustantivo",
-      "total": 340,
+      "total": 344,
       "items": [
+        {
+          "term": "Bloodline",
+          "word": "Bloodline",
+          "pron": "/ˈblʌd.laɪn/",
+          "ipa": "/ˈblʌd.laɪn/",
+          "meaning": "Descendencia / Linaje (Historia y sucesión familiar)",
+          "translation": "Descendencia / Linaje (Historia y sucesión familiar)",
+          "example": "He takes great pride in honoring his ancient family bloodline.",
+          "category": "Sustantivo"
+        },
+        {
+          "term": "Lack",
+          "word": "Lack",
+          "pron": "/læk/",
+          "ipa": "/læk/",
+          "meaning": "Falta (de algo) / Carencia o escasez de un recurso importante",
+          "translation": "Falta (de algo) / Carencia o escasez de un recurso importante",
+          "example": "Her lack of experience was compensated by her determination.",
+          "category": "Sustantivo"
+        },
+        {
+          "term": "Roadblock",
+          "word": "Roadblock",
+          "pron": "/ˈroʊd.blɑːk/",
+          "ipa": "/ˈroʊd.blɑːk/",
+          "meaning": "Obstáculo / Traba (Bloqueo o impedimento en el camino)",
+          "translation": "Obstáculo / Traba (Bloqueo o impedimento en el camino)",
+          "example": "We hit a legal roadblock during the contract negotiations.",
+          "category": "Sustantivo"
+        },
+        {
+          "term": "Setback",
+          "word": "Setback",
+          "pron": "/ˈset.bæk/",
+          "ipa": "/ˈset.bæk/",
+          "meaning": "Retroceso / Contratiempo / Tropezón (Dificultad o retraso inesperado)",
+          "translation": "Retroceso / Contratiempo / Tropezón (Dificultad o retraso inesperado)",
+          "example": "It was just a setback; keep your head up and try again.",
+          "category": "Sustantivo"
+        },
         {
           "term": "Airport",
           "pron": "/ˈer.pɔːrt/",
