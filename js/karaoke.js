@@ -171,12 +171,25 @@
         }
 
         if (pState === 1 && rawTime >= 0) {
+          window.lastKnownPlaybackTime = rawTime;
+          window._currentTrackCurrentTime = rawTime;
           const smoothTime = rawTime + this.offsetSec;
-          this.updateActiveLine(smoothTime);
+          this.updateActiveLine(smoothTime, false);
           this.updateLiveSyncBadge(rawTime, true, pState);
           this.updateSeekBarUI(rawTime);
         } else {
-          this.updateLiveSyncBadge(this.lastYtTime || (window.YouTubeBridge ? window.YouTubeBridge.currentTime : 0) || 0, false, pState);
+          const audioEl = document.getElementById('mastereng-audio');
+          if (audioEl && !audioEl.paused && !audioEl.ended && audioEl.currentTime > 0) {
+            const aTime = audioEl.currentTime;
+            window.lastKnownPlaybackTime = aTime;
+            window._currentTrackCurrentTime = aTime;
+            const smoothTime = aTime + this.offsetSec;
+            this.updateActiveLine(smoothTime, false);
+            this.updateLiveSyncBadge(aTime, true, 1);
+            this.updateSeekBarUI(aTime);
+          } else {
+            this.updateLiveSyncBadge(this.lastYtTime || (window.YouTubeBridge ? window.YouTubeBridge.currentTime : 0) || 0, false, pState);
+          }
         }
 
         this.rafId = requestAnimationFrame(tick);
@@ -214,17 +227,22 @@
 
     updateActiveLine(currentTime, forceScroll = false) {
       let idx = -1;
-      const data = this.lyricsData;
+      const data = (this.lyricsData && this.lyricsData.length > 0) ? this.lyricsData : (this.stanzas || []);
       const len = data.length;
+      if (len === 0) return;
 
-      const firstTime = (len > 0)
-        ? (typeof data[0].time === 'number' ? data[0].time : (typeof data[0].startTime === 'number' ? data[0].startTime : 0))
-        : 0;
+      if (!this.lyricNodes || this.lyricNodes.length !== len) {
+        const container = document.getElementById('karaoke-lyrics-container') || document.getElementById('karaoke-lyrics-viewport') || document.getElementById('musicLyricsContainer');
+        if (container) {
+          this.lyricNodes = Array.from(container.querySelectorAll('.karaoke-lyric-row, .stanza-card'));
+        }
+      }
 
+      const firstTime = (typeof data[0].time === 'number' ? data[0].time : (typeof data[0].startTime === 'number' ? data[0].startTime : 0));
       const badge = document.getElementById('karaokeTimeBadge');
       let introBanner = document.getElementById('karaokeIntroBanner');
 
-      if (len > 0 && currentTime < firstTime) {
+      if (currentTime < firstTime) {
         const remainingIntro = Math.max(1, Math.ceil(firstTime - currentTime));
         const introText = `🎵 Intro instrumental... (La voz empieza en ${remainingIntro}s)`;
         if (badge) {
@@ -246,17 +264,18 @@
           introBanner.innerHTML = `<span>🎵</span> <span>Intro instrumental... (La voz empieza en <strong class="text-white font-mono text-sm">${remainingIntro}s</strong>)</span>`;
         }
 
-        if (this.currentIndex >= 0 && this.lyricNodes[this.currentIndex]) {
-          const prevNode = this.lyricNodes[this.currentIndex];
-          prevNode.classList.remove('active', 'lyric-active', 'scale-[1.02]', 'border-cyan-400', 'bg-cyan-950/80', 'text-white');
-          prevNode.classList.add('lyric-inactive');
-        }
-        this.currentIndex = -1;
-        this.currentLyricIndex = -1;
-
-        const viewport = document.getElementById('karaoke-lyrics-viewport');
-        if (viewport && !window._isUserScrollingLyrics) {
-          viewport.scrollTo({ top: 0, behavior: 'smooth' });
+        if (this.currentIndex !== -1) {
+          this.lyricNodes.forEach(node => {
+            node.classList.remove('active', 'lyric-active', 'passed', 'past');
+            node.classList.add('lyric-inactive');
+            node.querySelectorAll('.k-word, .lyric-word').forEach(w => {
+              w.classList.remove('lit', 'word-active', 'word-sung');
+              w.classList.add('word-inactive');
+            });
+          });
+          this.currentIndex = -1;
+          this.currentLyricIndex = -1;
+          this.lastWordIdx = -1;
         }
         return;
       }
@@ -273,37 +292,84 @@
         }
       }
 
-      if (idx === -1 && len > 0 && currentTime >= (typeof data[len - 1].time === 'number' ? data[len - 1].time : (data[len - 1].startTime || 0))) {
+      if (idx === -1 && currentTime >= (typeof data[len - 1].time === 'number' ? data[len - 1].time : (data[len - 1].startTime || 0))) {
         idx = len - 1;
       }
 
-      if (idx === this.currentIndex && !forceScroll) return;
+      const stanzaChanged = (idx !== this.currentIndex);
+      if (stanzaChanged || forceScroll) {
+        this.lyricNodes.forEach((node, i) => {
+          if (i === idx) {
+            node.classList.remove('lyric-inactive', 'passed', 'past');
+            node.classList.add('active', 'lyric-active');
+          } else if (i < idx) {
+            node.classList.remove('active', 'lyric-active');
+            node.classList.add('lyric-inactive', 'passed', 'past');
+            node.querySelectorAll('.k-word, .lyric-word').forEach(w => {
+              w.classList.add('lit', 'word-active', 'word-sung');
+              w.classList.remove('word-inactive');
+            });
+          } else {
+            node.classList.remove('active', 'lyric-active', 'passed', 'past');
+            node.classList.add('lyric-inactive');
+            node.querySelectorAll('.k-word, .lyric-word').forEach(w => {
+              w.classList.remove('lit', 'word-active', 'word-sung');
+              w.classList.add('word-inactive');
+            });
+          }
+        });
 
-      if (this.currentIndex >= 0 && this.lyricNodes[this.currentIndex]) {
-        const prevNode = this.lyricNodes[this.currentIndex];
-        prevNode.classList.remove('active', 'lyric-active', 'scale-[1.02]', 'border-cyan-400', 'bg-cyan-950/80', 'text-white');
-        if (!prevNode.classList.contains('lyric-inactive')) {
-          prevNode.classList.add('lyric-inactive');
+        this.currentIndex = idx;
+        this.currentLyricIndex = idx;
+        this.lastStanzaIdx = idx;
+        this.lastWordIdx = -1;
+
+        if (idx >= 0 && this.lyricNodes[idx]) {
+          const node = this.lyricNodes[idx];
+          const viewport = document.getElementById('karaoke-lyrics-viewport') || node.parentElement;
+          const isManualScroll = window._isUserScrollingLyrics || this.isUserTouchingLyrics;
+          if (viewport && (!isManualScroll || forceScroll)) {
+            const scrollTarget = node.offsetTop - (viewport.clientHeight / 2) + (node.clientHeight / 2);
+            if (typeof viewport.scrollTo === 'function') {
+              viewport.scrollTo({ top: Math.max(0, scrollTarget), behavior: 'smooth' });
+            } else if (typeof node.scrollIntoView === 'function') {
+              node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+          if (badge) {
+            badge.textContent = `Verso ${idx + 1} de ${len}`;
+            badge.className = 'text-xs font-mono font-bold text-cyan-300 bg-slate-950/90 border border-cyan-500/30 px-2.5 py-1 rounded-lg';
+          }
         }
       }
 
-      this.currentIndex = idx;
-      this.currentLyricIndex = idx;
-
-      if (idx >= 0 && this.lyricNodes[idx]) {
-        const node = this.lyricNodes[idx];
-        node.classList.remove('lyric-inactive');
-        node.classList.add('active', 'lyric-active');
-        const viewport = document.getElementById('karaoke-lyrics-viewport') || node.parentElement;
-        if (viewport && (!window._isUserScrollingLyrics || forceScroll)) {
-          const scrollTarget = node.offsetTop - (viewport.clientHeight / 2) + (node.clientHeight / 2);
-          if (typeof viewport.scrollTo === 'function') {
-            viewport.scrollTo({ top: Math.max(0, scrollTarget), behavior: 'smooth' });
+      // Iluminación progresiva palabra por palabra (60 FPS) dentro del verso activo
+      if (idx >= 0 && this.lyricNodes[idx] && data[idx]) {
+        const activeNode = this.lyricNodes[idx];
+        const wordEls = activeNode.querySelectorAll('.k-word, .lyric-word');
+        const totalWords = wordEls.length;
+        if (totalWords > 0) {
+          const tStart = typeof data[idx].time === 'number' ? data[idx].time : (data[idx].startTime || 0);
+          const nextObj = data[idx + 1];
+          const tEnd = (typeof data[idx].endTime === 'number' && data[idx].endTime > tStart)
+            ? data[idx].endTime
+            : (nextObj ? (typeof nextObj.time === 'number' ? nextObj.time : (nextObj.startTime || tStart + 5)) : tStart + 5);
+          const spanDur = Math.max(0.8, Math.min(tEnd - tStart, 8.5));
+          const progress = Math.min(1, Math.max(0, (currentTime - tStart) / spanDur));
+          const activeWordIdx = Math.min(totalWords - 1, Math.floor(progress * totalWords));
+          if (activeWordIdx !== this.lastWordIdx) {
+            this.lastWordIdx = activeWordIdx;
+            for (let w = 0; w < totalWords; w++) {
+              const wEl = wordEls[w];
+              if (w <= activeWordIdx) {
+                wEl.classList.add('lit', 'word-active', 'word-sung');
+                wEl.classList.remove('word-inactive');
+              } else {
+                wEl.classList.remove('lit', 'word-active', 'word-sung');
+                wEl.classList.add('word-inactive');
+              }
+            }
           }
-        }
-        if (badge) {
-          badge.textContent = `Verso ${idx + 1} de ${len}`;
-          badge.className = 'text-xs font-mono font-bold text-cyan-300 bg-slate-950/90 border border-cyan-500/30 px-2.5 py-1 rounded-lg';
         }
       }
     },
@@ -406,27 +472,96 @@
       this.currentLyricIndex = -1;
     },
 
-    initSong(lyrics) {
-      this.lyricsData = lyrics || [];
+    initSong(lyrics, songId) {
+      const rawStanzas = Array.isArray(lyrics) ? lyrics : [];
+      this.lyricsData = rawStanzas.map((st, idx) => {
+        const sTime = typeof st.startTime === 'number' && !isNaN(st.startTime)
+          ? st.startTime
+          : (typeof st.time === 'number' && !isNaN(st.time) ? st.time : idx * 6);
+        const nextSt = rawStanzas[idx + 1];
+        const nextTime = nextSt
+          ? (typeof nextSt.startTime === 'number' ? nextSt.startTime : (typeof nextSt.time === 'number' ? nextSt.time : sTime + 6))
+          : (sTime + 6);
+        const eTime = (typeof st.endTime === 'number' && st.endTime > sTime)
+          ? st.endTime
+          : Math.max(sTime + 1.2, Math.min(nextTime, sTime + 8.0));
+        const textStr = st.text || (Array.isArray(st.lines) ? st.lines.join(' ') : '');
+        const wordsArr = (Array.isArray(st.words) && st.words.length > 0)
+          ? st.words
+          : textStr.split(/\s+/).filter(Boolean);
+        st.startTime = sTime;
+        st.time = sTime;
+        if (typeof st.originalTime !== 'number') st.originalTime = sTime;
+        st.endTime = eTime;
+        st.text = textStr;
+        st.words = wordsArr;
+        return st;
+      });
       this.stanzas = this.lyricsData;
+      window.activeLyricsList = this.lyricsData;
       this.currentIndex = -1;
       this.currentLyricIndex = -1;
+      this.lastStanzaIdx = -1;
+      this.lastWordIdx = -1;
+      if (typeof renderLyricsFromList === 'function') {
+        renderLyricsFromList(this.lyricsData);
+      }
       const container = document.getElementById('karaoke-lyrics-container') || document.getElementById('karaoke-lyrics-viewport') || document.getElementById('musicLyricsContainer');
       if (container) {
-        this.lyricNodes = Array.from(container.querySelectorAll('.karaoke-lyric-row, .karaoke-lyric-line, .lyric-line, .stanza-card'));
+        this.lyricNodes = Array.from(container.querySelectorAll('.karaoke-lyric-row, .stanza-card'));
       }
+      this.start(this.player || window.activeYtPlayer, this.lyricsData, songId || this.currentSongId);
+    },
+
+    seekToTime(targetSeconds) {
+      const sec = Math.max(0, Number(targetSeconds) || 0);
+      if (window.YouTubeBridge && typeof window.YouTubeBridge.seekTo === 'function') {
+        try { window.YouTubeBridge.seekTo(sec); } catch (_) {}
+      }
+      const yt = window.activeYtPlayer || ytMusicPlayer || window._holoYtPlayer || window.ytPlayer;
+      if (yt && typeof yt.seekTo === 'function') {
+        try {
+          yt.seekTo(sec, true);
+          if (typeof yt.playVideo === 'function') yt.playVideo();
+        } catch (_) {}
+      }
+      const audioEl = document.getElementById('mastereng-audio');
+      if (audioEl && !audioEl.paused) {
+        try { audioEl.currentTime = sec; } catch (_) {}
+      }
+      this.lastYtTime = sec;
+      this.lastPerfTime = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      window.lastKnownPlaybackTime = sec;
+      window._currentTrackCurrentTime = sec;
+      this.currentIndex = -999;
+      this.lastWordIdx = -999;
+      this.updateActiveLine(sec + (this.offsetSec || 0), true);
+      this.updateSeekBarUI(sec);
     },
 
     syncFrame(time, force) {
-      this.updateActiveLine(time, force);
+      const smooth = (Number(time) || 0) + (typeof this.offsetSec === 'number' ? this.offsetSec : 0);
+      this.updateActiveLine(smooth, force);
     },
 
     updateSeekBarUI(time) {
-      const bar = document.getElementById('musicProgressBar') || document.getElementById('karaokeProgressBar');
-      if (bar && window._currentTrackTotalDuration && window._currentTrackTotalDuration > 0) {
-        const pct = Math.min(100, Math.max(0, (time / window._currentTrackTotalDuration) * 100));
+      const duration = window.currentTrackDurationSec || window._currentTrackTotalDuration || 210;
+      const bar = document.getElementById('musicProgressBar') || document.getElementById('karaokeProgressBar') || document.getElementById('holoStageProgressBar');
+      if (bar && duration > 0) {
+        const pct = Math.min(100, Math.max(0, (time / duration) * 100));
         bar.style.width = pct + '%';
       }
+      const seekSlider = document.getElementById('karaoke-seek-slider');
+      if (seekSlider && !this.isUserSeeking) {
+        seekSlider.max = duration;
+        seekSlider.value = Math.min(duration, Math.max(0, time));
+      }
+      const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+      const formatted = `${fmt(Math.max(0, time))} / ${fmt(duration)}`;
+      const timeLabel = document.getElementById('karaoke-time-label');
+      if (timeLabel) timeLabel.textContent = formatted;
+      const holoTime = document.getElementById('holoStageTime');
+      if (holoTime) holoTime.textContent = formatted;
     },
 
     getCurrentPlaybackTime() {
@@ -611,7 +746,25 @@
           { time: 73, text: "I think I thought I saw you try", es: "Creo que creí verte intentarlo" },
           { time: 80, text: "Every whisper, of every waking hour", es: "Cada susurro, de cada hora despierto" },
           { time: 86, text: "I'm choosing my confessions, trying to keep an eye on you", es: "Elijo mis confesiones, intentando no perderte de vista" },
-          { time: 92, text: "Like a hurt, lost and blinded fool, fool", es: "Como un tonto herido, perdido y cegado" }
+          { time: 92, text: "Like a hurt, lost and blinded fool, fool", es: "Como un tonto herido, perdido y cegado" },
+          { time: 99, text: "Oh no, I've said too much, I set it up", es: "Oh no, he dicho demasiado, lo he provocado" },
+          { time: 105, text: "Consider this, consider this the hint of the century", es: "Considera esto, considera esto la pista del siglo" },
+          { time: 111, text: "Consider this the slip that brought me to my knees, failed", es: "Considera esto el tropiezo que me puso de rodillas, fracasé" },
+          { time: 118, text: "What if all these fantasies come flailing around", es: "¿Y si todas estas fantasías se vienen abajo?" },
+          { time: 126, text: "Now I've said too much", es: "Ahora he dicho demasiado" },
+          { time: 131, text: "I thought that I heard you laughing", es: "Creí haberte escuchado reír" },
+          { time: 136, text: "I thought that I heard you sing", es: "Creí haberte escuchado cantar" },
+          { time: 140, text: "I think I thought I saw you try", es: "Creo que creí verte intentarlo" },
+          { time: 148, text: "But that was just a dream, that was just a dream", es: "Pero eso fue solo un sueño, solo fue un sueño" },
+          { time: 156, text: "That's me in the corner, that's me in the spotlight", es: "Ese soy yo en la esquina, ese soy yo bajo el reflector" },
+          { time: 162, text: "Losing my religion", es: "Perdiendo el control y mi paciencia" },
+          { time: 167, text: "Trying to keep up with you, and I don't know if I can do it", es: "Tratando de mantener tu ritmo, y no sé si podré lograrlo" },
+          { time: 173, text: "Oh no, I've said too much, I haven't said enough", es: "Oh no, he dicho demasiado, no he dicho lo suficiente" },
+          { time: 180, text: "I thought that I heard you laughing", es: "Creí haberte escuchado reír" },
+          { time: 185, text: "I thought that I heard you sing", es: "Creí haberte escuchado cantar" },
+          { time: 189, text: "I think I thought I saw you try", es: "Creo que creí verte intentarlo" },
+          { time: 196, text: "But that was just a dream, try, cry, why try?", es: "Pero eso fue solo un sueño, intentar, llorar, ¿para qué intentar?" },
+          { time: 205, text: "That was just a dream, just a dream, just a dream, dream", es: "Eso fue solo un sueño, solo un sueño, solo un sueño" }
         ]
       },
       {
@@ -625,16 +778,42 @@
         duration: "3:48",
         defaultOffset: 0.0,
         lyrics: [
-          { time: 8, text: "There's a fire starting in my heart", es: "Hay un fuego encendiéndose en mi corazón" },
-          { time: 12, text: "Reaching a fever pitch, it's bringing me out the dark", es: "Alcanzando su punto álgido, me saca de la oscuridad" },
-          { time: 17, text: "Finally I can see you crystal clear", es: "Por fin puedo verte con total claridad" },
+          { time: 6, text: "There's a fire starting in my heart", es: "Hay un fuego encendiéndose en mi corazón" },
+          { time: 11, text: "Reaching a fever pitch, it's bringing me out the dark", es: "Alcanzando su punto álgido, me saca de la oscuridad" },
+          { time: 16, text: "Finally I can see you crystal clear", es: "Por fin puedo verte con total claridad" },
           { time: 21, text: "Go 'head and sell me out and I'll lay your ship bare", es: "Adelante, traicióname y dejaré tu barco al descubierto" },
           { time: 26, text: "See how I'll leave with every piece of you", es: "Mira cómo me iré con cada pedazo de ti" },
           { time: 30, text: "Don't underestimate the things that I will do", es: "No subestimes las cosas que soy capaz de hacer" },
-          { time: 43, text: "The scars of your love remind me of us", es: "Las cicatrices de tu amor me recuerdan a nosotros" },
-          { time: 47, text: "They keep me thinking that we almost had it all", es: "Me hacen seguir pensando que casi lo tuvimos todo" },
-          { time: 60, text: "We could have had it all... Rolling in the deep!", es: "Pudimos haberlo tenido todo... ¡Rodando en lo más profundo!" },
-          { time: 69, text: "You had my heart inside of your hand, and you played it to the beat", es: "Tenías mi corazón dentro de tu mano, y jugaste con él al compás" }
+          { time: 35, text: "There's a fire starting in my heart", es: "Hay un fuego encendiéndose en mi corazón" },
+          { time: 39, text: "Reaching a fever pitch and it's bringing me out the dark", es: "Alcanzando su punto álgido y sacándome de la oscuridad" },
+          { time: 44, text: "The scars of your love remind me of us", es: "Las cicatrices de tu amor me recuerdan a nosotros" },
+          { time: 49, text: "They keep me thinking that we almost had it all", es: "Me hacen seguir pensando que casi lo tuvimos todo" },
+          { time: 54, text: "The scars of your love, they leave me breathless, I can't help feeling", es: "Las cicatrices de tu amor me dejan sin aliento, no puedo evitar sentirlo" },
+          { time: 59, text: "We could have had it all... Rolling in the deep!", es: "Pudimos haberlo tenido todo... ¡Rodando en lo más profundo!" },
+          { time: 68, text: "You had my heart inside of your hand", es: "Tenías mi corazón dentro de tu mano" },
+          { time: 73, text: "And you played it to the beat", es: "Y jugaste con él al compás" },
+          { time: 78, text: "Baby, I have no story to be told", es: "Cariño, no tengo ninguna historia que contar" },
+          { time: 83, text: "But I've heard one on you and I'm gonna make your head burn", es: "Pero he oído una sobre ti y haré que te arda la cabeza" },
+          { time: 88, text: "Think of me in the depths of your despair", es: "Piensa en mí en lo profundo de tu desesperación" },
+          { time: 92, text: "Make a home down there, as mine sure won't be shared", es: "Constrúyete un hogar allí abajo, pues el mío no será compartido" },
+          { time: 98, text: "The scars of your love remind me of us", es: "Las cicatrices de tu amor me recuerdan a nosotros" },
+          { time: 103, text: "They keep me thinking that we almost had it all", es: "Me hacen seguir pensando que casi lo tuvimos todo" },
+          { time: 107, text: "The scars of your love, they leave me breathless, I can't help feeling", es: "Las cicatrices de tu amor me dejan sin aliento, no puedo evitar sentirlo" },
+          { time: 113, text: "We could have had it all... Rolling in the deep!", es: "Pudimos haberlo tenido todo... ¡Rodando en lo más profundo!" },
+          { time: 122, text: "You had my heart inside of your hand", es: "Tenías mi corazón dentro de tu mano" },
+          { time: 127, text: "And you played it to the beat", es: "Y jugaste con él al compás" },
+          { time: 132, text: "Could have had it all, rolling in the deep", es: "Pudimos haberlo tenido todo, rodando en lo más profundo" },
+          { time: 137, text: "You had my heart inside of your hand, but you played it with a beating", es: "Tenías mi corazón en tu mano, pero jugaste con cada latido" },
+          { time: 143, text: "Throw your soul through every open door", es: "Lanza tu alma a través de cada puerta abierta" },
+          { time: 148, text: "Count your blessings to find what you look for", es: "Cuenta tus bendiciones para encontrar lo que buscas" },
+          { time: 152, text: "Turn my sorrow into treasured gold", es: "Convierte mi tristeza en oro preciado" },
+          { time: 157, text: "You'll pay me back in kind and reap just what you sow", es: "Me pagarás con la misma moneda y cosecharás lo que sembraste" },
+          { time: 163, text: "We could have had it all, we could have had it all", es: "Pudimos haberlo tenido todo, pudimos haberlo tenido todo" },
+          { time: 173, text: "It all, it all, it all... We could have had it all!", es: "Todo, todo... ¡Pudimos haberlo tenido todo!" },
+          { time: 181, text: "Rolling in the deep! You had my heart inside of your hand", es: "¡Rodando en lo más profundo! Tenías mi corazón dentro de tu mano" },
+          { time: 191, text: "And you played it to the beat", es: "Y jugaste con él al compás" },
+          { time: 199, text: "We could have had it all, rolling in the deep", es: "Pudimos haberlo tenido todo, rodando en lo más profundo" },
+          { time: 208, text: "You had my heart inside of your hand, but you played it, you played it, you played it to the beat", es: "Tenías mi corazón en tu mano, pero jugaste con él hasta el final" }
         ]
       },
       {
@@ -659,7 +838,34 @@
           { time: 51, text: "One minute I held the key", es: "Un minuto tenía la llave" },
           { time: 55, text: "Next the walls were closed on me", es: "Al siguiente las paredes se cerraron sobre mí" },
           { time: 59, text: "And I discovered that my castles stand", es: "Y descubrí que mis castillos se sostienen" },
-          { time: 64, text: "Upon pillars of salt and pillars of sand", es: "Sobre pilares de sal y pilares de arena" }
+          { time: 64, text: "Upon pillars of salt and pillars of sand", es: "Sobre pilares de sal y pilares de arena" },
+          { time: 68, text: "I hear Jerusalem bells a-ringin'", es: "Escucho las campanas de Jerusalén sonar" },
+          { time: 72, text: "Roman cavalry choirs are singin'", es: "Los coros de la caballería romana están cantando" },
+          { time: 77, text: "Be my mirror, my sword and shield", es: "Sé mi espejo, mi espada y mi escudo" },
+          { time: 81, text: "My missionaries in a foreign field", es: "Mis misioneros en un campo extranjero" },
+          { time: 86, text: "For some reason I can't explain", es: "Por alguna razón que no puedo explicar" },
+          { time: 90, text: "Once you'd gone there was never, never an honest word", es: "Una vez que te fuiste nunca hubo una palabra honesta" },
+          { time: 95, text: "And that was when I ruled the world", es: "Y fue entonces cuando yo gobernaba el mundo" },
+          { time: 104, text: "It was a wicked and wild wind", es: "Fue un viento feroz y salvaje" },
+          { time: 108, text: "Blew down the doors to let me in", es: "Derribó las puertas para dejarme entrar" },
+          { time: 112, text: "Shattered windows and the sound of drums", es: "Ventanas rotas y el sonido de los tambores" },
+          { time: 117, text: "People couldn't believe what I'd become", es: "La gente no podía creer en lo que me había convertido" },
+          { time: 121, text: "Revolutionaries wait", es: "Los revolucionarios esperan" },
+          { time: 125, text: "For my head on a silver plate", es: "Mi cabeza en una bandeja de plata" },
+          { time: 130, text: "Just a puppet on a lonely string", es: "Solo una marioneta en una cuerda solitaria" },
+          { time: 134, text: "Oh, who would ever want to be king?", es: "Oh, ¿quién querría alguna vez ser rey?" },
+          { time: 139, text: "I hear Jerusalem bells a-ringin'", es: "Escucho las campanas de Jerusalén sonar" },
+          { time: 143, text: "Roman cavalry choirs are singin'", es: "Los coros de la caballería romana están cantando" },
+          { time: 148, text: "Be my mirror, my sword and shield", es: "Sé mi espejo, mi espada y mi escudo" },
+          { time: 152, text: "My missionaries in a foreign field", es: "Mis misioneros en un campo extranjero" },
+          { time: 157, text: "For some reason I can't explain", es: "Por alguna razón que no puedo explicar" },
+          { time: 161, text: "I know Saint Peter won't call my name", es: "Sé que San Pedro no llamará mi nombre" },
+          { time: 165, text: "Never an honest word, but that was when I ruled the world", es: "Nunca una palabra honesta, pero fue cuando gobernaba el mundo" },
+          { time: 184, text: "Oh-oh-oh, oh-oh, oh!", es: "¡Oh-oh-oh, oh-oh, oh!" },
+          { time: 193, text: "Hear Jerusalem bells a-ringin', Roman cavalry choirs are singin'", es: "Escucha las campanas de Jerusalén sonar, los coros romanos cantan" },
+          { time: 202, text: "Be my mirror, my sword and shield, my missionaries in a foreign field", es: "Sé mi espejo, mi espada y escudo, mis misioneros en tierra lejana" },
+          { time: 211, text: "For some reason I can't explain, I know Saint Peter won't call my name", es: "Por alguna razón inexplicable, sé que San Pedro no dirá mi nombre" },
+          { time: 219, text: "Never an honest word, but that was when I ruled the world", es: "Nunca una palabra honesta, pero fue cuando gobernaba el mundo" }
         ]
       },
       {
@@ -676,12 +882,35 @@
           { time: 7, text: "Tonight I'm gonna have myself a real good time", es: "Esta noche me la voy a pasar realmente bien" },
           { time: 13, text: "I feel alive and the world I'll turn it inside out, yeah", es: "Me siento vivo y pondré el mundo de cabeza, sí" },
           { time: 19, text: "I'm floating around in ecstasy, so don't stop me now", es: "Estoy flotando en éxtasis, así que no me detengas ahora" },
+          { time: 26, text: "Don't stop me, 'cause I'm having a good time, having a good time", es: "No me detengas, porque me la estoy pasando muy bien" },
           { time: 33, text: "I'm a shooting star leaping through the sky like a tiger", es: "Soy una estrella fugaz saltando por el cielo como un tigre" },
           { time: 40, text: "Defying the laws of gravity", es: "Desafiando las leyes de la gravedad" },
           { time: 43, text: "I'm a racing car passing by like Lady Godiva", es: "Soy un auto de carreras pasando como Lady Godiva" },
           { time: 47, text: "I'm gonna go, go, go, there's no stopping me!", es: "¡Voy a avanzar y avanzar, no hay quien me detenga!" },
+          { time: 51, text: "I'm burnin' through the sky, yeah, two hundred degrees", es: "Estoy ardiendo por el cielo, sí, a doscientos grados" },
           { time: 55, text: "That's why they call me Mister Fahrenheit", es: "Por eso me llaman Señor Fahrenheit" },
-          { time: 59, text: "I'm traveling at the speed of light", es: "Estoy viajando a la velocidad de la luz" }
+          { time: 59, text: "I'm traveling at the speed of light", es: "Estoy viajando a la velocidad de la luz" },
+          { time: 62, text: "I wanna make a supersonic man out of you", es: "Quiero hacer de ti un hombre supersónico" },
+          { time: 66, text: "Don't stop me now, I'm having such a good time, I'm having a ball", es: "No me detengas ahora, la estoy pasando genial, estoy de fiesta" },
+          { time: 73, text: "Don't stop me now, if you wanna have a good time, just give me a call", es: "No me detengas ahora, si quieres pasarla bien, solo llámame" },
+          { time: 80, text: "Don't stop me now ('cause I'm having a good time)", es: "No me detengas ahora (porque me la estoy pasando bien)" },
+          { time: 84, text: "Don't stop me now (yes, I'm havin' a good time), I don't want to stop at all", es: "No me detengas ahora, no quiero parar en absoluto" },
+          { time: 89, text: "Yeah, I'm a rocket ship on my way to Mars on a collision course", es: "Sí, soy una nave espacial rumbo a Marte en curso de colisión" },
+          { time: 94, text: "I am a satellite, I'm out of control", es: "Soy un satélite, estoy fuera de control" },
+          { time: 98, text: "I am a sex machine ready to reload like an atom bomb about to", es: "Soy una máquina lista para recargar como una bomba atómica a punto de" },
+          { time: 103, text: "Oh, oh, oh, oh, oh, explode!", es: "¡Oh, oh, oh, oh, oh, explotar!" },
+          { time: 106, text: "I'm burnin' through the sky, yeah, two hundred degrees", es: "Estoy ardiendo por el cielo, sí, a doscientos grados" },
+          { time: 110, text: "That's why they call me Mister Fahrenheit", es: "Por eso me llaman Señor Fahrenheit" },
+          { time: 114, text: "I'm traveling at the speed of light, I wanna make a supersonic woman of you", es: "Viajo a la velocidad de la luz, quiero hacer de ti una mujer supersónica" },
+          { time: 121, text: "Don't stop me, don't stop me, don't stop me, hey, hey, hey!", es: "¡No me detengas, no me detengas, hey, hey, hey!" },
+          { time: 128, text: "Don't stop me, don't stop me, ooh, ooh, ooh, I like it", es: "No me detengas, no me detengas, ooh, me encanta" },
+          { time: 158, text: "Oh, I'm burnin' through the sky, yeah, two hundred degrees", es: "Oh, estoy ardiendo por el cielo, a doscientos grados" },
+          { time: 163, text: "That's why they call me Mister Fahrenheit, traveling at the speed of light", es: "Por eso me llaman Señor Fahrenheit, viajando a la velocidad de la luz" },
+          { time: 170, text: "I wanna make a supersonic man out of you", es: "Quiero hacer de ti un hombre supersónico" },
+          { time: 174, text: "Don't stop me now, I'm having such a good time, I'm having a ball", es: "No me detengas ahora, me la estoy pasando genial, estoy de fiesta" },
+          { time: 181, text: "Don't stop me now, if you wanna have a good time, just give me a call", es: "No me detengas ahora, si quieres pasarla bien, solo llámame" },
+          { time: 188, text: "Don't stop me now ('cause I'm having a good time)", es: "No me detengas ahora (porque la estoy pasando bien)" },
+          { time: 193, text: "Don't stop me now (yes, I'm havin' a good time), I don't want to stop at all", es: "No me detengas ahora, no quiero detenerme jamás" }
         ]
       },
       {
@@ -696,12 +925,42 @@
         defaultOffset: 0.0,
         lyrics: [
           { time: 8, text: "First things first: I'ma say all the words inside my head", es: "Lo primero es lo primero: diré todo lo que llevo en mi cabeza" },
-          { time: 13, text: "I'm fired up and tired of the way that things have been", es: "Estoy encendido y cansado de cómo han sido las cosas" },
+          { time: 13, text: "I'm fired up and tired of the way that things have been, oh-ooh", es: "Estoy encendido y cansado de cómo han sido las cosas, oh-ooh" },
+          { time: 19, text: "The way that things have been, oh-ooh", es: "La forma en que han sido las cosas, oh-ooh" },
           { time: 22, text: "Second thing second: don't you tell me what you think that I could be", es: "Lo segundo: no me digas lo que crees que debería ser" },
-          { time: 26, text: "I'm the one at the sail, I'm the master of my sea", es: "Soy quien lleva las velas, soy el dueño de mi destino" },
-          { time: 33, text: "I was broken from a young age", es: "Estuve roto desde temprana edad" },
-          { time: 36, text: "Taking my sulking to the masses", es: "Llevando mis lamentos ante las multitudes" },
-          { time: 44, text: "Pain! You made me a, you made me a believer, believer!", es: "¡Dolor! Me convertiste en un creyente, ¡un creyente!" }
+          { time: 26, text: "I'm the one at the sail, I'm the master of my sea, oh-ooh", es: "Soy quien lleva las velas, soy el dueño de mi destino, oh-ooh" },
+          { time: 30, text: "The master of my sea, oh-ooh", es: "El dueño de mi propio mar, oh-ooh" },
+          { time: 33, text: "I was broken from a young age, taking my sulking to the masses", es: "Estuve roto desde temprana edad, llevando mis penas a las masas" },
+          { time: 37, text: "Writing my poems for the few that look at me, took to me, shook to me, feeling me", es: "Escribiendo mis poemas para los pocos que me miraron y me sintieron" },
+          { time: 41, text: "Singing from heartache from the pain, taking my message from the veins", es: "Cantando desde la angustia del dolor, sacando mi mensaje de las venas" },
+          { time: 45, text: "Speaking my lesson from the brain, seeing the beauty through the...", es: "Expresando mi lección desde la mente, viendo la belleza a través del..." },
+          { time: 48, text: "Pain! You made me a, you made me a believer, believer!", es: "¡Dolor! Me convertiste en un creyente, ¡un creyente!" },
+          { time: 56, text: "Pain! You break me down and build me up, believer, believer!", es: "¡Dolor! Me derribas y me reconstruyes, creyente, ¡creyente!" },
+          { time: 63, text: "Pain! Oh, let the bullets fly, oh, let them rain", es: "¡Dolor! Oh, deja que las balas vuelen, deja que lluevan" },
+          { time: 68, text: "My life, my love, my drive, it came from...", es: "Mi vida, mi amor, mi impulso vinieron del..." },
+          { time: 71, text: "Pain! You made me a, you made me a believer, believer!", es: "¡Dolor! Me convertiste en un creyente, ¡un creyente!" },
+          { time: 79, text: "Third things third: send a prayer to the ones up above", es: "Lo tercero: envía una oración a los que están allá arriba" },
+          { time: 83, text: "All the hate that you've heard has turned your spirit to a dove, oh-ooh", es: "Todo el odio que has oído convirtió tu espíritu en una paloma" },
+          { time: 88, text: "Your spirit up above, oh-ooh", es: "Tu espíritu en lo alto, oh-ooh" },
+          { time: 91, text: "I was choking in the crowd, building my rain up in the cloud", es: "Me ahogaba entre la multitud, acumulando mi lluvia en la nube" },
+          { time: 95, text: "Falling like ashes to the ground, hoping my feelings they would drown", es: "Cayendo como cenizas al suelo, esperando que mis sentimientos se ahogaran" },
+          { time: 99, text: "But they never did, ever lived, ebbing and flowing, inhibited, limited", es: "Pero nunca lo hicieron, siguieron vivos, fluyendo sin parar" },
+          { time: 103, text: "Till it broke open and rained down, it rained down, like...", es: "Hasta que se abrió y llovió con fuerza, como..." },
+          { time: 106, text: "Pain! You made me a, you made me a believer, believer!", es: "¡Dolor! Me convertiste en un creyente, ¡un creyente!" },
+          { time: 114, text: "Pain! You break me down and build me up, believer, believer!", es: "¡Dolor! Me derribas y me reconstruyes, creyente, ¡creyente!" },
+          { time: 121, text: "Pain! Oh, let the bullets fly, oh, let them rain", es: "¡Dolor! Oh, deja que las balas vuelen, deja que lluevan" },
+          { time: 126, text: "My life, my love, my drive, it came from...", es: "Mi vida, mi amor, mi impulso vinieron del..." },
+          { time: 129, text: "Pain! You made me a, you made me a believer, believer!", es: "¡Dolor! Me convertiste en un creyente, ¡un creyente!" },
+          { time: 137, text: "Last things last: by the grace of the fire and the flame", es: "Por último: por la gracia del fuego y de la llama" },
+          { time: 141, text: "You're the face of the future, the blood in my veins, oh-ooh", es: "Eres el rostro del futuro, la sangre en mis venas, oh-ooh" },
+          { time: 146, text: "The blood in my veins, oh-ooh", es: "La sangre en mis venas, oh-ooh" },
+          { time: 150, text: "But they never did, ever lived, ebbing and flowing, inhibited, limited", es: "Pero nunca se detuvieron, siempre vivos y fluyendo" },
+          { time: 154, text: "Till it broke open and rained down, it rained down, like...", es: "Hasta que estalló y llovió como..." },
+          { time: 157, text: "Pain! You made me a, you made me a believer, believer!", es: "¡Dolor! Me convertiste en un creyente, ¡un creyente!" },
+          { time: 165, text: "Pain! You break me down and build me up, believer, believer!", es: "¡Dolor! Me derribas y me reconstruyes, creyente, ¡creyente!" },
+          { time: 172, text: "Pain! Oh, let the bullets fly, oh, let them rain", es: "¡Dolor! Oh, deja que las balas vuelen, deja que lluevan" },
+          { time: 177, text: "My life, my love, my drive, it came from...", es: "Mi vida, mi amor, mi impulso vinieron del..." },
+          { time: 180, text: "Pain! You made me a, you made me a believer, believer!", es: "¡Dolor! Me convertiste en un creyente, ¡un creyente!" }
         ]
       },
       {
@@ -715,14 +974,37 @@
         duration: "3:53",
         defaultOffset: 0.0,
         lyrics: [
-          { time: 9, text: "The club isn't the best place to find a lover", es: "El club no es el mejor sitio para encontrar un amor" },
-          { time: 13, text: "So the bar is where I go", es: "Así que voy directo al bar" },
-          { time: 18, text: "Come over and start up a conversation with just me", es: "Acércate e inicia una conversación a solas conmigo" },
-          { time: 22, text: "And trust me I'll give it a chance now", es: "Y créeme, le daré una oportunidad ahora" },
-          { time: 30, text: "Girl, you know I want your love", es: "Chica, sabes que deseo tu amor" },
-          { time: 34, text: "Your love was handmade for somebody like me", es: "Tu amor fue hecho a la medida para alguien como yo" },
-          { time: 49, text: "I'm in love with the shape of you", es: "Estoy enamorado de tu silueta" },
-          { time: 54, text: "We push and pull like a magnet do", es: "Nos atraemos y empujamos como un imán" }
+          { time: 9, text: "The club isn't the best place to find a lover, so the bar is where I go", es: "El club no es el mejor sitio para encontrar un amor, así que voy al bar" },
+          { time: 14, text: "Me and my friends at the table doing shots, drinking fast and then we talk slow", es: "Mis amigos y yo en la mesa tomando tragos, bebiendo rápido y hablando lento" },
+          { time: 19, text: "Come over and start up a conversation with just me, and trust me I'll give it a chance now", es: "Acércate e inicia una charla solo conmigo, y créeme que le daré una oportunidad" },
+          { time: 24, text: "Take my hand, stop, put Van the Man on the jukebox, and then we start to dance", es: "Toma mi mano, pon a Van the Man en la rocola y empecemos a bailar" },
+          { time: 29, text: "And now I'm singing like: Girl, you know I want your love", es: "Y ahora canto así: Chica, sabes que quiero tu amor" },
+          { time: 34, text: "Your love was handmade for somebody like me", es: "Tu amor fue hecho a mano para alguien como yo" },
+          { time: 39, text: "Come on now, follow my lead, I may be crazy, don't mind me", es: "Vamos ahora, sigue mi paso, quizá esté loco, no me hagas caso" },
+          { time: 44, text: "Say, boy, let's not talk too much, grab on my waist and put that body on me", es: "Dime, chico, no hablemos tanto, toma mi cintura y acércate a mí" },
+          { time: 49, text: "Come on now, follow my lead, come, come on now, follow my lead", es: "Vamos ahora, sigue mi paso, ven y sigue mi ritmo" },
+          { time: 54, text: "I'm in love with the shape of you, we push and pull like a magnet do", es: "Estoy enamorado de tu silueta, nos atraemos como lo hace un imán" },
+          { time: 59, text: "Although my heart is falling too, I'm in love with your body", es: "Aunque mi corazón también se está enamorando, amo tu figura" },
+          { time: 64, text: "Last night you were in my room, and now my bedsheets smell like you", es: "Anoche estuviste en mi habitación, y ahora mis sábanas huelen a ti" },
+          { time: 69, text: "Every day discovering something brand new, I'm in love with your body", es: "Cada día descubriendo algo nuevo, estoy enamorado de tu figura" },
+          { time: 74, text: "Oh-I-oh-I-oh-I-oh-I, I'm in love with your body", es: "Oh-I-oh-I-oh-I-oh-I, estoy enamorado de tu figura" },
+          { time: 79, text: "Every day discovering something brand new, I'm in love with the shape of you", es: "Cada día descubriendo algo totalmente nuevo, amo tu silueta" },
+          { time: 89, text: "One week in we let the story begin, we're going out on our first date", es: "Una semana después dejamos que la historia comience en nuestra primera cita" },
+          { time: 94, text: "You and me are thrifty, so go all-you-can-eat, fill up your bag and I fill up a plate", es: "Tú y yo somos ahorrativos, vamos a un buffet libre y llenamos el plato" },
+          { time: 99, text: "We talk for hours and hours about the sweet and the sour, and how your family is doing okay", es: "Hablamos por horas de lo dulce y lo amargo y de cómo está tu familia" },
+          { time: 104, text: "And leave and get in a taxi, then kiss in the backseat, tell the driver make the radio play", es: "Salimos y subimos a un taxi, nos besamos atrás y pedimos subir la radio" },
+          { time: 109, text: "And I'm singing like: Girl, you know I want your love", es: "Y estoy cantando: Chica, sabes que quiero tu amor" },
+          { time: 114, text: "Your love was handmade for somebody like me", es: "Tu amor fue hecho a la medida para alguien como yo" },
+          { time: 119, text: "Come on now, follow my lead, I may be crazy, don't mind me", es: "Vamos ahora, sigue mi paso, quizá esté loco, no me hagas caso" },
+          { time: 134, text: "I'm in love with the shape of you, we push and pull like a magnet do", es: "Estoy enamorado de tu silueta, nos atraemos como un imán" },
+          { time: 139, text: "Although my heart is falling too, I'm in love with your body", es: "Aunque mi corazón también se enamora, amo tu figura" },
+          { time: 144, text: "Last night you were in my room, and now my bedsheets smell like you", es: "Anoche estuviste en mi cuarto, y ahora mis sábanas huelen a ti" },
+          { time: 149, text: "Every day discovering something brand new, I'm in love with your body", es: "Cada día descubriendo algo nuevo, estoy enamorado de tu figura" },
+          { time: 169, text: "Come on, be my baby, come on! Come on, be my baby, come on!", es: "¡Vamos, sé mi amor, vamos! ¡Ven, sé mi cariño, vamos!" },
+          { time: 189, text: "I'm in love with the shape of you, we push and pull like a magnet do", es: "Estoy enamorado de tu silueta, nos atraemos y empujamos como un imán" },
+          { time: 194, text: "Although my heart is falling too, I'm in love with your body", es: "Aunque mi corazón también cae rendido, estoy enamorado de tu figura" },
+          { time: 199, text: "Last night you were in my room, and now my bedsheets smell like you", es: "Anoche estuviste en mi cuarto, y ahora mis sábanas huelen a ti" },
+          { time: 204, text: "Every day discovering something brand new, I'm in love with the shape of you", es: "Cada día descubriendo algo nuevo, estoy enamorado de tu silueta" }
         ]
       },
       {
@@ -738,10 +1020,37 @@
         lyrics: [
           { time: 10, text: "It starts with one, one thing, I don't know why", es: "Comienza con una cosa, no sé por qué razón" },
           { time: 14, text: "It doesn't even matter how hard you try", es: "Ni siquiera importa qué tan duro lo intentes" },
-          { time: 20, text: "Time is a valuable thing", es: "El tiempo es un bien invaluable" },
-          { time: 24, text: "Watch it fly by as the pendulum swings", es: "Míralo pasar volando mientras oscila el péndulo" },
-          { time: 44, text: "I tried so hard and got so far", es: "Me esforcé tanto y llegué tan lejos" },
-          { time: 48, text: "But in the end, it doesn't even matter", es: "Pero al final, ni siquiera importa" }
+          { time: 17, text: "Keep that in mind, I designed this rhyme to explain in due time", es: "Ten eso en mente, diseñé esta rima para explicarlo a su debido tiempo" },
+          { time: 21, text: "All I know: time is a valuable thing", es: "Todo lo que sé: el tiempo es algo muy valioso" },
+          { time: 25, text: "Watch it fly by as the pendulum swings", es: "Míralo pasar volando mientras oscila el péndulo" },
+          { time: 28, text: "Watch it count down to the end of the day, the clock ticks life away", es: "Míralo contar hasta el final del día, el reloj consume la vida" },
+          { time: 33, text: "It's so unreal, didn't look out below", es: "Es tan irreal, no miré hacia abajo" },
+          { time: 36, text: "Watch the time go right out the window", es: "Observa cómo el tiempo se escapa por la ventana" },
+          { time: 40, text: "Trying to hold on, didn't even know I wasted it all just to watch you go", es: "Intentando aferrarme, sin saber que lo desperdicié todo para verte partir" },
+          { time: 47, text: "I kept everything inside and even though I tried, it all fell apart", es: "Guardé todo por dentro y aunque lo intenté, todo se desmoronó" },
+          { time: 51, text: "What it meant to me will eventually be a memory of a time when", es: "Lo que significó para mí será finalmente el recuerdo de un tiempo en que" },
+          { time: 55, text: "I tried so hard and got so far", es: "Me esforcé tanto y llegué tan lejos" },
+          { time: 60, text: "But in the end, it doesn't even matter", es: "Pero al final, ni siquiera importa" },
+          { time: 64, text: "I had to fall to lose it all", es: "Tuve que caer para perderlo todo" },
+          { time: 69, text: "But in the end, it doesn't even matter", es: "Pero al final, ni siquiera importa" },
+          { time: 75, text: "One thing, I don't know why, it doesn't even matter how hard you try", es: "Una cosa, no sé por qué, no importa qué tan duro lo intentes" },
+          { time: 80, text: "Keep that in mind, I designed this rhyme to remind myself how I tried so hard", es: "Tenlo presente, diseñé esta rima para recordarme cuánto me esforcé" },
+          { time: 86, text: "In spite of the way you were mocking me, acting like I was part of your property", es: "A pesar de cómo te burlabas de mí, actuando como si fuera de tu propiedad" },
+          { time: 91, text: "Remembering all the times you fought with me, I'm surprised it got so far", es: "Recordando todas las veces que peleaste conmigo, me sorprende haber llegado tan lejos" },
+          { time: 97, text: "Things aren't the way they were before, you wouldn't even recognize me anymore", es: "Las cosas ya no son como antes, ya ni siquiera me reconocerías" },
+          { time: 102, text: "Not that you knew me back then, but it all comes back to me in the end", es: "No es que me conocieras entonces, pero todo vuelve a mí al final" },
+          { time: 108, text: "You kept everything inside and even though I tried, it all fell apart", es: "Guardaste todo adentro y aunque lo intenté, todo se derrumbó" },
+          { time: 112, text: "What it meant to me will eventually be a memory of a time when", es: "Lo que significó para mí será el recuerdo de cuando" },
+          { time: 116, text: "I tried so hard and got so far", es: "Me esforcé tanto y llegué tan lejos" },
+          { time: 121, text: "But in the end, it doesn't even matter", es: "Pero al final, ni siquiera importa" },
+          { time: 125, text: "I had to fall to lose it all", es: "Tuve que caer para perderlo todo" },
+          { time: 130, text: "But in the end, it doesn't even matter", es: "Pero al final, ni siquiera importa" },
+          { time: 136, text: "I've put my trust in you, pushed as far as I can go", es: "Puse mi confianza en ti, llegué tan lejos como pude" },
+          { time: 145, text: "For all this, there's only one thing you should know", es: "Por todo esto, solo hay una cosa que debes saber" },
+          { time: 158, text: "I tried so hard and got so far", es: "Me esforcé tanto y llegué tan lejos" },
+          { time: 163, text: "But in the end, it doesn't even matter", es: "Pero al final, ni siquiera importa" },
+          { time: 168, text: "I had to fall to lose it all", es: "Tuve que caer para perderlo todo" },
+          { time: 173, text: "But in the end, it doesn't even matter", es: "Pero al final, ni siquiera importa" }
         ]
       },
       {
@@ -758,8 +1067,23 @@
           { time: 16, text: "Look at the stars, look how they shine for you", es: "Mira las estrellas, mira cómo brillan para ti" },
           { time: 24, text: "And everything you do, yeah they were all yellow", es: "Y todo lo que haces, sí, todas eran amarillas" },
           { time: 37, text: "I came along, I wrote a song for you", es: "Llegué hasta aquí, escribí una canción para ti" },
+          { time: 45, text: "And all the things you do, and it was called 'Yellow'", es: "Y por todas las cosas que haces, y se llamó 'Yellow'" },
+          { time: 56, text: "So then I took my turn, oh what a thing to have done", es: "Entonces tomé mi turno, oh qué gran cosa haberlo hecho" },
+          { time: 65, text: "And it was all yellow", es: "Y todo se volvió amarillo" },
           { time: 78, text: "Your skin, oh yeah your skin and bones", es: "Tu piel, oh sí, tu piel y tus huesos" },
-          { time: 86, text: "Turn into something beautiful, you know I love you so", es: "Se convierten en algo hermoso, sabes que te quiero tanto" }
+          { time: 86, text: "Turn into something beautiful, you know I love you so", es: "Se convierten en algo hermoso, sabes que te quiero tanto" },
+          { time: 98, text: "You know I love you so", es: "Sabes que te quiero tanto" },
+          { time: 112, text: "I swam across, I jumped across for you", es: "Nadé hasta el otro lado, salté por ti" },
+          { time: 120, text: "Oh what a thing to do, 'cause you were all yellow", es: "Oh, qué gran cosa por hacer, porque eras toda luz amarilla" },
+          { time: 128, text: "I drew a line, I drew a line for you", es: "Tracé una línea, tracé un camino para ti" },
+          { time: 136, text: "Oh what a thing to do, and it was all yellow", es: "Oh, qué gran gesto, y todo era amarillo" },
+          { time: 148, text: "Your skin, oh yeah your skin and bones", es: "Tu piel, oh sí, tu piel y tus huesos" },
+          { time: 157, text: "Turn into something beautiful, and you know", es: "Se convierten en algo hermoso, y tú lo sabes" },
+          { time: 164, text: "For you I'd bleed myself dry, for you I'd bleed myself dry", es: "Por ti daría hasta mi última gota, por ti lo daría todo" },
+          { time: 184, text: "It's true, look how they shine for you", es: "Es verdad, mira cómo brillan para ti" },
+          { time: 195, text: "Look how they shine for you, look how they shine for...", es: "Mira cómo brillan para ti, mira cómo brillan..." },
+          { time: 206, text: "Look at the stars, look how they shine for you", es: "Mira las estrellas, mira cómo brillan para ti" },
+          { time: 215, text: "And all the things that you do", es: "Y por todas las cosas que tú haces" }
         ]
       },
       {
@@ -777,10 +1101,25 @@
           { time: 18, text: "I wipe my brow and I sweat my rust", es: "Me limpio la frente y sudo todo mi óxido" },
           { time: 22, text: "I'm breathing in the chemicals", es: "Estoy respirando las sustancias químicas" },
           { time: 28, text: "I'm breaking in, shaping up, then checking out on the prison bus", es: "Entrando en ritmo, poniéndome en forma, partiendo en el autobús" },
-          { time: 36, text: "This is it, the apocalypse", es: "Esto es todo, el apocalipsis ha llegado" },
+          { time: 36, text: "This is it, the apocalypse, whoa", es: "Esto es todo, el apocalipsis ha llegado, whoa" },
           { time: 42, text: "I'm waking up, I feel it in my bones", es: "Me estoy despertando, lo siento en mis huesos" },
+          { time: 46, text: "Enough to make my systems blow", es: "Suficiente para hacer estallar mis sistemas" },
           { time: 49, text: "Welcome to the new age, to the new age", es: "Bienvenido a la nueva era, a la nueva era" },
-          { time: 56, text: "Whoa, oh, oh, oh, I'm radioactive, radioactive", es: "Whoa, oh, oh, oh, soy radiactivo, radiactivo" }
+          { time: 56, text: "Whoa, oh, oh, oh, I'm radioactive, radioactive", es: "Whoa, oh, oh, oh, soy radiactivo, radiactivo" },
+          { time: 63, text: "Whoa, oh, oh, oh, I'm radioactive, radioactive", es: "Whoa, oh, oh, oh, soy radiactivo, radiactivo" },
+          { time: 71, text: "I raise my flags, don my clothes", es: "Levanto mis banderas, me visto para luchar" },
+          { time: 75, text: "It's a revolution, I suppose", es: "Es una revolución, supongo" },
+          { time: 79, text: "We'll paint it red to fit right in, whoa", es: "Lo pintaremos de rojo para encajar bien, whoa" },
+          { time: 85, text: "I'm breaking in, shaping up, then checking out on the prison bus", es: "Entrando en ritmo, poniéndome a tono, saliendo hacia la libertad" },
+          { time: 92, text: "This is it, the apocalypse, whoa", es: "Esto es todo, el apocalipsis, whoa" },
+          { time: 98, text: "I'm waking up, I feel it in my bones, enough to make my systems blow", es: "Me estoy despertando, lo siento en mis huesos, haciendo estallar mis sistemas" },
+          { time: 105, text: "Welcome to the new age, to the new age", es: "Bienvenido a la nueva era, a la nueva era" },
+          { time: 112, text: "Whoa, oh, oh, oh, I'm radioactive, radioactive", es: "Whoa, oh, oh, oh, soy radiactivo, radiactivo" },
+          { time: 126, text: "All systems go, the sun hasn't died", es: "Todos los sistemas listos, el sol no ha muerto" },
+          { time: 133, text: "Deep in my bones, straight from inside", es: "Profundo en mis huesos, directo desde mi interior" },
+          { time: 140, text: "I'm waking up, I feel it in my bones, enough to make my systems blow", es: "Me estoy despertando, lo siento en mis huesos, para hacer estallar mis sistemas" },
+          { time: 148, text: "Welcome to the new age, to the new age", es: "Bienvenido a la nueva era, a la nueva era" },
+          { time: 155, text: "Whoa, oh, oh, oh, I'm radioactive, radioactive", es: "Whoa, oh, oh, oh, soy radiactivo, radiactivo" }
         ]
       },
       {
@@ -799,8 +1138,33 @@
           { time: 17, text: "Open your eyes, look up to the skies and see", es: "Abre tus ojos, mira hacia los cielos y observa" },
           { time: 26, text: "I'm just a poor boy, I need no sympathy", es: "Solo soy un muchacho pobre, no necesito compasión" },
           { time: 32, text: "Because I'm easy come, easy go, little high, little low", es: "Porque lo que fácil viene, fácil se va, un poco arriba, un poco abajo" },
-          { time: 53, text: "Mama, just killed a man", es: "Mamá, acabo de matar a un hombre" },
-          { time: 59, text: "Put a gun against his head, pulled my trigger, now he's dead", es: "Puse un arma en su cabeza, apreté el gatillo, ahora está muerto" }
+          { time: 41, text: "Any way the wind blows doesn't really matter to me, to me", es: "Hacia donde sople el viento realmente no me importa, a mí" },
+          { time: 55, text: "Mama, just killed a man", es: "Mamá, acabo de matar a un hombre" },
+          { time: 60, text: "Put a gun against his head, pulled my trigger, now he's dead", es: "Puse un arma en su cabeza, apreté el gatillo, ahora está muerto" },
+          { time: 67, text: "Mama, life had just begun, but now I've gone and thrown it all away", es: "Mamá, la vida apenas comenzaba, pero ahora lo he echado todo a perder" },
+          { time: 76, text: "Mama, ooh, didn't mean to make you cry", es: "Mamá, ooh, no quise hacerte llorar" },
+          { time: 84, text: "If I'm not back again this time tomorrow, carry on, carry on", es: "Si no vuelvo mañana a esta hora, sigue adelante, sigue adelante" },
+          { time: 94, text: "As if nothing really matters", es: "Como si nada realmente importara" },
+          { time: 109, text: "Too late, my time has come", es: "Demasiado tarde, mi hora ha llegado" },
+          { time: 115, text: "Sends shivers down my spine, body's aching all the time", es: "Envía escalofríos por mi espalda, el cuerpo me duele todo el tiempo" },
+          { time: 122, text: "Goodbye, everybody, I've got to go", es: "Adiós a todos, tengo que marcharme" },
+          { time: 129, text: "Gotta leave you all behind and face the truth", es: "Tengo que dejarlos atrás y enfrentar la verdad" },
+          { time: 136, text: "Mama, ooh (any way the wind blows), I don't wanna die", es: "Mamá, ooh, no quiero morir" },
+          { time: 144, text: "I sometimes wish I'd never been born at all", es: "A veces desearía nunca haber nacido" },
+          { time: 185, text: "I see a little silhouetto of a man, Scaramouche, Scaramouche, will you do the Fandango?", es: "Veo la pequeña silueta de un hombre, Scaramouche, ¿bailarás el Fandango?" },
+          { time: 192, text: "Thunderbolt and lightning, very, very frightening me!", es: "¡Truenos y relámpagos, me asustan muchísimo!" },
+          { time: 197, text: "Galileo! Galileo! Galileo Figaro, Magnifico!", es: "¡Galileo! ¡Galileo! ¡Galileo Fígaro, Magnífico!" },
+          { time: 204, text: "I'm just a poor boy, nobody loves me", es: "Solo soy un chico pobre, nadie me quiere" },
+          { time: 208, text: "He's just a poor boy from a poor family, spare him his life from this monstrosity!", es: "¡Es solo un chico pobre de familia humilde, perdónenle la vida de esta monstruosidad!" },
+          { time: 217, text: "Bismillah! No, we will not let you go! (Let him go!)", es: "¡Bismillah! ¡No, no te dejaremos ir! (¡Déjenlo ir!)" },
+          { time: 234, text: "Beelzebub has a devil put aside for me, for me, for me!", es: "¡Belcebú tiene un demonio reservado para mí, para mí!" },
+          { time: 248, text: "So you think you can stone me and spit in my eye?", es: "¿Así que crees que puedes apedrearme y escupirme en el ojo?" },
+          { time: 255, text: "So you think you can love me and leave me to die?", es: "¿Así que crees que puedes amarme y dejarme morir?" },
+          { time: 261, text: "Oh, baby, can't do this to me, baby!", es: "¡Oh, cariño, no puedes hacerme esto, cariño!" },
+          { time: 267, text: "Just gotta get out, just gotta get right outta here!", es: "¡Solo tengo que salir, tengo que salir de aquí ahora mismo!" },
+          { time: 296, text: "Nothing really matters, anyone can see", es: "Nada importa realmente, cualquiera puede verlo" },
+          { time: 304, text: "Nothing really matters, nothing really matters to me", es: "Nada importa realmente, nada me importa en verdad a mí" },
+          { time: 320, text: "Any way the wind blows...", es: "Hacia donde sople el viento..." }
         ]
       },
       {
@@ -814,16 +1178,32 @@
         duration: "3:17",
         defaultOffset: 0.0,
         lyrics: [
-          { time: 8, text: "If you ever find yourself stuck in the middle of the sea", es: "Si alguna vez te encuentras atrapado en medio del mar" },
-          { time: 14, text: "I'll sail the world to find you", es: "Navegaré por el mundo para encontrarte" },
-          { time: 19, text: "If you ever find yourself lost in the dark and you can't see", es: "Si alguna vez te encuentras perdido en la oscuridad y no puedes ver" },
-          { time: 25, text: "I'll be the light to guide you", es: "Seré la luz que te guíe" },
-          { time: 31, text: "We find out what we're made of", es: "Descubrimos de qué estamos hechos" },
-          { time: 36, text: "When we are called to help our friends in need", es: "Cuando nos llaman para ayudar a los amigos que lo necesitan" },
-          { time: 41, text: "You can count on me like one, two, three, I'll be there", es: "Puedes contar conmigo como uno, dos, tres, allí estaré" },
-          { time: 50, text: "And I know when I need it I can count on you like four, three, two", es: "Y sé que cuando lo necesite podré contar contigo como cuatro, tres, dos" },
-          { time: 56, text: "And you'll be there", es: "Y allí estarás" },
-          { time: 59, text: "'Cause that's what friends are supposed to do, oh yeah", es: "Porque eso es lo que se supone que hacen los amigos, oh sí" }
+          { time: 4, text: "If you ever find yourself stuck in the middle of the sea", es: "Si alguna vez te encuentras atrapado en medio del mar" },
+          { time: 10, text: "I'll sail the world to find you", es: "Navegaré por el mundo para encontrarte" },
+          { time: 15, text: "If you ever find yourself lost in the dark and you can't see", es: "Si alguna vez te encuentras perdido en la oscuridad y no puedes ver" },
+          { time: 21, text: "I'll be the light to guide you", es: "Seré la luz que te guíe" },
+          { time: 27, text: "We find out what we're made of", es: "Descubrimos de qué estamos hechos" },
+          { time: 32, text: "When we are called to help our friends in need", es: "Cuando nos llaman para ayudar a nuestros amigos que lo necesitan" },
+          { time: 37, text: "You can count on me like one, two, three, I'll be there", es: "Puedes contar conmigo como uno, dos, tres, allí estaré" },
+          { time: 46, text: "And I know when I need it I can count on you like four, three, two", es: "Y sé que cuando lo necesite podré contar contigo como cuatro, tres, dos" },
+          { time: 52, text: "And you'll be there", es: "Y allí estarás" },
+          { time: 55, text: "'Cause that's what friends are supposed to do, oh yeah", es: "Porque eso es lo que se supone que hacen los amigos, oh sí" },
+          { time: 67, text: "If you're tossin' and you're turnin' and you just can't fall asleep", es: "Si estás dando vueltas en la cama y simplemente no puedes dormir" },
+          { time: 73, text: "I'll sing a song beside you", es: "Cantaré una canción a tu lado" },
+          { time: 78, text: "And if you ever forget how much you really mean to me", es: "Y si alguna vez olvidas cuánto significas realmente para mí" },
+          { time: 84, text: "Every day I will remind you, oh", es: "Cada día te lo recordaré, oh" },
+          { time: 90, text: "We find out what we're made of", es: "Descubrimos de qué estamos hechos" },
+          { time: 95, text: "When we are called to help our friends in need", es: "Cuando nos llaman para ayudar a nuestros amigos que lo necesitan" },
+          { time: 100, text: "You can count on me like one, two, three, I'll be there", es: "Puedes contar conmigo como uno, dos, tres, allí estaré" },
+          { time: 109, text: "And I know when I need it I can count on you like four, three, two", es: "Y sé que cuando lo necesite podré contar contigo como cuatro, tres, dos" },
+          { time: 115, text: "And you'll be there", es: "Y allí estarás" },
+          { time: 118, text: "'Cause that's what friends are supposed to do, oh yeah", es: "Porque eso es lo que se supone que hacen los amigos, oh sí" },
+          { time: 130, text: "You'll always have my shoulder when you cry", es: "Siempre tendrás mi hombro cuando llores" },
+          { time: 141, text: "I'll never let go, never say goodbye", es: "Nunca te soltaré, jamás diré adiós" },
+          { time: 151, text: "You know you can count on me like one, two, three, I'll be there", es: "Sabes que puedes contar conmigo como uno, dos, tres, allí estaré" },
+          { time: 160, text: "And I know when I need it I can count on you like four, three, two", es: "Y sé que cuando lo necesite podré contar contigo como cuatro, tres, dos" },
+          { time: 166, text: "And you'll be there, 'cause that's what friends are supposed to do, oh yeah", es: "Y allí estarás, porque eso es lo que hacen los verdaderos amigos" },
+          { time: 177, text: "You can count on me 'cause I can count on you", es: "Puedes contar conmigo porque yo puedo contar contigo" }
         ]
       },
       {
@@ -839,19 +1219,46 @@
         lyrics: [
           { time: 14, text: "I heard that you're settled down", es: "Escuché que ya sentaste cabeza" },
           { time: 19, text: "That you found a girl and you're married now", es: "Que encontraste a una chica y ahora estás casado" },
-          { time: 24, text: "I heard that your dreams came true", es: "Escuché que tus sueños se hicieron realidad" },
-          { time: 29, text: "Guess she gave you things I didn't give to you", es: "Supongo que ella te dio cosas que yo no te di" },
-          { time: 35, text: "Old friend, why are you so shy?", es: "Viejo amigo, ¿por qué eres tan tímido?" },
-          { time: 39, text: "Ain't like you to hold back or hide from the light", es: "No es propio de ti reprimirte o esconderte de la luz" },
-          { time: 45, text: "I hate to turn up out of the blue, uninvited", es: "Odio aparecer de la nada, sin invitación" },
-          { time: 49, text: "But I couldn't stay away, I couldn't fight it", es: "Pero no pude mantenerme alejada, no pude luchar contra ello" },
-          { time: 53, text: "I had hoped you'd see my face and that you'd be reminded", es: "Tenía la esperanza de que vieras mi rostro y recordaras" },
-          { time: 57, text: "That for me, it isn't over", es: "Que para mí, esto aún no termina" },
-          { time: 61, text: "Never mind, I'll find someone like you", es: "No importa, encontraré a alguien como tú" },
-          { time: 69, text: "I wish nothing but the best for you too", es: "No te deseo nada más que lo mejor a ti también" }
+          { time: 25, text: "I heard that your dreams came true", es: "Escuché que tus sueños se hicieron realidad" },
+          { time: 30, text: "Guess she gave you things I didn't give to you", es: "Supongo que ella te dio cosas que yo no pude darte" },
+          { time: 37, text: "Old friend, why are you so shy?", es: "Viejo amigo, ¿por qué eres tan tímido?" },
+          { time: 43, text: "Ain't like you to hold back or hide from the light", es: "No es propio de ti reprimirte o esconderte de la luz" },
+          { time: 49, text: "I hate to turn up out of the blue, uninvited", es: "Odio aparecer de la nada, sin haber sido invitada" },
+          { time: 54, text: "But I couldn't stay away, I couldn't fight it", es: "Pero no pude mantenerme alejada, no pude luchar contra ello" },
+          { time: 58, text: "I had hoped you'd see my face and that you'd be reminded", es: "Tenía la esperanza de que vieras mi rostro y recordaras" },
+          { time: 64, text: "That for me, it isn't over", es: "Que para mí, esto aún no ha terminado" },
+          { time: 71, text: "Never mind, I'll find someone like you", es: "No importa, encontraré a alguien como tú" },
+          { time: 77, text: "I wish nothing but the best for you, too", es: "No te deseo nada más que lo mejor a ti también" },
+          { time: 83, text: "Don't forget me, I beg, I remember you said", es: "No me olvides, te lo ruego, recuerdo que dijiste" },
+          { time: 89, text: "Sometimes it lasts in love, but sometimes it hurts instead", es: "A veces el amor perdura, pero a veces duele en su lugar" },
+          { time: 96, text: "Sometimes it lasts in love, but sometimes it hurts instead", es: "A veces el amor perdura, pero a veces duele en su lugar" },
+          { time: 105, text: "You know how the time flies", es: "Sabes bien cómo vuela el tiempo" },
+          { time: 111, text: "Only yesterday was the time of our lives", es: "Apenas ayer vivíamos el mejor momento de nuestras vidas" },
+          { time: 116, text: "We were born and raised in a summer haze", es: "Nacimos y crecimos en una bruma de verano" },
+          { time: 122, text: "Bound by the surprise of our glory days", es: "Unidos por la sorpresa de nuestros días de gloria" },
+          { time: 129, text: "I hate to turn up out of the blue, uninvited", es: "Odio aparecer de improviso, sin invitación" },
+          { time: 134, text: "But I couldn't stay away, I couldn't fight it", es: "Pero no pude mantenerme alejada, no pude evitarlo" },
+          { time: 138, text: "I had hoped you'd see my face and that you'd be reminded", es: "Esperaba que vieras mi rostro y que recordaras" },
+          { time: 144, text: "That for me, it isn't over", es: "Que para mí, esto aún no termina" },
+          { time: 150, text: "Never mind, I'll find someone like you", es: "No importa, encontraré a alguien como tú" },
+          { time: 156, text: "I wish nothing but the best for you, too", es: "No te deseo nada más que lo mejor a ti también" },
+          { time: 162, text: "Don't forget me, I beg, I remember you said", es: "No me olvides, te lo ruego, recuerdo que dijiste" },
+          { time: 168, text: "Sometimes it lasts in love, but sometimes it hurts instead", es: "A veces el amor perdura, pero a veces duele en su lugar" },
+          { time: 176, text: "Nothing compares, no worries or cares", es: "Nada se compara, sin preocupaciones ni temores" },
+          { time: 181, text: "Regrets and mistakes, they're memories made", es: "Arrepentimientos y errores, son recuerdos construidos" },
+          { time: 187, text: "Who would have known how bittersweet this would taste?", es: "¿Quién habría sabido qué tan agridulce sabría esto?" },
+          { time: 199, text: "Never mind, I'll find someone like you", es: "No importa, encontraré a alguien como tú" },
+          { time: 205, text: "I wish nothing but the best for you", es: "No te deseo nada más que lo mejor para ti" },
+          { time: 211, text: "Don't forget me, I beg, I remember you said", es: "No me olvides, te lo ruego, recuerdo que dijiste" },
+          { time: 217, text: "Sometimes it lasts in love, but sometimes it hurts instead", es: "A veces el amor perdura, pero a veces duele en su lugar" },
+          { time: 223, text: "Never mind, I'll find someone like you", es: "No importa, encontraré a alguien como tú" },
+          { time: 229, text: "I wish nothing but the best for you, too", es: "No te deseo nada más que lo mejor a ti también" },
+          { time: 235, text: "Don't forget me, I beg, I remember you said", es: "No me olvides, te lo ruego, recuerdo que dijiste" },
+          { time: 241, text: "Sometimes it lasts in love, but sometimes it hurts instead", es: "A veces el amor perdura, pero a veces duele en su lugar" }
         ]
       }
     ];
+  window.MUSIC_SESSION_TRACKS = MUSIC_SESSION_TRACKS;
 
   // MÓDULO MUSIC SESSION (BUSCADOR PREDICTIVO & KARAOKE)
     // ========================================================

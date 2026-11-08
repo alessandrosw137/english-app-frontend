@@ -1078,9 +1078,9 @@ button[onclick*="closeModal"] {
   justify-content: space-between !important;
   border-radius: 24px !important;
   padding: 1.5rem !important;
-  background: rgba(13, 20, 36, 0.9) !important;
-  border: 2px solid rgba(245, 166, 35, 0.4) !important;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6) !important;
+  background: var(--card-bg, rgba(13, 20, 36, 0.94));
+  border: 1.5px solid var(--card-border, rgba(245, 166, 35, 0.35));
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
   box-sizing: border-box !important;
   overflow: hidden !important;
   position: relative !important;
@@ -2897,23 +2897,23 @@ body.view-community-active #view-community:not(.hidden) {
   }
 }
 
-/* Tarjeta de producto profesional, sobria y sólida */
+/* Tarjeta de portal con dirección de arte individualizada */
 .arcane-portal-card,
 .coverflow-portal-card {
   position: relative;
-  background: #161922 !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6) !important;
+  background: var(--card-bg, linear-gradient(155deg, #131824 0%, #0d111a 100%)) !important;
+  border: 1.5px solid var(--card-border, rgba(255, 255, 255, 0.12)) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.7), 0 0 28px -8px var(--portal-glow, rgba(255, 255, 255, 0.08)) !important;
   overflow: hidden;
   box-sizing: border-box;
-  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease !important;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease !important;
 }
 
 .arcane-portal-card:hover,
 .coverflow-portal-card:hover {
-  border-color: rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.75) !important;
+  border-color: var(--card-border-hover, rgba(255, 255, 255, 0.32)) !important;
+  box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.82), 0 0 38px -4px var(--portal-glow, rgba(255, 255, 255, 0.22)) !important;
 }
 
 .arcane-portal-card::before,
@@ -2924,21 +2924,20 @@ body.view-community-active #view-community:not(.hidden) {
   content: none !important;
 }
 
-/* Tipografía limpia y moderna */
+/* Tipografía limpia y moderna con soporte de acentos por portal */
 .arcane-portal-card h3,
 .coverflow-portal-card h3 {
   font-family: var(--font-sans) !important;
-  font-weight: 700 !important;
+  font-weight: 800 !important;
   letter-spacing: -0.02em !important;
-  text-shadow: none !important;
-  color: #FFFFFF !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35) !important;
 }
 
 .arcane-portal-card p,
 .coverflow-portal-card p {
-  color: #94A3B8 !important;
-  font-size: 0.8rem !important;
-  line-height: 1.5 !important;
+  color: #cbd5e1 !important;
+  font-size: 0.78rem !important;
+  line-height: 1.45 !important;
   letter-spacing: normal !important;
 }
 
@@ -4362,15 +4361,15 @@ header, .main-header, .top-nav, #appHeader {
    SUPRESIÓN ABSOLUTA DE COVERFLOW / HOME CUANDO SE ABREN PORTALES INMERSIVOS
    ========================================================================== */
 body.view-worldtour-active #view-home,
-body.in-immersive-portal #view-home,
+body.in-immersive-portal:not(.view-home-active) #view-home,
 body.view-worldtour-active #coverFlowViewport,
-body.in-immersive-portal #coverFlowViewport,
+body.in-immersive-portal:not(.view-home-active) #coverFlowViewport,
 body.view-worldtour-active .hub-container,
-body.in-immersive-portal .hub-container,
+body.in-immersive-portal:not(.view-home-active) .hub-container,
 body.view-worldtour-active #coverFlowTrack,
-body.in-immersive-portal #coverFlowTrack,
+body.in-immersive-portal:not(.view-home-active) #coverFlowTrack,
 body.view-worldtour-active #practice-today-hero,
-body.in-immersive-portal #practice-today-hero {
+body.in-immersive-portal:not(.view-home-active) #practice-today-hero {
   display: none !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -4426,7 +4425,7 @@ body.in-immersive-portal #practice-today-hero {
 }
 
 /* ==========================================================================
-   KARAOKE: ALTO CONTRASTE EN LETRAS INACTIVAS Y LEGIBILIDAD PROFESIONAL
+   KARAOKE: ESTILO COMERCIAL SPOTIFY LYRICS / APPLE MUSIC SING
    ========================================================================== */
 .karaoke-lyric-row,
 .stanza-card,
@@ -4435,21 +4434,32 @@ body.in-immersive-portal #practice-today-hero {
 .lyric-line {
   position: relative !important;
   display: block !important;
-  opacity: 0.96 !important;
-  background: rgba(30, 41, 59, 0.65) !important;
-  border: 1px solid rgba(56, 189, 248, 0.22) !important;
-  border-radius: 14px !important;
+  opacity: 0.56 !important;
+  filter: blur(0.35px);
+  background: rgba(15, 23, 42, 0.55) !important;
+  border: 1px solid rgba(56, 189, 248, 0.16) !important;
+  border-radius: 16px !important;
   padding: 14px 18px !important;
   margin-bottom: 12px !important;
-  transition: all 0.2s ease !important;
+  cursor: pointer !important;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, filter 0.28s ease, background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease !important;
+}
+
+.karaoke-lyric-row.passed,
+.stanza-card.passed,
+.stanza-card.stanza-passed {
+  opacity: 0.42 !important;
+  filter: none !important;
 }
 
 .karaoke-lyric-row:hover,
 .stanza-card:hover,
 .lyric-line:hover {
-  opacity: 1 !important;
+  opacity: 0.94 !important;
+  filter: none !important;
   background: rgba(30, 41, 59, 0.88) !important;
-  border-color: rgba(56, 189, 248, 0.45) !important;
+  border-color: rgba(56, 189, 248, 0.48) !important;
+  transform: translateY(-1px) !important;
 }
 
 .karaoke-lyric-row .lyric-en,
@@ -4462,13 +4472,14 @@ body.in-immersive-portal #practice-today-hero {
 .karaoke-lyric-row .lyric-word,
 .k-word,
 .lyric-word {
-  color: #f8fafc !important;
-  -webkit-text-fill-color: #f8fafc !important;
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
   opacity: 1 !important;
   font-size: 1.15rem !important;
   font-weight: 700 !important;
-  line-height: 1.45 !important;
+  line-height: 1.5 !important;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85) !important;
+  transition: color 0.15s ease, -webkit-text-fill-color 0.15s ease, text-shadow 0.15s ease, transform 0.15s ease !important;
 }
 
 .karaoke-lyric-row .lyric-es,
@@ -4478,35 +4489,58 @@ body.in-immersive-portal #practice-today-hero {
 .music-stanza-translation {
   color: #38bdf8 !important;
   -webkit-text-fill-color: #38bdf8 !important;
-  opacity: 0.96 !important;
+  opacity: 0.9 !important;
   font-size: 0.94rem !important;
   font-weight: 600 !important;
-  margin-top: 5px !important;
+  margin-top: 6px !important;
 }
 
 .karaoke-lyric-row.active,
 .karaoke-lyric-row.lyric-active,
 .stanza-card.active,
-.stanza-card.lyric-active {
+.stanza-card.lyric-active,
+.stanza-card.stanza-active {
   opacity: 1 !important;
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.28) 0%, rgba(30, 41, 59, 0.92) 100%) !important;
+  filter: none !important;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.30) 0%, rgba(236, 72, 153, 0.14) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
   border: 2px solid #38bdf8 !important;
-  box-shadow: 0 0 25px rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.42), inset 0 0 14px rgba(56, 189, 248, 0.12) !important;
   transform: scale(1.02) !important;
 }
 
 .karaoke-lyric-row.active .lyric-en,
-.karaoke-lyric-row.active .k-word,
-.karaoke-lyric-row.active .lyric-word,
 .stanza-card.active .stanza-text,
+.stanza-card.stanza-active .stanza-text {
+  color: #e2e8f0 !important;
+  -webkit-text-fill-color: #e2e8f0 !important;
+  font-size: 1.24rem !important;
+  font-weight: 800 !important;
+  opacity: 1 !important;
+}
+
+.karaoke-lyric-row.active .k-word.lit,
+.karaoke-lyric-row.lyric-active .k-word.lit,
+.stanza-card.active .k-word.lit,
+.stanza-card.lyric-active .k-word.lit,
 .lyric-active .k-word.lit,
-.lyric-active .lyric-word.word-sung {
+.lyric-active .lyric-word.word-sung,
+.k-word.lit,
+.lyric-word.word-sung {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   font-size: 1.25rem !important;
   font-weight: 800 !important;
-  text-shadow: 0 0 16px rgba(56, 189, 248, 0.95) !important;
+  text-shadow: 0 0 18px rgba(56, 189, 248, 0.98), 0 0 6px rgba(236, 72, 153, 0.65) !important;
   opacity: 1 !important;
+}
+
+.karaoke-lyric-row .k-word:hover,
+.stanza-card .k-word:hover,
+.lyric-word:hover {
+  color: #fde047 !important;
+  -webkit-text-fill-color: #fde047 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 4px !important;
 }
 
 /* Limpieza absoluta de badges en arcos y anti-wrap en portal cards */
@@ -4535,21 +4569,21 @@ body.in-immersive-portal #practice-today-hero {
 
 /* Ocultacion estricta de Home y Carrusel al estar en Galeria 3D */
 body.view-worldtour-active #view-home,
-body.in-immersive-portal #view-home,
+body.in-immersive-portal:not(.view-home-active) #view-home,
 body.view-worldtour-active #practice-today-hero,
-body.in-immersive-portal #practice-today-hero,
+body.in-immersive-portal:not(.view-home-active) #practice-today-hero,
 body.view-worldtour-active #coverFlowViewport,
-body.in-immersive-portal #coverFlowViewport,
+body.in-immersive-portal:not(.view-home-active) #coverFlowViewport,
 body.view-worldtour-active #coverFlowTrack,
-body.in-immersive-portal #coverFlowTrack,
+body.in-immersive-portal:not(.view-home-active) #coverFlowTrack,
 body.view-worldtour-active #portalCarouselDots,
-body.in-immersive-portal #portalCarouselDots,
+body.in-immersive-portal:not(.view-home-active) #portalCarouselDots,
 body.view-worldtour-active #promoBubbleTranslatorCard,
-body.in-immersive-portal #promoBubbleTranslatorCard,
+body.in-immersive-portal:not(.view-home-active) #promoBubbleTranslatorCard,
 body.view-worldtour-active .carousel-nav-btn,
-body.in-immersive-portal .carousel-nav-btn,
+body.in-immersive-portal:not(.view-home-active) .carousel-nav-btn,
 body.view-worldtour-active .carousel-btn,
-body.in-immersive-portal .carousel-btn {
+body.in-immersive-portal:not(.view-home-active) .carousel-btn {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
@@ -4676,9 +4710,14 @@ body.in-immersive-portal .carousel-btn {
 }
 
 .portal-card.portal-locked > .group {
-  filter: brightness(0.38) grayscale(0.55) !important;
+  filter: brightness(0.82) saturate(0.95) !important;
   pointer-events: none !important;
   user-select: none !important;
+  transition: filter 0.3s ease !important;
+}
+
+.portal-card.portal-locked:hover > .group {
+  filter: brightness(0.9) saturate(1.05) !important;
 }
 
 .portal-card.portal-locked .portal-locked-overlay {
@@ -4689,40 +4728,325 @@ body.in-immersive-portal .carousel-btn {
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 10px !important;
-  background: rgba(6, 10, 20, 0.68) !important;
-  backdrop-filter: blur(2px) !important;
-  -webkit-backdrop-filter: blur(2px) !important;
-  border-radius: 1.5rem !important;
+  gap: 8px !important;
+  background: radial-gradient(circle at 50% 48%, rgba(6, 10, 20, 0.18) 0%, rgba(6, 10, 20, 0.48) 65%, rgba(6, 10, 20, 0.72) 100%) !important;
+  backdrop-filter: blur(1px) !important;
+  -webkit-backdrop-filter: blur(1px) !important;
+  border-radius: 1.35rem !important;
   pointer-events: auto !important;
   cursor: pointer !important;
   transition: all 0.25s ease !important;
 }
 
 .portal-card.portal-locked:hover .portal-locked-overlay {
-  background: rgba(6, 10, 20, 0.8) !important;
+  background: radial-gradient(circle at 50% 48%, rgba(6, 10, 20, 0.25) 0%, rgba(6, 10, 20, 0.56) 65%, rgba(6, 10, 20, 0.78) 100%) !important;
 }
 
 .portal-card.portal-locked .portal-locked-icon {
-  font-size: 3.5rem !important;
+  font-size: 2.75rem !important;
   line-height: 1 !important;
-  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.9)) !important;
-  transition: transform 0.25s ease !important;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.95)) !important;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
 .portal-card.portal-locked:hover .portal-locked-icon {
-  transform: scale(1.1) !important;
+  transform: scale(1.14) rotate(-4deg) !important;
 }
 
 .portal-card.portal-locked .portal-locked-badge {
   padding: 5px 14px !important;
   border-radius: 9999px !important;
-  background: rgba(15, 23, 42, 0.95) !important;
-  border: 1px solid rgba(245, 158, 11, 0.6) !important;
+  background: rgba(15, 23, 42, 0.92) !important;
+  border: 1px solid rgba(245, 158, 11, 0.65) !important;
   color: #fde047 !important;
-  font-size: 11px !important;
+  font-size: 10.5px !important;
   font-weight: 900 !important;
-  letter-spacing: 0.06em !important;
+  letter-spacing: 0.07em !important;
   text-transform: uppercase !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75) !important;
 }
+
+/* ==========================================================================
+   DIRECCIÓN DE ARTE INDIVIDUALIZADA POR PORTAL (PALETAS Y MICRO-INTERACCIONES)
+   ========================================================================== */
+
+/* 0. Ruta de Aprendizaje — Esmeralda Académico & Dorado Editorial */
+.portal-card-0 {
+  --card-bg: linear-gradient(155deg, #07291e 0%, #051b14 55%, #09131c 100%);
+  --card-border: rgba(52, 211, 153, 0.35);
+  --card-border-hover: rgba(251, 191, 36, 0.65);
+  --portal-glow: rgba(16, 185, 129, 0.42);
+}
+
+/* 1. Entorno 3D — Arquitectura Isométrica & Blueprint Espacial */
+.portal-card-1 {
+  --card-bg: linear-gradient(155deg, #0b2239 0%, #071628 55%, #09101d 100%);
+  --card-border: rgba(56, 189, 248, 0.36);
+  --card-border-hover: rgba(103, 232, 249, 0.7);
+  --portal-glow: rgba(14, 165, 233, 0.45);
+}
+
+/* 2. Estudio Musical — Estudio Acústico & Vinilo Neón-Magenta */
+.portal-card-2 {
+  --card-bg: linear-gradient(155deg, #270e36 0%, #190924 55%, #11091c 100%);
+  --card-border: rgba(232, 121, 249, 0.36);
+  --card-border-hover: rgba(244, 114, 182, 0.72);
+  --portal-glow: rgba(217, 70, 239, 0.46);
+}
+
+/* 3. Tutor Conversacional — Inteligencia de Voz Índigo & Cian */
+.portal-card-3 {
+  --card-bg: linear-gradient(155deg, #131638 0%, #0c0e26 55%, #080b1a 100%);
+  --card-border: rgba(129, 140, 248, 0.38);
+  --card-border-hover: rgba(34, 211, 238, 0.7);
+  --portal-glow: rgba(99, 102, 241, 0.46);
+}
+
+/* 4. Cuentos y Lecturas — Libro Pop-Up Literario Bosque & Oro */
+.portal-card-4 {
+  --card-bg: linear-gradient(155deg, #082726 0%, #061b1c 55%, #0b131e 100%);
+  --card-border: rgba(45, 212, 191, 0.36);
+  --card-border-hover: rgba(251, 191, 36, 0.68);
+  --portal-glow: rgba(20, 184, 166, 0.44);
+}
+
+/* 5. Jest / Jarz Headbanz IA — Salón de Juegos de Terciopelo Carmesí */
+.portal-card-5 {
+  --card-bg: linear-gradient(155deg, #310916 0%, #1f060e 55%, #14060c 100%);
+  --card-border: rgba(251, 113, 133, 0.38);
+  --card-border-hover: rgba(251, 191, 36, 0.72);
+  --portal-glow: rgba(244, 63, 94, 0.46);
+}
+
+/* 6. Portal Social & Couples Hub — Cafetería Cálida Terracota & Ámbar */
+.portal-card-6 {
+  --card-bg: linear-gradient(155deg, #2d1219 0%, #1e0c12 55%, #14090e 100%);
+  --card-border: rgba(251, 146, 60, 0.38);
+  --card-border-hover: rgba(244, 114, 182, 0.7);
+  --portal-glow: rgba(249, 115, 22, 0.45);
+}
+
+/* 7. Mascotas (Bloqueado) — Parque Natural & Madera Cálida */
+.portal-card-7 {
+  --card-bg: linear-gradient(155deg, #07291e 0%, #051c15 60%, #0a141d 100%);
+  --card-border: rgba(52, 211, 153, 0.35);
+  --card-border-hover: rgba(251, 191, 36, 0.55);
+}
+
+/* 8. MasterGoal 3D Fútbol (Bloqueado) — Estadio Nocturno & Pizarra Táctica */
+.portal-card-8 {
+  --card-bg: linear-gradient(155deg, #06281c 0%, #041912 60%, #07111e 100%);
+  --card-border: rgba(16, 185, 129, 0.38);
+  --card-border-hover: rgba(56, 189, 248, 0.55);
+}
+
+/* 9. MasterChef Culinary Studio (Bloqueado) — Terracota, Cobre y Madera */
+.portal-card-9 {
+  --card-bg: linear-gradient(155deg, #321307 0%, #210c04 60%, #140a08 100%);
+  --card-border: rgba(245, 158, 11, 0.38);
+  --card-border-hover: rgba(251, 146, 60, 0.6);
+}
+
+/* Escenario Ilustrado Interior y Parallax Suave */
+.portal-illustration-stage {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease, border-color 300ms ease;
+}
+
+.coverflow-portal-card:hover .portal-illustration-stage {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.75);
+}
+
+.portal-parallax-layer {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(calc(var(--parallax-x, 0px) * 1), calc(var(--parallax-y, 0px) * 1), 0);
+}
+
+.portal-floating-badge {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(calc(var(--parallax-x, 0px) * 0.65), calc(var(--parallax-y, 0px) * 0.65), 0);
+}
+
+/* Micro-interacción Portal 0 (Ruta de Aprendizaje): Apertura de páginas y levitación de flashcards */
+.edu-book-page-left,
+.edu-book-page-right,
+.edu-flashcard-left,
+.edu-flashcard-right,
+.edu-fountain-pen {
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: 170px 125px;
+}
+
+.portal-card-0:hover .edu-book-page-left {
+  transform: translateY(-3px) rotate(-2.5deg);
+}
+
+.portal-card-0:hover .edu-book-page-right {
+  transform: translateY(-3px) rotate(2.5deg);
+}
+
+.portal-card-0:hover .edu-flashcard-left {
+  transform: translate(22px, 14px) rotate(-12deg) scale(1.05);
+}
+
+.portal-card-0:hover .edu-flashcard-right {
+  transform: translate(242px, 12px) rotate(11deg) scale(1.05);
+}
+
+.portal-card-0:hover .edu-fountain-pen {
+  transform: translate(224px, 84px) rotate(-32deg);
+}
+
+/* Micro-interacción Portal 1 (Entorno 3D): Elevación de maqueta isométrica y pines */
+.iso-diorama-group {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portal-card-1:hover .iso-diorama-group {
+  transform: translateY(-4px);
+}
+
+.iso-vocab-pin-1,
+.iso-vocab-pin-2 {
+  transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.portal-card-1:hover .iso-vocab-pin-1 {
+  transform: translate(40px, 24px) scale(1.06);
+}
+
+.portal-card-1:hover .iso-vocab-pin-2 {
+  transform: translate(214px, 34px) scale(1.06);
+}
+
+/* Micro-interacción Portal 2 (Estudio Musical): Giro de vinilo y ecualizador reactivo */
+@keyframes vinylSpin {
+  from { transform: translate(92px, 92px) rotate(0deg); }
+  to { transform: translate(92px, 92px) rotate(360deg); }
+}
+
+.music-vinyl-disc {
+  animation: vinylSpin 14s linear infinite;
+}
+
+.portal-card-2:hover .music-vinyl-disc {
+  animation-duration: 4.5s;
+}
+
+@keyframes eqPulse {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.45); }
+}
+
+.music-eq-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: eqPulse 1.4s ease-in-out infinite;
+}
+
+.music-eq-bar.eq-1 { animation-delay: 0.05s; }
+.music-eq-bar.eq-2 { animation-delay: 0.2s; }
+.music-eq-bar.eq-3 { animation-delay: 0.35s; }
+.music-eq-bar.eq-4 { animation-delay: 0.12s; }
+.music-eq-bar.eq-5 { animation-delay: 0.28s; }
+.music-eq-bar.eq-6 { animation-delay: 0.42s; }
+.music-eq-bar.eq-7 { animation-delay: 0.18s; }
+.music-eq-bar.eq-8 { animation-delay: 0.32s; }
+.music-eq-bar.eq-9 { animation-delay: 0.08s; }
+.music-eq-bar.eq-10 { animation-delay: 0.24s; }
+.music-eq-bar.eq-11 { animation-delay: 0.38s; }
+.music-eq-bar.eq-12 { animation-delay: 0.15s; }
+
+.portal-card-2:hover .music-eq-bar {
+  animation-duration: 0.55s;
+}
+
+/* Micro-interacción Portal 3 (Tutor IA): Orbe armónico y burbujas conversacionales */
+@keyframes orbHarmonicBreath {
+  0%, 100% { transform: translate(170px, 88px) scale(1); }
+  50% { transform: translate(170px, 88px) scale(1.07); }
+}
+
+.tutor-voice-orb-core {
+  animation: orbHarmonicBreath 3.4s ease-in-out infinite;
+}
+
+.portal-card-3:hover .tutor-voice-orb-core {
+  animation-duration: 1.5s;
+}
+
+.tutor-chat-bubble-1,
+.tutor-chat-bubble-2 {
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.portal-card-3:hover .tutor-chat-bubble-1 {
+  transform: translate(16px, 14px) scale(1.04);
+}
+
+.portal-card-3:hover .tutor-chat-bubble-2 {
+  transform: translate(198px, 114px) scale(1.05);
+}
+
+/* Micro-interacción Portal 4 (Cuentos Pop-Up): Despliegue de silueta 3D y destellos */
+.story-popup-castle {
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: 170px 132px;
+}
+
+.portal-card-4:hover .story-popup-castle {
+  transform: translateY(-4px) scale(1.05);
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+.story-star-twinkle {
+  animation: starTwinkle 2.6s ease-in-out infinite;
+}
+
+/* Micro-interacción Portal 5 (Jest / Headbanz): Abanico de cartas que se abre en Hover */
+.jest-card-left,
+.jest-card-right,
+.jest-card-center {
+  transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.portal-card-5:hover .jest-card-left {
+  transform: translate(98px, 94px) rotate(-32deg) scale(1.05);
+}
+
+.portal-card-5:hover .jest-card-right {
+  transform: translate(242px, 94px) rotate(32deg) scale(1.05);
+}
+
+.portal-card-5:hover .jest-card-center {
+  transform: translate(170px, 82px) scale(1.06);
+}
+
+/* Micro-interacción Portal 6 (Social Café) & Portal 9 (Cocina): Vapor ascendente y burbujas */
+@keyframes steamRise {
+  0%, 100% { transform: translateY(0px); opacity: 0.65; }
+  50% { transform: translateY(-5px); opacity: 0.95; }
+}
+
+.social-coffee-steam,
+.culinary-steam-wisp {
+  animation: steamRise 2.8s ease-in-out infinite;
+}
+
+.social-bubble-left,
+.social-bubble-right {
+  transition: transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.portal-card-6:hover .social-bubble-left {
+  transform: translate(22px, 38px) scale(1.04);
+}
+
+.portal-card-6:hover .social-bubble-right {
+  transform: translate(188px, 49px) scale(1.04);
+}
+

@@ -2706,7 +2706,7 @@ window.logout = function() {
         e.stopPropagation();
         console.log('Ingresando al portal de módulos...');
         const portalTarget = portalBtn.dataset.portal || portalBtn.getAttribute('data-portal');
-        if (modules[index] === 'music') {
+        if (portalTarget === 'music' || portalTarget === 'karaoke') {
           if (typeof window.openKaraokePortal === 'function') {
             return window.openKaraokePortal();
           } else if (typeof window.openMusicPortal === 'function') {
@@ -10585,9 +10585,9 @@ window.logout = function() {
           }
         }
 
-        // 3. Fallback a tiempo transcurrido solo si ningún reproductor reportó tiempo
+        // 3. Fallback a tiempo transcurrido solo si ningún reproductor reportó tiempo y ya confirmó estado PLAYING
         if (currentTime === null) {
-          if (window._isHoloStagePlaying && window._holoPlayerHasStartedPlaying) {
+          if (window._isHoloStagePlaying && window._holoPlayerHasStartedPlaying && window.ytMasterState && window.ytMasterState.playerState === 1) {
             const elapsed = (Date.now() - (window._currentTrackStartTime || Date.now())) / 1000;
             currentTime = Math.min(dur, Math.max(0, elapsed));
           } else {
@@ -10628,11 +10628,18 @@ window.logout = function() {
       }, 80); // Polling ultraliviano a 80ms (compatible con polling: }, 100))
     };
 
+    const _prevStopMusicKaraokeSync = window.stopMusicKaraokeSync;
     window.stopMusicKaraokeSync = function() {
       window._isHoloStagePlaying = false;
       if (window._karaokePlaybackTimer) {
         clearInterval(window._karaokePlaybackTimer);
         window._karaokePlaybackTimer = null;
+      }
+      if (typeof _prevStopMusicKaraokeSync === 'function') {
+        try { _prevStopMusicKaraokeSync(); } catch (_) {}
+      }
+      if (window.KaraokeSyncEngine && typeof window.KaraokeSyncEngine.stop === 'function') {
+        try { window.KaraokeSyncEngine.stop(); } catch (_) {}
       }
     };
 
@@ -11232,11 +11239,13 @@ window.logout = function() {
       });
     };
 
-    // 4. Motor de sincronizacion cero parpadeo + adelantar/atrasar (seek bidireccional)
-    window.KaraokeSyncEngine = {
-      rafId: null,
+    // 4. Motor de sincronizacion cero parpadeo + adelantar/atrasar (seek bidireccional) — Fusionado con KaraokeSyncEngine de js/karaoke.js
+    const _baseKaraokeEngine = window.KaraokeSyncEngine || {};
+    window.KaraokeSyncEngine = Object.assign(_baseKaraokeEngine, {
+      rafId: _baseKaraokeEngine.rafId || null,
       sessionToken: 0,
-      stanzas: [],
+      stanzas: _baseKaraokeEngine.stanzas || [],
+      lyrics: _baseKaraokeEngine.lyrics || [],
       lastStanzaIdx: -999,
       lastWordIdx: -999,
       isUserSeeking: false,
@@ -11244,18 +11253,24 @@ window.logout = function() {
       isUserTouchingLyrics: false,
 
       // Llamar al seleccionar cualquier cancion nueva
-      initSong(stanzasArray) {
+      initSong(stanzasArray, songId) {
         this.stop();
         this.sessionToken = Date.now();
+        if (songId) {
+          this.currentSongId = String(songId);
+          const savedOff = localStorage.getItem('karaoke_offset_' + this.currentSongId);
+          this.offset = savedOff !== null && !isNaN(parseFloat(savedOff)) ? parseFloat(savedOff) : 0;
+          window.lyricsOffset = this.offset;
+        }
         const rawStanzas = Array.isArray(stanzasArray) ? stanzasArray : [];
         this.stanzas = rawStanzas.map((st, idx) => {
           const sTime = typeof st.startTime === 'number' && !isNaN(st.startTime)
             ? st.startTime
-            : (typeof st.time === 'number' && !isNaN(st.time) ? st.time : idx * 6);
+            : (typeof st.time === 'number' && !isNaN(st.time) ? st.time : idx * 5);
           const nextSt = rawStanzas[idx + 1];
           const nextTime = nextSt
-            ? (typeof nextSt.startTime === 'number' ? nextSt.startTime : (typeof nextSt.time === 'number' ? nextSt.time : sTime + 6))
-            : (sTime + 6);
+            ? (typeof nextSt.startTime === 'number' ? nextSt.startTime : (typeof nextSt.time === 'number' ? nextSt.time : sTime + 5))
+            : (sTime + 5);
           const eTime = (typeof st.endTime === 'number' && st.endTime > sTime)
             ? st.endTime
             : Math.max(sTime + 1.2, Math.min(nextTime, sTime + 8.0));
@@ -11271,9 +11286,11 @@ window.logout = function() {
           st.words = wordsArr;
           return st;
         });
+        this.lyrics = this.stanzas;
         window.activeLyricsList = this.stanzas;
         this.lastStanzaIdx = -999;
         this.lastWordIdx = -999;
+        this.activeIndex = -1;
         this.isUserSeeking = false;
         this._wallClockAnchorTime = 0;
         this._wallClockAnchorPerf = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
@@ -11285,12 +11302,17 @@ window.logout = function() {
         }
         window.lastKnownPlaybackTime = 0;
         window._currentTrackCurrentTime = 0;
-        window.lyricsOffset = 0;
+        if (!songId) {
+          this.offset = typeof window.lyricsOffset === 'number' ? window.lyricsOffset : 0;
+        }
+        if (typeof this.renderOffsetBadges === 'function') {
+          this.renderOffsetBadges();
+        }
         this.renderStaticLyricsDOM();
         const container = document.getElementById('karaoke-lyrics-container') || document.getElementById('musicLyricsContainer');
         if (container) {
           container.querySelectorAll('.stanza-card').forEach(el => {
-            el.classList.remove('active', 'past', 'lyric-active');
+            el.classList.remove('active', 'past', 'passed', 'lyric-active');
             el.classList.add('lyric-inactive');
           });
           container.querySelectorAll('.k-word').forEach(el => {
@@ -11308,6 +11330,7 @@ window.logout = function() {
       },
 
       stop() {
+        this.isRunning = false;
         if (this.rafId) {
           if (typeof cancelAnimationFrame === 'function') {
             cancelAnimationFrame(this.rafId);
@@ -11487,8 +11510,8 @@ window.logout = function() {
           return audioEl.currentTime;
         }
 
-        // 4. Reloj de alta precisión en reproducción activa cuando el iframe embebido restringe getCurrentTime
-        if (window._isHoloStagePlaying) {
+        // 4. Reloj de alta precisión en reproducción activa SOLO si YouTube/Audio ya reportó estado PLAYING real
+        if (window._isHoloStagePlaying && window._holoPlayerHasStartedPlaying && window.ytMasterState && window.ytMasterState.playerState === 1) {
           if (typeof this._wallClockAnchorPerf !== 'number') {
             this._wallClockAnchorPerf = nowPerf;
             this._wallClockAnchorTime = window.lastKnownPlaybackTime || 0;
@@ -11620,16 +11643,16 @@ window.logout = function() {
           allCards.forEach((card, idx) => {
             if (idx === activeIdx) {
               card.classList.add('active', 'lyric-active');
-              card.classList.remove('past', 'lyric-inactive');
+              card.classList.remove('past', 'passed', 'lyric-inactive');
             } else if (idx < activeIdx) {
               card.classList.remove('active', 'lyric-active');
-              card.classList.add('past', 'lyric-inactive');
+              card.classList.add('past', 'passed', 'lyric-inactive');
               card.querySelectorAll('.k-word').forEach(w => {
                 w.classList.add('lit', 'word-sung');
                 w.classList.remove('word-inactive');
               });
             } else {
-              card.classList.remove('active', 'lyric-active', 'past');
+              card.classList.remove('active', 'lyric-active', 'past', 'passed');
               card.classList.add('lyric-inactive');
               card.querySelectorAll('.k-word.lit, .k-word.word-active').forEach(w => {
                 w.classList.remove('lit', 'word-active', 'word-sung');
@@ -11687,7 +11710,7 @@ window.logout = function() {
           this.lastWordIdx = currentWordIdx;
         }
       }
-    };
+    });
 
     // 5. Conectar eventos tactiles y de mouse al slider de progreso
     window.initKaraokeSeekSliderEvents = function() {
@@ -12367,33 +12390,85 @@ window.logout = function() {
       ],
       'shape of you': [
         { startTime: 9, text: "The club isn't the best place to find a lover, so the bar is where I go", es: "El club no es el mejor lugar para hallar un amor, así que voy al bar" },
-        { startTime: 18, text: "Me and my friends at the table doing shots, drinking fast and then we talk slow", es: "Mis amigos y yo en la mesa tomando tragos, bebiendo rápido y conversando lento" },
-        { startTime: 28, text: "Come over and start up a conversation with just me, and trust me I'll give it a chance now", es: "Acércate e inicia una conversación a solas conmigo, y créeme le daré una oportunidad" },
-        { startTime: 39, text: "Took my hand, stop, put Van the Man on the jukebox, and then we start to dance", es: "Tomó mi mano, pon a Van Morrison en la rocola y empezamos a bailar" },
-        { startTime: 49, text: "I'm in love with the shape of you, we push and pull like a magnet do", es: "Estoy enamorado de tu silueta, nos atraemos y empujamos como un imán" },
+        { startTime: 14, text: "Me and my friends at the table doing shots, drinking fast and then we talk slow", es: "Mis amigos y yo en la mesa tomando tragos, bebiendo rápido y conversando lento" },
+        { startTime: 19, text: "Come over and start up a conversation with just me, and trust me I'll give it a chance now", es: "Acércate e inicia una conversación a solas conmigo, y créeme le daré una oportunidad" },
+        { startTime: 24, text: "Take my hand, stop, put Van the Man on the jukebox, and then we start to dance", es: "Toma mi mano, pon a Van Morrison en la rocola y empezamos a bailar" },
+        { startTime: 29, text: "And now I'm singing like: Girl, you know I want your love", es: "Y ahora canto así: Chica, sabes que quiero tu amor" },
+        { startTime: 34, text: "Your love was handmade for somebody like me", es: "Tu amor fue hecho a mano para alguien como yo" },
+        { startTime: 39, text: "Come on now, follow my lead, I may be crazy, don't mind me", es: "Vamos ahora, sigue mi paso, quizá esté loco, no me hagas caso" },
+        { startTime: 44, text: "Say, boy, let's not talk too much, grab on my waist and put that body on me", es: "Dime, chico, no hablemos tanto, toma mi cintura y acércate a mí" },
+        { startTime: 49, text: "Come on now, follow my lead, come, come on now, follow my lead", es: "Vamos ahora, sigue mi paso, ven y sigue mi ritmo" },
+        { startTime: 54, text: "I'm in love with the shape of you, we push and pull like a magnet do", es: "Estoy enamorado de tu silueta, nos atraemos y empujamos como un imán" },
         { startTime: 59, text: "Although my heart is falling too, I'm in love with your body", es: "Aunque mi corazón también cae rendido, me enamora tu figura" },
-        { startTime: 69, text: "Last night you were in my room, and now my bedsheets smell like you", es: "Anoche estuviste en mi cuarto, y ahora mis sábanas huelen a ti" },
-        { startTime: 79, text: "Every day discovering something brand new, I'm in love with the shape of you", es: "Cada día descubro algo nuevo, estoy enamorado de tu silueta" }
+        { startTime: 64, text: "Last night you were in my room, and now my bedsheets smell like you", es: "Anoche estuviste en mi cuarto, y ahora mis sábanas huelen a ti" },
+        { startTime: 69, text: "Every day discovering something brand new, I'm in love with your body", es: "Cada día descubriendo algo nuevo, estoy enamorado de tu figura" },
+        { startTime: 74, text: "Oh-I-oh-I-oh-I-oh-I, I'm in love with your body", es: "Oh-I-oh-I-oh-I-oh-I, estoy enamorado de tu figura" },
+        { startTime: 79, text: "Every day discovering something brand new, I'm in love with the shape of you", es: "Cada día descubro algo nuevo, estoy enamorado de tu silueta" },
+        { startTime: 89, text: "One week in we let the story begin, we're going out on our first date", es: "Una semana después dejamos que la historia comience en nuestra primera cita" },
+        { startTime: 94, text: "You and me are thrifty, so go all-you-can-eat, fill up your bag and I fill up a plate", es: "Tú y yo somos ahorrativos, vamos a un buffet libre y llenamos el plato" },
+        { startTime: 99, text: "We talk for hours and hours about the sweet and the sour, and how your family is doing okay", es: "Hablamos por horas de lo dulce y lo amargo y de cómo está tu familia" },
+        { startTime: 104, text: "And leave and get in a taxi, then kiss in the backseat, tell the driver make the radio play", es: "Salimos y subimos a un taxi, nos besamos atrás y pedimos subir la radio" },
+        { startTime: 109, text: "And I'm singing like: Girl, you know I want your love", es: "Y estoy cantando: Chica, sabes que quiero tu amor" },
+        { startTime: 114, text: "Your love was handmade for somebody like me", es: "Tu amor fue hecho a la medida para alguien como yo" },
+        { startTime: 119, text: "Come on now, follow my lead, I may be crazy, don't mind me", es: "Vamos ahora, sigue mi paso, quizá esté loco, no me hagas caso" },
+        { startTime: 134, text: "I'm in love with the shape of you, we push and pull like a magnet do", es: "Estoy enamorado de tu silueta, nos atraemos como un imán" },
+        { startTime: 139, text: "Although my heart is falling too, I'm in love with your body", es: "Aunque mi corazón también se enamora, amo tu figura" },
+        { startTime: 144, text: "Last night you were in my room, and now my bedsheets smell like you", es: "Anoche estuviste en mi cuarto, y ahora mis sábanas huelen a ti" },
+        { startTime: 149, text: "Every day discovering something brand new, I'm in love with your body", es: "Cada día descubriendo algo nuevo, estoy enamorado de tu figura" },
+        { startTime: 169, text: "Come on, be my baby, come on! Come on, be my baby, come on!", es: "¡Vamos, sé mi amor, vamos! ¡Ven, sé mi cariño, vamos!" },
+        { startTime: 189, text: "I'm in love with the shape of you, we push and pull like a magnet do", es: "Estoy enamorado de tu silueta, nos atraemos y empujamos como un imán" },
+        { startTime: 194, text: "Although my heart is falling too, I'm in love with your body", es: "Aunque mi corazón también cae rendido, estoy enamorado de tu figura" },
+        { startTime: 199, text: "Last night you were in my room, and now my bedsheets smell like you", es: "Anoche estuviste en mi cuarto, y ahora mis sábanas huelen a ti" },
+        { startTime: 204, text: "Every day discovering something brand new, I'm in love with the shape of you", es: "Cada día descubriendo algo nuevo, estoy enamorado de tu silueta" }
       ],
       'in the end': [
-        { startTime: 9, text: "It starts with one, one thing, I don't know why, it doesn't even matter how hard you try", es: "Empieza con una cosa, no sé por qué, ni siquiera importa qué tan duro lo intentes" },
-        { startTime: 19, text: "Keep that in mind, I designed this rhyme to explain in due time all I know", es: "Tenlo presente, compuse esta rima para explicarte a su debido tiempo lo que sé" },
-        { startTime: 26, text: "Time is a valuable thing, watch it fly by as the pendulum swings", es: "El tiempo es un tesoro invaluable, míralo pasar volando al compás del péndulo" },
-        { startTime: 35, text: "Watch it count down to the end of the day, the clock ticks life away", es: "Míralo descontar hasta el fin del día, el reloj consume la vida" },
-        { startTime: 44, text: "I tried so hard and got so far, but in the end it doesn't even matter", es: "Me esforcé tanto y llegué tan lejos, pero al final ni siquiera importa" },
-        { startTime: 53, text: "I had to fall to lose it all, but in the end it doesn't even matter", es: "Tuve que caer para perderlo todo, pero al final ni siquiera importa" }
+        { startTime: 10, text: "It starts with one, one thing, I don't know why, it doesn't even matter how hard you try", es: "Empieza con una cosa, no sé por qué, ni siquiera importa qué tan duro lo intentes" },
+        { startTime: 17, text: "Keep that in mind, I designed this rhyme to explain in due time all I know", es: "Tenlo presente, compuse esta rima para explicarte a su debido tiempo lo que sé" },
+        { startTime: 21, text: "Time is a valuable thing, watch it fly by as the pendulum swings", es: "El tiempo es un tesoro invaluable, míralo pasar volando al compás del péndulo" },
+        { startTime: 28, text: "Watch it count down to the end of the day, the clock ticks life away", es: "Míralo descontar hasta el fin del día, el reloj consume la vida" },
+        { startTime: 33, text: "It's so unreal, didn't look out below, watch the time go right out the window", es: "Es tan irreal, no miré hacia abajo, observa cómo el tiempo se escapa por la ventana" },
+        { startTime: 40, text: "Trying to hold on, didn't even know I wasted it all just to watch you go", es: "Intentando aferrarme, sin saber que lo desperdicié todo para verte partir" },
+        { startTime: 47, text: "I kept everything inside and even though I tried, it all fell apart", es: "Guardé todo por dentro y aunque lo intenté, todo se desmoronó" },
+        { startTime: 51, text: "What it meant to me will eventually be a memory of a time when", es: "Lo que significó para mí será finalmente el recuerdo de un tiempo en que" },
+        { startTime: 55, text: "I tried so hard and got so far, but in the end it doesn't even matter", es: "Me esforcé tanto y llegué tan lejos, pero al final ni siquiera importa" },
+        { startTime: 64, text: "I had to fall to lose it all, but in the end it doesn't even matter", es: "Tuve que caer para perderlo todo, pero al final ni siquiera importa" },
+        { startTime: 75, text: "One thing, I don't know why, it doesn't even matter how hard you try", es: "Una cosa, no sé por qué, no importa qué tan duro lo intentes" },
+        { startTime: 80, text: "Keep that in mind, I designed this rhyme to remind myself how I tried so hard", es: "Tenlo presente, diseñé esta rima para recordarme cuánto me esforcé" },
+        { startTime: 86, text: "In spite of the way you were mocking me, acting like I was part of your property", es: "A pesar de cómo te burlabas de mí, actuando como si fuera de tu propiedad" },
+        { startTime: 91, text: "Remembering all the times you fought with me, I'm surprised it got so far", es: "Recordando todas las veces que peleaste conmigo, me sorprende haber llegado tan lejos" },
+        { startTime: 97, text: "Things aren't the way they were before, you wouldn't even recognize me anymore", es: "Las cosas ya no son como antes, ya ni siquiera me reconocerías" },
+        { startTime: 102, text: "Not that you knew me back then, but it all comes back to me in the end", es: "No es que me conocieras entonces, pero todo vuelve a mí al final" },
+        { startTime: 108, text: "You kept everything inside and even though I tried, it all fell apart", es: "Guardaste todo adentro y aunque lo intenté, todo se derrumbó" },
+        { startTime: 116, text: "I tried so hard and got so far, but in the end it doesn't even matter", es: "Me esforcé tanto y llegué tan lejos, pero al final ni siquiera importa" },
+        { startTime: 125, text: "I had to fall to lose it all, but in the end it doesn't even matter", es: "Tuve que caer para perderlo todo, pero al final ni siquiera importa" },
+        { startTime: 136, text: "I've put my trust in you, pushed as far as I can go", es: "Puse mi confianza en ti, llegué tan lejos como pude" },
+        { startTime: 145, text: "For all this, there's only one thing you should know", es: "Por todo esto, solo hay una cosa que debes saber" },
+        { startTime: 158, text: "I tried so hard and got so far, but in the end it doesn't even matter", es: "Me esforcé tanto y llegué tan lejos, pero al final ni siquiera importa" },
+        { startTime: 168, text: "I had to fall to lose it all, but in the end it doesn't even matter", es: "Tuve que caer para perderlo todo, pero al final ni siquiera importa" }
       ],
       'bohemian rhapsody': [
-        { startTime: 4, text: "Is this the real life? Is this just fantasy?", es: "¿Es esta la vida real? ¿Es solo una fantasía?" },
-        { startTime: 11, text: "Caught in a landslide, no escape from reality", es: "Atrapado en un derrumbe, sin escape de la realidad" },
-        { startTime: 18, text: "Open your eyes, look up to the skies and see", es: "Abre tus ojos, mira hacia los cielos y contempla" },
-        { startTime: 27, text: "I'm just a poor boy, I need no sympathy", es: "Solo soy un muchacho pobre, no necesito compasión" },
-        { startTime: 33, text: "Because I'm easy come, easy go, little high, little low", es: "Porque lo que fácil viene fácil se va, un poco arriba, un poco abajo" },
-        { startTime: 42, text: "Any way the wind blows doesn't really matter to me, to me", es: "Hacia donde sople el viento realmente no me importa, a mí" },
+        { startTime: 3, text: "Is this the real life? Is this just fantasy?", es: "¿Es esta la vida real? ¿Es solo una fantasía?" },
+        { startTime: 10, text: "Caught in a landslide, no escape from reality", es: "Atrapado en un derrumbe, sin escape de la realidad" },
+        { startTime: 17, text: "Open your eyes, look up to the skies and see", es: "Abre tus ojos, mira hacia los cielos y contempla" },
+        { startTime: 26, text: "I'm just a poor boy, I need no sympathy", es: "Solo soy un muchacho pobre, no necesito compasión" },
+        { startTime: 32, text: "Because I'm easy come, easy go, little high, little low", es: "Porque lo que fácil viene fácil se va, un poco arriba, un poco abajo" },
+        { startTime: 41, text: "Any way the wind blows doesn't really matter to me, to me", es: "Hacia donde sople el viento realmente no me importa, a mí" },
         { startTime: 55, text: "Mama, just killed a man, put a gun against his head, pulled my trigger, now he's dead", es: "Mamá, acabo de matar a un hombre, puse un arma en su frente, disparé y está muerto" },
-        { startTime: 73, text: "Mama, life had just begun, but now I've gone and thrown it all away", es: "Mamá, la vida apenas comenzaba, pero ahora fui y lo arruiné todo" },
-        { startTime: 87, text: "Mama, ooh, didn't mean to make you cry, if I'm not back again this time tomorrow", es: "Mamá, ooh, no quise hacerte llorar, si no estoy de regreso mañana a esta hora" },
-        { startTime: 104, text: "Carry on, carry on as if nothing really matters", es: "Sigue adelante, sigue adelante como si nada importara en verdad" }
+        { startTime: 67, text: "Mama, life had just begun, but now I've gone and thrown it all away", es: "Mamá, la vida apenas comenzaba, pero ahora fui y lo arruiné todo" },
+        { startTime: 76, text: "Mama, ooh, didn't mean to make you cry, if I'm not back again this time tomorrow", es: "Mamá, ooh, no quise hacerte llorar, si no estoy de regreso mañana a esta hora" },
+        { startTime: 94, text: "Carry on, carry on as if nothing really matters", es: "Sigue adelante, sigue adelante como si nada importara en verdad" },
+        { startTime: 109, text: "Too late, my time has come, sends shivers down my spine, body's aching all the time", es: "Demasiado tarde, mi hora llegó, escalofríos recorren mi espalda, el cuerpo me duele" },
+        { startTime: 122, text: "Goodbye, everybody, I've got to go, gotta leave you all behind and face the truth", es: "Adiós a todos, debo partir, tengo que dejarlos atrás y afrontar la verdad" },
+        { startTime: 136, text: "Mama, ooh (any way the wind blows), I don't wanna die, I sometimes wish I'd never been born at all", es: "Mamá, ooh, no quiero morir, a veces desearía nunca haber nacido" },
+        { startTime: 185, text: "I see a little silhouetto of a man, Scaramouche, Scaramouche, will you do the Fandango?", es: "Veo la pequeña silueta de un hombre, Scaramouche, ¿bailarás el Fandango?" },
+        { startTime: 192, text: "Thunderbolt and lightning, very, very frightening me! Galileo! Galileo Figaro, Magnifico!", es: "¡Truenos y relámpagos, me asustan muchísimo! ¡Galileo! ¡Galileo Fígaro, Magnífico!" },
+        { startTime: 204, text: "I'm just a poor boy, nobody loves me, he's just a poor boy from a poor family", es: "Solo soy un chico pobre, nadie me quiere, es solo un chico de familia humilde" },
+        { startTime: 217, text: "Bismillah! No, we will not let you go! (Let him go!)", es: "¡Bismillah! ¡No, no te dejaremos ir! (¡Déjenlo ir!)" },
+        { startTime: 234, text: "Beelzebub has a devil put aside for me, for me, for me!", es: "¡Belcebú tiene un demonio reservado para mí, para mí!" },
+        { startTime: 248, text: "So you think you can stone me and spit in my eye? So you think you can love me and leave me to die?", es: "¿Así que crees que puedes apedrearme? ¿Crees que puedes amarme y dejarme morir?" },
+        { startTime: 261, text: "Oh, baby, can't do this to me, baby! Just gotta get out, just gotta get right outta here!", es: "¡Oh cariño, no puedes hacerme esto! ¡Tengo que salir de aquí ahora mismo!" },
+        { startTime: 296, text: "Nothing really matters, anyone can see, nothing really matters to me", es: "Nada importa realmente, cualquiera puede verlo, nada me importa en verdad a mí" },
+        { startTime: 320, text: "Any way the wind blows...", es: "Hacia donde sople el viento..." }
       ],
       'radioactive': [
         { startTime: 14, text: "I'm waking up to ash and dust, I wipe my brow and I sweat my rust", es: "Despierto entre cenizas y polvo, me limpio la frente y sudo todo mi óxido" },
@@ -12401,7 +12476,15 @@ window.logout = function() {
         { startTime: 28, text: "Then checking out on the prison bus, this is it, the apocalypse", es: "Partiendo en el autobús del penal, esto es todo, el apocalipsis" },
         { startTime: 42, text: "I'm waking up, I feel it in my bones, enough to make my systems blow", es: "Despierto, lo siento en mis huesos, suficiente para hacer estallar mis sistemas" },
         { startTime: 49, text: "Welcome to the new age, to the new age", es: "Bienvenido a la nueva era, a la nueva era" },
-        { startTime: 56, text: "Whoa, oh, oh, oh, I'm radioactive, radioactive", es: "Whoa, oh, oh, oh, soy radiactivo, radiactivo" }
+        { startTime: 56, text: "Whoa, oh, oh, oh, I'm radioactive, radioactive", es: "Whoa, oh, oh, oh, soy radiactivo, radiactivo" },
+        { startTime: 71, text: "I raise my flags, don my clothes, it's a revolution, I suppose", es: "Levanto mis banderas, me visto para luchar, es una revolución, supongo" },
+        { startTime: 79, text: "We'll paint it red to fit right in, whoa", es: "Lo pintaremos de rojo para encajar bien, whoa" },
+        { startTime: 85, text: "I'm breaking in, shaping up, then checking out on the prison bus, this is it, the apocalypse", es: "Entrando en ritmo, poniéndome a tono, esto es todo, el apocalipsis" },
+        { startTime: 98, text: "I'm waking up, I feel it in my bones, enough to make my systems blow", es: "Me estoy despertando, lo siento en mis huesos, haciendo estallar mis sistemas" },
+        { startTime: 105, text: "Welcome to the new age, to the new age, whoa, oh, oh, I'm radioactive, radioactive", es: "Bienvenido a la nueva era, whoa, oh, soy radiactivo, radiactivo" },
+        { startTime: 126, text: "All systems go, the sun hasn't died, deep in my bones, straight from inside", es: "Todos los sistemas listos, el sol no ha muerto, profundo en mis huesos desde el interior" },
+        { startTime: 140, text: "I'm waking up, I feel it in my bones, enough to make my systems blow", es: "Me estoy despertando, lo siento en mis huesos, para hacer estallar mis sistemas" },
+        { startTime: 148, text: "Welcome to the new age, to the new age, whoa, oh, oh, I'm radioactive, radioactive", es: "Bienvenido a la nueva era, whoa, oh, soy radiactivo, radiactivo" }
       ]
     };
 
@@ -17510,6 +17593,8 @@ if (window._musicStageGuardInterval) {
       window.dispatchEvent(new Event("resize"));
     }, 40);
   }
+  window.restoreHomeAndCarousel = restoreHomeAndCarousel;
+  window.hideHomeAndCarouselStrictly = hideHomeAndCarouselStrictly;
 
   // 3. MASTER ROUTER GLOBAL
   window.MasterRouter = {
@@ -17996,6 +18081,25 @@ if (window._musicStageGuardInterval) {
       }
     }
   } catch (_) {}
+
+  // 7. MICRO-INTERACCIÓN PARALLAX EN TARJETAS DE PORTALES DEL DASHBOARD
+  window.handlePortalCardParallax = function (event, cardEl) {
+    if (!cardEl || !event) return;
+    const rect = cardEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const relX = (event.clientX - rect.left) / rect.width - 0.5;
+    const relY = (event.clientY - rect.top) / rect.height - 0.5;
+    const shiftX = (relX * 10).toFixed(2) + "px";
+    const shiftY = (relY * 8).toFixed(2) + "px";
+    cardEl.style.setProperty("--parallax-x", shiftX);
+    cardEl.style.setProperty("--parallax-y", shiftY);
+  };
+
+  window.resetPortalCardParallax = function (cardEl) {
+    if (!cardEl) return;
+    cardEl.style.setProperty("--parallax-x", "0px");
+    cardEl.style.setProperty("--parallax-y", "0px");
+  };
 
   console.log("[MasterRouter] 🚀 Motor de Navegación Resiliente y Router Activo.");
 })();
