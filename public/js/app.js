@@ -2415,6 +2415,14 @@ window.logout = function() {
     };
 
     function handleCoverCardClick(index) {
+      if (index === 7 || index === 8 || index === 9) {
+        if (typeof window.showFloatingToast === 'function') {
+          window.showFloatingToast('Mundo disponible pronto..', '🔒');
+        } else {
+          alert('Mundo disponible pronto..');
+        }
+        return;
+      }
       if (index === window.currentPortal) {
         const modules = ['path', 'worldtour', 'music', 'ai-tutor', 'stories', 'jest', 'social', 'pets', 'soccer', 'culinary'];
         if (modules[index] === 'ai-tutor' && typeof window.isUserRegistered === 'function' && !window.isUserRegistered()) {
@@ -2449,6 +2457,14 @@ window.logout = function() {
     window.handleCoverCardClick = handleCoverCardClick;
 
     window.openPortal = function(targetPortal) {
+      if (targetPortal === 'pets' || targetPortal === 'soccer' || targetPortal === 'culinary' || targetPortal === 'pet_sanctuary' || targetPortal === 'masterpet') {
+        if (typeof window.showFloatingToast === 'function') {
+          window.showFloatingToast('Mundo disponible pronto..', '🔒');
+        } else {
+          alert('Mundo disponible pronto..');
+        }
+        return;
+      }
       if (typeof document !== 'undefined' && document.body && document.body.classList) {
         document.body.classList.add('in-immersive-portal');
       }
@@ -2468,14 +2484,22 @@ window.logout = function() {
     };
     window.initWorld3D = window.open3DPortalView;
     window.openPortalModules = function(targetPortal) {
-      if (typeof document !== 'undefined' && document.body && document.body.classList) {
-        document.body.classList.add('in-immersive-portal');
-      }
       const portalModules = ['path', 'worldtour', 'music', 'ai-tutor', 'stories', 'jest', 'social', 'pets', 'soccer', 'culinary'];
       const activeIdx = (typeof window.currentPortal === 'number')
         ? ((window.currentPortal % portalModules.length + portalModules.length) % portalModules.length)
         : 0;
       const portal = targetPortal || portalModules[activeIdx] || 'path';
+      if (portal === 'pets' || portal === 'soccer' || portal === 'culinary') {
+        if (typeof window.showFloatingToast === 'function') {
+          window.showFloatingToast('Mundo disponible pronto..', '🔒');
+        } else {
+          alert('Mundo disponible pronto..');
+        }
+        return;
+      }
+      if (typeof document !== 'undefined' && document.body && document.body.classList) {
+        document.body.classList.add('in-immersive-portal');
+      }
       console.log('Ingresando al portal de módulos:', portal, 'Índice activo:', activeIdx);
 
       if (portal === 'path') {
@@ -17393,6 +17417,16 @@ if (window._musicStageGuardInterval) {
       coverTrack.style.setProperty("display", "none", "important");
       coverTrack.style.setProperty("pointer-events", "none", "important");
     }
+    const dotsEl = document.getElementById("portalCarouselDots");
+    if (dotsEl) {
+      dotsEl.classList.add("hidden");
+      dotsEl.style.setProperty("display", "none", "important");
+    }
+    const promoCard = document.getElementById("promoBubbleTranslatorCard");
+    if (promoCard) {
+      promoCard.classList.add("hidden");
+      promoCard.style.setProperty("display", "none", "important");
+    }
     document.querySelectorAll(".carousel-nav-btn, .carousel-btn").forEach(btn => {
       btn.style.setProperty("display", "none", "important");
       btn.style.setProperty("pointer-events", "none", "important");
@@ -17434,6 +17468,17 @@ if (window._musicStageGuardInterval) {
       coverTrack.style.setProperty("visibility", "visible", "important");
       coverTrack.style.setProperty("pointer-events", "auto", "important");
       coverTrack.style.setProperty("opacity", "1", "important");
+    }
+    const dotsEl = document.getElementById("portalCarouselDots");
+    if (dotsEl) {
+      dotsEl.classList.remove("hidden");
+      dotsEl.style.setProperty("display", "flex", "important");
+      dotsEl.style.setProperty("visibility", "visible", "important");
+    }
+    const promoCard = document.getElementById("promoBubbleTranslatorCard");
+    if (promoCard) {
+      promoCard.classList.remove("hidden");
+      promoCard.style.removeProperty("display");
     }
     document.querySelectorAll(".carousel-nav-btn, .carousel-btn, .nav-arrow").forEach(btn => {
       btn.style.removeProperty("display");
@@ -17552,7 +17597,8 @@ if (window._musicStageGuardInterval) {
         document.body.style.backgroundColor = '';
         document.body.style.opacity = '1';
         document.body.style.filter = '';
-        document.body.classList.remove("view-worldtour-active", "in-immersive-portal", "culinary-studio-active", "hedbanz-3d-active", "soccer-active");
+        document.body.classList.remove("view-worldtour-active", "in-immersive-portal", "culinary-studio-active", "hedbanz-3d-active", "soccer-active", "view-community-active");
+        document.body.classList.add("view-home-active");
       }
 
       const modulesToHide = [
@@ -17585,6 +17631,7 @@ if (window._musicStageGuardInterval) {
         "karaoke-container",
         "view-stories",
         "ai-tutor-view",
+        "view-community",
         "view-path"
       ];
 
@@ -17618,7 +17665,15 @@ if (window._musicStageGuardInterval) {
       window.stopAllBackgroundAudioAndLoops(targetId === "view-music" ? "music" : targetId);
       hideHomeAndCarouselStrictly();
 
-      const views = window.MASTER_ROOT_VIEWS || ["view-home", "view-worldtour", "view-soccer-3d", "culinary-studio-root", "view-jest-game", "view-music", "view-stories", "ai-tutor-view", "view-path"];
+      if (document.body && document.body.classList) {
+        document.body.classList.remove("view-home-active");
+        document.body.classList.toggle("view-community-active", targetId === "view-community");
+      }
+
+      const views = window.MASTER_ROOT_VIEWS || [
+        "view-home", "view-worldtour", "view-soccer-3d", "culinary-studio-root",
+        "view-jest-game", "view-music", "view-stories", "ai-tutor-view", "view-path", "view-community"
+      ];
       views.forEach(v => {
         const el = document.getElementById(v);
         if (!el) return;
@@ -17891,28 +17946,31 @@ if (window._musicStageGuardInterval) {
   window.openHedbanz3DPortal = window.openHedbanz3DGame;
   window.openJestGameView = window.openHedbanz3DGame;
 
-  const origOpenCulinary = window.openCulinaryStudioPortal;
   window.openCulinaryStudioPortal = function (opts) {
-    window.stopAllBackgroundAudioAndLoops("culinary");
-    hideHomeAndCarouselStrictly();
-    document.body.classList.add("culinary-studio-active", "in-immersive-portal");
-    if (window.CulinaryStudio2D && typeof window.CulinaryStudio2D.open === "function") {
-      return window.CulinaryStudio2D.open(opts);
-    } else if (typeof origOpenCulinary === "function") {
-      return origOpenCulinary(opts);
+    if (typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast('Mundo disponible pronto..', '🔒');
+    } else {
+      alert('Mundo disponible pronto..');
     }
+    return;
   };
 
-  const origOpenSoccer = window.openSoccerTacticsPortal;
   window.openSoccerTacticsPortal = function (opts) {
-    window.stopAllBackgroundAudioAndLoops("soccer");
-    hideHomeAndCarouselStrictly();
-    document.body.classList.add("soccer-active", "in-immersive-portal");
-    if (window.SoccerTactics3D && typeof window.SoccerTactics3D.openPortal === "function") {
-      return window.SoccerTactics3D.openPortal(opts);
-    } else if (typeof origOpenSoccer === "function") {
-      return origOpenSoccer(opts);
+    if (typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast('Mundo disponible pronto..', '🔒');
+    } else {
+      alert('Mundo disponible pronto..');
     }
+    return;
+  };
+
+  window.openPetSanctuary = function (opts) {
+    if (typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast('Mundo disponible pronto..', '🔒');
+    } else {
+      alert('Mundo disponible pronto..');
+    }
+    return;
   };
 
   // Silencio absoluto garantizado al iniciar la app y en DOMContentLoaded

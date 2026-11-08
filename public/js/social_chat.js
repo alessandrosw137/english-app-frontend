@@ -780,6 +780,7 @@
       viewEl = document.createElement('div');
       viewEl.id = 'view-community';
       viewEl.className = 'w-full flex-1 hidden';
+      viewEl.style.setProperty('display', 'none', 'important');
       const parent = document.getElementById('app-main') ||
                      document.getElementById('main-content') ||
                      (document.getElementById('view-home') && document.getElementById('view-home').parentNode) ||
@@ -792,6 +793,11 @@
   function openCommunityHubView(options = {}) {
     loadSocialState();
     const viewEl = ensureCommunityViewContainer();
+
+    if (document.body && document.body.classList) {
+      document.body.classList.add('view-community-active', 'in-immersive-portal');
+      document.body.classList.remove('view-worldtour-active', 'hedbanz-3d-active', 'culinary-studio-active', 'soccer-active');
+    }
 
     ['view-auth', 'view-home', 'view-path', 'view-stories', 'view-music', 'view-worldtour', 'view-jest', 'view-jest-game'].forEach(id => {
       const el = document.getElementById(id);
@@ -861,6 +867,11 @@
   function renderCommunityHub() {
     if (typeof document === 'undefined' || !document.body) return;
     const viewEl = ensureCommunityViewContainer();
+    if (!viewEl) return;
+    // Guard estricto: Si la vista no está activa en body o está marcada como hidden, no montarla en el DOM de inicio
+    if (!document.body.classList.contains('view-community-active') && (viewEl.classList.contains('hidden') || viewEl.style.display === 'none')) {
+      return;
+    }
     const activeContact = getActiveContact();
     const activeBond = activeContact ? (state.bonds[activeContact.id] || {
       role: 'friends',
@@ -2838,13 +2849,20 @@
   }
 
   function returnToHub() {
+    if (document.body && document.body.classList) {
+      document.body.classList.remove('view-community-active', 'in-immersive-portal');
+    }
     const viewEl = document.getElementById('view-community');
     if (viewEl) {
       viewEl.classList.add('hidden');
       viewEl.style.setProperty('display', 'none', 'important');
+      viewEl.style.setProperty('visibility', 'hidden', 'important');
+      viewEl.style.setProperty('pointer-events', 'none', 'important');
     }
     if (typeof global.goToHomePortals === 'function') {
       global.goToHomePortals();
+    } else if (typeof global.showMainMenu === 'function') {
+      global.showMainMenu();
     } else if (typeof global.navigateTo === 'function') {
       global.navigateTo('view-home');
     } else if (typeof global.showView === 'function') {
@@ -2910,8 +2928,14 @@
     setupGlobalInvitesChannel();
     if (typeof document !== 'undefined') {
       const existingView = document.getElementById('view-community');
-      if (existingView && !existingView.classList.contains('hidden')) {
-        renderCommunityHub();
+      if (existingView) {
+        existingView.classList.add('hidden');
+        existingView.style.setProperty('display', 'none', 'important');
+        existingView.style.setProperty('visibility', 'hidden', 'important');
+        existingView.style.setProperty('pointer-events', 'none', 'important');
+      }
+      if (document.body && document.body.classList) {
+        document.body.classList.remove('view-community-active');
       }
     }
   }

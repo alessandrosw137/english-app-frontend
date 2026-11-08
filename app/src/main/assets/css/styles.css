@@ -2039,11 +2039,19 @@ body:not(.view-worldtour-active) #world3dFloatingBackBtn {
 /* ==========================================================================
    PLATAFORMA SOCIAL ESTILO WHATSAPP (#view-community), TEMAS Y MISIONES
    ========================================================================== */
-#view-community.hidden {
+#view-community.hidden,
+body:not(.view-community-active) #view-community {
   display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
-#view-community:not(.hidden) {
+body.view-community-active #view-community:not(.hidden) {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -4527,11 +4535,21 @@ body.in-immersive-portal #practice-today-hero {
 
 /* Ocultacion estricta de Home y Carrusel al estar en Galeria 3D */
 body.view-worldtour-active #view-home,
+body.in-immersive-portal #view-home,
 body.view-worldtour-active #practice-today-hero,
+body.in-immersive-portal #practice-today-hero,
 body.view-worldtour-active #coverFlowViewport,
+body.in-immersive-portal #coverFlowViewport,
 body.view-worldtour-active #coverFlowTrack,
+body.in-immersive-portal #coverFlowTrack,
+body.view-worldtour-active #portalCarouselDots,
+body.in-immersive-portal #portalCarouselDots,
+body.view-worldtour-active #promoBubbleTranslatorCard,
+body.in-immersive-portal #promoBubbleTranslatorCard,
 body.view-worldtour-active .carousel-nav-btn,
-body.view-worldtour-active .carousel-btn {
+body.in-immersive-portal .carousel-nav-btn,
+body.view-worldtour-active .carousel-btn,
+body.in-immersive-portal .carousel-btn {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
@@ -4541,7 +4559,7 @@ body.view-worldtour-active .carousel-btn {
 }
 
 #world3d-selection-hub {
-  z-index: 9850 !important;
+  z-index: 98500 !important;
   background: #070b14 !important;
 }
 
@@ -4646,4 +4664,65 @@ body.view-worldtour-active .carousel-btn {
   visibility: visible !important;
   pointer-events: auto !important;
   z-index: 20 !important;
+}
+
+/* ==========================================================================
+   PORTALES BLOQUEADOS TEMPORALMENTE (Mascota, Cocina, Fútbol)
+   ========================================================================== */
+.portal-card.portal-locked,
+.coverflow-portal-card.portal-locked {
+  position: relative !important;
+  cursor: not-allowed !important;
+}
+
+.portal-card.portal-locked > .group {
+  filter: brightness(0.38) grayscale(0.55) !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+.portal-card.portal-locked .portal-locked-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 50 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  background: rgba(6, 10, 20, 0.68) !important;
+  backdrop-filter: blur(2px) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+  border-radius: 1.5rem !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  transition: all 0.25s ease !important;
+}
+
+.portal-card.portal-locked:hover .portal-locked-overlay {
+  background: rgba(6, 10, 20, 0.8) !important;
+}
+
+.portal-card.portal-locked .portal-locked-icon {
+  font-size: 3.5rem !important;
+  line-height: 1 !important;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.9)) !important;
+  transition: transform 0.25s ease !important;
+}
+
+.portal-card.portal-locked:hover .portal-locked-icon {
+  transform: scale(1.1) !important;
+}
+
+.portal-card.portal-locked .portal-locked-badge {
+  padding: 5px 14px !important;
+  border-radius: 9999px !important;
+  background: rgba(15, 23, 42, 0.95) !important;
+  border: 1px solid rgba(245, 158, 11, 0.6) !important;
+  color: #fde047 !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6) !important;
 }

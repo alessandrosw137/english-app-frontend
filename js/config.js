@@ -30,16 +30,23 @@ if (typeof window !== 'undefined') {
    * Disparador global para descarga directa de la APK
    * @param {string} appKey - Clave de la aplicación (por defecto 'bubbleTranslator')
    */
-  window.downloadExternalApp = function(appKey) {
+  window.downloadExternalApp = function(appKey, event) {
+    if (event) {
+      if (typeof event.stopPropagation === 'function') event.stopPropagation();
+    }
     const key = appKey || 'bubbleTranslator';
     const app = window.EXTERNAL_APPS && window.EXTERNAL_APPS[key];
     if (app && app.url) {
       if (typeof window.showFloatingToast === 'function') {
         window.showFloatingToast(`Iniciando descarga de ${app.name}... 📲`, '🫧');
       }
-      const win = window.open(app.url, '_blank', 'noopener,noreferrer');
-      if (!win) {
-        window.location.href = app.url;
+      // Evitar pestañas duplicadas si ya es manejado por el atributo href/target del <a>
+      const isAnchorTarget = event && event.target && event.target.closest && event.target.closest('a[href][target="_blank"]');
+      if (!isAnchorTarget && (!event || !event.target)) {
+        const win = window.open(app.url, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          window.location.href = app.url;
+        }
       }
     }
   };
