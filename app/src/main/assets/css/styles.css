@@ -5130,3 +5130,68 @@ body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-ac
   transform: translate(188px, 49px) scale(1.04);
 }
 
+/* ==========================================================================
+   PORTAL MUSICAL - RESPONSIVIDAD Y DISTRIBUCIÓN MÓVIL
+   ========================================================================== */
+#musicTrackButtonsContainer {
+  display: flex !important;
+  gap: 0.5rem !important;
+  overflow-x: auto !important;
+  white-space: nowrap !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: thin;
+  scrollbar-color: #06b6d4 #0f172a;
+  padding-bottom: 0.5rem !important;
+  margin-bottom: 0.25rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  position: relative;
+  z-index: 10;
+}
+
+#musicTrackButtonsContainer::-webkit-scrollbar {
+  height: 5px;
+}
+
+#musicTrackButtonsContainer::-webkit-scrollbar-track {
+  background: #090d16;
+  border-radius: 9999px;
+}
+
+#musicTrackButtonsContainer::-webkit-scrollbar-thumb {
+  background: #06b6d4;
+  border-radius: 9999px;
+}
+
+#musicTrackButtonsContainer button {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+.karaoke-song-card {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+.karaoke-song-card .aspect-video {
+  aspect-ratio: 16 / 9 !important;
+}
+
+@media (max-width: 768px) {
+  #music-search-subview {
+    padding-bottom: 2rem !important;
+  }
+  #musicTrackButtonsContainer {
+    gap: 0.35rem !important;
+    padding-bottom: 0.5rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+  #musicTrackButtonsContainer button {
+    font-size: 0.72rem !important;
+    padding: 0.35rem 0.65rem !important;
+  }
+  .karaoke-song-card .aspect-video {
+    min-height: 160px !important;
+  }
+}
+

@@ -1422,8 +1422,8 @@
         const originalIdx = MUSIC_SESSION_TRACKS.findIndex(t => t.id === track.id);
         const isActive = originalIdx === currentMusicIndex;
         return `
-          <button onclick="selectMusicTrack(${originalIdx})" class="px-3.5 py-1.5 rounded-xl whitespace-nowrap text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${isActive ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/30' : 'bg-slate-800 hover:bg-slate-700 text-slate-300'}">
-            <span>${track.artist} &bull; ${track.title}</span>
+          <button type="button" onclick="selectMusicTrack(${originalIdx})" class="shrink-0 flex-shrink-0 px-3.5 py-1.5 rounded-xl whitespace-nowrap text-xs font-bold transition flex items-center gap-1.5 cursor-pointer active:scale-95 ${isActive ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/30' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/60'}">
+            <span>${escapeMusicHtml(track.artist)} &bull; ${escapeMusicHtml(track.title)}</span>
           </button>
         `;
       }).join('');

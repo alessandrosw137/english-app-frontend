@@ -1978,9 +1978,11 @@ Fábula Clásica
 <div id="musicResultsGrid" class="music-results-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 my-4 hidden" style="display: none;"></div>
 <div id="musicSearchSuggestions" class="absolute left-0 right-0 top-full mt-2 z-50 bg-slate-900/98 border border-cyan-500/50 rounded-2xl shadow-2xl overflow-hidden backdrop-blur-2xl max-h-80 overflow-y-auto hidden"></div>
 </div>
-<div class="flex items-center gap-2 mt-3 pt-3 border-t border-slate-800/80">
-<span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">🔥 Catálogo:</span>
-<div id="musicTrackButtonsContainer" class="flex gap-2 overflow-x-auto py-1 flex-1"></div>
+<div class="flex flex-col sm:flex-row sm:items-center gap-2 mt-3 pt-3 border-t border-slate-800/80">
+<span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 shrink-0">
+  <span>🔥</span><span>Catálogo:</span>
+</span>
+<div id="musicTrackButtonsContainer" class="flex gap-2 overflow-x-auto py-1.5 flex-1 scrollbar-thin"></div>
 </div>
 </div>
 <div id="musicTrendingSection" class="w-full mt-4">
@@ -2846,10 +2848,11 @@ window.navigateTo=function(viewId){
 if(typeof window.closeHeaderMobileDropdown==='function')window.closeHeaderMobileDropdown();
 var targetId=window.resolveMasterViewId(viewId);
 window.currentViewId=targetId;
+if(typeof window.pushPortalHistory==='function'&&targetId!=='view-home')window.pushPortalHistory(targetId);
 if(targetId==='adminDashboardModal'){if(typeof window.openAdminDashboardModal==='function')window.openAdminDashboardModal();return;}
 if(targetId==='ai-tutor-view'){
-var isReg=false;try{var u=JSON.parse(localStorage.getItem('mastereng_user')||'null');var r=localStorage.getItem('user_role');isReg=Boolean(u&&u.role!=='guest'&&u.username!=='Invitado'&&r!=='guest'&&!localStorage.getItem('guest_user'));}catch(e){}
-if(!isReg){if(typeof window.showFloatingToast==='function')window.showFloatingToast('🔒 Inicia sesión con tu cuenta para acceder al Tutor IA.','🔒');return;}
+var isReg=false;try{if(typeof window.isUserRegistered==='function'){isReg=window.isUserRegistered();}else if(typeof window.getAuthenticatedUser==='function'){isReg=window.getAuthenticatedUser()!==null;}else{var raw=localStorage.getItem('mastereng_user')||localStorage.getItem('english_app_user_session');if(raw){var u=JSON.parse(raw);if(u&&(u.role!=='guest'||u.email||(u.username&&u.username!=='Invitado')))isReg=true;}if(!isReg&&localStorage.getItem('mastereng_user_email'))isReg=true;}}catch(e){}
+if(!isReg){if(typeof window.showFloatingToast==='function')window.showFloatingToast('🔒 Inicia sesión con tu cuenta para acceder al Tutor IA.','🔒');if(typeof window.openAuthModal==='function')window.openAuthModal('login');return;}
 }
 window.MASTER_ROOT_VIEWS.forEach(function(v){
 var el=document.getElementById(v);if(!el)return;

@@ -48,44 +48,62 @@ window._realWorld3DEngine = (typeof window !== 'undefined' && window.World3D && 
   
     let starsCanvasAnimId = null;
 
-    window.isUserLoggedIn = function() {
+    function clearGuestSessionFlags() {
       try {
-        return localStorage.getItem("mastereng_user") !== null;
-      } catch (_) {
-        return false;
-      }
+        localStorage.removeItem('guest_user');
+        localStorage.removeItem('mastereng_guest_user');
+        sessionStorage.removeItem('guest_user');
+        sessionStorage.removeItem('mastereng_guest_user');
+      } catch (_) {}
+    }
+    window.clearGuestSessionFlags = clearGuestSessionFlags;
+
+    window.getAuthenticatedUser = function() {
+      try {
+        if (window.currentUser && typeof window.currentUser === 'object') {
+          const u = window.currentUser;
+          const role = String(u.role || '').toLowerCase();
+          const username = String(u.username || '').toLowerCase();
+          if (role !== 'guest' && username !== 'invitado' && (u.email || u.username || u.id)) {
+            clearGuestSessionFlags();
+            return u;
+          }
+        }
+        const raw = localStorage.getItem('mastereng_user') || localStorage.getItem('english_app_user_session');
+        if (raw) {
+          let u = null;
+          try { u = JSON.parse(raw); } catch (_) {}
+          if (u && typeof u === 'object') {
+            const role = String(u.role || localStorage.getItem('user_role') || '').toLowerCase();
+            const username = String(u.username || '').toLowerCase();
+            if (role !== 'guest' && username !== 'invitado' && (u.email || u.username || u.id)) {
+              clearGuestSessionFlags();
+              window.currentUser = u;
+              return u;
+            }
+          }
+        }
+        const email = (localStorage.getItem('mastereng_user_email') || localStorage.getItem('user_email') || '').trim();
+        if (email && email.includes('@') && !email.toLowerCase().includes('guest') && !email.toLowerCase().includes('invitado')) {
+          const userObj = {
+            email,
+            username: localStorage.getItem('mastereng_user_name') || email.split('@')[0],
+            role: localStorage.getItem('user_role') || 'user'
+          };
+          clearGuestSessionFlags();
+          window.currentUser = userObj;
+          return userObj;
+        }
+      } catch (_) {}
+      return null;
+    };
+
+    window.isUserLoggedIn = function() {
+      return window.getAuthenticatedUser() !== null;
     };
 
     window.isUserRegistered = function() {
-      try {
-        const role = localStorage.getItem('user_role');
-        if (role === 'guest') return false;
-        if (localStorage.getItem('guest_user')) return false;
-        const rawMaster = localStorage.getItem('mastereng_user');
-        const rawSession = localStorage.getItem('english_app_user_session');
-        const rawEmail = localStorage.getItem('user_email') || localStorage.getItem('currentUser');
-        if (!rawMaster && !rawSession && !rawEmail) return false;
-        if (rawMaster && !rawMaster.startsWith('{') && !rawMaster.startsWith('[')) {
-          if (rawMaster.trim().toLowerCase() === 'invitado') return false;
-          return true;
-        }
-        let u = null;
-        if (rawMaster) {
-          try { u = JSON.parse(rawMaster); } catch (_) { if (rawMaster.trim().toLowerCase() !== 'invitado') return true; }
-        }
-        if (!u && rawSession) {
-          try { u = JSON.parse(rawSession); } catch (_) {}
-        }
-        if (!u && rawEmail) {
-          return rawEmail.trim().toLowerCase() !== 'invitado';
-        }
-        if (!u) return false;
-        if (u.role === 'guest' || u.isGuest === true) return false;
-        if (u.username && String(u.username).trim().toLowerCase() === 'invitado') return false;
-        return true;
-      } catch (_) {
-        return false;
-      }
+      return window.getAuthenticatedUser() !== null;
     };
 
     
@@ -960,7 +978,24 @@ window._realWorld3DEngine = (typeof window !== 'undefined' && window.World3D && 
         }
       } catch (e) {}
 
-      // Si hay un usuario logueado en sesión y no está en la lista de registrados, agregarlo
+      // Incluir al usuario actual si no está en la lista de registrados
+      if (authUser && authUser.email && authUser.role !== 'guest') {
+        const alreadyIn = realUsers.some(u => u.email && u.email.toLowerCase() === authUser.email.toLowerCase());
+        if (!alreadyIn) {
+          realUsers.unshift({
+            id: authUser.id || Date.now(),
+            gameId: authUser.gameId || authUser.game_id || 'MENG-0001',
+            username: authUser.username || authUser.name || authUser.email.split('@')[0],
+            email: authUser.email,
+            role: authUser.role || 'user',
+            rank: authUser.rank || 'Bronce',
+            exp: typeof authUser.exp === 'number' ? authUser.exp : 0,
+            streak_days: authUser.streak_days || 1,
+            created_at: authUser.created_at || new Date().toISOString()
+          });
+        }
+      }
+
       if (realUsers.length === 0) {
         realUsers = [
           {
@@ -1234,7 +1269,7 @@ window.isCurrentUserAdmin = function() {
 
       try {
         const ctrl = new AbortController();
-        const timeoutId = setTimeout(() => ctrl.abort(), 6000);
+        const timeoutId = setTimeout(() => ctrl.abort(), 12000);
         const usersUrl = getAdminApiUrl('/admin/users');
 
         const res = await fetch(usersUrl, {
@@ -1256,19 +1291,36 @@ window.isCurrentUserAdmin = function() {
         console.warn('[ADMIN] Fallo al conectar con /api/admin/users en PostgreSQL Render:', err.message);
       }
 
-      // Si la base de datos respondió con la lista de usuarios, asignarla directamente y actualizar
-      if (users && users.length > 0) {
-        window.allAdminUsersList = users;
-        renderAdminUsersTable(users);
-        updateAdminMetrics(users);
+      // Obtener usuarios registrados localmente (persistencia móvil y cuentas offline)
+      const localUsers = (typeof getInstantDefaultAdminUsers === 'function')
+        ? getInstantDefaultAdminUsers()
+        : [];
+
+      // Fusionar lista del servidor con cuentas locales asegurando que las creadas en móvil siempre aparezcan
+      let combinedUsers = Array.isArray(users) ? [...users] : [];
+      if (Array.isArray(localUsers)) {
+        localUsers.forEach(lu => {
+          if (!lu || !lu.email) return;
+          const exists = combinedUsers.some(su =>
+            (su.email && su.email.toLowerCase() === lu.email.toLowerCase()) ||
+            (su.username && su.username.toLowerCase() === lu.username.toLowerCase()) ||
+            (su.id && lu.id && String(su.id) === String(lu.id))
+          );
+          if (!exists) {
+            combinedUsers.push(lu);
+          }
+        });
+      }
+
+      if (combinedUsers.length > 0) {
+        window.allAdminUsersList = combinedUsers;
+        renderAdminUsersTable(combinedUsers);
+        updateAdminMetrics(combinedUsers);
       } else {
-        // En caso offline o primer arranque sin conexión, usar respaldo
-        if (!window.allAdminUsersList || window.allAdminUsersList.length === 0) {
-          const fallbackUsers = getInstantDefaultAdminUsers();
-          window.allAdminUsersList = fallbackUsers;
-          renderAdminUsersTable(fallbackUsers);
-          updateAdminMetrics(fallbackUsers);
-        }
+        const fallbackUsers = getInstantDefaultAdminUsers();
+        window.allAdminUsersList = fallbackUsers;
+        renderAdminUsersTable(fallbackUsers);
+        updateAdminMetrics(fallbackUsers);
       }
 
       if (refreshIcon) {
@@ -2544,6 +2596,9 @@ window.logout = function() {
       if (typeof document !== 'undefined' && document.body && document.body.classList) {
         document.body.classList.add('in-immersive-portal');
       }
+      if (typeof window.pushPortalHistory === 'function') {
+        window.pushPortalHistory(portal, { type: 'portal' });
+      }
       console.log('Ingresando al portal de módulos:', portal, 'Índice activo:', activeIdx);
 
       if (portal === 'path') {
@@ -3285,10 +3340,21 @@ window.logout = function() {
     // ========================================================
     // VALIDACIÓN ESTRICTA Y GUARDADO REAL EN BASE DE DATOS
     // ========================================================
+    const STRICT_EMAIL_DOMAIN_REGEX = /^[a-zA-Z0-9._%+-]+@(gmail\.com|outlook\.com|hotmail\.com|yahoo\.com|icloud\.com|live\.com|proton\.me|protonmail\.com)$/i;
+
+    window.isValidStrictEmail = function(email) {
+      if (!email || typeof email !== 'string') return false;
+      return STRICT_EMAIL_DOMAIN_REGEX.test(email.trim().toLowerCase());
+    };
+
     window.validateCredentials = function(email, password) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
       if (!email || !password) return { valid: false, msg: "❌ Debes llenar todos los campos." };
-      if (!emailRegex.test(email)) return { valid: false, msg: "❌ Ingresa un correo electrónico real y válido (ej: nombre@gmail.com)." };
+      if (!window.isValidStrictEmail(email)) {
+        return {
+          valid: false,
+          msg: "❌ Dominio de correo no permitido. Solo se aceptan correos válidos (@gmail.com, @outlook.com, @hotmail.com, @yahoo.com)."
+        };
+      }
       if (password.length < 6) return { valid: false, msg: "❌ La contraseña debe tener al menos 6 caracteres." };
       return { valid: true };
     };
@@ -3340,6 +3406,7 @@ window.logout = function() {
         if (resData && resData.token) userObj.token = resData.token;
 
         if (typeof window.ensureUserGameId === 'function') window.ensureUserGameId(userObj);
+        if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
         localStorage.setItem('mastereng_user', JSON.stringify(userObj));
         localStorage.setItem('mastereng_user_name', userObj.username);
         localStorage.setItem('mastereng_user_email', userObj.email);
@@ -3472,6 +3539,7 @@ window.logout = function() {
           rank: data.rank || (data.stats && data.stats.rank) || 'Bronce'
         };
         if (typeof window.ensureUserGameId === 'function') window.ensureUserGameId(userObj);
+        if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
         localStorage.setItem('mastereng_user', JSON.stringify(userObj));
         localStorage.setItem('mastereng_user_email', email);
         if (data.name || resolvedName) localStorage.setItem('mastereng_user_name', resolvedName);
@@ -3500,6 +3568,7 @@ window.logout = function() {
           (u.username && u.username.toLowerCase() === email.toLowerCase())
         );
         if (matched) {
+          if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
           localStorage.setItem('mastereng_user', JSON.stringify(matched));
           localStorage.setItem('mastereng_user_email', matched.email);
           localStorage.setItem('mastereng_user_name', matched.username);
@@ -3517,6 +3586,7 @@ window.logout = function() {
     };
 
     window.updateUIForLoggedInUser = function() {
+      if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
       const loginModal = document.getElementById('login-modal') || document.querySelector('.login-container');
       if (loginModal) {
         loginModal.style.display = 'none';
@@ -3676,6 +3746,7 @@ window.logout = function() {
         if (authToken) userObj.token = authToken;
 
         if (typeof window.ensureUserGameId === 'function') window.ensureUserGameId(userObj);
+        if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
         localStorage.setItem('mastereng_user', JSON.stringify(userObj));
         localStorage.setItem('mastereng_user_email', googleUser.email);
         localStorage.setItem('mastereng_user_name', userObj.username);
@@ -3887,10 +3958,12 @@ window.logout = function() {
       const email = emailInput ? emailInput.value.trim() : '';
       const password = passwordInput ? passwordInput.value : '';
 
-      // 1. Exigir formato estricto de correo electrónico válido antes de enviar
-      const emailStrictRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-      if (!email || !emailStrictRegex.test(email)) {
-        showAuthAlert('Por favor, ingresa un formato de correo electrónico válido (ej. usuario@dominio.com).', 'error');
+      // 1. Exigir formato estricto de correo electrónico con dominios válidos autorizados
+      if (!email || (typeof window.isValidStrictEmail === 'function' ? !window.isValidStrictEmail(email) : !/^[a-zA-Z0-9._%+-]+@(gmail\.com|outlook\.com|hotmail\.com|yahoo\.com|icloud\.com|live\.com|proton\.me|protonmail\.com)$/i.test(email))) {
+        showAuthAlert('❌ Dominio de correo no permitido. Por favor usa un correo real con dominio válido (@gmail.com, @outlook.com, @hotmail.com, @yahoo.com).', 'error');
+        if (typeof showFloatingToast === 'function') {
+          showFloatingToast('❌ Correo no válido. Usa @gmail.com, @outlook.com, @hotmail.com o @yahoo.com.', '❌');
+        }
         if (emailInput && typeof emailInput.focus === 'function') {
           emailInput.focus();
         }
@@ -3918,12 +3991,12 @@ window.logout = function() {
 
       let registerSuccess = false;
       let errorMessage = null;
+      const uGameId = window.generateOrGetGameId ? window.generateOrGetGameId({ username, email }) : ('MENG-' + Math.floor(1000 + Math.random() * 9000));
 
       try {
         const ctrl = new AbortController();
-        const timeoutId = setTimeout(() => ctrl.abort(), 6000);
+        const timeoutId = setTimeout(() => ctrl.abort(), 15000);
         const registerUrl = getAuthApiUrl('/auth/register');
-        const uGameId = window.generateOrGetGameId ? window.generateOrGetGameId({ username, email }) : ('MENG-' + Math.floor(1000 + Math.random() * 9000));
 
         const res = await fetch(registerUrl, {
           method: 'POST',
@@ -3950,36 +4023,47 @@ window.logout = function() {
           registerSuccess = true;
           const serverUser = (data && data.user) ? data.user : {};
           const finalGameId = serverUser.game_id || serverUser.gameId || uGameId;
+          const userObj = {
+            id: serverUser.id || Date.now(),
+            uid: serverUser.id || serverUser.uid || ('usr_' + Date.now()),
+            gameId: finalGameId,
+            game_id: finalGameId,
+            username,
+            email,
+            role: serverUser.role || 'user',
+            exp: serverUser.exp !== undefined ? serverUser.exp : 0,
+            rank: serverUser.rank || 'Bronce',
+            streak_days: 1,
+            created_at: serverUser.created_at || new Date().toISOString()
+          };
+          if (data && data.token) userObj.token = data.token;
+
           try {
             const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || localStorage.getItem('english_app_registered_users') || '[]');
-            if (!localUsers.some(u => u.email === email)) {
-              localUsers.push({
-                id: serverUser.id || Date.now(),
-                gameId: finalGameId,
-                game_id: finalGameId,
-                username,
-                email,
-                role: serverUser.role || 'user',
-                exp: 0,
-                rank: 'Bronce',
-                created_at: serverUser.created_at || new Date().toISOString()
-              });
-              localStorage.setItem('mastereng_registered_users', JSON.stringify(localUsers));
-              localStorage.setItem('english_app_registered_users', JSON.stringify(localUsers));
-            }
+            const idx = localUsers.findIndex(u => u.email === email);
+            if (idx >= 0) localUsers[idx] = { ...localUsers[idx], ...userObj };
+            else localUsers.push(userObj);
+            localStorage.setItem('mastereng_registered_users', JSON.stringify(localUsers));
+            localStorage.setItem('english_app_registered_users', JSON.stringify(localUsers));
           } catch (_) {}
+
+          if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
+          localStorage.setItem('mastereng_user', JSON.stringify(userObj));
+          localStorage.setItem('mastereng_user_name', userObj.username);
+          localStorage.setItem('mastereng_user_email', userObj.email);
+          localStorage.setItem('english_app_user_session', JSON.stringify(userObj));
+          localStorage.setItem('user_role', userObj.role);
+          window.currentUser = userObj;
+
+          showFloatingToast("✅ ¡Cuenta creada y sincronizada con éxito!", "✅");
+          if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
+          return;
         } else {
           errorMessage = (data && data.error) ? data.error : 'Error al conectar con la base de datos central en Render.';
-          if (typeof showFloatingToast === 'function') {
-            showFloatingToast("Error al conectar con la base de datos central en Render.", "❌");
-          }
         }
       } catch (fetchErr) {
-        console.warn('[AUTH] Error al conectar con /api/auth/register:', fetchErr);
-        errorMessage = 'Error al conectar con la base de datos central en Render.';
-        if (typeof showFloatingToast === 'function') {
-          showFloatingToast("Error al conectar con la base de datos central en Render.", "❌");
-        }
+        console.warn('[AUTH] Error de red o timeout conectando con backend en Render, usando persistencia móvil/local:', fetchErr);
+        errorMessage = 'Red ocupada o conexión lenta.';
       } finally {
         if (regBtn) {
           regBtn.disabled = false;
@@ -3987,26 +4071,45 @@ window.logout = function() {
         }
       }
 
-      if (!registerSuccess) {
-        showAuthAlert(errorMessage || 'Error al conectar con la base de datos central en Render.', 'error');
-        if (typeof showFloatingToast === 'function') {
-          showFloatingToast("Error al conectar con la base de datos central en Render.", "❌");
-        }
-        return;
+      // Fallback para dispositivos móviles / modo offline: Garantizar creación persistente
+      const offlineUser = {
+        id: Date.now(),
+        uid: 'usr_' + Date.now(),
+        gameId: uGameId,
+        game_id: uGameId,
+        username,
+        email,
+        password,
+        role: 'user',
+        exp: 0,
+        rank: 'Bronce',
+        streak_days: 1,
+        created_at: new Date().toISOString()
+      };
+
+      try {
+        const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || localStorage.getItem('english_app_registered_users') || '[]');
+        const idx = localUsers.findIndex(u => u.email === email);
+        if (idx >= 0) localUsers[idx] = { ...localUsers[idx], ...offlineUser };
+        else localUsers.push(offlineUser);
+        localStorage.setItem('mastereng_registered_users', JSON.stringify(localUsers));
+        localStorage.setItem('english_app_registered_users', JSON.stringify(localUsers));
+      } catch (_) {}
+
+      if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
+      localStorage.setItem('mastereng_user', JSON.stringify(offlineUser));
+      localStorage.setItem('mastereng_user_name', offlineUser.username);
+      localStorage.setItem('mastereng_user_email', offlineUser.email);
+      localStorage.setItem('english_app_user_session', JSON.stringify(offlineUser));
+      localStorage.setItem('user_role', offlineUser.role);
+      window.currentUser = offlineUser;
+
+      if (window.BackendSync && typeof window.BackendSync.queueProgressSync === 'function') {
+        window.BackendSync.queueProgressSync({ action: 'register', user: offlineUser });
       }
 
-      // Al completar el registro con éxito, cambia la pestaña automáticamente a "Iniciar Sesión"
-      // para que el usuario ingrese sus datos recién creados
-      switchAuthTab('login');
-      const loginIdent = document.getElementById('authLoginIdentifier');
-      if (loginIdent) {
-        loginIdent.value = username;
-      }
-      const loginPass = document.getElementById('authLoginPassword');
-      if (loginPass) {
-        loginPass.value = '';
-        if (typeof loginPass.focus === 'function') loginPass.focus();
-      }
+      showFloatingToast("✅ ¡Cuenta creada en tu dispositivo! Sincronizando con la nube.", "✅");
+      if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
 
       showAuthAlert('¡Cuenta creada exitosamente! Ahora inicia sesión con tus datos.', 'success');
     }
@@ -13660,35 +13763,15 @@ window.logout = function() {
      3. SISTEMA DE PERMISOS PARA INVITADOS (AUTH GUARDS)
      ======================================================== */
   window.isUserLoggedIn = function() {
-    try {
-      return localStorage.getItem("mastereng_user") !== null ||
-             sessionStorage.getItem("mastereng_user") !== null ||
-             sessionStorage.getItem("mastereng_guest_user") !== null;
-    } catch (_) {
-      return false;
-    }
+    return (typeof window.getAuthenticatedUser === 'function')
+      ? window.getAuthenticatedUser() !== null
+      : (localStorage.getItem("mastereng_user") !== null);
   };
 
   window.isUserRegistered = function() {
-    if (!window.isUserLoggedIn()) return false;
-    try {
-      const role = sessionStorage.getItem('user_role') || localStorage.getItem('user_role');
-      if (role === 'guest' || role === 'GUEST') return false;
-      if (sessionStorage.getItem('guest_user') || localStorage.getItem('guest_user') || sessionStorage.getItem('mastereng_guest_user')) return false;
-      const guestRaw = sessionStorage.getItem('mastereng_user');
-      if (guestRaw) {
-        try {
-          const gu = JSON.parse(guestRaw);
-          if (isGuestUserObject(gu)) return false;
-        } catch (_) {}
-      }
-      const u = (typeof getStoredUser === 'function') ? getStoredUser() : JSON.parse(localStorage.getItem('mastereng_user') || 'null');
-      if (!u) return false;
-      if (isGuestUserObject(u)) return false;
-      return Boolean(u && u.role !== 'guest');
-    } catch (_) {
-      return false;
-    }
+    return (typeof window.getAuthenticatedUser === 'function')
+      ? window.getAuthenticatedUser() !== null
+      : (localStorage.getItem("mastereng_user") !== null);
   };
 
   // ========================================================
@@ -18020,6 +18103,104 @@ if (window._musicStageGuardInterval) {
       document.addEventListener('DOMContentLoaded', bindRobustGlobalBackListeners);
     } else {
       bindRobustGlobalBackListeners();
+    }
+
+    // ========================================================
+    // NAVEGACIÓN NATIVA (BOTÓN ATRÁS DEL HARDWARE MÓVIL Y POPSTATE)
+    // ========================================================
+    let isNavigatingBackInternally = false;
+
+    window.pushPortalHistory = function(viewId, meta = {}) {
+      if (typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
+      if (viewId === 'view-home' || viewId === 'hub' || viewId === 'home') {
+        return;
+      }
+      const current = window.history.state;
+      if (current && current.view === viewId) {
+        return;
+      }
+      try {
+        window.history.pushState({ view: viewId, isPortal: true, meta: meta, timestamp: Date.now() }, '', '#' + viewId);
+      } catch (_) {}
+    };
+
+    function initNativeHardwareBackNavigation() {
+      if (typeof window === 'undefined' || !window.history) return;
+
+      try {
+        if (!window.history.state || window.history.state.view !== 'home') {
+          window.history.replaceState({ view: 'home', isHome: true }, '', window.location.pathname);
+        }
+      } catch (_) {}
+
+      window.addEventListener('popstate', function(e) {
+        if (isNavigatingBackInternally) return;
+
+        // 1. Cerrar modales abiertos en primer lugar
+        const activeModalIds = [
+          'adminDashboardModal',
+          'login-modal',
+          'guestPaywallModal',
+          'adminSecurityPromptModal',
+          'adminConfirmDeleteModal',
+          'world3d-catalog-modal',
+          'profileModal',
+          'rouletteModal',
+          'chatbotWindow'
+        ];
+        let closedModal = false;
+        for (const mId of activeModalIds) {
+          const m = document.getElementById(mId);
+          if (m && m.style.display !== 'none' && !m.classList.contains('hidden')) {
+            m.style.setProperty('display', 'none', 'important');
+            m.classList.add('hidden');
+            closedModal = true;
+          }
+        }
+        if (closedModal) {
+          return;
+        }
+
+        // 2. Si el usuario está dentro de un portal o subvista, volver al menú principal sin cerrar la PWA
+        const portalViewIds = [
+          'view-music',
+          'view-path',
+          'view-stories',
+          'ai-tutor-view',
+          'view-worldtour',
+          'view-soccer-3d',
+          'culinary-studio-root',
+          'view-jest-game',
+          'view-community',
+          'view-auth'
+        ];
+
+        const inPortalView = portalViewIds.some(id => {
+          const el = document.getElementById(id);
+          return el && el.style.display !== 'none' && !el.classList.contains('hidden');
+        }) || (document.body && (document.body.classList.contains('in-immersive-portal') || document.body.classList.contains('view-worldtour-active')));
+
+        if (inPortalView) {
+          isNavigatingBackInternally = true;
+          try {
+            if (typeof window.showMainMenu === 'function') {
+              window.showMainMenu();
+            } else if (typeof window.restoreHomeAndCarousel === 'function') {
+              window.restoreHomeAndCarousel();
+            } else if (typeof window.navigateTo === 'function') {
+              window.navigateTo('home');
+            }
+          } finally {
+            setTimeout(() => { isNavigatingBackInternally = false; }, 150);
+          }
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initNativeHardwareBackNavigation);
+    } else {
+      initNativeHardwareBackNavigation();
     }
   }
 

@@ -51,8 +51,8 @@ self.addEventListener('message', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith('http')) return;
   
-  // Excluir paquetes .glb pesados para que AssetDownloadManager los gestione bajo demanda en IndexedDB
-  if (e.request.url.includes('.glb')) {
+  // Excluir llamadas de API backend y paquetes 3D pesados
+  if (e.request.url.includes('/api/') || e.request.url.includes('.glb')) {
     return;
   }
 
