@@ -285,8 +285,10 @@
       for (let i = 0; i < len; i++) {
         const tStart = typeof data[i].time === 'number' ? data[i].time : (data[i].startTime || 0);
         const nextObj = data[i + 1];
-        const tNext = nextObj ? (typeof nextObj.time === 'number' ? nextObj.time : (nextObj.startTime || Infinity)) : Infinity;
-        if (currentTime >= tStart && currentTime < tNext) {
+        const tEnd = (typeof data[i].endTime === 'number' && data[i].endTime > tStart)
+          ? data[i].endTime
+          : (nextObj ? (typeof nextObj.time === 'number' ? nextObj.time : (nextObj.startTime || tStart + 5.5)) : tStart + 5.5);
+        if (currentTime >= tStart && currentTime <= tEnd) {
           idx = i;
           break;
         }
@@ -1213,8 +1215,9 @@
         genre: "Soul Ballad",
         level: "B1",
         levelBadgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-        youtubeId: "NA4c_X9v8YQ",
-        duration: "4:45",
+        youtubeId: "qIuPgPyTNKE",
+        duration: "4:44",
+
         defaultOffset: 0.0,
         lyrics: [
           { time: 14, text: "I heard that you're settled down", es: "Escuché que ya sentaste cabeza" },
@@ -2900,8 +2903,20 @@
         : (window.lyricsOffset || 0);
       const targetTime = Math.max(0, Number(lineTime) - offsetSec);
 
-      if (window.YouTubeBridge && typeof window.YouTubeBridge.seekTo === 'function') {
-        window.YouTubeBridge.seekTo(targetTime);
+      if (KaraokeSyncEngine && typeof KaraokeSyncEngine.seekToTime === 'function') {
+        KaraokeSyncEngine.seekToTime(targetTime);
+      } else {
+        if (window.YouTubeBridge && typeof window.YouTubeBridge.seekTo === 'function') {
+          window.YouTubeBridge.seekTo(targetTime);
+        }
+        const activeYt = window.activeYtPlayer || ytMusicPlayer || window._holoYtPlayer;
+        if (activeYt && typeof activeYt.seekTo === 'function') {
+          try { activeYt.seekTo(targetTime, true); } catch (_) {}
+        }
+        const audioEl = document.getElementById('mastereng-audio');
+        if (audioEl) {
+          try { audioEl.currentTime = targetTime; } catch (_) {}
+        }
       }
 
       if (KaraokeSyncEngine && typeof KaraokeSyncEngine.highlightIndex === 'function') {
@@ -3038,16 +3053,17 @@
       if (introBanner && introBanner.style.display !== 'none') introBanner.style.display = 'none';
 
       // Condición estricta de asignación de estrofa:
-      // calibratedTime >= currentStanza.startTime && calibratedTime < nextStanza.startTime
+      // if (currentTime >= estrofa.inicio && currentTime <= estrofa.fin) { activarEstrofa(); }
       let matchedIdx = -1;
       for (let i = 0; i < lyrics.length; i++) {
         const currentStanza = lyrics[i];
         const nextStanza = lyrics[i + 1];
-        const nextStanzaStartTime = nextStanza
-          ? (typeof nextStanza.startTime === 'number' ? nextStanza.startTime : nextStanza.time)
-          : 999999;
+        const sStart = typeof currentStanza.startTime === 'number' ? currentStanza.startTime : currentStanza.time;
+        const sEnd = (typeof currentStanza.endTime === 'number' && currentStanza.endTime > sStart)
+          ? currentStanza.endTime
+          : (nextStanza ? (typeof nextStanza.startTime === 'number' ? nextStanza.startTime : nextStanza.time) : sStart + 5.5);
 
-        if (calibratedTime >= currentStanza.startTime && calibratedTime < nextStanzaStartTime) {
+        if (calibratedTime >= sStart && calibratedTime <= sEnd) {
           matchedIdx = i;
           break;
         }

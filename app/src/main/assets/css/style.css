@@ -4359,15 +4359,15 @@ header, .main-header, .top-nav, #appHeader {
 /* ==========================================================================
    SUPRESIÓN ABSOLUTA DE COVERFLOW / HOME CUANDO SE ABREN PORTALES INMERSIVOS
    ========================================================================== */
-body.view-worldtour-active #view-home,
+body.view-worldtour-active:not(.view-home-active) #view-home,
 body.in-immersive-portal:not(.view-home-active) #view-home,
-body.view-worldtour-active #coverFlowViewport,
+body.view-worldtour-active:not(.view-home-active) #coverFlowViewport,
 body.in-immersive-portal:not(.view-home-active) #coverFlowViewport,
-body.view-worldtour-active .hub-container,
+body.view-worldtour-active:not(.view-home-active) .hub-container,
 body.in-immersive-portal:not(.view-home-active) .hub-container,
-body.view-worldtour-active #coverFlowTrack,
+body.view-worldtour-active:not(.view-home-active) #coverFlowTrack,
 body.in-immersive-portal:not(.view-home-active) #coverFlowTrack,
-body.view-worldtour-active #practice-today-hero,
+body.view-worldtour-active:not(.view-home-active) #practice-today-hero,
 body.in-immersive-portal:not(.view-home-active) #practice-today-hero {
   display: none !important;
   visibility: hidden !important;
@@ -4567,21 +4567,21 @@ body.in-immersive-portal:not(.view-home-active) #practice-today-hero {
 }
 
 /* Ocultacion estricta de Home y Carrusel al estar en Galeria 3D */
-body.view-worldtour-active #view-home,
+body.view-worldtour-active:not(.view-home-active) #view-home,
 body.in-immersive-portal:not(.view-home-active) #view-home,
-body.view-worldtour-active #practice-today-hero,
+body.view-worldtour-active:not(.view-home-active) #practice-today-hero,
 body.in-immersive-portal:not(.view-home-active) #practice-today-hero,
-body.view-worldtour-active #coverFlowViewport,
+body.view-worldtour-active:not(.view-home-active) #coverFlowViewport,
 body.in-immersive-portal:not(.view-home-active) #coverFlowViewport,
-body.view-worldtour-active #coverFlowTrack,
+body.view-worldtour-active:not(.view-home-active) #coverFlowTrack,
 body.in-immersive-portal:not(.view-home-active) #coverFlowTrack,
-body.view-worldtour-active #portalCarouselDots,
+body.view-worldtour-active:not(.view-home-active) #portalCarouselDots,
 body.in-immersive-portal:not(.view-home-active) #portalCarouselDots,
-body.view-worldtour-active #promoBubbleTranslatorCard,
+body.view-worldtour-active:not(.view-home-active) #promoBubbleTranslatorCard,
 body.in-immersive-portal:not(.view-home-active) #promoBubbleTranslatorCard,
-body.view-worldtour-active .carousel-nav-btn,
+body.view-worldtour-active:not(.view-home-active) .carousel-nav-btn,
 body.in-immersive-portal:not(.view-home-active) .carousel-nav-btn,
-body.view-worldtour-active .carousel-btn,
+body.view-worldtour-active:not(.view-home-active) .carousel-btn,
 body.in-immersive-portal:not(.view-home-active) .carousel-btn {
   display: none !important;
   visibility: hidden !important;
@@ -4589,6 +4589,87 @@ body.in-immersive-portal:not(.view-home-active) .carousel-btn {
   pointer-events: none !important;
   height: 0 !important;
   overflow: hidden !important;
+}
+
+/* ==========================================================================
+   RESILIENCIA TOTAL: VISIBILIDAD DE COVERFLOW Y HERO EN EL DASHBOARD
+   ========================================================================== */
+body.view-home-active #view-home,
+body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-active):not(.soccer-active) #view-home:not(.hidden) {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-height: calc(100vh - 64px);
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.view-home-active #practice-today-hero,
+body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-active):not(.soccer-active) #view-home:not(.hidden) #practice-today-hero {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+body.view-home-active #coverFlowViewport,
+body.view-home-active #coverFlowTrack,
+body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-active):not(.soccer-active) #view-home:not(.hidden) #coverFlowViewport,
+body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-active):not(.soccer-active) #view-home:not(.hidden) #coverFlowTrack {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+body.view-home-active #portalCarouselDots,
+body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-active):not(.soccer-active) #view-home:not(.hidden) #portalCarouselDots {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+body.view-home-active #promoBubbleTranslatorCard,
+body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-active):not(.soccer-active) #view-home:not(.hidden) #promoBubbleTranslatorCard {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+@media (max-height: 700px) {
+  #view-home {
+    justify-content: flex-start !important;
+    padding-top: 0.75rem !important;
+    padding-bottom: 2rem !important;
+  }
+  #practice-today-hero {
+    margin-bottom: 0.5rem !important;
+  }
+  #practice-today-hero h2 {
+    font-size: 1.25rem !important;
+    line-height: 1.2 !important;
+  }
+  #practice-today-hero p {
+    font-size: 0.75rem !important;
+  }
+  #coverFlowTrack,
+  .coverflow-track {
+    min-height: 380px !important;
+  }
+  .coverflow-portal-card {
+    min-height: 360px !important;
+    max-height: 380px !important;
+  }
+  .portal-art-stage,
+  .portal-illustration-stage {
+    height: 110px !important;
+    min-height: 110px !important;
+    margin-top: 0.35rem !important;
+    margin-bottom: 0.35rem !important;
+  }
 }
 
 #world3d-selection-hub {

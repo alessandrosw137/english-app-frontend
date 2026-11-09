@@ -2313,6 +2313,50 @@ window.logout = function() {
       window.currentPortalIndex = window.currentPortal;
       currentCoverFlowIndex = window.currentPortal;
 
+      // Garantizar visibilidad de contenedores padres e interactividad en Home
+      const coverFlow = document.getElementById('coverFlowViewport');
+      if (coverFlow) {
+        coverFlow.classList.remove('hidden');
+        coverFlow.style.setProperty('display', 'flex', 'important');
+        coverFlow.style.setProperty('visibility', 'visible', 'important');
+        coverFlow.style.setProperty('opacity', '1', 'important');
+        coverFlow.style.setProperty('pointer-events', 'auto', 'important');
+      }
+      const coverTrack = document.getElementById('coverFlowTrack');
+      if (coverTrack) {
+        coverTrack.classList.remove('hidden');
+        coverTrack.style.setProperty('display', 'flex', 'important');
+        coverTrack.style.setProperty('visibility', 'visible', 'important');
+        coverTrack.style.setProperty('opacity', '1', 'important');
+        coverTrack.style.setProperty('pointer-events', 'auto', 'important');
+      }
+      const heroEl = document.getElementById('practice-today-hero');
+      if (heroEl) {
+        heroEl.classList.remove('hidden');
+        heroEl.style.setProperty('display', 'block', 'important');
+        heroEl.style.setProperty('visibility', 'visible', 'important');
+        heroEl.style.setProperty('opacity', '1', 'important');
+      }
+      const promoCard = document.getElementById('promoBubbleTranslatorCard');
+      if (promoCard) {
+        promoCard.classList.remove('hidden');
+        promoCard.style.setProperty('display', 'block', 'important');
+        promoCard.style.setProperty('visibility', 'visible', 'important');
+        promoCard.style.setProperty('opacity', '1', 'important');
+        promoCard.style.setProperty('pointer-events', 'auto', 'important');
+      }
+      const dotsEl = document.getElementById('portalCarouselDots');
+      if (dotsEl) {
+        dotsEl.classList.remove('hidden');
+        dotsEl.style.setProperty('display', 'flex', 'important');
+        dotsEl.style.setProperty('visibility', 'visible', 'important');
+        dotsEl.style.setProperty('opacity', '1', 'important');
+      }
+      if (typeof document !== 'undefined' && document.body && document.body.classList) {
+        document.body.classList.remove('in-immersive-portal', 'view-worldtour-active', 'culinary-studio-active', 'hedbanz-3d-active', 'soccer-active');
+        document.body.classList.add('view-home-active');
+      }
+
       const curr = window.currentPortal;
       const prevIdx = ((curr - 1) % total + total) % total;
       const nextIdx = ((curr + 1) % total + total) % total;
@@ -9787,7 +9831,7 @@ window.logout = function() {
         'hotel california': '09839DpTctU',
         'rolling in the deep': 'rYEDA3JcQqw',
         'shape of you': 'JGwWNGJdvx8',
-        'someone like you': 'hLQl3WQQoQ0',
+        'someone like you': 'qIuPgPyTNKE',
         'set fire to the rain': 'a2giXO6eyuI',
         'hello': 'T1tl66trXTQ',
         'billie jean': 'Zi_XLOBDo_Y',
@@ -10499,17 +10543,25 @@ window.logout = function() {
 
     window.startKaraokeSyncTimer = function() {
       if (window._karaokePlaybackTimer) {
-        clearInterval(window._karaokePlaybackTimer);
+        if (typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(window._karaokePlaybackTimer);
+        } else {
+          clearInterval(window._karaokePlaybackTimer);
+        }
         window._karaokePlaybackTimer = null;
       }
-      // Intervalo de alta frecuencia de 250ms con polling ultra-rápido a 100ms
-      window._karaokePlaybackTimer = setInterval(() => {
-        if (!window._isHoloStagePlaying) return;
+
+      // Bucle de alta fidelidad a 60 FPS con requestAnimationFrame (0 drift de setInterval)
+      const tickKaraokeSync = () => {
+        if (!window._isHoloStagePlaying && (!window.KaraokeSyncEngine || !window.KaraokeSyncEngine.isPlayerPlaying())) {
+          window._karaokePlaybackTimer = null;
+          return;
+        }
 
         let currentTime = null;
+        const ytPlayer = window._holoYtPlayer || window.ytPlayer || (typeof ytMusicPlayer !== 'undefined' ? ytMusicPlayer : null);
 
-        const ytPlayer = window._holoYtPlayer || (typeof ytMusicPlayer !== 'undefined' ? ytMusicPlayer : null);
-        // 1. Lectura en tiempo real desde YouTube Iframe API (ytPlayer)
+        // 1. Lectura en tiempo real directa desde YouTube IFrame API (player.getCurrentTime())
         if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && window._holoPlayerFallbackStage < 2) {
           try {
             const playerState = (typeof ytPlayer.getPlayerState === 'function')
@@ -10518,10 +10570,10 @@ window.logout = function() {
             const isJustResumed = (Date.now() - (window._lastResumeTime || 0)) < 1500;
             if (!isJustResumed && playerState !== null && playerState !== 1 && playerState !== -1 && playerState !== 3) {
               window.handleHoloPlayerStateChange(playerState);
+              window._karaokePlaybackTimer = null;
               return;
             }
-            // Control reactivo con offset de compensación de latencia: ytPlayer.getCurrentTime() + window.lyricsOffset
-            const _calibratedRef = ytPlayer.getCurrentTime() + window.lyricsOffset;
+
             const rawCurrentTime = ytPlayer.getCurrentTime();
             const isSeekingGrace = window._isSeekingGracePeriod && (Date.now() - (window._lastSeekTimestamp || 0)) < 1500;
             if (typeof rawCurrentTime === 'number' && !isNaN(rawCurrentTime) && rawCurrentTime >= 0) {
@@ -10537,55 +10589,24 @@ window.logout = function() {
                 currentTime = rawCurrentTime;
               }
             }
-
-            // Escala proporcional si la duración difiere entre player y letra (solo en letras sintéticas, NO en LRC sincronizado)
-            if (!window._isCurrentSongLrcSynced && typeof ytPlayer.getDuration === 'function') {
-              const duracionRealPlayer = ytPlayer.getDuration();
-              const duracionTotalLetra = window._currentTrackTotalDuration || 225;
-              if (duracionRealPlayer > 10 && duracionTotalLetra > 10 && Math.abs(duracionRealPlayer - duracionTotalLetra) > 2) {
-                if (!window._durationScaledMap) window._durationScaledMap = {};
-                const songKey = `${window._currentPlayingTrackName || ''}_${Math.round(duracionRealPlayer)}`;
-                if (!window._durationScaledMap[songKey]) {
-                  window._durationScaledMap[songKey] = true;
-                  const factorEscala = duracionRealPlayer / duracionTotalLetra;
-                  window._currentTrackTotalDuration = Math.round(duracionRealPlayer);
-                  if (window.activeLyricsList && Array.isArray(window.activeLyricsList)) {
-                    window.activeLyricsList.forEach((st, idx, arr) => {
-                      const tiempoEstrofaOriginal = typeof st.originalTime === 'number' ? st.originalTime : (typeof st.time === 'number' ? st.time : 0);
-                      if (typeof st.originalTime !== 'number') st.originalTime = tiempoEstrofaOriginal;
-                      const tiempoEstrofaAjustado = tiempoEstrofaOriginal * factorEscala;
-                      st.time = Math.round(tiempoEstrofaAjustado * 100) / 100;
-                      st.startTime = st.time; // Sincronización dual persistente
-                      const nextOrig = arr[idx + 1] ? (typeof arr[idx + 1].originalTime === 'number' ? arr[idx + 1].originalTime : (arr[idx + 1].time || st.time + 5)) : (st.time + 6);
-                      st.endTime = Math.max(st.startTime + 1.5, Math.round(nextOrig * factorEscala * 100) / 100);
-                    });
-                    if (window.KaraokeSyncEngine && Array.isArray(window.KaraokeSyncEngine.stanzas)) {
-                      window.KaraokeSyncEngine.stanzas = window.activeLyricsList;
-                      window.KaraokeSyncEngine.lastStanzaIdx = -999;
-                    }
-                    if (typeof window.renderLyricsFromList === 'function') {
-                      window.renderLyricsFromList(window.activeLyricsList);
-                    }
-                  }
-                }
-              }
-            }
           } catch (e) {}
         }
 
         // 2. Lectura en tiempo real en modo audio nativo (<audio id="mastereng-audio">, etc.)
-        const dur = window._currentTrackTotalDuration || 225;
+        const dur = window.currentTrackDurationSec || window._currentTrackTotalDuration || 225;
         const nativeAudio = document.getElementById('mastereng-audio') || document.getElementById('karaokeAudioSync') || document.getElementById('karaokeAudioTracker');
         if (currentTime === null && nativeAudio && (!nativeAudio.paused || window._holoPlayerFallbackStage >= 2)) {
-          if (window._holoPlayerFallbackStage >= 2) {
-            const elapsed = (Date.now() - (window._currentTrackStartTime || Date.now())) / 1000;
-            currentTime = Math.min(dur, Math.max(0, elapsed));
-          } else if (!isNaN(nativeAudio.currentTime)) {
+          if (!isNaN(nativeAudio.currentTime)) {
             currentTime = nativeAudio.currentTime;
           }
         }
 
-        // 3. Fallback a tiempo transcurrido solo si ningún reproductor reportó tiempo y ya confirmó estado PLAYING
+        // 3. Fallback a postMessage bridge si existe
+        if (currentTime === null && window.YouTubeBridge && typeof window.YouTubeBridge.currentTime === 'number' && window.YouTubeBridge.currentTime > 0) {
+          currentTime = window.YouTubeBridge.currentTime;
+        }
+
+        // 4. Fallback a tiempo transcurrido solo si YouTube confirmó estado PLAYING real
         if (currentTime === null) {
           if (window._isHoloStagePlaying && window._holoPlayerHasStartedPlaying && window.ytMasterState && window.ytMasterState.playerState === 1) {
             const elapsed = (Date.now() - (window._currentTrackStartTime || Date.now())) / 1000;
@@ -10607,16 +10628,14 @@ window.logout = function() {
           timeBadge.textContent = `${fmt(window._currentTrackCurrentTime)} / ${fmt(dur)}`;
         }
 
-        if (typeof window.handleKaraokeTimeUpdate === 'function') {
-          window.handleKaraokeTimeUpdate(window._currentTrackCurrentTime);
+        // Sincronización instantánea de estrofas y palabras con KaraokeSyncEngine
+        if (window.KaraokeSyncEngine) {
+          window.KaraokeSyncEngine.syncFrame(window._currentTrackCurrentTime, false);
+          window.KaraokeSyncEngine.updateSeekBarUI(window._currentTrackCurrentTime);
         }
 
-        // Diagnóstico de audio periódico cada ~2.5s
-        if (typeof window.logAudioDiagnosticStatus === 'function') {
-          if (!window._lastAudioDiagnosticLog || (Date.now() - window._lastAudioDiagnosticLog > 2500)) {
-            window._lastAudioDiagnosticLog = Date.now();
-            window.logAudioDiagnosticStatus();
-          }
+        if (typeof window.handleKaraokeTimeUpdate === 'function') {
+          window.handleKaraokeTimeUpdate(window._currentTrackCurrentTime);
         }
 
         if (window._currentTrackCurrentTime >= dur) {
@@ -10624,15 +10643,25 @@ window.logout = function() {
             window.toggleMainStageAudio();
           }
           window.seekTrackToSeconds(0);
+          window._karaokePlaybackTimer = null;
+          return;
         }
-      }, 80); // Polling ultraliviano a 80ms (compatible con polling: }, 100))
+
+        window._karaokePlaybackTimer = requestAnimationFrame(tickKaraokeSync);
+      };
+
+      window._karaokePlaybackTimer = requestAnimationFrame(tickKaraokeSync);
     };
 
     const _prevStopMusicKaraokeSync = window.stopMusicKaraokeSync;
     window.stopMusicKaraokeSync = function() {
       window._isHoloStagePlaying = false;
       if (window._karaokePlaybackTimer) {
-        clearInterval(window._karaokePlaybackTimer);
+        if (typeof cancelAnimationFrame === 'function') {
+          cancelAnimationFrame(window._karaokePlaybackTimer);
+        } else {
+          clearInterval(window._karaokePlaybackTimer);
+        }
         window._karaokePlaybackTimer = null;
       }
       if (typeof _prevStopMusicKaraokeSync === 'function') {
@@ -10752,7 +10781,7 @@ window.logout = function() {
         artist: "Adele",
         level: "Intermedio",
         levelBadgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-        artwork: "https://i.ytimg.com/vi/hLQl3WQQoQ0/hqdefault.jpg",
+        artwork: "https://i.ytimg.com/vi/qIuPgPyTNKE/hqdefault.jpg",
         previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/Music115/v4/b9/62/1d/b9621d9f-dc53-933e-e098-b8bc4594fe01/886443317761.jpg/600x600bb.jpg",
         duration: 285,
         pedagogy: "Narrativa en pasado, recuerdos y expresiones de despedida cotidiana."
@@ -11596,14 +11625,22 @@ window.logout = function() {
         const offset = typeof window.lyricsOffset === 'number' ? window.lyricsOffset : 0;
         const t = rawTime + offset;
 
-        // Encontrar que estrofa corresponde al segundo exacto (soporta saltos y garantiza que ninguna estrofa sea saltada)
+        // Condición estricta: if (currentTime >= estrofa.inicio && currentTime <= estrofa.fin) { activarEstrofa(); }
         let activeIdx = -1;
-        if (t >= this.stanzas[0].startTime) {
-          for (let i = this.stanzas.length - 1; i >= 0; i--) {
-            if (t >= this.stanzas[i].startTime) {
-              activeIdx = i;
-              break;
-            }
+        const total = this.stanzas.length;
+        for (let i = 0; i < total; i++) {
+          const st = this.stanzas[i];
+          const nextSt = this.stanzas[i + 1];
+          const sStart = (typeof st.startTime === 'number' && !isNaN(st.startTime))
+            ? st.startTime
+            : (typeof st.time === 'number' ? st.time : 0);
+          const sEnd = (typeof st.endTime === 'number' && st.endTime > sStart)
+            ? st.endTime
+            : (nextSt ? ((typeof nextSt.startTime === 'number') ? nextSt.startTime : (nextSt.time || sStart + 5.5)) : sStart + 5.5);
+
+          if (t >= sStart && t <= sEnd) {
+            activeIdx = i;
+            break;
           }
         }
 
@@ -17518,6 +17555,10 @@ if (window._musicStageGuardInterval) {
 
   // 2. RESTAURACIÓN DEL LOBBY PRINCIPAL / COVERFLOW
   function restoreHomeAndCarousel() {
+    if (document.body && document.body.classList) {
+      document.body.classList.remove("in-immersive-portal", "view-worldtour-active", "culinary-studio-active", "hedbanz-3d-active", "soccer-active", "view-community-active");
+      document.body.classList.add("view-home-active");
+    }
     const homeEl = document.getElementById("view-home");
     if (homeEl) {
       homeEl.classList.remove("hidden");
@@ -17532,7 +17573,7 @@ if (window._musicStageGuardInterval) {
     const heroEl = document.getElementById("practice-today-hero");
     if (heroEl) {
       heroEl.classList.remove("hidden");
-      heroEl.style.removeProperty("display");
+      heroEl.style.setProperty("display", "block", "important");
       heroEl.style.setProperty("visibility", "visible", "important");
       heroEl.style.setProperty("opacity", "1", "important");
     }
@@ -17557,11 +17598,15 @@ if (window._musicStageGuardInterval) {
       dotsEl.classList.remove("hidden");
       dotsEl.style.setProperty("display", "flex", "important");
       dotsEl.style.setProperty("visibility", "visible", "important");
+      dotsEl.style.setProperty("opacity", "1", "important");
     }
     const promoCard = document.getElementById("promoBubbleTranslatorCard");
     if (promoCard) {
       promoCard.classList.remove("hidden");
-      promoCard.style.removeProperty("display");
+      promoCard.style.setProperty("display", "block", "important");
+      promoCard.style.setProperty("visibility", "visible", "important");
+      promoCard.style.setProperty("opacity", "1", "important");
+      promoCard.style.setProperty("pointer-events", "auto", "important");
     }
     document.querySelectorAll(".carousel-nav-btn, .carousel-btn, .nav-arrow").forEach(btn => {
       btn.style.removeProperty("display");
