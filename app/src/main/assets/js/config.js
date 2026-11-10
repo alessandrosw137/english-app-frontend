@@ -8,7 +8,7 @@ const EXTERNAL_APPS = {
     name: "English Bubble Translator",
     version: "Versión Beta",
     badge: "BETA",
-    url: "https://www.mediafire.com/file/lsq6i05aycicsxz/english-bubble-translator-latest.apk/file",
+    url: "https://www.mediafire.com/file/jwas5jtmuyhdkuj/english-bubble-translator-latest.apk/file",
     title: "¡Mejora tu inglés en cualquier app!",
     subtitle: "Descarga nuestra App Complementaria",
     description: "Traduce al instante sobre cualquier aplicación con nuestra burbuja flotante impulsada por IA.",
