@@ -657,8 +657,8 @@
               <button type="button" onclick="window.openLoginFromProfile('register')" class="btn-profile-secondary flex-1 justify-center">
                 <span>Crear Cuenta / Registrarse</span>
               </button>
-              <button type="button" onclick="event.stopPropagation(); window.closeAllModals(); if(typeof window.openOnboardingTour==='function') window.openOnboardingTour({ force: true });" class="btn-profile-secondary flex-1 justify-center" title="Ver Tutorial de Bienvenida">
-                <span>🧭 Ver Tutorial de Bienvenida</span>
+              <button type="button" id="profileReplayTutorialBtn" onclick="event.stopPropagation(); window.closeAllModals(); if(typeof window.openOnboardingTour==='function') window.openOnboardingTour({ force: true });" class="btn-profile-secondary flex-1 justify-center" title="Ver tutorial de la app">
+                <span>🎬 Ver tutorial de la app</span>
               </button>
             </div>
           </div>
@@ -737,8 +737,8 @@
                 </button>
               ` : ''}
 
-              <button type="button" onclick="event.stopPropagation(); window.closeAllModals(); if(typeof window.openOnboardingTour==='function') window.openOnboardingTour({ force: true });" class="btn-profile-secondary" title="Ver Tutorial de Bienvenida">
-                <span>🧭 Tutorial</span>
+              <button type="button" id="profileReplayTutorialBtn" onclick="event.stopPropagation(); window.closeAllModals(); if(typeof window.openOnboardingTour==='function') window.openOnboardingTour({ force: true });" class="btn-profile-secondary" title="Ver tutorial de la app">
+                <span>🎬 Ver tutorial de la app</span>
               </button>
 
               <button type="button" onclick="event.stopPropagation(); window.closeProfileModal(event)" class="btn-profile-secondary" title="Cerrar perfil">

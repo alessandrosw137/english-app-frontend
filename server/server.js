@@ -707,7 +707,7 @@ const handleLoginEndpoint = async (req, res) => {
 
     // Comprobar obligatoriamente que el usuario o correo exista en la base de datos
     const userRes = await pool.query(
-      `SELECT id, game_id, username, email, password, password_hash, role, exp, rank, streak_days, avatar_url, created_at
+      `SELECT id, game_id, username, email, password, password_hash, role, exp, rank, streak_days, avatar_url, onboarding_status, created_at
        FROM users
        WHERE username = $1 OR (email IS NOT NULL AND LOWER(email) = LOWER($1))`,
       [userIdent]
@@ -822,6 +822,7 @@ const handleLoginEndpoint = async (req, res) => {
         level: stats.level,
         rank: stats.rank,
         streak_days: stats.streak_days,
+        onboarding_status: user.onboarding_status || null,
         created_at: user.created_at
       },
       stats,
@@ -2247,7 +2248,8 @@ app.post('/api/profile/update', requireAuth, async (req, res) => {
       avatarCustomUrl,
       avatar,
       hobbies,
-      socialLinks
+      socialLinks,
+      onboardingStatus
     } = req.body || {};
 
     const uname = authUser.username;
@@ -2338,6 +2340,16 @@ app.post('/api/profile/update', requireAuth, async (req, res) => {
         JSON.stringify(finalSocialLinks)
       ]
     );
+
+    const cleanOnboarding = (onboardingStatus === 'completed' || onboardingStatus === 'never_show_again')
+      ? onboardingStatus
+      : null;
+    if (cleanOnboarding) {
+      await client.query(
+        'UPDATE users SET onboarding_status = $1, updated_at = NOW() WHERE id = $2',
+        [cleanOnboarding, uid]
+      );
+    }
 
     const statsRes = await client.query('SELECT exp, rank, level FROM user_stats WHERE user_id = $1', [uid]);
     await client.query('COMMIT');

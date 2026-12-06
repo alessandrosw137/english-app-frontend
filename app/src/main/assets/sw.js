@@ -1,5 +1,5 @@
-// mastereng-pwa-v46 Service Worker Network-First with Offline App Shell & Branded Fallback
-const CACHE_NAME = 'mastereng-pwa-v46-' + Date.now();
+// mastereng-pwa-v47 Service Worker Network-First with Offline App Shell & Branded Fallback
+const CACHE_NAME = 'mastereng-pwa-v47-' + Date.now();
 const OFFLINE_FALLBACK_URL = './offline.html';
 const CORE_ASSETS = [
   './',

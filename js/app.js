@@ -9251,6 +9251,13 @@ window.logout = function() {
         let changed = false;
         const serverStats = data.stats || {};
         const serverUser = data.user || {};
+        if (serverUser.onboarding_status === 'completed' || serverUser.onboarding_status === 'never_show_again') {
+          activeUser.onboarding_status = serverUser.onboarding_status;
+          activeUser.onboardingStatus = serverUser.onboarding_status;
+          activeUser.onboardingCompleted = true;
+          try { localStorage.setItem('mastereng_onboarding_state_v2', serverUser.onboarding_status); } catch (_) {}
+          changed = true;
+        }
         const serverExp = serverStats.exp !== undefined ? Number(serverStats.exp) : (serverUser.exp !== undefined ? Number(serverUser.exp) : null);
 
         if (serverExp !== null && !isNaN(serverExp)) {
@@ -19110,6 +19117,13 @@ if (window._musicStageGuardInterval) {
           // NIVEL 3: Si hay algún modal/drawer abierto encima, cerrarlo primero (1 nivel atrás)
           const openModals = TRACKED_MODAL_IDS.filter(id => isNodeVisible(document.getElementById(id)));
           if (openModals.length > 0) {
+            if (openModals.includes('onboardingTourModal') && typeof window.handleOnboardingBackNavigation === 'function') {
+              const onbAction = window.handleOnboardingBackNavigation();
+              if (onbAction === 'step_back') {
+                return;
+              }
+              return;
+            }
             if (openModals.includes('musicWordModal') && typeof window.closeMusicWordModal === 'function') {
               try { window.closeMusicWordModal({ fromPopstate: true }); } catch (_) {}
             }
