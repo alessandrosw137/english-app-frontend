@@ -10417,18 +10417,18 @@ window.logout = function() {
         'watermelon sugar': '7-x3uD5z1bQ',
         'golden': 'iyuL_2p5p_g',
         'creep': 'XFkzRNyygfk',
-        'losing my religion': 'xwtdhWltSIg',
+        'losing my religion': 'japBNRP47-8',
         'bohemian rhapsody': 'fJ9rUzIMcZQ',
-        'dont stop me now': 'MHi9mKq0slA',
-        'don\'t stop me now': 'MHi9mKq0slA',
+        'dont stop me now': 'HgzGwKwLmgM',
+        'don\'t stop me now': 'HgzGwKwLmgM',
         'here comes the sun': 'KQetemT1sWc',
         'come together': 'oVW6wJ7MYDM',
         'beat it': 'oRdxUFDoQe0',
         'thriller': 'sO4vI8P88NM',
         'hotel california': '09839DpTctU',
         'rolling in the deep': 'rYEDA3JcQqw',
-        'shape of you': 'JGwWNGJdvx8',
-        'someone like you': 'qIuPgPyTNKE',
+        'shape of you': '_dK2tDK9grQ',
+        'someone like you': 'hLQl3WQQoQ0',
         'set fire to the rain': 'a2giXO6eyuI',
         'hello': 'T1tl66trXTQ',
         'billie jean': 'Zi_XLOBDo_Y',
@@ -10436,7 +10436,9 @@ window.logout = function() {
         'viva la vida': 'dvgZkm1xWPE',
         'sweet child o mine': '1w7OgIMMRc4',
         'yellow': 'yKNxeF4KMsY',
-        'count on me': '4JNtAtGGNRU',
+        'count on me': '6k8cpUkKK4c',
+        'believer': 'W0DM5lcj6mw',
+        'radioactive': 'w3viBe2Q0P8',
         'stay with me': 'pB-5XG-DbAA',
         'fix you': 'k4V3Mo61fJM',
         'the scientist': 'RB-RcX5DS5A',
@@ -10635,6 +10637,10 @@ window.logout = function() {
     window._currentPlayingYoutubeId = null;
 
     window.handleHoloPlayerError = async function(errorCode) {
+      if (window.KaraokeSyncEngine && window.KaraokeSyncEngine.__isProV7Engine) {
+        console.warn(`[MusicStudio YT.Player] Error de reproducción reportado (${errorCode}).`);
+        return;
+      }
       console.warn(`[HoloPlayer Engine] Error/Bloqueo detectado (Código: ${errorCode}). Etapa: ${window._holoPlayerFallbackStage}`);
 
       // Si ya está en modo audio directo garantizado, no reiniciar
@@ -10958,6 +10964,9 @@ window.logout = function() {
   };
 
     window.toggleMainStageAudio = function() {
+      if (window.KaraokeSyncEngine && window.KaraokeSyncEngine.__isProV7Engine && typeof window.__proToggleMusicKaraokeSync === 'function') {
+        return window.__proToggleMusicKaraokeSync();
+      }
       const ytIframe = document.getElementById('musicHoloYoutubeIframe');
       const playIcon = document.getElementById('holoStagePlayIcon');
       const eq = document.getElementById('holoStageEqualizer');
@@ -11079,6 +11088,11 @@ window.logout = function() {
     };
 
     window.seekTrackToSeconds = function(sec) {
+      if (window.KaraokeSyncEngine && window.KaraokeSyncEngine.__isProV7Engine && typeof window.KaraokeSyncEngine.seekToTime === 'function') {
+        const isPlay = typeof window.KaraokeSyncEngine.isPlayerPlaying === 'function' ? window.KaraokeSyncEngine.isPlayerPlaying() : false;
+        window.KaraokeSyncEngine.seekToTime(sec, { autoPlay: isPlay });
+        return;
+      }
       window._isUserScrollingLyrics = false;
       const dur = window._currentTrackTotalDuration || 225;
       const clamped = Math.max(0, Math.min(sec, dur));
@@ -11302,9 +11316,9 @@ window.logout = function() {
         artist: "R.E.M.",
         level: "Intermedio",
         levelBadgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-        artwork: "https://i.ytimg.com/vi/xwtdhWltSIg/hqdefault.jpg",
+        artwork: "https://i.ytimg.com/vi/japBNRP47-8/hqdefault.jpg",
         previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/Music115/v4/bf/20/0f/bf200fa8-c516-7359-5a50-ad3173d1ee05/mzaf_1003460627582236896.plus.aac.p.m4a",
-        duration: 268,
+        duration: 269,
         pedagogy: "Aprende modismos sureños ('in the corner') y condicionales poéticos."
       },
       {
@@ -11342,7 +11356,7 @@ window.logout = function() {
         artist: "Imagine Dragons",
         level: "Intermedio",
         levelBadgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-        artwork: "https://i.ytimg.com/vi/7wtfhZwyrcc/hqdefault.jpg",
+        artwork: "https://i.ytimg.com/vi/W0DM5lcj6mw/hqdefault.jpg",
         previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/Music125/v4/33/c9/b0/33c9b0e1-7ca2-632b-aa45-9ec49b1ff337/mzaf_6388480376229987625.plus.aac.p.m4a",
         duration: 204,
         pedagogy: "Narrativa en primera persona, superación y vocabulario de resiliencia."
@@ -11352,9 +11366,9 @@ window.logout = function() {
         artist: "Bruno Mars",
         level: "Fácil",
         levelBadgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
-        artwork: "https://i.ytimg.com/vi/4JNtAtGGNRU/hqdefault.jpg",
+        artwork: "https://i.ytimg.com/vi/6k8cpUkKK4c/hqdefault.jpg",
         previewUrl: "https://audio-ssl.itunes.apple.com/itunes-assets/Music115/v4/b8/b5/02/b8b5020d-b4b6-455b-4c5c-74ecbb7cf02a/mzaf_3992014167909381652.plus.aac.p.m4a",
-        duration: 197,
+        duration: 193,
         pedagogy: "Frases condicionales directas ('If you ever find yourself...') y números básicos."
       },
       {
@@ -12565,16 +12579,10 @@ window.logout = function() {
       if (typeof extractYouTubeId === 'function') {
         const ytId = extractYouTubeId(query);
         if (ytId && (query.includes('youtube.com') || query.includes('youtu.be'))) {
-          window.stopAllMedia();
-          const holoStage = document.getElementById('musicHolographicStage');
-          if (holoStage) holoStage.style.display = 'none';
-          const iframe = document.getElementById('musicYouTubeIframe');
-          if (iframe) {
-            iframe.style.display = 'block';
-            iframe.src = `https://www.youtube-nocookie.com/embed/${ytId}?enablejsapi=1&autoplay=1&rel=0`;
+          if (typeof window.loadDirectYouTubeById === 'function') {
+            window.loadDirectYouTubeById(ytId);
+            return;
           }
-          showFloatingToast('Reproduciendo video de YouTube en sala', '🎬');
-          return;
         }
       }
 
