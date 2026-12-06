@@ -4660,8 +4660,15 @@ body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-ac
   pointer-events: auto !important;
 }
 
-body.view-home-active #promoBubbleTranslatorCard,
-body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-active):not(.soccer-active) #view-home:not(.hidden) #promoBubbleTranslatorCard {
+[data-play-store-blocked="true"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+body.view-home-active #promoBubbleTranslatorCard:not(.hidden):not([data-play-store-blocked="true"]),
+body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-active):not(.soccer-active) #view-home:not(.hidden) #promoBubbleTranslatorCard:not(.hidden):not([data-play-store-blocked="true"]) {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -5286,6 +5293,94 @@ body {
 
 .coverflow-portal-card {
   box-shadow: 0 22px 46px -14px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+
+/* ========================================================
+   PULIDO TÁCTIL NATIVO ANDROID TWA & SAFE-AREA INSETS
+   ======================================================== */
+html,
+body {
+  overscroll-behavior-y: contain;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+button,
+a,
+[role="button"],
+[onclick],
+.portal-card,
+.coverflow-portal-card,
+.karaoke-song-card,
+.karaoke-lyric-row,
+.kpro-ctrl-btn,
+.kpro-play-main,
+input[type="range"] {
+  -webkit-tap-highlight-color: transparent !important;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Permitir selección únicamente en campos editables y texto de estudio */
+input,
+textarea,
+select,
+[contenteditable="true"],
+.lyric-en,
+.lyric-es,
+.stanza-text,
+.stanza-translation,
+#storyParagraphsContainer p,
+.glossary-selectable,
+.selectable-text {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+}
+
+/* Áreas seguras para barra de estado (notch) y barra de gestos inferior Android */
+#mainHeader,
+header.main-header {
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  padding-left: max(10px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(10px, env(safe-area-inset-right, 0px)) !important;
+  height: calc(3.5rem + env(safe-area-inset-top, 0px)) !important;
+}
+
+main,
+#app-main,
+#view-home,
+#view-path,
+#view-stories,
+#view-music,
+#view-community {
+  padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+}
+
+#universalEmergencyBackBar,
+#world3dFloatingBackBtn {
+  top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+  left: max(12px, env(safe-area-inset-left, 0px)) !important;
+}
+
+#tutorRouletteDock,
+#pwa-update-banner,
+#kproTransportDeck {
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 767px) {
+  #view-music.kpro-player-open {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }
 
 

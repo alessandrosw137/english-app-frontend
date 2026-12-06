@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eliminar Cuenta y Datos — MasterENG</title>
+  <meta name="description" content="Solicita o ejecuta de forma inmediata la eliminación permanente de tu cuenta y todos los datos asociados en MasterENG." />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0B0D12;
+      --card: #13161F;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --danger: #F43F5E;
+      --accent: #F59E0B;
+      --sky: #38BDF8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top center, rgba(244, 63, 94, 0.08), transparent 48%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); display: inline-block; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .nav-pill {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .nav-pill:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.22); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.55rem; letter-spacing: -0.02em; }
+    h2 { margin: 22px 0 8px; font-size: 1.05rem; color: #F8FAFC; }
+    p, li { color: #CBD5E1; font-size: 0.92rem; }
+    ul, ol { padding-left: 20px; margin: 8px 0 14px; }
+    li { margin-bottom: 6px; }
+    .badge-danger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #FDA4AF;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      margin-bottom: 12px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .info-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(11, 13, 18, 0.65);
+      border: 1px solid var(--border);
+    }
+    .info-box strong { display: block; font-size: 0.85rem; margin-bottom: 4px; color: #F8FAFC; }
+    .info-box span { font-size: 0.82rem; color: var(--muted); }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: #E2E8F0; margin: 14px 0 6px; }
+    input, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0B0D12;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--danger); }
+    .hint { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+    .btn-delete {
+      margin-top: 18px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      background: linear-gradient(135deg, #E11D48, #BE123C);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+    .btn-delete:disabled { opacity: 0.55; cursor: not-allowed; }
+    .alert {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .alert.ok { display: block; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #6EE7B7; }
+    .alert.err { display: block; background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.35); color: #FDA4AF; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="index.html">
+        <span>MasterENG</span><span class="brand-dot"></span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-pill" href="index.html">← Volver a la App</a>
+        <a class="nav-pill" href="privacy.html">Política de Privacidad</a>
+        <a class="nav-pill" href="terms.html">Términos de Uso</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="badge-danger">Seguridad de Datos • Eliminación de Cuenta</div>
+      <h1>Eliminación de Cuenta y Datos en MasterENG</h1>
+      <p>
+        En cumplimiento con las políticas de Google Play y los derechos de privacidad del usuario, MasterENG ofrece
+        eliminación definitiva de cuenta y datos personales tanto directamente dentro de la aplicación como mediante este formulario web público.
+      </p>
+
+      <h2>Opción 1: Eliminación instantánea dentro de la app MasterENG</h2>
+      <ol>
+        <li>Abre <strong>MasterENG</strong> e inicia sesión con tu cuenta (correo/contraseña o Google).</li>
+        <li>Entra a <strong>Mi Perfil</strong> o a <strong>Ajustes y Configuración (⚙️)</strong>.</li>
+        <li>Selecciona <strong>"Eliminar mi cuenta y todos mis datos"</strong>.</li>
+        <li>Confirma la casilla de acción irreversible, escribe <strong>ELIMINAR</strong> y confirma con tu contraseña (si aplica).</li>
+      </ol>
+
+      <h2>Qué datos se eliminan de forma permanente</h2>
+      <div class="info-grid">
+        <div class="info-box">
+          <strong>Cuenta e Identidad</strong>
+          <span>Nombre de usuario, correo electrónico, ID de jugador (game_id), avatar y token de sesión.</span>
+        </div>
+        <div class="info-box">
+          <strong>Progreso Académico</strong>
+          <span>Puntos EXP, rango, racha diaria, progreso en lecciones, historial TOEFL y perfiles sociales.</span>
+        </div>
+        <div class="info-box">
+          <strong>Plazo de Conservación</strong>
+          <span>Eliminación inmediata en la base de datos activa en la nube (0 días de retención adicional).</span>
+        </div>
+      </div>
+
+      <h2>Opción 2: Formulario web público de eliminación (sin iniciar sesión)</h2>
+      <p>
+        Si ya desinstalaste la app o prefieres solicitar/ejecutar el borrado desde la web:
+      </p>
+      <form id="publicDeleteForm">
+        <label for="delIdentifier">Correo electrónico o nombre de usuario registrado *</label>
+        <input id="delIdentifier" type="text" required placeholder="tu-correo@ejemplo.com o usuario" />
+
+        <label for="delPassword">Contraseña de tu cuenta (opcional si entraste con Google)</label>
+        <input id="delPassword" type="password" placeholder="Si la ingresas y coincide, tu cuenta se borrará al instante" />
+        <p class="hint">
+          Si ingresas tu contraseña válida, verificaremos tu identidad y eliminaremos tu cuenta inmediatamente. Si usaste Google Sign-In, deja este campo vacío para registrar la solicitud de borrado (o elimínala al instante desde Perfil dentro de la app).
+        </p>
+
+        <label for="delReason">Motivo (opcional)</label>
+        <textarea id="delReason" rows="2" maxlength="300" placeholder="Ej. Ya no utilizo la plataforma..."></textarea>
+
+        <label for="delConfirmWord">Escribe exactamente <strong>ELIMINAR</strong> para confirmar *</label>
+        <input id="delConfirmWord" type="text" required placeholder="ELIMINAR" />
+
+        <button id="publicDeleteBtn" class="btn-delete" type="submit">
+          Solicitar / Ejecutar Eliminación Definitiva
+        </button>
+        <div id="publicDeleteAlert" class="alert" role="status"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const form = document.getElementById('publicDeleteForm');
+      const alertEl = document.getElementById('publicDeleteAlert');
+      const btn = document.getElementById('publicDeleteBtn');
+      const apiBase = (window.location && /^https?:/i.test(window.location.origin || '') && !String(window.location.origin).includes('file://'))
+        ? window.location.origin + '/api'
+        : 'https://english-app-frontend-3j9w.onrender.com/api';
+
+      function showMsg(msg, isError) {
+        alertEl.className = 'alert ' + (isError ? 'err' : 'ok');
+        alertEl.textContent = msg;
+      }
+
+      form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const identifier = document.getElementById('delIdentifier').value.trim();
+        const password = document.getElementById('delPassword').value;
+        const reason = document.getElementById('delReason').value.trim();
+        const confirmationText = document.getElementById('delConfirmWord').value.trim();
+
+        if (!identifier) {
+          showMsg('Ingresa tu correo electrónico o nombre de usuario.', true);
+          return;
+        }
+        if (confirmationText.toUpperCase() !== 'ELIMINAR') {
+          showMsg('Debes escribir exactamente ELIMINAR para confirmar.', true);
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Procesando solicitud...';
+        try {
+          const res = await fetch(apiBase + '/account/public-delete-request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier, email: identifier, password, reason, confirmationText })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.success) {
+            showMsg(data.error || 'No se pudo procesar la solicitud. Verifica los datos e intenta de nuevo.', true);
+          } else {
+            if (data.deletedImmediately) {
+              try {
+                localStorage.removeItem('mastereng_user');
+                localStorage.removeItem('english_app_user_session');
+              } catch (_) {}
+            }
+            showMsg(data.message || 'Solicitud procesada correctamente.', false);
+            form.reset();
+          }
+        } catch (err) {
+          showMsg('No se pudo conectar con el servidor en este momento. Inténtalo de nuevo más tarde o desde Ajustes dentro de la app.', true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Solicitar / Ejecutar Eliminación Definitiva';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

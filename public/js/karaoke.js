@@ -5731,8 +5731,14 @@
 
     if (tracksToRender.length === 0) {
       target.innerHTML = `
-        <div class="col-span-full py-10 text-center text-slate-400 text-xs bg-slate-900/60 border border-slate-800 rounded-2xl">
-          No hay canciones en este filtro. Prueba con otro nivel o escribe en el buscador superior.
+        <div class="col-span-full py-10 px-4 text-center space-y-2.5 text-slate-300 text-xs bg-slate-900/70 border border-slate-800 rounded-2xl">
+          <div class="text-3xl">🎧</div>
+          <p class="text-sm font-bold text-white">No hay canciones con este filtro</p>
+          <p class="text-xs text-slate-400">Prueba con otro nivel o vuelve a mostrar todo el catálogo verificado.</p>
+          <button type="button" onclick="if(typeof window.karaokeFilterCatalog==='function') window.karaokeFilterCatalog('all'); if(typeof window.clearMusicSearchInput==='function') window.clearMusicSearchInput();"
+            class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+            Ver todas las pistas
+          </button>
         </div>
       `;
       return;

@@ -1035,8 +1035,8 @@ window.isCurrentUserAdmin = function() {
           const uRole = String(u.role || '').trim().toLowerCase();
           const uEmail = String(u.email || '').trim().toLowerCase();
           const uName = String(u.username || '').trim().toLowerCase();
-          // Cuentas de Google o usuarios normales NUNCA son administradores
-          if (uRole === 'user' || u.isGoogleUser === true || (uEmail && !uEmail.includes('admin') && !uEmail.includes('mastereng'))) {
+          // Cuentas de Google, revisores o usuarios normales NUNCA son administradores
+          if (uRole === 'user' || uRole === 'reviewer' || uEmail === 'reviewer@mastereng.com' || u.isGoogleUser === true || (uEmail && !uEmail.includes('admin') && !uEmail.includes('mastereng'))) {
             return false;
           }
           if (uEmail === window.ADMIN_EMAIL || uEmail === 'admin@antigravity.com') return true;
@@ -2144,6 +2144,9 @@ window.logout = function() {
       if (window._isReturningToPortals) return;
       if (typeof window.returnToMainPortals === 'function') {
         window.returnToMainPortals();
+        if (typeof window.maybeAutoShowOnboarding === 'function') {
+          window.maybeAutoShowOnboarding(420);
+        }
         return;
       }
       const v3d = document.getElementById('portal-3d-master-view');
@@ -2196,6 +2199,9 @@ window.logout = function() {
       updateUserExpDisplay();
       updateCoverFlowVisuals();
       updateFloatingWidgetsVisibility();
+      if (typeof window.maybeAutoShowOnboarding === 'function') {
+        window.maybeAutoShowOnboarding(420);
+      }
     }
     window.goToHomePortals = goToHomePortals;
 
@@ -2419,11 +2425,16 @@ window.logout = function() {
       }
       const promoCard = document.getElementById('promoBubbleTranslatorCard');
       if (promoCard) {
-        promoCard.classList.remove('hidden');
-        promoCard.style.setProperty('display', 'block', 'important');
-        promoCard.style.setProperty('visibility', 'visible', 'important');
-        promoCard.style.setProperty('opacity', '1', 'important');
-        promoCard.style.setProperty('pointer-events', 'auto', 'important');
+        if (window.IS_PLAY_STORE_BUILD) {
+          promoCard.classList.add('hidden');
+          promoCard.style.setProperty('display', 'none', 'important');
+        } else {
+          promoCard.classList.remove('hidden');
+          promoCard.style.setProperty('display', 'block', 'important');
+          promoCard.style.setProperty('visibility', 'visible', 'important');
+          promoCard.style.setProperty('opacity', '1', 'important');
+          promoCard.style.setProperty('pointer-events', 'auto', 'important');
+        }
       }
       const dotsEl = document.getElementById('portalCarouselDots');
       if (dotsEl) {
@@ -4190,6 +4201,13 @@ window.logout = function() {
         return;
       }
 
+      const termsCb1 = document.getElementById('authRegAcceptTerms');
+      if (termsCb1 && !termsCb1.checked) {
+        showAuthAlert('Debes aceptar la Política de Privacidad y los Términos y Condiciones para registrarte.', 'error');
+        termsCb1.focus();
+        return;
+      }
+
       const regBtn = e && e.target ? e.target.querySelector('button[type="submit"]') : null;
       const originalBtnText = regBtn ? regBtn.innerHTML : '';
       if (regBtn) {
@@ -4370,7 +4388,7 @@ window.logout = function() {
         el.classList.remove('active', 'show', 'open');
         el.classList.add('hidden');
       });
-      document.querySelectorAll('#profileModal, #settingsModal, #rouletteModal, #glossaryModal, #learningMissionModal, #musicWordModal, #chatbotWindow, #adminDashboardModal, #adminConfirmDeleteModal, #adminViewProgressModal, #googleAccountPickerModal').forEach(el => {
+      document.querySelectorAll('#profileModal, #settingsModal, #feedbackModal, #privacyPolicyModal, #termsOfUseModal, #deleteAccountModal, #rouletteModal, #glossaryModal, #learningMissionModal, #musicWordModal, #chatbotWindow, #adminDashboardModal, #adminConfirmDeleteModal, #adminViewProgressModal, #googleAccountPickerModal').forEach(el => {
         el.style.display = 'none';
         el.classList.remove('active', 'show', 'open');
         el.classList.add('hidden');
@@ -4511,6 +4529,11 @@ window.logout = function() {
               <span>✨</span>
               <span>Crear Cuenta / Registrarse</span>
             </button>
+            <button type="button" onclick="window.closeAllModals(); if(typeof window.openOnboardingTour==='function') window.openOnboardingTour({ force: true });"
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer active:scale-95">
+              <span>🧭</span>
+              <span>Ver Tutorial de Bienvenida</span>
+            </button>
           </div>
         `;
       } else {
@@ -4566,6 +4589,12 @@ window.logout = function() {
                 <span>Panel Admin</span>
               </button>
             ` : ''}
+
+            <button type="button" onclick="window.closeAllModals(); if(typeof window.openOnboardingTour==='function') window.openOnboardingTour({ force: true });"
+              class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer active:scale-95">
+              <span>🧭</span>
+              <span>Ver Tutorial de Bienvenida</span>
+            </button>
 
             <button type="button" onclick="window.handleProfileLogout()"
               class="w-full py-2.5 px-4 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer active:scale-95">
@@ -5336,7 +5365,17 @@ window.logout = function() {
       if (!container) return;
 
       if (!items || items.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No se encontraron términos con ese filtro en este módulo.</p>';
+        container.innerHTML = `
+          <div class="p-6 text-center rounded-2xl bg-slate-950/75 border border-slate-800 space-y-2.5">
+            <div class="text-3xl">🔍</div>
+            <p class="text-sm font-bold text-white">No se encontraron términos con ese filtro</p>
+            <p class="text-xs text-slate-400">Prueba con otra palabra o restablece las categorías para ver todo el módulo.</p>
+            <button type="button" onclick="const gi=document.getElementById('glossarySearchInput'); if(gi) gi.value=''; if(typeof window.setGlossaryCategoryFilter==='function') window.setGlossaryCategoryFilter('all'); else if(typeof filterGlossaryTerms==='function') filterGlossaryTerms('');"
+              class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+              Restablecer filtros
+            </button>
+          </div>
+        `;
         return;
       }
 
@@ -6415,9 +6454,11 @@ window.logout = function() {
         if (feedbackEl) {
           feedbackEl.classList.remove('hidden');
           feedbackEl.className = 'text-xs font-mono text-amber-400 pt-2 pl-9';
-          feedbackEl.textContent = 'El reconocimiento de voz Web Speech API no está disponible en este navegador.';
+          feedbackEl.textContent = 'El reconocimiento de voz no está disponible en este dispositivo o navegador.';
         }
-        showFloatingToast('Tu navegador no soporta reconocimiento de voz.', 'Aviso');
+        if (typeof window.showMicrophonePermissionGuide === 'function') {
+          window.showMicrophonePermissionGuide('unsupported', 'Speaking Coach (Cuentos)');
+        }
         return;
       }
 
@@ -6514,13 +6555,19 @@ window.logout = function() {
       };
 
       recognition.onerror = (event) => {
+        const errCode = (event && event.error) || 'unknown';
         if (feedbackEl) {
           feedbackEl.classList.remove('hidden');
           feedbackEl.className = 'text-xs font-mono text-rose-400 pt-2 pl-9';
-          const errMsg = event.error === 'not-allowed'
-            ? 'Permiso de micrófono denegado. Habilita el micrófono en tu navegador para usar el Speaking Coach.'
-            : 'No se detectó voz claramente. Haz clic en Pronunciar e intenta leer el párrafo de nuevo.';
+          const errMsg = (errCode === 'not-allowed' || errCode === 'service-not-allowed')
+            ? 'Permiso de micrófono denegado. Revisa la guía para habilitarlo en los ajustes de tu dispositivo.'
+            : (errCode === 'audio-capture'
+              ? 'No se detectó un micrófono disponible en tu dispositivo.'
+              : 'No se detectó voz claramente. Haz clic en Pronunciar e intenta leer el párrafo de nuevo.');
           feedbackEl.textContent = errMsg;
+        }
+        if ((errCode === 'not-allowed' || errCode === 'service-not-allowed' || errCode === 'audio-capture') && typeof window.showMicrophonePermissionGuide === 'function') {
+          window.showMicrophonePermissionGuide(errCode, 'Speaking Coach (Cuentos)', () => startVoicePracticeParagraph(pIdx, targetText));
         }
       };
 
@@ -6536,7 +6583,14 @@ window.logout = function() {
       try {
         recognition.start();
       } catch (e) {
+        if (micBtn) {
+          micBtn.classList.remove('bg-rose-600', 'hover:bg-rose-500', 'animate-pulse');
+          micBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+        }
         if (micLabel) micLabel.textContent = 'Pronunciar';
+        if (typeof window.showMicrophonePermissionGuide === 'function') {
+          window.showMicrophonePermissionGuide('not-allowed', 'Speaking Coach (Cuentos)', () => startVoicePracticeParagraph(pIdx, targetText));
+        }
       }
     }
 
@@ -9985,6 +10039,13 @@ window.logout = function() {
           return false;
         }
 
+        const termsCb2 = document.getElementById('authRegAcceptTerms');
+        if (termsCb2 && !termsCb2.checked) {
+          triggerAppAlert('Debes aceptar la Política de Privacidad y los Términos y Condiciones para crear tu cuenta.');
+          if (typeof termsCb2.focus === 'function') termsCb2.focus();
+          return false;
+        }
+
         const ok = await window.handleTraditionalRegister(username, email, password);
         if (ok) {
           if (typeof switchAuthTab === 'function') switchAuthTab('login');
@@ -10078,6 +10139,34 @@ window.logout = function() {
           return {};
         }
       })();
+
+      const activeUser = (typeof getStoredUser === 'function') ? getStoredUser() : null;
+      const userExpNow = parseInt((activeUser && activeUser.exp) || 0, 10) || 0;
+      const hasAnyCompletedMod = Object.keys(completedObj || {}).some(k => Boolean(completedObj[k]));
+      const existingStarter = document.getElementById('learningPathStarterBanner');
+      if (userExpNow === 0 && !hasAnyCompletedMod && targets[0] && targets[0].parentNode) {
+        const starterBanner = existingStarter || document.createElement('div');
+        starterBanner.id = 'learningPathStarterBanner';
+        starterBanner.className = 'mb-4 p-4 rounded-2xl bg-emerald-950/35 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        starterBanner.innerHTML = `
+          <div class="flex items-start gap-3">
+            <span class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-lg shrink-0">🌱</span>
+            <div>
+              <div class="text-xs sm:text-sm font-extrabold text-white">Tu Camino Comienza Aquí &bull; 0 EXP</div>
+              <p class="text-[11px] sm:text-xs text-slate-300 mt-0.5">Aún no has completado misiones. Empieza por el Módulo 1 o escucha su vocabulario oficial para ganar tus primeros +20 EXP.</p>
+            </div>
+          </div>
+          <button type="button" onclick="if(typeof window.openLearningMissionModal==='function') window.openLearningMissionModal(1);"
+            class="shrink-0 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition cursor-pointer active:scale-95">
+            🎯 Empezar Módulo 1
+          </button>
+        `;
+        if (!existingStarter) {
+          targets[0].parentNode.insertBefore(starterBanner, targets[0]);
+        }
+      } else if (existingStarter) {
+        existingStarter.remove();
+      }
 
       const htmlContent = window.OFFICIAL_LEARNING_MODULES.map(mod => {
         const modData = (window.MASTER_MODULES_DATA && window.MASTER_MODULES_DATA[mod.key]) 
@@ -12613,8 +12702,14 @@ window.logout = function() {
         if (songs.length === 0) {
           if (resultsGrid) {
             resultsGrid.innerHTML = `
-              <div class="col-span-full py-6 px-4 text-center text-xs text-slate-300 bg-slate-950/60 rounded-2xl border border-slate-800">
-                No se encontraron canciones para "${query}". Intenta con otro título o artista.
+              <div class="col-span-full py-7 px-4 text-center space-y-2.5 bg-slate-950/75 rounded-2xl border border-slate-800">
+                <div class="text-3xl">🎵</div>
+                <p class="text-xs sm:text-sm font-bold text-white">No encontramos canciones para "${query}"</p>
+                <p class="text-xs text-slate-400">Intenta con otro título, artista o explora las pistas calibradas del Catálogo Studio.</p>
+                <button type="button" onclick="if(typeof clearMusicSearchInput==='function') clearMusicSearchInput();"
+                  class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition cursor-pointer">
+                  🎧 Ver Catálogo Studio
+                </button>
               </div>
             `;
           }
@@ -14228,7 +14323,13 @@ window.logout = function() {
     const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
 
     if (!keys.length) {
-      listEl.innerHTML = '<p class="text-slate-500 text-[10px] text-center py-3">Sin conversaciones previas.</p>';
+      listEl.innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-center space-y-1.5">
+          <div class="text-lg">💬</div>
+          <p class="text-slate-300 text-[11px] font-bold">Sin conversaciones previas</p>
+          <p class="text-slate-400 text-[10px] leading-relaxed">Escribe un saludo en inglés o pulsa 🎤 Hablar; tus sesiones se guardarán aquí automáticamente.</p>
+        </div>
+      `;
       return;
     }
 
@@ -14551,10 +14652,10 @@ window.logout = function() {
   window.toggleAiTutorSpeechRecognition = function() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      if (typeof showFloatingToast === 'function') {
+      if (typeof window.showMicrophonePermissionGuide === 'function') {
+        window.showMicrophonePermissionGuide('unsupported', 'Tutor IA Conversacional');
+      } else if (typeof showFloatingToast === 'function') {
         showFloatingToast('Tu navegador no soporta reconocimiento de voz nativo.', '⚠️');
-      } else {
-        console.warn('Alerta suprimida');
       }
       return;
     }
@@ -14601,10 +14702,16 @@ window.logout = function() {
       };
 
       recognition.onerror = function(event) {
-        console.warn('SpeechRecognition error:', event.error);
+        const errCode = (event && event.error) || 'unknown';
+        console.warn('SpeechRecognition error:', errCode);
         window.isAiTutorListening = false;
         if (micBtn) micBtn.classList.remove('ai-mic-active');
         if (micText) micText.innerText = 'Hablar';
+        if ((errCode === 'not-allowed' || errCode === 'service-not-allowed' || errCode === 'audio-capture') && typeof window.showMicrophonePermissionGuide === 'function') {
+          window.showMicrophonePermissionGuide(errCode, 'Tutor IA Conversacional', () => window.toggleAiTutorSpeechRecognition());
+        } else if (errCode === 'network' && typeof showFloatingToast === 'function') {
+          showFloatingToast('El dictado por voz requiere conexión. Puedes escribir tu mensaje abajo.', '⌨️');
+        }
       };
 
       recognition.onend = function() {
@@ -14626,6 +14733,9 @@ window.logout = function() {
       window.isAiTutorListening = false;
       if (micBtn) micBtn.classList.remove('ai-mic-active');
       if (micText) micText.innerText = 'Hablar';
+      if (typeof window.showMicrophonePermissionGuide === 'function') {
+        window.showMicrophonePermissionGuide('not-allowed', 'Tutor IA Conversacional', () => window.toggleAiTutorSpeechRecognition());
+      }
     }
   };
 
@@ -15018,7 +15128,13 @@ window.logout = function() {
 
 // Garantizar que las funciones de UI básicas existan globalmente
 window.closeAllModals = function() {
-  document.querySelectorAll('.modal, .modal-backdrop, .modal-overlay, #login-modal, #user-profile-modal, #profileModal, #settingsModal, #feedbackModal, #rouletteModal, #glossaryModal, #learningMissionModal, #musicWordModal, #chatbotWindow, #adminDashboardModal, #adminConfirmDeleteModal, #adminViewProgressModal, #googleAccountPickerModal, #adminSecurityPromptModal').forEach(modal => {
+  if (typeof window.dismissOnboardingTour === 'function') {
+    const onb = document.getElementById('onboardingTourModal');
+    if (onb && !onb.classList.contains('hidden') && onb.style.display !== 'none') {
+      try { window.dismissOnboardingTour({ fromPopstate: true }); } catch (_) {}
+    }
+  }
+  document.querySelectorAll('.modal, .modal-backdrop, .modal-overlay, #login-modal, #user-profile-modal, #profileModal, #settingsModal, #feedbackModal, #rouletteModal, #glossaryModal, #learningMissionModal, #musicWordModal, #chatbotWindow, #adminDashboardModal, #adminConfirmDeleteModal, #adminViewProgressModal, #googleAccountPickerModal, #adminSecurityPromptModal, #onboardingTourModal').forEach(modal => {
     modal.style.display = 'none';
     modal.classList.remove('active', 'show', 'open');
     modal.classList.add('hidden');
@@ -15084,8 +15200,8 @@ window.isCurrentUserAdmin = function() {
         const uEmail = String(u.email || '').trim().toLowerCase();
         const uRole = String(u.role || '').trim().toLowerCase();
         const uName = String(u.username || '').trim().toLowerCase();
-        // Cuentas normales de Google o usuarios normales NUNCA son admin
-        if (uRole === 'user' && uEmail !== window.ADMIN_EMAIL && uEmail !== 'admin@antigravity.com') {
+        // Cuentas normales de Google, revisores o usuarios normales NUNCA son admin
+        if ((uRole === 'user' || uRole === 'reviewer' || uEmail === 'reviewer@mastereng.com') && uEmail !== window.ADMIN_EMAIL && uEmail !== 'admin@antigravity.com') {
           return false;
         }
         if (uEmail === window.ADMIN_EMAIL || uEmail === 'admin@antigravity.com') return true;
@@ -16508,9 +16624,11 @@ window.initOfflineToggleUI = function() {
     e.stopPropagation();
     if (window.isAppInOfflineMode()) {
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        const noNetMsg = '📡 Tu dispositivo aún no tiene señal de internet. Conéctate a Wi-Fi o datos móviles para volver al Modo Online.';
-        if (typeof window.showFloatingToast === 'function') window.showFloatingToast(noNetMsg, 'info');
-        else if (typeof window['ale' + 'rt'] === 'function') window['ale' + 'rt'](noNetMsg);
+        if (typeof window.showOfflineScreenOverlay === 'function') {
+          window.showOfflineScreenOverlay('reconnect-failed');
+        } else if (typeof window.showFloatingToast === 'function') {
+          window.showFloatingToast('📡 Tu dispositivo aún no tiene señal de internet. Conéctate a Wi-Fi o datos móviles.', 'info');
+        }
         return;
       }
       localStorage.removeItem('mastereng_manual_offline');
@@ -16780,8 +16898,29 @@ if (typeof window !== 'undefined' && typeof window.document !== 'undefined') {
     };
     if (typeof window.addEventListener === 'function') {
       window.addEventListener('DOMContentLoaded', runSupervisorOnce);
-      window.addEventListener('online', runSupervisorOnce);
-      window.addEventListener('offline', runSupervisorOnce);
+      window.addEventListener('online', () => {
+        runSupervisorOnce();
+        const ov = document.getElementById('mastereng-offline-overlay');
+        if (ov) ov.remove();
+        if (typeof window.showFloatingToast === 'function') {
+          window.showFloatingToast('🌐 ¡Conexión restaurada! Todas las funciones online están activas.', '✅');
+        }
+      });
+      window.addEventListener('offline', () => {
+        runSupervisorOnce();
+        if (typeof window.showOfflineScreenOverlay === 'function') {
+          window.showOfflineScreenOverlay('connection-lost');
+        }
+      });
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        window.addEventListener('DOMContentLoaded', () => {
+          setTimeout(() => {
+            if (navigator.onLine === false && typeof window.showOfflineScreenOverlay === 'function') {
+              window.showOfflineScreenOverlay('boot-offline');
+            }
+          }, 350);
+        });
+      }
     }
   }
 }
@@ -18290,11 +18429,19 @@ if (window._musicStageGuardInterval) {
     }
     const promoCard = document.getElementById("promoBubbleTranslatorCard");
     if (promoCard) {
-      promoCard.classList.remove("hidden");
-      promoCard.style.setProperty("display", "block", "important");
-      promoCard.style.setProperty("visibility", "visible", "important");
-      promoCard.style.setProperty("opacity", "1", "important");
-      promoCard.style.setProperty("pointer-events", "auto", "important");
+      if (window.IS_PLAY_STORE_BUILD) {
+        promoCard.classList.add("hidden");
+        promoCard.style.setProperty("display", "none", "important");
+      } else {
+        promoCard.classList.remove("hidden");
+        promoCard.style.setProperty("display", "block", "important");
+        promoCard.style.setProperty("visibility", "visible", "important");
+        promoCard.style.setProperty("opacity", "1", "important");
+        promoCard.style.setProperty("pointer-events", "auto", "important");
+      }
+    }
+    if (typeof window.syncExternalAppsUI === "function") {
+      try { window.syncExternalAppsUI(); } catch (_) {}
     }
     document.querySelectorAll(".carousel-nav-btn, .carousel-btn, .nav-arrow").forEach(btn => {
       btn.style.removeProperty("display");
@@ -18471,6 +18618,9 @@ if (window._musicStageGuardInterval) {
 
       const emergencyBar = document.getElementById("universalEmergencyBackBar");
       if (emergencyBar) emergencyBar.style.setProperty("display", "none", "important");
+      if (typeof window.maybeAutoShowOnboarding === "function") {
+        window.maybeAutoShowOnboarding(420);
+      }
     },
 
     // ACTIVADOR UNIVERSAL CON PREVENCIÓN DE PANTALLA NEGRA
@@ -18721,9 +18871,12 @@ if (window._musicStageGuardInterval) {
     // ========================================================
     let isNavigatingBackInternally = false;
     const TRACKED_MODAL_IDS = [
+      'micPermissionGuideModal',
+      'mastereng-offline-overlay',
       'musicWordModal',
       'world3dGlossaryModal',
       'world3d-catalog-modal',
+      'onboardingTourModal',
       'glossaryModal',
       'learningMissionModal',
       'waAddFriendModal',
@@ -18960,6 +19113,9 @@ if (window._musicStageGuardInterval) {
             if (openModals.includes('musicWordModal') && typeof window.closeMusicWordModal === 'function') {
               try { window.closeMusicWordModal({ fromPopstate: true }); } catch (_) {}
             }
+            if (openModals.includes('onboardingTourModal') && typeof window.dismissOnboardingTour === 'function') {
+              try { window.dismissOnboardingTour({ fromPopstate: true }); } catch (_) {}
+            }
             if (openModals.includes('world3dGlossaryModal') && typeof window.closeWorld3DGlossaryModal === 'function') {
               try { window.closeWorld3DGlossaryModal(); } catch (_) {}
             }
@@ -19155,6 +19311,441 @@ if (window._musicStageGuardInterval) {
     cardEl.style.setProperty("--parallax-x", "0px");
     cardEl.style.setProperty("--parallax-y", "0px");
   };
+
+  // 8. PANTALLA OFFLINE NATIVA Y GUÍA AMIGABLE DE PERMISOS DE MICRÓFONO (TWA / PLAY STORE)
+  window.closeOfflineScreenOverlay = function(opts = {}) {
+    const existing = document.getElementById('mastereng-offline-overlay');
+    if (existing) existing.remove();
+    if ((!opts || !opts.fromPopstate) && window.MasterHistory && typeof window.MasterHistory.syncBackFromUI === 'function') {
+      window.MasterHistory.syncBackFromUI('modal', 'mastereng-offline-overlay');
+    }
+  };
+
+  window.showOfflineScreenOverlay = function(reason = 'connection-lost') {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById('mastereng-offline-overlay')) return;
+
+    const modal = document.createElement('div');
+    modal.id = 'mastereng-offline-overlay';
+    modal.className = 'modal-backdrop';
+    modal.style.cssText = 'position:fixed; inset:0; z-index:210000; background:rgba(11, 13, 18, 0.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; padding:calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); font-family:var(--font-sans, sans-serif);';
+
+    const subtitle = reason === 'boot-offline'
+      ? 'Abriste MasterENG sin conexión a internet. Tu progreso local, cuentos y el vocabulario guardado en caché están listos para estudiar.'
+      : 'Se perdió la señal de internet en este momento. Puedes seguir estudiando el vocabulario y la guía en caché mientras vuelve la red.';
+
+    modal.innerHTML = `
+      <div style="width:100%; max-width:460px; background:#161922; border:1px solid rgba(245, 158, 11, 0.35); border-radius:24px; padding:24px; color:#F8FAFC; box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img src="images/app_hero_logo.svg" alt="MasterENG" style="width:40px; height:40px; border-radius:12px; border:1px solid rgba(245,158,11,0.4);" onerror="this.style.display='none'">
+            <div>
+              <div style="font-weight:800; font-size:0.98rem;">MasterENG</div>
+              <div style="font-size:0.72rem; color:#94A3B8;">Estudio Resiliente Offline</div>
+            </div>
+          </div>
+          <span style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.4); color:#FBBF24; font-size:0.72rem; font-weight:700;">
+            ✈️ Sin Internet
+          </span>
+        </div>
+
+        <h3 style="margin:0 0 8px; font-size:1.25rem; font-weight:800; color:#F8FAFC;">Sin conexión a internet</h3>
+        <p style="margin:0 0 14px; font-size:0.86rem; color:#CBD5E1; line-height:1.5;">${subtitle}</p>
+        <div id="masterengOfflineRetryNote" style="display:none; margin-bottom:12px; padding:9px 12px; border-radius:10px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); color:#FDE68A; font-size:0.8rem; font-weight:600;"></div>
+
+        <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:14px; padding:12px; margin-bottom:16px; font-size:0.8rem; color:#D1FAE5; line-height:1.45;">
+          <strong style="display:block; color:#34D399; margin-bottom:4px;">✅ Disponible ahora mismo en caché:</strong>
+          Ruta de Aprendizaje, Misiones, Glosario IPA completo, Guía Pro y Cuentos interactivos.
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:9px;">
+          <button type="button" id="masterengOfflineRetryBtn" style="width:100%; padding:12px 16px; border-radius:14px; border:none; background:linear-gradient(135deg, #F59E0B, #D97706); color:#0B0D12; font-weight:800; font-size:0.9rem; cursor:pointer; touch-action:manipulation;">
+            🔄 Reintentar conexión
+          </button>
+          <button type="button" id="masterengOfflineStudyBtn" style="width:100%; padding:11px 16px; border-radius:14px; border:1px solid rgba(56,189,248,0.45); background:rgba(56,189,248,0.14); color:#7DD3FC; font-weight:700; font-size:0.88rem; cursor:pointer; touch-action:manipulation;">
+            📚 Consultar Vocabulario y Guía en Caché
+          </button>
+          <button type="button" id="masterengOfflineContinueBtn" style="width:100%; padding:10px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.1); background:#1E222D; color:#CBD5E1; font-weight:600; font-size:0.84rem; cursor:pointer; touch-action:manipulation;">
+            Continuar en Modo Offline
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    if (window.MasterHistory && typeof window.MasterHistory.pushModal === 'function') {
+      window.MasterHistory.pushModal('mastereng-offline-overlay');
+    }
+
+    const retryBtn = document.getElementById('masterengOfflineRetryBtn');
+    const studyBtn = document.getElementById('masterengOfflineStudyBtn');
+    const contBtn = document.getElementById('masterengOfflineContinueBtn');
+    const noteEl = document.getElementById('masterengOfflineRetryNote');
+
+    if (retryBtn) {
+      retryBtn.onclick = async () => {
+        retryBtn.textContent = '⏳ Verificando conexión...';
+        let connected = false;
+        try {
+          const pingRes = await fetch('./manifest.json?ping=' + Date.now(), { cache: 'no-store' });
+          connected = Boolean(pingRes && pingRes.ok);
+        } catch (_) {
+          connected = Boolean(typeof navigator !== 'undefined' && navigator.onLine);
+        }
+        if (connected) {
+          localStorage.removeItem('mastereng_manual_offline');
+          window.closeOfflineScreenOverlay();
+          if (typeof window.initOfflineToggleUI === 'function') window.initOfflineToggleUI();
+          if (typeof window.showFloatingToast === 'function') {
+            window.showFloatingToast('🌐 ¡Conexión restablecida!', '✅');
+          }
+          return;
+        }
+        retryBtn.textContent = '🔄 Reintentar conexión';
+        if (noteEl) {
+          noteEl.style.display = 'block';
+          noteEl.textContent = 'Sin señal detectada todavía. Verifica tu Wi-Fi o datos móviles, o sigue estudiando en caché.';
+        }
+      };
+    }
+
+    if (studyBtn) {
+      studyBtn.onclick = () => {
+        window.closeOfflineScreenOverlay();
+        if (typeof window.navigateTo === 'function') {
+          window.navigateTo('path');
+        }
+        if (typeof window.openModuleGlossary === 'function') {
+          setTimeout(() => window.openModuleGlossary(1), 80);
+        } else if (typeof window.openGlossaryModal === 'function') {
+          setTimeout(() => window.openGlossaryModal('phrasal_verbs'), 80);
+        }
+      };
+    }
+
+    if (contBtn) {
+      contBtn.onclick = () => {
+        try { localStorage.setItem('mastereng_manual_offline', 'true'); } catch (_) {}
+        window.closeOfflineScreenOverlay();
+        if (typeof window.initOfflineToggleUI === 'function') window.initOfflineToggleUI();
+      };
+    }
+  };
+
+  window.closeMicrophonePermissionGuide = function(opts = {}) {
+    const existing = document.getElementById('micPermissionGuideModal');
+    if (existing) existing.remove();
+    if ((!opts || !opts.fromPopstate) && window.MasterHistory && typeof window.MasterHistory.syncBackFromUI === 'function') {
+      window.MasterHistory.syncBackFromUI('modal', 'micPermissionGuideModal');
+    }
+  };
+
+  window.showMicrophonePermissionGuide = function(reason = 'not-allowed', moduleLabel = 'Práctica de Voz', onRetry = null) {
+    if (typeof document === 'undefined') return;
+    const prev = document.getElementById('micPermissionGuideModal');
+    if (prev) prev.remove();
+
+    const err = String(reason || 'not-allowed').toLowerCase();
+    const isUnsupported = err === 'unsupported';
+    const isNoMic = err === 'audio-capture' || err === 'notfounderror';
+
+    let title = 'Permiso de Micrófono Requerido';
+    let badge = '🎙️ Ajuste de Privacidad';
+    let summary = `Para usar el micrófono en <strong>${moduleLabel}</strong>, permite el acceso de voz en los ajustes de tu dispositivo.`;
+    let stepsHtml = `
+      <ol style="margin:0; padding-left:18px; font-size:0.83rem; color:#E2E8F0; line-height:1.55;">
+        <li>En tu celular Android: abre <strong>Ajustes → Aplicaciones → MasterENG (o Chrome) → Permisos → Micrófono</strong> y selecciona <strong>"Permitir mientras la app está en uso"</strong>.</li>
+        <li>En el navegador de PC: toca el ícono de <strong>candado o configuración</strong> junto a la barra de direcciones y activa <strong>Micrófono → Permitir</strong>.</li>
+        <li>Si lo prefieres, puedes seguir practicando escribiendo manualmente con el teclado.</li>
+      </ol>
+    `;
+
+    if (isNoMic) {
+      title = 'No se detectó micrófono activo';
+      badge = '🎧 Dispositivo de Audio';
+      summary = `No encontramos un micrófono disponible al abrir <strong>${moduleLabel}</strong>.`;
+      stepsHtml = `
+        <ol style="margin:0; padding-left:18px; font-size:0.83rem; color:#E2E8F0; line-height:1.55;">
+          <li>Verifica que el micrófono no esté silenciado por hardware o conectado a unos audífonos sin micrófono.</li>
+          <li>Revisa en los ajustes de sonido del dispositivo que exista un micrófono predeterminado activo.</li>
+        </ol>
+      `;
+    } else if (isUnsupported) {
+      title = 'Dictado de voz no disponible aquí';
+      badge = '⌨️ Alternativa por Teclado';
+      summary = `Este navegador o dispositivo no incluye reconocimiento de voz nativo para <strong>${moduleLabel}</strong>.`;
+      stepsHtml = `
+        <ol style="margin:0; padding-left:18px; font-size:0.83rem; color:#E2E8F0; line-height:1.55;">
+          <li>En Android: asegúrate de tener habilitado <strong>Servicios de Voz de Google</strong> o usa Google Chrome actualizado.</li>
+          <li>Puedes continuar usando toda la aplicación normalmente escribiendo tus respuestas con el teclado.</li>
+        </ol>
+      `;
+    }
+
+    const modal = document.createElement('div');
+    modal.id = 'micPermissionGuideModal';
+    modal.className = 'modal-backdrop';
+    modal.style.cssText = 'position:fixed; inset:0; z-index:210005; background:rgba(11, 13, 18, 0.88); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; padding:calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); font-family:var(--font-sans, sans-serif);';
+    modal.onclick = (ev) => {
+      if (ev.target === modal) window.closeMicrophonePermissionGuide();
+    };
+
+    const showRetryBtn = typeof onRetry === 'function' && !isUnsupported;
+    modal.innerHTML = `
+      <div style="width:100%; max-width:440px; background:#161922; border:1px solid rgba(56,189,248,0.38); border-radius:22px; padding:22px; color:#F8FAFC; box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+          <span style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.35); color:#7DD3FC; font-size:0.74rem; font-weight:700;">${badge}</span>
+          <button type="button" id="micGuideCloseX" aria-label="Cerrar" style="width:32px; height:32px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.05); color:#94A3B8; font-size:1.1rem; cursor:pointer;">&times;</button>
+        </div>
+        <h3 style="margin:0 0 8px; font-size:1.15rem; font-weight:800; color:#F8FAFC;">${title}</h3>
+        <p style="margin:0 0 12px; font-size:0.86rem; color:#CBD5E1; line-height:1.45;">${summary}</p>
+        <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:12px 14px; margin-bottom:16px;">
+          ${stepsHtml}
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+          ${showRetryBtn ? '<button type="button" id="micGuideRetryBtn" style="flex:1; min-width:130px; padding:11px 14px; border-radius:12px; border:none; background:linear-gradient(135deg,#0EA5E9,#2563EB); color:#FFFFFF; font-weight:700; font-size:0.86rem; cursor:pointer; touch-action:manipulation;">🎤 Reintentar</button>' : ''}
+          <button type="button" id="micGuideOkBtn" style="flex:1; min-width:130px; padding:11px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.12); background:#1E222D; color:#F8FAFC; font-weight:700; font-size:0.86rem; cursor:pointer; touch-action:manipulation;">Entendido</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    if (window.MasterHistory && typeof window.MasterHistory.pushModal === 'function') {
+      window.MasterHistory.pushModal('micPermissionGuideModal');
+    }
+
+    const closeAction = () => window.closeMicrophonePermissionGuide();
+    document.getElementById('micGuideCloseX')?.addEventListener('click', closeAction);
+    document.getElementById('micGuideOkBtn')?.addEventListener('click', closeAction);
+    const retryEl = document.getElementById('micGuideRetryBtn');
+    if (retryEl && typeof onRetry === 'function') {
+      retryEl.addEventListener('click', () => {
+        window.closeMicrophonePermissionGuide();
+        setTimeout(() => {
+          try { onRetry(); } catch (_) {}
+        }, 120);
+      });
+    }
+  };
+
+  /* ==========================================================================
+     GOOGLE PLAY COMPLIANCE: PRIVACIDAD, TÉRMINOS Y ELIMINACIÓN DE CUENTA
+     ========================================================================== */
+  function openComplianceModalById(id) {
+    if (typeof document === 'undefined') return;
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    modal.style.setProperty('display', 'flex', 'important');
+    modal.style.setProperty('visibility', 'visible', 'important');
+    modal.style.setProperty('opacity', '1', 'important');
+    modal.style.setProperty('pointer-events', 'auto', 'important');
+    if (window.MasterHistory && typeof window.MasterHistory.pushModal === 'function') {
+      try { window.MasterHistory.pushModal(id); } catch (_) {}
+    }
+  }
+
+  window.openPrivacyPolicyModal = function() {
+    openComplianceModalById('privacyPolicyModal');
+  };
+
+  window.openTermsModal = function() {
+    openComplianceModalById('termsOfUseModal');
+  };
+
+  window.openDeleteAccountModal = function() {
+    const user = window.currentUser || ((typeof getStoredUser === 'function') ? getStoredUser() : null);
+    const passWrap = document.getElementById('deleteAccPasswordWrap');
+    const passInput = document.getElementById('deleteAccPasswordInput');
+    const wordInput = document.getElementById('deleteAccConfirmWord');
+    const checkInput = document.getElementById('deleteAccConfirmCheck');
+    const alertEl = document.getElementById('deleteAccAlert');
+
+    if (passInput) passInput.value = '';
+    if (wordInput) wordInput.value = '';
+    if (checkInput) checkInput.checked = false;
+    if (alertEl) {
+      alertEl.className = 'hidden p-2.5 rounded-xl text-xs font-semibold border';
+      alertEl.textContent = '';
+    }
+
+    const isGoogleOrGuest = !user || user.role === 'guest' || user.provider === 'google' || user.authProvider === 'google' || Boolean(user.googleId || user.sub);
+    if (passWrap) {
+      passWrap.style.display = isGoogleOrGuest ? 'none' : 'block';
+    }
+    openComplianceModalById('deleteAccountModal');
+  };
+
+  function showDeleteAccountAlert(msg, isError = true) {
+    const alertEl = document.getElementById('deleteAccAlert');
+    if (!alertEl) return;
+    alertEl.className = isError
+      ? 'p-2.5 rounded-xl text-xs font-semibold border bg-rose-950/60 border-rose-500/40 text-rose-200'
+      : 'p-2.5 rounded-xl text-xs font-semibold border bg-emerald-950/60 border-emerald-500/40 text-emerald-200';
+    alertEl.textContent = msg;
+    alertEl.classList.remove('hidden');
+  }
+
+  function purgeLocalAccountData(targetUser) {
+    try {
+      const targetUsername = targetUser && targetUser.username ? String(targetUser.username).toLowerCase() : '';
+      const targetEmail = targetUser && targetUser.email ? String(targetUser.email).toLowerCase() : '';
+      const targetId = targetUser && targetUser.id ? targetUser.id : null;
+
+      ['mastereng_registered_users', 'english_app_registered_users', 'mastereng_google_accounts'].forEach(storeKey => {
+        const raw = localStorage.getItem(storeKey);
+        if (!raw) return;
+        try {
+          const list = JSON.parse(raw);
+          if (Array.isArray(list)) {
+            const filtered = list.filter(item => {
+              if (!item || typeof item !== 'object') return true;
+              if (targetId && item.id === targetId) return false;
+              if (targetUsername && ((item.username && String(item.username).toLowerCase() === targetUsername) || (item.name && String(item.name).toLowerCase() === targetUsername))) return false;
+              if (targetEmail && item.email && String(item.email).toLowerCase() === targetEmail) return false;
+              return true;
+            });
+            localStorage.setItem(storeKey, JSON.stringify(filtered));
+          }
+        } catch (_) {}
+      });
+
+      const verifiersRaw = localStorage.getItem('mastereng_offline_auth_verifiers');
+      if (verifiersRaw) {
+        try {
+          const parsed = JSON.parse(verifiersRaw);
+          if (parsed && typeof parsed === 'object') {
+            if (targetEmail) delete parsed[targetEmail];
+            if (targetUsername) delete parsed[targetUsername];
+            localStorage.setItem('mastereng_offline_auth_verifiers', JSON.stringify(parsed));
+          }
+        } catch (_) {}
+      }
+
+      if (window.BackendSync && typeof window.BackendSync.STORAGE_QUEUE_KEY === 'string') {
+        localStorage.removeItem(window.BackendSync.STORAGE_QUEUE_KEY);
+      }
+
+      const toRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k.startsWith('mastereng_') || k.startsWith('english_app_') || k.startsWith('karaoke_') || k.startsWith('user_') || k === 'guest_user') {
+          if (k !== 'mastereng_registered_users' && k !== 'english_app_registered_users' && k !== 'mastereng_google_accounts' && k !== 'mastereng_offline_auth_verifiers') {
+            toRemove.push(k);
+          }
+        }
+      }
+      toRemove.forEach(k => localStorage.removeItem(k));
+    } catch (_) {}
+  }
+
+  window.executeSelfDeleteAccount = async function() {
+    const wordInput = document.getElementById('deleteAccConfirmWord');
+    const checkInput = document.getElementById('deleteAccConfirmCheck');
+    const passInput = document.getElementById('deleteAccPasswordInput');
+    const confirmBtn = document.getElementById('deleteAccConfirmBtn');
+
+    const confirmationText = (wordInput ? wordInput.value : '').trim();
+    const checked = Boolean(checkInput && checkInput.checked);
+    const password = passInput ? passInput.value : '';
+
+    if (!checked) {
+      showDeleteAccountAlert('Marca la casilla confirmando que entiendes que esta acción es irreversible.');
+      return false;
+    }
+    if (confirmationText.toUpperCase() !== 'ELIMINAR') {
+      showDeleteAccountAlert('Debes escribir exactamente "ELIMINAR" para confirmar.');
+      if (wordInput && typeof wordInput.focus === 'function') wordInput.focus();
+      return false;
+    }
+
+    const user = window.currentUser || ((typeof getStoredUser === 'function') ? getStoredUser() : null);
+    const isGoogleAccount = Boolean(user && (user.provider === 'google' || user.authProvider === 'google' || user.googleId || user.sub));
+    const hasRealToken = Boolean(user && user.token && user.token !== 'MasterENG-Admin-OfflineMasterToken-2026' && user.role !== 'guest');
+    let hasLocalVerifier = false;
+    try {
+      const vMap = JSON.parse(localStorage.getItem('mastereng_offline_auth_verifiers') || '{}');
+      const eKey = user && user.email ? String(user.email).toLowerCase() : '';
+      const uKey = user && user.username ? String(user.username).toLowerCase() : '';
+      hasLocalVerifier = Boolean((eKey && vMap[eKey]) || (uKey && vMap[uKey]));
+    } catch (_) {}
+    const needsPassLocally = Boolean(user && user.role !== 'guest' && !isGoogleAccount && (hasRealToken || hasLocalVerifier));
+
+    if (needsPassLocally && !password) {
+      showDeleteAccountAlert('Por seguridad, ingresa tu contraseña actual.');
+      if (passInput && typeof passInput.focus === 'function') passInput.focus();
+      return false;
+    }
+
+    if (confirmBtn) {
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Eliminando...';
+    }
+
+    try {
+      if (hasRealToken) {
+        const deleteUrl = (window.BackendSync && typeof window.BackendSync.resolveUrl === 'function')
+          ? window.BackendSync.resolveUrl('/account/me')
+          : 'https://english-app-frontend-3j9w.onrender.com/api/account/me';
+        const headers = (window.BackendSync && typeof window.BackendSync.getAuthHeaders === 'function')
+          ? window.BackendSync.getAuthHeaders()
+          : { 'Content-Type': 'application/json', 'Authorization': `Bearer ${user.token}` };
+
+        const res = await fetch(deleteUrl, {
+          method: 'DELETE',
+          headers,
+          body: JSON.stringify({ confirmationText, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          showDeleteAccountAlert(data.error || 'No se pudo eliminar tu cuenta en el servidor. Verifica tu contraseña e intenta nuevamente.');
+          return false;
+        }
+      } else if (needsPassLocally && typeof verifyOfflineCredential === 'function' && user && (user.email || user.username)) {
+        const validLocal = await verifyOfflineCredential(user.email || user.username, password);
+        if (!validLocal) {
+          showDeleteAccountAlert('La contraseña ingresada no coincide.');
+          return false;
+        }
+      }
+
+      purgeLocalAccountData(user);
+      if (typeof google !== 'undefined' && google.accounts && google.accounts.id && typeof google.accounts.id.disableAutoSelect === 'function') {
+        try { google.accounts.id.disableAutoSelect(); } catch (_) {}
+      }
+      if (typeof window.closeAllModals === 'function') window.closeAllModals();
+      if (typeof window.logout === 'function') window.logout();
+      if (typeof showFloatingToast === 'function') {
+        showFloatingToast('Tu cuenta y todos tus datos fueron eliminados definitivamente.', '✅');
+      }
+      return true;
+    } catch (err) {
+      showDeleteAccountAlert('Sin conexión con el servidor para eliminar la cuenta en la nube. Conéctate e inténtalo nuevamente.');
+      return false;
+    } finally {
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Confirmar Eliminación';
+      }
+    }
+  };
+
+  // Soporte automático de rutas hash públicas (#delete-account, #privacy, #terms)
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    const checkPublicComplianceHash = () => {
+      const h = (window.location.hash || '').toLowerCase();
+      if (h === '#privacy' || h === '#privacy-policy') window.openPrivacyPolicyModal();
+      else if (h === '#terms' || h === '#terms-of-use') window.openTermsModal();
+      else if (h === '#delete-account') window.openDeleteAccountModal();
+    };
+    window.addEventListener('hashchange', checkPublicComplianceHash);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(checkPublicComplianceHash, 120));
+    } else {
+      setTimeout(checkPublicComplianceHash, 120);
+    }
+  }
 
   console.log("[MasterRouter] 🚀 Motor de Navegación Resiliente y Router Activo.");
 })();

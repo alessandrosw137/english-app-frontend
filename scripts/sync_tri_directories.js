@@ -18,6 +18,11 @@ if (fs.existsSync(stylesAlias) && fs.existsSync(styleSrc)) {
 
 const filesToSync = [
   'index.html',
+  'offline.html',
+  'delete-account.html',
+  'privacy.html',
+  'terms.html',
+  '.well-known/assetlinks.json',
   'master_data.js',
   'css/style.css',
   'css/styles.css',
@@ -36,6 +41,7 @@ const filesToSync = [
   'js/karaoke.js',
   'js/jest_game.js',
   'js/social_chat.js',
+  'js/onboarding_tour.js',
   'js/pdf-generator.js',
   'js/pet_minigames_2d.js',
   'js/pet_engine_2d.js',

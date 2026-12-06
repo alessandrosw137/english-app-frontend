@@ -191,9 +191,41 @@ async function initializeDatabase() {
           avatar_custom_url TEXT DEFAULT '',
           hobbies JSONB DEFAULT '[]'::jsonb,
           social_links JSONB DEFAULT '{}'::jsonb,
+          blocked_users JSONB DEFAULT '[]'::jsonb,
           updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
+      ALTER TABLE user_social_profiles ADD COLUMN IF NOT EXISTS blocked_users JSONB DEFAULT '[]'::jsonb;
       CREATE INDEX IF NOT EXISTS idx_user_social_profiles_username ON user_social_profiles(username);
+
+      -- 7.1 Tabla de Usuarios Bloqueados (Moderación UGC Google Play)
+      CREATE TABLE IF NOT EXISTS user_blocked_users (
+          id SERIAL PRIMARY KEY,
+          blocker_user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          blocked_user_id INT REFERENCES users(id) ON DELETE CASCADE,
+          blocked_username VARCHAR(100) NOT NULL,
+          blocked_game_id VARCHAR(32) DEFAULT '',
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE (blocker_user_id, blocked_username)
+      );
+      CREATE INDEX IF NOT EXISTS idx_user_blocked_blocker ON user_blocked_users(blocker_user_id);
+
+      -- 7.2 Tabla de Reportes de Contenido / Usuarios en Chat (Moderación UGC Google Play)
+      CREATE TABLE IF NOT EXISTS social_reports (
+          id VARCHAR(64) PRIMARY KEY,
+          reporter_user_id INT REFERENCES users(id) ON DELETE SET NULL,
+          reporter_username VARCHAR(100) NOT NULL,
+          reported_user_id INT REFERENCES users(id) ON DELETE SET NULL,
+          reported_username VARCHAR(100) NOT NULL,
+          reported_game_id VARCHAR(32) DEFAULT '',
+          message_id VARCHAR(96) DEFAULT '',
+          message_excerpt TEXT DEFAULT '',
+          reason VARCHAR(40) NOT NULL,
+          details TEXT DEFAULT '',
+          status VARCHAR(24) DEFAULT 'pending',
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE INDEX IF NOT EXISTS idx_social_reports_created ON social_reports(created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_social_reports_reported ON social_reports(reported_username);
 
       -- 8. Tabla Persistente de Grupos Co-Op (Crianza Compartida entre Dispositivos)
       CREATE TABLE IF NOT EXISTS coop_groups (
@@ -367,6 +399,62 @@ async function initializeDatabase() {
       console.log(`👑 [PostgreSQL Render] Usuario desarrollador creado: "${devUser}".`);
     } else if (checkDev.rows[0].role !== 'admin') {
       await client.query("UPDATE users SET role = 'admin' WHERE id = $1", [checkDev.rows[0].id]);
+    }
+
+    // 3.2 Crear o verificar cuenta Demo / Revisor para Google Play Console ('reviewer@mastereng.com')
+    // Acceso completo a aprendizaje, 3D, música, tutor IA y chats, SIN privilegios de administrador
+    const reviewerEmail = 'reviewer@mastereng.com';
+    const reviewerUsername = 'GooglePlayReviewer';
+    const reviewerPass = process.env.PLAY_REVIEWER_PASSWORD || 'PlayReview2026!Demo';
+    const checkReviewer = await client.query(
+      'SELECT id, role FROM users WHERE LOWER(email) = LOWER($1) OR LOWER(username) = LOWER($2)',
+      [reviewerEmail, reviewerUsername]
+    );
+
+    let reviewerId = null;
+    if (checkReviewer.rows.length === 0) {
+      const revHash = await bcrypt.hash(reviewerPass, 10);
+      const insertRevRes = await client.query(
+        `INSERT INTO users (game_id, username, email, password, password_hash, role, exp, rank, streak_days, provider)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         RETURNING id`,
+        ['MENG-9001', reviewerUsername, reviewerEmail, revHash, revHash, 'reviewer', 850, 'Oro', 7, 'local']
+      );
+      reviewerId = insertRevRes.rows[0].id;
+      console.log('🧪 [PostgreSQL Render] Cuenta Revisor Google Play creada: "reviewer@mastereng.com" (rol: reviewer).');
+    } else {
+      reviewerId = checkReviewer.rows[0].id;
+      if (checkReviewer.rows[0].role !== 'reviewer') {
+        await client.query("UPDATE users SET role = 'reviewer' WHERE id = $1", [reviewerId]);
+      }
+    }
+
+    if (reviewerId) {
+      await client.query(
+        `INSERT INTO user_stats (user_id, exp, level, rank, streak_days, last_login)
+         VALUES ($1, 850, 4, 'Oro', 7, NOW())
+         ON CONFLICT (user_id) DO UPDATE SET exp = GREATEST(user_stats.exp, 850)`,
+        [reviewerId]
+      );
+      await client.query(
+        `INSERT INTO user_social_profiles (user_id, username, bio, location, avatar_type, avatar_emoji, hobbies)
+         VALUES ($1, $2, $3, $4, 'emoji', '🎓', '["English Practice", "Music Studio", "3D Worlds"]'::jsonb)
+         ON CONFLICT (user_id) DO NOTHING`,
+        [reviewerId, reviewerUsername, 'Cuenta de evaluación para revisión de funcionalidades de MasterENG.', 'Review Lab']
+      );
+      const sampleModules = [
+        ['grammar_path', 3, '["node_1","node_2","node_3"]'],
+        ['phrasal_verbs', 2, '["node_1","node_2"]'],
+        ['everyday_actions', 2, '["node_1","node_2"]']
+      ];
+      for (const [modId, lvl, nodesJson] of sampleModules) {
+        await client.query(
+          `INSERT INTO module_progress (user_id, module_key, module_id, level, current_level, completed_nodes, completed)
+           VALUES ($1, $2, $2, $3, $3, $4::jsonb, false)
+           ON CONFLICT (user_id, module_id) DO NOTHING`,
+          [reviewerId, modId, lvl, nodesJson]
+        );
+      }
     }
 
     console.log('✅ [PostgreSQL Render] Tablas e índices inicializados correctamente.');

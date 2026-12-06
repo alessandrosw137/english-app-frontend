@@ -657,6 +657,9 @@
               <button type="button" onclick="window.openLoginFromProfile('register')" class="btn-profile-secondary flex-1 justify-center">
                 <span>Crear Cuenta / Registrarse</span>
               </button>
+              <button type="button" onclick="event.stopPropagation(); window.closeAllModals(); if(typeof window.openOnboardingTour==='function') window.openOnboardingTour({ force: true });" class="btn-profile-secondary flex-1 justify-center" title="Ver Tutorial de Bienvenida">
+                <span>🧭 Ver Tutorial de Bienvenida</span>
+              </button>
             </div>
           </div>
         </div>
@@ -733,6 +736,10 @@
                   <span>Panel Admin</span>
                 </button>
               ` : ''}
+
+              <button type="button" onclick="event.stopPropagation(); window.closeAllModals(); if(typeof window.openOnboardingTour==='function') window.openOnboardingTour({ force: true });" class="btn-profile-secondary" title="Ver Tutorial de Bienvenida">
+                <span>🧭 Tutorial</span>
+              </button>
 
               <button type="button" onclick="event.stopPropagation(); window.closeProfileModal(event)" class="btn-profile-secondary" title="Cerrar perfil">
                 <span>Salir</span>
@@ -932,6 +939,24 @@
                   </div>
                 </div>
               `).join('')}
+            </div>
+          </div>
+
+          <!-- SECCIÓN D: CUMPLIMIENTO LEGAL Y ELIMINACIÓN DE CUENTA -->
+          <div class="profile-panel-card" style="margin-top: 12px; border: 1px solid rgba(244, 63, 94, 0.25);">
+            <div class="profile-panel-header">
+              <span class="profile-panel-eyebrow">Privacidad, Términos y Cuenta</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+              <button type="button" onclick="event.stopPropagation(); if(typeof window.openPrivacyPolicyModal==='function') window.openPrivacyPolicyModal();" class="btn-profile-secondary" style="font-size: 12px;">
+                Política de Privacidad
+              </button>
+              <button type="button" onclick="event.stopPropagation(); if(typeof window.openTermsModal==='function') window.openTermsModal();" class="btn-profile-secondary" style="font-size: 12px;">
+                Términos y Condiciones
+              </button>
+              <button type="button" id="profileDeleteAccountBtn" onclick="event.stopPropagation(); if(typeof window.openDeleteAccountModal==='function') window.openDeleteAccountModal();" class="btn-profile-danger" style="font-size: 12px; background: rgba(225, 29, 72, 0.2); border-color: rgba(244, 63, 94, 0.45); color: #fda4af;">
+                Eliminar mi cuenta y todos mis datos
+              </button>
             </div>
           </div>
 

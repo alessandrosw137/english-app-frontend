@@ -25,7 +25,10 @@
     ACTIVE_DATE_PARTNER: 'mastereng_active_date_partner',
     MY_FRIEND_CODE: 'mastereng_my_friend_code',
     INBOX_INVITES: 'mastereng_inbox_invites',
-    CHAT_MESSAGES: 'mastereng_chat_messages'
+    CHAT_MESSAGES: 'mastereng_chat_messages',
+    BLOCKED_USERS: 'mastereng_social_blocked_users',
+    LOCAL_REPORTS: 'mastereng_social_reports',
+    GUIDELINES_ACCEPTED: 'mastereng_social_guidelines_accepted'
   };
 
   // Lista negra estricta de bots y contactos demo que jamás deben aparecer (Sofia, Alex, Emma, etc.)
@@ -225,8 +228,76 @@
     isRecordingVoice: false,
     mobileShowChatPane: false,
     typingByContact: {},
-    cachedDiscoveredUsers: []
+    cachedDiscoveredUsers: [],
+    blockedUsers: []
   };
+
+  function getGuidelinesStorageKey() {
+    const u = getCurrentSessionUser();
+    const uid = (u && (u.email || u.username || u.gameId)) ? String(u.email || u.username || u.gameId).toLowerCase() : 'default';
+    return `${STORAGE_KEYS.GUIDELINES_ACCEPTED}_${uid}`;
+  }
+
+  function hasAcceptedGuidelines() {
+    try {
+      return localStorage.getItem(getGuidelinesStorageKey()) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function loadBlockedUsersLocal() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.BLOCKED_USERS);
+      const parsed = raw ? JSON.parse(raw) : [];
+      state.blockedUsers = Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      state.blockedUsers = [];
+    }
+  }
+
+  function saveBlockedUsersLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.BLOCKED_USERS, JSON.stringify(state.blockedUsers || []));
+    } catch (_) {}
+  }
+
+  function isUserBlocked(contactOrUser) {
+    if (!contactOrUser || !Array.isArray(state.blockedUsers) || state.blockedUsers.length === 0) return false;
+    const uname = String(contactOrUser.username || contactOrUser.name || contactOrUser.blocked_username || '').trim().toLowerCase();
+    const gcode = String(contactOrUser.friendCode || contactOrUser.gameId || contactOrUser.blocked_game_id || '').trim().toLowerCase();
+    return state.blockedUsers.some(b => {
+      const bName = String(b.username || b.blocked_username || '').trim().toLowerCase();
+      const bCode = String(b.gameId || b.friendCode || b.blocked_game_id || '').trim().toLowerCase();
+      return (uname && bName && uname === bName) || (gcode && bCode && gcode === bCode);
+    });
+  }
+
+  async function syncBlockedUsersFromServer() {
+    loadBlockedUsersLocal();
+    const user = getCurrentSessionUser();
+    if (typeof fetch !== 'function' || !user || user.role === 'guest' || !user.token) return;
+    try {
+      const url = (global.BackendSync && typeof global.BackendSync.resolveUrl === 'function')
+        ? global.BackendSync.resolveUrl('/social/blocked')
+        : '/api/social/blocked';
+      const headers = (global.BackendSync && typeof global.BackendSync.getAuthHeaders === 'function')
+        ? global.BackendSync.getAuthHeaders()
+        : { Authorization: `Bearer ${user.token}` };
+      const res = await fetch(url, { headers });
+      if (res && res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.blocked)) {
+          state.blockedUsers = data.blocked.map(b => ({
+            username: b.blocked_username,
+            gameId: b.blocked_game_id || '',
+            createdAt: b.created_at || new Date().toISOString()
+          }));
+          saveBlockedUsersLocal();
+        }
+      }
+    } catch (_) {}
+  }
 
   function getTodayIso() {
     try {
@@ -514,6 +585,7 @@
 
   function loadSocialState() {
     ensureUserUniqueGameId();
+    loadBlockedUsersLocal();
 
     try {
       const rawContacts = localStorage.getItem(STORAGE_KEYS.CONTACTS);
@@ -613,7 +685,7 @@
 
     function addCandidate(u) {
       if (!u || typeof u !== 'object') return;
-      if (isBannedFakeBot(u)) return;
+      if (isBannedFakeBot(u) || isUserBlocked(u)) return;
 
       const username = String(u.username || u.name || u.displayName || '').trim();
       const email = String(u.email || '').trim();
@@ -825,6 +897,16 @@
 
     renderCommunityHub();
     scrollToBottomMessages();
+
+    syncBlockedUsersFromServer().then(() => {
+      if (document.body && document.body.classList.contains('view-community-active')) {
+        renderCommunityHub();
+      }
+    }).catch(() => {});
+
+    if (!hasAcceptedGuidelines()) {
+      setTimeout(() => openCommunityGuidelinesModal(), 120);
+    }
   }
 
   // ============================================================================
@@ -835,9 +917,14 @@
       state.activeContactId = null;
       return null;
     }
-    let c = state.contacts.find(x => x.id === state.activeContactId);
+    const visibleContacts = state.contacts.filter(x => !isBannedFakeBot(x) && !isUserBlocked(x));
+    if (visibleContacts.length === 0) {
+      state.activeContactId = null;
+      return null;
+    }
+    let c = visibleContacts.find(x => x.id === state.activeContactId);
     if (!c) {
-      c = state.contacts[0];
+      c = visibleContacts[0];
       state.activeContactId = c.id;
     }
     return c;
@@ -846,7 +933,7 @@
   function getFilteredContacts() {
     const q = (state.searchQuery || '').toLowerCase().trim();
     return state.contacts.filter(c => {
-      if (isBannedFakeBot(c)) return false;
+      if (isBannedFakeBot(c) || isUserBlocked(c)) return false;
       const bond = state.bonds[c.id] || {};
       const role = bond.role || (c.isGroup ? 'group' : 'friends');
 
@@ -945,6 +1032,10 @@
               class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-lg flex items-center gap-1 cursor-pointer transition">
               <span>👥 Crear Grupo</span>
             </button>
+            <button type="button" onclick="window.SocialChat.openChatSettingsModal()"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-extrabold shadow-lg flex items-center gap-1 cursor-pointer transition" title="Ajustes de chat y usuarios bloqueados">
+              <span>⚙️ Ajustes</span>
+            </button>
           </div>
         </div>
 
@@ -975,6 +1066,11 @@
                   class="py-1.5 px-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[11px] font-bold cursor-pointer transition"
                   title="Ver Guía de Rangos y Rachas">
                   📖 Guía
+                </button>
+                <button type="button" onclick="window.SocialChat.openChatSettingsModal()"
+                  class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[11px] font-bold cursor-pointer transition"
+                  title="Ajustes de Chat y Lista de Bloqueados">
+                  ⚙️
                 </button>
               </div>
             </div>
@@ -1050,13 +1146,13 @@
                   <button type="button" class="wa-mobile-back-btn" onclick="window.SocialChat.backToSidebarMobile()" title="Volver a lista de chats">
                     ←
                   </button>
-                  <div class="wa-avatar-circle">
+                  <div class="wa-avatar-circle cursor-pointer" onclick="window.SocialChat.openContactProfileModal('${escapeJsStr(activeContact.id)}')" title="Ver perfil y opciones de seguridad">
                     <span>${activeContact.avatar || '🧑‍🎓'}</span>
                     <span class="wa-online-dot"></span>
                   </div>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                      <h3 class="text-sm font-black text-white truncate">${escapeHtml(activeContact.name)}</h3>
+                      <h3 class="text-sm font-black text-white truncate cursor-pointer hover:text-cyan-300 transition" onclick="window.SocialChat.openContactProfileModal('${escapeJsStr(activeContact.id)}')" title="Ver perfil del contacto">${escapeHtml(activeContact.name)}</h3>
                       <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700" title="ID Único del Amigo">
                         ${escapeHtml(activeContact.friendCode || activeContact.gameId || '')}
                       </span>
@@ -1113,6 +1209,18 @@
                   <button type="button" onclick="window.SocialChat.toggleMissionsDrawer()"
                     class="wa-missions-toggle-btn ${state.showMissionsDrawer ? 'active' : ''}">
                     <span>🎯 Misiones (${(m1Progress >= 5 ? 1 : 0) + (m2Progress >= 3 ? 1 : 0) + (m3Progress >= 2 ? 1 : 0)}/3)</span>
+                  </button>
+
+                  <button type="button" onclick="window.SocialChat.openReportModal('${escapeJsStr(activeContact.id)}')"
+                    class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[11px] font-extrabold cursor-pointer transition"
+                    title="Reportar usuario o conversación">
+                    🚩 Reportar
+                  </button>
+
+                  <button type="button" onclick="window.SocialChat.confirmBlockContact('${escapeJsStr(activeContact.id)}')"
+                    class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-[11px] font-extrabold cursor-pointer transition"
+                    title="Bloquear usuario">
+                    🚫 Bloquear
                   </button>
                 </div>
               </div>
@@ -1252,6 +1360,18 @@
 
         <!-- Modal para 📥 Bandeja de Entrada e Invitaciones Globales -->
         <div id="waInboxInvitesModal" class="wa-modal-backdrop hidden"></div>
+
+        <!-- Modal para 🚩 Reportar Usuario / Mensaje -->
+        <div id="waReportModal" class="wa-modal-backdrop hidden"></div>
+
+        <!-- Modal para ⚙️ Ajustes de Chat y Usuarios Bloqueados -->
+        <div id="waChatSettingsModal" class="wa-modal-backdrop hidden"></div>
+
+        <!-- Modal para 👤 Perfil del Contacto y Seguridad -->
+        <div id="waContactProfileModal" class="wa-modal-backdrop hidden"></div>
+
+        <!-- Modal para 🛡️ Normas de Convivencia (Primera Entrada) -->
+        <div id="waGuidelinesModal" class="wa-modal-backdrop hidden"></div>
       </div>
     `;
   }
@@ -1430,6 +1550,7 @@
             <div class="wa-bubble-footer">
               <button type="button" onclick="window.SocialChat.speakMessage('${escapeJsStr(m.text)}')" class="wa-mini-icon-btn" title="Escuchar pronunciación">🔊</button>
               ${m.translation ? `<button type="button" onclick="window.SocialChat.toggleSingleTranslation('${m.id}')" class="wa-mini-icon-btn" title="Traducir mensaje">🌐</button>` : ''}
+              ${!isMe ? `<button type="button" onclick="window.SocialChat.openReportModal('${escapeJsStr(contactId)}', '${escapeJsStr(m.id)}', '${escapeJsStr(String(m.text || '').slice(0, 220))}')" class="wa-mini-icon-btn" title="Reportar mensaje">🚩</button>` : ''}
               <span class="wa-bubble-time">${escapeHtml(m.timestamp || '')} ${isMe ? '✓✓' : ''}</span>
             </div>
           </div>
@@ -1771,6 +1892,7 @@
   function renderDiscoveredUserCards(usersList, queryText) {
     const q = String(queryText || '').toLowerCase().trim();
     const filtered = (usersList || []).filter(u => {
+      if (isUserBlocked(u)) return false;
       if (!q) return true;
       const hay = `${u.username || ''} ${u.email || ''} ${u.friendCode || ''} ${u.gameId || ''} ${u.personalRank || ''}`.toLowerCase();
       return hay.includes(q);
@@ -1821,6 +1943,11 @@
 
     const cleanName = String(username || '').trim();
     const cleanCode = String(friendCode || '').trim().toUpperCase() || deriveDeterministicCode(cleanName);
+
+    if (isUserBlocked({ username: cleanName, name: cleanName, friendCode: cleanCode, gameId: cleanCode })) {
+      showSocialToast('🚫 Este usuario está bloqueado. Desbloquéalo en ⚙️ Ajustes para volver a chatear.');
+      return;
+    }
 
     // Verificar si ya existe este contacto real
     let existing = state.contacts.find(c =>
@@ -1943,7 +2070,14 @@
     if (listEl) {
       const filtered = getFilteredContacts();
       listEl.innerHTML = filtered.length === 0
-        ? `<div class="p-6 text-center text-slate-400 text-xs">No se encontraron chats con "${escapeHtml(state.searchQuery)}".</div>`
+        ? `<div class="p-6 text-center text-slate-300 text-xs space-y-2.5">
+             <div class="text-2xl">🔍</div>
+             <p class="font-bold text-slate-200">No se encontraron chats con "${escapeHtml(state.searchQuery)}".</p>
+             <button type="button" onclick="const si=document.getElementById('waSidebarSearchInput'); if(si) si.value=''; window.SocialChat.handleSearch('');"
+               class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold cursor-pointer transition">
+               Limpiar búsqueda
+             </button>
+           </div>`
         : filtered.map(c => renderSidebarContactItem(c)).join('');
     }
   }
@@ -1995,7 +2129,7 @@
     if (input && typeof customText !== 'string') input.value = '';
 
     const contact = getActiveContact();
-    if (!contact) return;
+    if (!contact || isUserBlocked(contact)) return;
 
     if (!Array.isArray(state.messages[contact.id])) {
       state.messages[contact.id] = [];
@@ -2092,9 +2226,15 @@
             renderCommunityHub();
           }
         };
-        rec.onerror = function () {
+        rec.onerror = function (event) {
+          const errCode = (event && event.error) || 'unknown';
           state.isRecordingVoice = false;
           renderCommunityHub();
+          if ((errCode === 'not-allowed' || errCode === 'service-not-allowed' || errCode === 'audio-capture') && typeof global.showMicrophonePermissionGuide === 'function') {
+            global.showMicrophonePermissionGuide(errCode, 'Chat Social', () => toggleVoiceDictation());
+          } else {
+            showSocialToast('No se detectó voz claramente. Puedes escribir tu mensaje.', '⌨️');
+          }
         };
         rec.onend = function () {
           if (state.isRecordingVoice) {
@@ -2106,9 +2246,18 @@
         return;
       } catch (e) {
         state.isRecordingVoice = false;
+        renderCommunityHub();
+        if (typeof global.showMicrophonePermissionGuide === 'function') {
+          global.showMicrophonePermissionGuide('not-allowed', 'Chat Social', () => toggleVoiceDictation());
+        }
+        return;
       }
     }
-    sendMessageFromInput("Hey! Let's practice our English pronunciation together! 🎤", true);
+    if (typeof global.showMicrophonePermissionGuide === 'function') {
+      global.showMicrophonePermissionGuide('unsupported', 'Chat Social');
+    } else {
+      showSocialToast('El dictado de voz no está disponible aquí; escribe tu mensaje.', '⌨️');
+    }
   }
 
   function speakMessage(text) {
@@ -2838,13 +2987,368 @@
   }
 
   function closeModals() {
-    ['waAddFriendModal', 'waCreateGroupModal', 'waRoleProposalModal', 'waRanksGuideModal', 'waInboxInvitesModal'].forEach(id => {
+    if (typeof document === 'undefined') return;
+    [
+      'waAddFriendModal',
+      'waCreateGroupModal',
+      'waRoleProposalModal',
+      'waRanksGuideModal',
+      'waInboxInvitesModal',
+      'waReportModal',
+      'waChatSettingsModal',
+      'waContactProfileModal',
+      'waGuidelinesModal'
+    ].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.classList.add('hidden');
         el.style.display = 'none';
       }
     });
+  }
+
+  // ============================================================================
+  // 13.1 MODERACIÓN UGC GOOGLE PLAY (REPORTAR, BLOQUEAR, AJUSTES Y NORMAS)
+  // ============================================================================
+  function openContactProfileModal(contactId) {
+    const contact = state.contacts.find(c => c.id === contactId);
+    const modal = document.getElementById('waContactProfileModal');
+    if (!contact || !modal) return;
+    closeModals();
+    const bond = state.bonds[contact.id] || {};
+    const roleMeta = RELATIONSHIP_ROLES[bond.role] || RELATIONSHIP_ROLES.friends;
+    modal.innerHTML = `
+      <div class="wa-modal-card" style="max-width: 440px;">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-black text-white flex items-center gap-2"><span>👤</span><span>Perfil de Contacto</span></h3>
+          <button type="button" onclick="window.SocialChat.closeModals()" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center gap-3 mb-4">
+          <div class="wa-avatar-circle" style="width:52px;height:52px;font-size:24px;"><span>${contact.avatar || '🧑‍🎓'}</span></div>
+          <div class="min-w-0 flex-1">
+            <div class="text-base font-black text-white truncate">${escapeHtml(contact.name)}</div>
+            <div class="text-xs font-mono text-cyan-300 mt-0.5">${escapeHtml(contact.friendCode || contact.gameId || '')}</div>
+            <div class="text-[11px] text-slate-300 mt-1">${escapeHtml(roleMeta.label)} • ${escapeHtml(contact.personalRank || '🥉 Bronce')} • 🔥 ${Number(bond.streakDays) || 0} días</div>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          <button type="button" onclick="window.SocialChat.openReportModal('${escapeJsStr(contact.id)}')"
+            class="w-full py-2.5 px-4 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-xs font-black cursor-pointer transition flex items-center justify-center gap-2">
+            <span>🚩</span><span>Reportar usuario o mensajes</span>
+          </button>
+          <button type="button" onclick="window.SocialChat.confirmBlockContact('${escapeJsStr(contact.id)}')"
+            class="w-full py-2.5 px-4 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/50 text-rose-200 text-xs font-black cursor-pointer transition flex items-center justify-center gap-2">
+            <span>🚫</span><span>Bloquear usuario (Ocultar mensajes y búsquedas)</span>
+          </button>
+        </div>
+      </div>
+    `;
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+  }
+
+  function openReportModal(contactId, messageId = '', messageExcerpt = '') {
+    const contact = state.contacts.find(c => c.id === contactId);
+    const modal = document.getElementById('waReportModal');
+    if (!contact || !modal) return;
+    closeModals();
+    modal.innerHTML = `
+      <div class="wa-modal-card" style="max-width: 470px;">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-black text-white flex items-center gap-2"><span>🚩</span><span>Reportar ${messageId ? 'Mensaje' : 'Usuario'}</span></h3>
+          <button type="button" onclick="window.SocialChat.closeModals()" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+        </div>
+        <p class="text-xs text-slate-300 mb-3">
+          Reportando a <b class="text-white">${escapeHtml(contact.name)}</b> (${escapeHtml(contact.friendCode || contact.gameId || '')}). Todos los reportes se registran con marca de tiempo para revisión de seguridad.
+        </p>
+        ${messageExcerpt ? `
+          <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 italic mb-3">
+            "${escapeHtml(messageExcerpt)}"
+          </div>
+        ` : ''}
+        <label class="block text-[11px] font-bold text-slate-300 mb-1">Motivo del reporte</label>
+        <select id="waReportReasonSelect" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold mb-3">
+          <option value="spam">Spam o publicidad no deseada</option>
+          <option value="harassment">Acoso, intimidación o insultos</option>
+          <option value="inappropriate">Contenido inapropiado o sexual</option>
+          <option value="other">Otro motivo</option>
+        </select>
+        <label class="block text-[11px] font-bold text-slate-300 mb-1">Detalles adicionales (opcional)</label>
+        <textarea id="waReportDetailsInput" rows="3" placeholder="Describe brevemente lo ocurrido..."
+          class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs mb-3"></textarea>
+        <label class="flex items-center gap-2 text-xs text-slate-200 mb-4 cursor-pointer">
+          <input type="checkbox" id="waReportAndBlockCheck" checked class="rounded border-slate-600" />
+          <span>Bloquear también a este usuario inmediatamente</span>
+        </label>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="window.SocialChat.closeModals()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">Cancelar</button>
+          <button type="button" onclick="window.SocialChat.submitUserReport('${escapeJsStr(contact.id)}', '${escapeJsStr(messageId)}', '${escapeJsStr(messageExcerpt)}')"
+            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black cursor-pointer transition">
+            Enviar Reporte
+          </button>
+        </div>
+      </div>
+    `;
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+  }
+
+  async function submitUserReport(contactId, messageId = '', messageExcerpt = '') {
+    const contact = state.contacts.find(c => c.id === contactId);
+    if (!contact) return;
+    const reasonEl = document.getElementById('waReportReasonSelect');
+    const detailsEl = document.getElementById('waReportDetailsInput');
+    const alsoBlockEl = document.getElementById('waReportAndBlockCheck');
+    const reason = reasonEl ? reasonEl.value : 'other';
+    const details = detailsEl ? detailsEl.value.trim() : '';
+    const alsoBlock = alsoBlockEl ? alsoBlockEl.checked : false;
+    const user = getCurrentSessionUser();
+
+    const localEntry = {
+      id: 'srep_local_' + Date.now(),
+      reporterUsername: (user && user.username) || 'Usuario',
+      reportedUsername: contact.username || contact.name,
+      reportedGameId: contact.friendCode || contact.gameId || '',
+      messageId: messageId || '',
+      messageExcerpt: messageExcerpt || '',
+      reason,
+      details,
+      createdAt: new Date().toISOString()
+    };
+    try {
+      const existing = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOCAL_REPORTS) || '[]');
+      existing.unshift(localEntry);
+      localStorage.setItem(STORAGE_KEYS.LOCAL_REPORTS, JSON.stringify(existing.slice(0, 50)));
+    } catch (_) {}
+
+    if (typeof fetch === 'function' && user && user.role !== 'guest' && user.token) {
+      try {
+        const url = (global.BackendSync && typeof global.BackendSync.resolveUrl === 'function')
+          ? global.BackendSync.resolveUrl('/social/report')
+          : '/api/social/report';
+        const headers = (global.BackendSync && typeof global.BackendSync.getAuthHeaders === 'function')
+          ? global.BackendSync.getAuthHeaders()
+          : { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` };
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...headers },
+          body: JSON.stringify({
+            reportedUsername: contact.username || contact.name,
+            reportedGameId: contact.friendCode || contact.gameId || '',
+            messageId,
+            messageExcerpt,
+            reason,
+            details
+          })
+        });
+      } catch (_) {}
+    }
+
+    if (alsoBlock) {
+      await blockContact(contact.id, true);
+    } else {
+      closeModals();
+    }
+    showSocialToast('✅ Reporte enviado al equipo de seguridad de MasterENG.');
+  }
+
+  function confirmBlockContact(contactId) {
+    const contact = state.contacts.find(c => c.id === contactId);
+    if (!contact) return;
+    const modal = document.getElementById('waContactProfileModal');
+    if (!modal) {
+      blockContact(contactId);
+      return;
+    }
+    closeModals();
+    modal.innerHTML = `
+      <div class="wa-modal-card" style="max-width: 420px;">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-black text-white flex items-center gap-2"><span>🚫</span><span>Bloquear a ${escapeHtml(contact.name)}</span></h3>
+          <button type="button" onclick="window.SocialChat.closeModals()" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+          Sus mensajes se ocultarán inmediatamente, no podrá volver a escribirte ni aparecerá en tus búsquedas. Podrás desbloquearlo en cualquier momento desde <b>⚙️ Ajustes</b>.
+        </p>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="window.SocialChat.closeModals()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">Cancelar</button>
+          <button type="button" onclick="window.SocialChat.blockContact('${escapeJsStr(contact.id)}')"
+            class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer transition">
+            Confirmar Bloqueo
+          </button>
+        </div>
+      </div>
+    `;
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+  }
+
+  async function blockContact(contactId, silentToast = false) {
+    const contact = state.contacts.find(c => c.id === contactId);
+    if (!contact) return;
+
+    const uname = contact.username || contact.name;
+    const gcode = contact.friendCode || contact.gameId || '';
+    if (!isUserBlocked(contact)) {
+      state.blockedUsers.unshift({
+        username: uname,
+        displayName: contact.name,
+        gameId: gcode,
+        createdAt: new Date().toISOString()
+      });
+      saveBlockedUsersLocal();
+    }
+
+    if (state.activeContactId === contact.id) {
+      state.activeContactId = null;
+      state.mobileShowChatPane = false;
+    }
+
+    const user = getCurrentSessionUser();
+    if (typeof fetch === 'function' && user && user.role !== 'guest' && user.token) {
+      try {
+        const url = (global.BackendSync && typeof global.BackendSync.resolveUrl === 'function')
+          ? global.BackendSync.resolveUrl('/social/block')
+          : '/api/social/block';
+        const headers = (global.BackendSync && typeof global.BackendSync.getAuthHeaders === 'function')
+          ? global.BackendSync.getAuthHeaders()
+          : { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` };
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...headers },
+          body: JSON.stringify({ targetUsername: uname, targetGameId: gcode })
+        });
+      } catch (_) {}
+    }
+
+    closeModals();
+    renderCommunityHub();
+    if (!silentToast) {
+      showSocialToast(`🚫 ${contact.name} ha sido bloqueado y sus mensajes fueron ocultados.`);
+    }
+  }
+
+  async function unblockUser(targetIdentifier) {
+    const clean = String(targetIdentifier || '').trim().toLowerCase();
+    if (!clean) return;
+
+    state.blockedUsers = (state.blockedUsers || []).filter(b => {
+      const bn = String(b.username || b.blocked_username || '').trim().toLowerCase();
+      const bc = String(b.gameId || b.blocked_game_id || '').trim().toLowerCase();
+      return bn !== clean && bc !== clean;
+    });
+    saveBlockedUsersLocal();
+
+    const user = getCurrentSessionUser();
+    if (typeof fetch === 'function' && user && user.role !== 'guest' && user.token) {
+      try {
+        const url = (global.BackendSync && typeof global.BackendSync.resolveUrl === 'function')
+          ? global.BackendSync.resolveUrl(`/social/block/${encodeURIComponent(targetIdentifier)}`)
+          : `/api/social/block/${encodeURIComponent(targetIdentifier)}`;
+        const headers = (global.BackendSync && typeof global.BackendSync.getAuthHeaders === 'function')
+          ? global.BackendSync.getAuthHeaders()
+          : { Authorization: `Bearer ${user.token}` };
+        await fetch(url, { method: 'DELETE', headers });
+      } catch (_) {}
+    }
+
+    openChatSettingsModal();
+    renderCommunityHub();
+    showSocialToast(`🔓 Usuario ${targetIdentifier} desbloqueado.`);
+  }
+
+  function openChatSettingsModal() {
+    loadBlockedUsersLocal();
+    if (typeof document === 'undefined') return;
+    const modal = document.getElementById('waChatSettingsModal');
+    if (!modal) return;
+    closeModals();
+    const blockedList = state.blockedUsers || [];
+    modal.innerHTML = `
+      <div class="wa-modal-card" style="max-width: 480px;">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-black text-white flex items-center gap-2"><span>⚙️</span><span>Ajustes de Seguridad y Chat</span></h3>
+          <button type="button" onclick="window.SocialChat.closeModals()" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer">✕</button>
+        </div>
+
+        <div class="mb-4">
+          <div class="text-xs font-extrabold text-slate-200 mb-2">🚫 Usuarios Bloqueados (${blockedList.length})</div>
+          ${blockedList.length === 0 ? `
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-400 text-center">
+              No tienes usuarios bloqueados en este momento.
+            </div>
+          ` : `
+            <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+              ${blockedList.map(b => {
+                const uname = b.username || b.blocked_username || b.displayName || 'Usuario';
+                const gcode = b.gameId || b.blocked_game_id || '';
+                return `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-white truncate">${escapeHtml(b.displayName || uname)}</div>
+                      ${gcode ? `<div class="text-[10px] font-mono text-slate-400">${escapeHtml(gcode)}</div>` : ''}
+                    </div>
+                    <button type="button" onclick="window.SocialChat.unblockUser('${escapeJsStr(uname)}')"
+                      class="px-3 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/45 border border-emerald-500/40 text-emerald-300 text-[11px] font-black cursor-pointer transition">
+                      🔓 Desbloquear
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+          <button type="button" onclick="window.SocialChat.openCommunityGuidelinesModal()"
+            class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-cyan-200 text-xs font-bold cursor-pointer transition">
+            🛡️ Ver Normas de Convivencia
+          </button>
+          <button type="button" onclick="window.SocialChat.closeModals()"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold cursor-pointer">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    `;
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+  }
+
+  function openCommunityGuidelinesModal() {
+    const modal = document.getElementById('waGuidelinesModal');
+    if (!modal) return;
+    closeModals();
+    modal.innerHTML = `
+      <div class="wa-modal-card" style="max-width: 460px;">
+        <div class="flex items-center gap-2.5 mb-3">
+          <span class="text-2xl">🛡️</span>
+          <div>
+            <h3 class="text-base font-black text-white">Normas de Convivencia del Hub Social</h3>
+            <p class="text-[11px] text-cyan-300 font-semibold">Comunidad segura para practicar inglés en MasterENG</p>
+          </div>
+        </div>
+        <ul class="space-y-2 text-xs text-slate-200 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 mb-4">
+          <li>🤝 <b>Respeto siempre:</b> Trata con amabilidad a tus compañeros, amigos y pareja de estudio.</li>
+          <li>🚫 <b>Cero spam ni acoso:</b> No envíes publicidad, enlaces sospechosos ni lenguaje ofensivo o inapropiado.</li>
+          <li>🚩 <b>Reporta y bloquea:</b> Usa el botón <b>🚩 Reportar</b> o <b>🚫 Bloquear</b> en cualquier chat si alguien incumple estas normas.</li>
+        </ul>
+        <button type="button" onclick="window.SocialChat.acceptCommunityGuidelines()"
+          class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-xs font-black shadow-lg cursor-pointer transition">
+          ✅ Aceptar Normas y Continuar
+        </button>
+      </div>
+    `;
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+  }
+
+  function acceptCommunityGuidelines() {
+    try {
+      localStorage.setItem(getGuidelinesStorageKey(), '1');
+    } catch (_) {}
+    closeModals();
+    showSocialToast('🛡️ ¡Bienvenido al Hub Social de MasterENG!');
   }
 
   function returnToHub() {
@@ -2995,6 +3499,17 @@
     acceptSoccerDuelFromInbox,
     dismissInboxInvite,
     clearAllInboxInvites,
+    openContactProfileModal,
+    openReportModal,
+    submitUserReport,
+    confirmBlockContact,
+    blockContact,
+    unblockUser,
+    openChatSettingsModal,
+    openCommunityGuidelinesModal,
+    acceptCommunityGuidelines,
+    isUserBlocked,
+    getBlockedUsers: () => state.blockedUsers,
     getSocialBonds: () => state.bonds,
     getSocialContacts: () => state.contacts,
     RELATIONSHIP_ROLES

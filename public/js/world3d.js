@@ -5928,7 +5928,9 @@ ensureOrbitControls();
     const inputEl = document.getElementById(inputId);
 
     if (!SpeechRec) {
-      if (typeof global.showFloatingToast === 'function') {
+      if (typeof global.showMicrophonePermissionGuide === 'function') {
+        global.showMicrophonePermissionGuide('unsupported', 'Escenario 3D (Práctica de Voz)');
+      } else if (typeof global.showFloatingToast === 'function') {
         global.showFloatingToast('🎙️ Dictado de voz no disponible en este navegador; escribe tu mensaje en inglés.', '⌨️');
       }
       if (inputEl) inputEl.focus();
@@ -5942,6 +5944,14 @@ ensureOrbitControls();
     if (typeof global.showFloatingToast === 'function') {
       global.showFloatingToast('🎤 Escuchando en inglés... Habla ahora.', '🎙️');
     }
+    rec.onerror = function (event) {
+      const errCode = (event && event.error) || 'unknown';
+      if ((errCode === 'not-allowed' || errCode === 'service-not-allowed' || errCode === 'audio-capture') && typeof global.showMicrophonePermissionGuide === 'function') {
+        global.showMicrophonePermissionGuide(errCode, 'Escenario 3D (Práctica de Voz)', () => startDatingVoiceInput(targetChat));
+      } else if (typeof global.showFloatingToast === 'function') {
+        global.showFloatingToast('No se pudo capturar el audio. Puedes escribir tu respuesta.', '⌨️');
+      }
+    };
     rec.onresult = function (event) {
       let transcript = '';
       for (let i = 0; i < event.results.length; i++) {
@@ -5956,7 +5966,13 @@ ensureOrbitControls();
         }
       }
     };
-    try { rec.start(); } catch (e) {}
+    try {
+      rec.start();
+    } catch (e) {
+      if (typeof global.showMicrophonePermissionGuide === 'function') {
+        global.showMicrophonePermissionGuide('not-allowed', 'Escenario 3D (Práctica de Voz)', () => startDatingVoiceInput(targetChat));
+      }
+    }
   }
   global.startDatingVoiceInput = startDatingVoiceInput;
 
@@ -8947,7 +8963,17 @@ ensureOrbitControls();
       });
 
       if (filtered.length === 0) {
-        grid.innerHTML = '<div class="col-span-full py-8 text-center text-slate-400 text-sm">No se encontraron términos con ese criterio.</div>';
+        grid.innerHTML = `
+          <div class="col-span-full py-10 px-4 text-center rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2.5">
+            <div class="text-2xl">🔍</div>
+            <p class="text-sm font-bold text-slate-200">No se encontraron términos con ese criterio</p>
+            <p class="text-xs text-slate-400">Limpia la búsqueda o cambia a "Todos" para ver todos los elementos 3D.</p>
+            <button type="button" onclick="const si=document.getElementById('world3dCatalogSearchInput'); if(si){ si.value=''; si.dispatchEvent(new Event('input')); } const allBtn=document.querySelector('#world3dCatalogFilterChips button[data-filter=all]'); if(allBtn) allBtn.click();"
+              class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition cursor-pointer">
+              Mostrar todos
+            </button>
+          </div>
+        `;
         return;
       }
 
@@ -9271,10 +9297,14 @@ ensureOrbitControls();
 
       if (renderedEntries.length === 0) {
         gridEl.innerHTML = `
-          <div class="col-span-full py-12 px-4 text-center rounded-2xl bg-slate-900/60 border border-slate-800">
-            <p class="text-2xl mb-2">🔍</p>
+          <div class="col-span-full py-12 px-4 text-center rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2.5">
+            <p class="text-2xl">🔍</p>
             <p class="text-sm font-bold text-slate-200">No encontramos coincidencias para "${escapeGlossaryHtml(currentQuery)}"</p>
-            <p class="text-xs text-slate-400 mt-1">Intenta buscar con otra palabra o selecciona la pestaña "Todos".</p>
+            <p class="text-xs text-slate-400">Intenta buscar con otra palabra o selecciona la pestaña "Todos".</p>
+            <button type="button" onclick="const si=document.getElementById('world3dGlossarySearchInput'); if(si){ si.value=''; si.dispatchEvent(new Event('input')); } const allTab=document.querySelector('#world3dGlossaryTabs button[data-cat=all]'); if(allTab) allTab.click();"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+              Ver todo el glosario
+            </button>
           </div>
         `;
         return;

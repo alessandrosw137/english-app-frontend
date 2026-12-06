@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0D12">
+  <title>MasterENG — Sin Conexión</title>
+  <style>
+    :root {
+      --bg: #0E1015;
+      --card: #161922;
+      --surface: #1E222D;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --amber: #F59E0B;
+      --emerald: #10B981;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top center, rgba(245, 158, 11, 0.12), transparent 48%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: #13161F;
+      object-fit: cover;
+    }
+    .brand-name {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #FBBF24;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #F59E0B;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    p.desc {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .status-msg {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #FDE68A;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #0B0D12;
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .cache-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .cache-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #34D399;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 10px;
+    }
+    .vocab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .vocab-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .vocab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #F8FAFC;
+    }
+    .vocab-ipa {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: #38BDF8;
+    }
+    .vocab-es {
+      font-size: 0.82rem;
+      color: #CBD5E1;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <div class="brand-row">
+      <div class="brand">
+        <img src="icon.png" alt="MasterENG" class="logo" onerror="this.style.display='none'">
+        <div>
+          <div class="brand-name">MasterENG</div>
+          <div style="font-size: 0.72rem; color: #94A3B8;">Modo de Estudio Local</div>
+        </div>
+      </div>
+      <span class="pill"><span class="dot"></span> Sin Internet</span>
+    </div>
+
+    <h1>Estás sin conexión a internet</h1>
+    <p class="desc">
+      No hay señal Wi-Fi o datos móviles disponibles en este momento. Puedes seguir estudiando el vocabulario en caché o reintentar cuando recuperes la conexión.
+    </p>
+
+    <div id="retryStatus" class="status-msg" role="status" aria-live="polite"></div>
+
+    <div class="actions">
+      <button id="retryConnBtn" type="button" class="btn btn-primary" onclick="retryMasterEngConnection()">
+        🔄 Reintentar conexión
+      </button>
+      <button type="button" class="btn btn-secondary" onclick="openCachedAppShell()">
+        📚 Abrir Guía y Vocabulario en Caché
+      </button>
+    </div>
+
+    <section class="cache-box" aria-label="Vocabulario guardado en caché">
+      <h2 class="cache-title">✅ Vocabulario Rápido Disponible Sin Red</h2>
+      <div id="offlineVocabList" class="vocab-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const FALLBACK_CACHE_VOCAB = [
+      { term: 'Break the ice', ipa: '/breɪk ði aɪs/', es: 'Romper el hielo en una conversación' },
+      { term: 'Figure out', ipa: '/ˈfɪɡjər aʊt/', es: 'Resolver o descifrar algo' },
+      { term: 'Catch up', ipa: '/kætʃ ʌp/', es: 'Ponerse al día con alguien o con tareas' },
+      { term: 'Hang out', ipa: '/hæŋ aʊt/', es: 'Pasar el rato relajado con amigos' },
+      { term: 'Look forward to', ipa: '/lʊk ˈfɔːrwərd tuː/', es: 'Esperar algo con mucha ilusión' },
+      { term: 'Piece of cake', ipa: '/piːs əv keɪk/', es: 'Pan comido (muy fácil)' }
+    ];
+
+    function renderVocabCards(items) {
+      const box = document.getElementById('offlineVocabList');
+      if (!box) return;
+      box.innerHTML = items.slice(0, 12).map(it => {
+        const term = it.term || it.word || it.en || '';
+        const ipa = it.ipa || '';
+        const es = it.es || it.meaning || it.translation || '';
+        return '<div class="vocab-item">' +
+          '<div class="vocab-top"><span>' + term + '</span><span class="vocab-ipa">' + ipa + '</span></div>' +
+          '<div class="vocab-es">' + es + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function loadCachedDictionaryPreview() {
+      try {
+        if ('caches' in window) {
+          const hit = await caches.match('./data/dictionary.json');
+          if (hit && hit.ok) {
+            const data = await hit.json();
+            const list = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : (Array.isArray(data.phrasal_verbs) ? data.phrasal_verbs : null));
+            if (list && list.length > 0) {
+              renderVocabCards(list);
+              return;
+            }
+          }
+        }
+      } catch (_) {}
+      renderVocabCards(FALLBACK_CACHE_VOCAB);
+    }
+
+    async function retryMasterEngConnection() {
+      const box = document.getElementById('retryStatus');
+      const btn = document.getElementById('retryConnBtn');
+      if (btn) btn.textContent = '⏳ Verificando conexión...';
+      try {
+        const res = await fetch('./manifest.json?ping=' + Date.now(), { cache: 'no-store' });
+        if (res && res.ok) {
+          window.location.replace('./index.html');
+          return;
+        }
+      } catch (_) {}
+      if (btn) btn.textContent = '🔄 Reintentar conexión';
+      if (box) {
+        box.style.display = 'block';
+        box.textContent = 'Aún no detectamos conexión a internet. Verifica tu Wi-Fi o datos móviles e inténtalo de nuevo.';
+      }
+    }
+
+    function openCachedAppShell() {
+      window.location.href = './index.html#offline-study';
+    }
+
+    window.addEventListener('online', () => {
+      const box = document.getElementById('retryStatus');
+      if (box) {
+        box.style.display = 'block';
+        box.textContent = '✅ ¡Conexión recuperada! Volviendo a MasterENG...';
+      }
+      setTimeout(() => { window.location.replace('./index.html'); }, 450);
+    });
+
+    loadCachedDictionaryPreview();
+  </script>
+</body>
+</html>

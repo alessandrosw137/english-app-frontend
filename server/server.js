@@ -60,9 +60,57 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Servir frontend directamente desde app/src/main/assets
+// Servir frontend directamente desde app/src/main/assets (habilitando /.well-known/assetlinks.json para TWA) y rutas legales públicas
 const assetsDir = path.join(__dirname, '..', 'app', 'src', 'main', 'assets');
-app.use(express.static(assetsDir));
+const fs = require('fs');
+const rootDir = path.join(__dirname, '..');
+
+function resolvePublicHtmlFile(filename) {
+  const candidates = [
+    path.join(assetsDir, filename),
+    path.join(rootDir, 'public', filename),
+    path.join(rootDir, filename)
+  ];
+  return candidates.find(p => fs.existsSync(p)) || null;
+}
+
+['/delete-account', '/delete-account.html'].forEach(route => {
+  app.get(route, (req, res, next) => {
+    const f = resolvePublicHtmlFile('delete-account.html');
+    return f ? res.sendFile(f) : next();
+  });
+});
+
+['/privacy', '/privacy-policy', '/privacy.html'].forEach(route => {
+  app.get(route, (req, res, next) => {
+    const f = resolvePublicHtmlFile('privacy.html');
+    return f ? res.sendFile(f) : next();
+  });
+});
+
+['/terms', '/terms-of-use', '/terms.html'].forEach(route => {
+  app.get(route, (req, res, next) => {
+    const f = resolvePublicHtmlFile('terms.html');
+    return f ? res.sendFile(f) : next();
+  });
+});
+
+app.use(express.static(assetsDir, { dotfiles: 'allow' }));
+app.get('/.well-known/assetlinks.json', (req, res) => {
+  const fs = require('fs');
+  const candidates = [
+    path.join(assetsDir, '.well-known', 'assetlinks.json'),
+    path.join(__dirname, '..', 'public', '.well-known', 'assetlinks.json'),
+    path.join(__dirname, '..', '.well-known', 'assetlinks.json')
+  ];
+  for (const p of candidates) {
+    if (fs.existsSync(p)) {
+      res.type('application/json');
+      return res.sendFile(p);
+    }
+  }
+  return res.status(404).json({ error: 'assetlinks.json not found' });
+});
 
 // Logging middleware
 app.use((req, res, next) => {
@@ -2669,6 +2717,11 @@ app.get('/api/users/directory', requireAuth, async (req, res) => {
       LEFT JOIN user_stats s ON u.id = s.user_id
       WHERE u.id <> $1
         AND u.role <> 'guest'
+        AND NOT EXISTS (
+          SELECT 1 FROM user_blocked_users ub
+          WHERE (ub.blocker_user_id = $1 AND (ub.blocked_user_id = u.id OR LOWER(ub.blocked_username) = LOWER(u.username)))
+             OR (ub.blocked_user_id = $1 AND ub.blocker_user_id = u.id)
+        )
         ${filterSql}
       ORDER BY GREATEST(COALESCE(u.exp, 0), COALESCE(s.exp, 0)) DESC, u.id DESC
       LIMIT $2`,
@@ -2707,6 +2760,182 @@ app.post('/api/users/register-code', requireAuth, async (req, res) => {
     });
   } catch (err) {
     return handleDatabaseError(res, err, 'Error registrando código de jugador.');
+  }
+});
+
+// ========================================================
+// 7.1 MODERACIÓN UGC GOOGLE PLAY: REPORTES Y BLOQUEO DE USUARIOS EN CHATS
+// ========================================================
+const SOCIAL_REPORT_REASONS = new Set(['spam', 'harassment', 'inappropriate', 'other']);
+
+function normalizeReportReason(rawReason) {
+  const clean = String(rawReason || '').trim().toLowerCase();
+  if (clean === 'acoso') return 'harassment';
+  if (clean === 'contenido inapropiado' || clean === 'inappropriate_content') return 'inappropriate';
+  if (clean === 'otro') return 'other';
+  return SOCIAL_REPORT_REASONS.has(clean) ? clean : 'other';
+}
+
+app.post('/api/social/report', requireAuth, async (req, res) => {
+  try {
+    const authUser = req.authUser;
+    const body = req.body || {};
+    const reportedUsername = String(body.reportedUsername || body.targetUsername || '').trim().slice(0, 100);
+    const reportedGameId = String(body.reportedGameId || body.targetGameId || '').trim().slice(0, 32);
+    const messageId = String(body.messageId || '').trim().slice(0, 96);
+    const messageExcerpt = String(body.messageExcerpt || '').trim().slice(0, 500);
+    const details = String(body.details || '').trim().slice(0, 1000);
+    const reason = normalizeReportReason(body.reason);
+
+    if (!reportedUsername && !reportedGameId) {
+      return res.status(400).json({ success: false, error: 'Se requiere identificar al usuario o mensaje reportado.' });
+    }
+
+    let reportedUserId = parseInt(body.reportedUserId || body.targetUserId, 10);
+    if (isNaN(reportedUserId)) reportedUserId = null;
+    if (!reportedUserId && (reportedUsername || reportedGameId)) {
+      const lookup = await pool.query(
+        'SELECT id FROM users WHERE LOWER(username) = LOWER($1) OR ($2 <> \'\' AND LOWER(game_id) = LOWER($2)) LIMIT 1',
+        [reportedUsername, reportedGameId]
+      );
+      if (lookup.rows.length > 0) reportedUserId = lookup.rows[0].id;
+    }
+
+    const reportId = 'srep_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
+    const result = await pool.query(
+      `INSERT INTO social_reports (
+         id, reporter_user_id, reporter_username,
+         reported_user_id, reported_username, reported_game_id,
+         message_id, message_excerpt, reason, details, status, created_at
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'pending', NOW())
+       RETURNING id, reason, reported_username, created_at`,
+      [
+        reportId,
+        authUser.id,
+        authUser.username,
+        reportedUserId,
+        reportedUsername || reportedGameId,
+        reportedGameId,
+        messageId,
+        messageExcerpt,
+        reason,
+        details
+      ]
+    );
+
+    return res.status(201).json({
+      success: true,
+      report: result.rows[0],
+      message: 'Reporte registrado. Nuestro equipo de seguridad lo revisará.'
+    });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error guardando reporte de moderación.');
+  }
+});
+
+app.get('/api/admin/social-reports', adminIpWhitelist, requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, reporter_user_id, reporter_username, reported_user_id, reported_username,
+              reported_game_id, message_id, message_excerpt, reason, details, status, created_at
+       FROM social_reports
+       ORDER BY created_at DESC
+       LIMIT 200`
+    );
+    return res.json({ success: true, reports: result.rows });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error consultando reportes sociales.');
+  }
+});
+
+async function syncBlockedUsersProfileJson(userId, username) {
+  const listRes = await pool.query(
+    'SELECT blocked_username, blocked_game_id, created_at FROM user_blocked_users WHERE blocker_user_id = $1 ORDER BY created_at DESC',
+    [userId]
+  );
+  const blockedArr = listRes.rows;
+  await pool.query(
+    `INSERT INTO user_social_profiles (user_id, username, blocked_users, updated_at)
+     VALUES ($1, $2, $3::jsonb, NOW())
+     ON CONFLICT (user_id) DO UPDATE SET blocked_users = EXCLUDED.blocked_users, updated_at = NOW()`,
+    [userId, username, JSON.stringify(blockedArr)]
+  );
+  return blockedArr;
+}
+
+app.get('/api/social/blocked', requireAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, blocked_user_id, blocked_username, blocked_game_id, created_at
+       FROM user_blocked_users
+       WHERE blocker_user_id = $1
+       ORDER BY created_at DESC`,
+      [req.authUser.id]
+    );
+    return res.json({ success: true, blocked: result.rows });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error obteniendo lista de usuarios bloqueados.');
+  }
+});
+
+app.post('/api/social/block', requireAuth, async (req, res) => {
+  try {
+    const authUser = req.authUser;
+    const body = req.body || {};
+    const targetUsername = String(body.targetUsername || body.blockedUsername || body.username || '').trim().slice(0, 100);
+    const targetGameId = String(body.targetGameId || body.blockedGameId || body.friendCode || '').trim().slice(0, 32);
+
+    if (!targetUsername && !targetGameId) {
+      return res.status(400).json({ success: false, error: 'Se requiere especificar el usuario a bloquear.' });
+    }
+    if (targetUsername.toLowerCase() === String(authUser.username || '').toLowerCase()) {
+      return res.status(400).json({ success: false, error: 'No puedes bloquearte a ti mismo.' });
+    }
+
+    let targetUserId = parseInt(body.targetUserId || body.blockedUserId, 10);
+    if (isNaN(targetUserId)) targetUserId = null;
+    if (!targetUserId) {
+      const lookup = await pool.query(
+        'SELECT id FROM users WHERE LOWER(username) = LOWER($1) OR ($2 <> \'\' AND LOWER(game_id) = LOWER($2)) LIMIT 1',
+        [targetUsername, targetGameId]
+      );
+      if (lookup.rows.length > 0) targetUserId = lookup.rows[0].id;
+    }
+
+    await pool.query(
+      `INSERT INTO user_blocked_users (blocker_user_id, blocked_user_id, blocked_username, blocked_game_id, created_at)
+       VALUES ($1, $2, $3, $4, NOW())
+       ON CONFLICT (blocker_user_id, blocked_username) DO UPDATE
+       SET blocked_game_id = COALESCE(NULLIF(EXCLUDED.blocked_game_id, ''), user_blocked_users.blocked_game_id)`,
+      [authUser.id, targetUserId, targetUsername || targetGameId, targetGameId]
+    );
+
+    const blocked = await syncBlockedUsersProfileJson(authUser.id, authUser.username);
+    return res.status(200).json({ success: true, blocked, message: 'Usuario bloqueado correctamente.' });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error bloqueando usuario.');
+  }
+});
+
+app.delete('/api/social/block/:target', requireAuth, async (req, res) => {
+  try {
+    const authUser = req.authUser;
+    const target = decodeURIComponent(String(req.params.target || '')).trim();
+    if (!target) {
+      return res.status(400).json({ success: false, error: 'Usuario inválido para desbloquear.' });
+    }
+
+    await pool.query(
+      `DELETE FROM user_blocked_users
+       WHERE blocker_user_id = $1
+         AND (LOWER(blocked_username) = LOWER($2) OR LOWER(blocked_game_id) = LOWER($2))`,
+      [authUser.id, target]
+    );
+
+    const blocked = await syncBlockedUsersProfileJson(authUser.id, authUser.username);
+    return res.status(200).json({ success: true, blocked, message: 'Usuario desbloqueado correctamente.' });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error desbloqueando usuario.');
   }
 });
 
@@ -2865,6 +3094,40 @@ app.get('/api/users', requireAdmin, async (req, res) => {
   }
 });
 
+async function verifyStoredPassword(userRow, rawPass) {
+  if (!userRow || !rawPass) return false;
+  const storedHash = userRow.password_hash || userRow.password;
+  if (!storedHash || storedHash === 'google-oauth') return false;
+  if (typeof storedHash === 'string' && storedHash.startsWith('$2')) {
+    return bcrypt.compare(String(rawPass), storedHash);
+  }
+  return String(rawPass) === String(storedHash);
+}
+
+async function deleteUserCascadeById(client, targetUser) {
+  const targetId = targetUser.id;
+  const usernameLower = (targetUser.username || '').toLowerCase();
+  const emailLower = (targetUser.email || '').toLowerCase();
+
+  await client.query('DELETE FROM processed_sync_events WHERE user_id = $1', [targetId]);
+  await client.query('DELETE FROM user_pets WHERE user_id = $1 OR LOWER(username) = LOWER($2)', [targetId, targetUser.username]);
+  await client.query('DELETE FROM user_social_profiles WHERE user_id = $1 OR LOWER(username) = LOWER($2)', [targetId, targetUser.username]);
+  await client.query('DELETE FROM coop_groups WHERE owner_user_id = $1', [targetId]);
+  await client.query('DELETE FROM toefl_history WHERE user_id = $1', [targetId]);
+  await client.query('DELETE FROM module_progress WHERE user_id = $1', [targetId]);
+  await client.query('DELETE FROM user_stats WHERE user_id = $1', [targetId]);
+  await client.query('DELETE FROM users WHERE id = $1', [targetId]);
+
+  if (usernameLower) {
+    inMemoryPets.delete(usernameLower);
+    inMemoryProfiles.delete(usernameLower);
+  }
+  if (emailLower) {
+    inMemoryPets.delete(emailLower);
+    inMemoryProfiles.delete(emailLower);
+  }
+}
+
 // 2. DELETE /api/admin/users/:id: Eliminación en cascada con protecciones estrictas
 app.delete('/api/admin/users/:id', requireAdmin, async (req, res) => {
   let client = null;
@@ -2914,14 +3177,7 @@ app.delete('/api/admin/users/:id', requireAdmin, async (req, res) => {
     }
 
     // Eliminación completa en cascada (incluyendo mascotas, perfiles, grupos y sesiones)
-    await client.query('DELETE FROM processed_sync_events WHERE user_id = $1', [targetId]);
-    await client.query('DELETE FROM user_pets WHERE user_id = $1 OR LOWER(username) = LOWER($2)', [targetId, targetUser.username]);
-    await client.query('DELETE FROM user_social_profiles WHERE user_id = $1 OR LOWER(username) = LOWER($2)', [targetId, targetUser.username]);
-    await client.query('DELETE FROM coop_groups WHERE owner_user_id = $1', [targetId]);
-    await client.query('DELETE FROM toefl_history WHERE user_id = $1', [targetId]);
-    await client.query('DELETE FROM module_progress WHERE user_id = $1', [targetId]);
-    await client.query('DELETE FROM user_stats WHERE user_id = $1', [targetId]);
-    await client.query('DELETE FROM users WHERE id = $1', [targetId]);
+    await deleteUserCascadeById(client, targetUser);
 
     await client.query('COMMIT');
 
@@ -2950,6 +3206,164 @@ app.delete('/api/admin/users/:id', requireAdmin, async (req, res) => {
   }
 });
 
+// 2b. DELETE /api/account/me & POST /api/account/delete (Auto-eliminación Google Play Compliance)
+const handleSelfAccountDeletion = async (req, res) => {
+  let client = null;
+  try {
+    const { confirmationText, password } = req.body || {};
+    if (String(confirmationText || '').trim().toUpperCase() !== 'ELIMINAR') {
+      return res.status(400).json({
+        success: false,
+        error: 'Debes escribir "ELIMINAR" para confirmar la eliminación definitiva de tu cuenta.'
+      });
+    }
+
+    client = await pool.connect();
+    await client.query('BEGIN');
+
+    const userRes = await client.query(
+      'SELECT id, username, email, role, provider, password, password_hash FROM users WHERE id = $1',
+      [req.authUser.id]
+    );
+    if (userRes.rows.length === 0) {
+      await safeRollback(client);
+      return res.status(404).json({ success: false, error: 'Cuenta no encontrada.' });
+    }
+
+    const targetUser = userRes.rows[0];
+    if (
+      targetUser.username.toLowerCase() === 'admin' ||
+      (targetUser.email && targetUser.email.toLowerCase() === 'admin@antigravity.com')
+    ) {
+      await safeRollback(client);
+      return res.status(403).json({
+        success: false,
+        error: 'La cuenta de administrador principal está protegida contra auto-eliminación.'
+      });
+    }
+
+    const storedHash = targetUser.password_hash || targetUser.password;
+    const isPasswordAccount = targetUser.provider !== 'google' && storedHash && storedHash !== 'google-oauth';
+    if (isPasswordAccount) {
+      const ok = await verifyStoredPassword(targetUser, password);
+      if (!ok) {
+        await safeRollback(client);
+        return res.status(401).json({
+          success: false,
+          error: 'Contraseña actual incorrecta. Por seguridad, verifica tu contraseña.'
+        });
+      }
+    }
+
+    await deleteUserCascadeById(client, targetUser);
+    await client.query('COMMIT');
+
+    broadcastWebSocketMessage({
+      type: 'user_deleted',
+      userId: targetUser.id,
+      username: targetUser.username,
+      timestamp: new Date().toISOString()
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Tu cuenta y todos tus datos han sido eliminados permanentemente.'
+    });
+  } catch (err) {
+    await safeRollback(client);
+    console.error('❌ [SELF-DELETE] Error eliminando cuenta:', err.message);
+    return handleDatabaseError(res, err, 'Error al eliminar tu cuenta y datos.');
+  } finally {
+    if (client) client.release();
+  }
+};
+app.delete('/api/account/me', requireAuth, handleSelfAccountDeletion);
+app.post('/api/account/delete', requireAuth, handleSelfAccountDeletion);
+
+// 2c. POST /api/account/public-delete-request (Formulario público /delete-account sin sesión)
+app.post('/api/account/public-delete-request', async (req, res) => {
+  let client = null;
+  try {
+    const { identifier, email, password, confirmationText, reason } = req.body || {};
+    const targetIdent = String(email || identifier || '').trim();
+    if (!targetIdent) {
+      return res.status(400).json({
+        success: false,
+        error: 'Ingresa el correo electrónico o nombre de usuario asociado a tu cuenta.'
+      });
+    }
+    if (String(confirmationText || '').trim().toUpperCase() !== 'ELIMINAR') {
+      return res.status(400).json({
+        success: false,
+        error: 'Debes escribir exactamente ELIMINAR para confirmar la solicitud.'
+      });
+    }
+
+    if (password && String(password).trim().length > 0) {
+      client = await pool.connect();
+      await client.query('BEGIN');
+      const userRes = await client.query(
+        'SELECT id, username, email, role, provider, password, password_hash FROM users WHERE LOWER(username) = LOWER($1) OR (email IS NOT NULL AND LOWER(email) = LOWER($1))',
+        [targetIdent]
+      );
+      if (userRes.rows.length === 0) {
+        await safeRollback(client);
+        return res.status(401).json({
+          success: false,
+          error: 'No encontramos una cuenta con ese usuario/correo y contraseña.'
+        });
+      }
+      const targetUser = userRes.rows[0];
+      if (
+        targetUser.username.toLowerCase() === 'admin' ||
+        (targetUser.email && targetUser.email.toLowerCase() === 'admin@antigravity.com')
+      ) {
+        await safeRollback(client);
+        return res.status(403).json({
+          success: false,
+          error: 'Cuenta protegida.'
+        });
+      }
+      const passOk = await verifyStoredPassword(targetUser, password);
+      if (!passOk) {
+        await safeRollback(client);
+        return res.status(401).json({
+          success: false,
+          error: 'La contraseña proporcionada no coincide con la cuenta.'
+        });
+      }
+      await deleteUserCascadeById(client, targetUser);
+      await client.query('COMMIT');
+      broadcastWebSocketMessage({
+        type: 'user_deleted',
+        userId: targetUser.id,
+        username: targetUser.username,
+        timestamp: new Date().toISOString()
+      });
+      return res.status(200).json({
+        success: true,
+        deletedImmediately: true,
+        message: 'Identidad verificada. Tu cuenta y todos tus datos asociados fueron eliminados definitivamente.'
+      });
+    }
+
+    const reqId = 'DEL-' + crypto.randomBytes(4).toString('hex').toUpperCase();
+    console.log(`🗑️ [PUBLIC-DELETE-REQUEST] Folio ${reqId} para identificador=${targetIdent} motivo=${String(reason || 'no especificado').slice(0, 120)}`);
+    return res.status(200).json({
+      success: true,
+      deletedImmediately: false,
+      requestId: reqId,
+      message: `Solicitud registrada con folio ${reqId}. Si iniciaste sesión con Google, también puedes borrar tu cuenta al instante entrando a la app -> Perfil o Ajustes -> "Eliminar mi cuenta y todos mis datos".`
+    });
+  } catch (err) {
+    await safeRollback(client);
+    console.error('❌ [PUBLIC-DELETE] Error procesando solicitud pública:', err.message);
+    return handleDatabaseError(res, err, 'Error al procesar la solicitud de eliminación.');
+  } finally {
+    if (client) client.release();
+  }
+});
+
 // 3. PATCH /api/admin/users/:id/role: Ascenso o degradación de roles ('admin' / 'user')
 app.patch('/api/admin/users/:id/role', requireAdmin, async (req, res) => {
   try {
@@ -2961,10 +3375,10 @@ app.patch('/api/admin/users/:id/role', requireAdmin, async (req, res) => {
     const { role } = req.body || {};
     const cleanRole = String(role || '').trim().toLowerCase();
 
-    if (cleanRole !== 'admin' && cleanRole !== 'user') {
+    if (cleanRole !== 'admin' && cleanRole !== 'user' && cleanRole !== 'reviewer') {
       return res.status(400).json({
         success: false,
-        error: 'Rol inválido. Los roles permitidos son: admin, user.'
+        error: 'Rol inválido. Los roles permitidos son: admin, user, reviewer.'
       });
     }
 

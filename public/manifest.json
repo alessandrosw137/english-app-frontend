@@ -1,8 +1,11 @@
 {
+  "id": "./index.html",
   "name": "MasterENG",
   "short_name": "MasterENG",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0b1120",
   "theme_color": "#0b1120",
   "icons": [

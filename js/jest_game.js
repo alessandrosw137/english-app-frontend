@@ -1721,7 +1721,11 @@
         renderEditableWordChips(inputEl.value);
         inputEl.focus();
       }
-      updateThreeVerdictFloatingBanner('🎤 MIC SIMULATED', 'Edita tu pregunta en la barra inferior antes de enviar.');
+      if (typeof global.showMicrophonePermissionGuide === 'function') {
+        global.showMicrophonePermissionGuide('unsupported', 'Hedbanz 3D (Preguntas por Voz)');
+      } else {
+        updateThreeVerdictFloatingBanner('⌨️ MODO TECLADO', 'Edita tu pregunta en la barra inferior antes de enviar.');
+      }
       return;
     }
 
@@ -1760,11 +1764,15 @@
       }
     };
 
-    recognition.onerror = function () {
+    recognition.onerror = function (event) {
+      const errCode = (event && event.error) || 'unknown';
       jestState.isListening = false;
       if (micBtn) {
         micBtn.classList.remove('recording');
         micBtn.textContent = '🎤 Hablar (Speak Question)';
+      }
+      if ((errCode === 'not-allowed' || errCode === 'service-not-allowed' || errCode === 'audio-capture') && typeof global.showMicrophonePermissionGuide === 'function') {
+        global.showMicrophonePermissionGuide(errCode, 'Hedbanz 3D (Preguntas por Voz)', () => startSpeechQuestionCapture());
       }
     };
 
