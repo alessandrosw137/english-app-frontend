@@ -477,6 +477,7 @@
 
 /* ========================================================
    REPRODUCTOR CON LETRAS ILUMINADAS (EFECTO SPOTIFY / APPLE MUSIC)
+   ESTILOS DEL REPRODUCTOR DE KARAOKE ESTILO SPOTIFY LYRICS / APPLE MUSIC
    ======================================================== */
 .lyric-stanza-card,
 .lyric-line,
@@ -484,53 +485,75 @@
 .karaoke-lyric-row {
   position: relative;
   display: block;
-  color: #e2e8f0 !important;
-  opacity: 0.88 !important;
-  font-size: 1.08rem !important;
-  font-weight: 600 !important;
-  line-height: 1.6 !important;
+  color: #cbd5e1 !important;
+  opacity: 0.44 !important;
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
   padding: 0.85rem 1.15rem !important;
-  margin-bottom: 1rem !important;
+  margin-bottom: 0.45rem !important;
   border-radius: 1rem !important;
-  transform: scale(1);
+  transform: scale(0.99);
   transform-origin: left center;
-  transition: opacity 0.25s ease,
-              transform 0.25s ease,
-              color 0.25s ease,
-              text-shadow 0.25s ease,
-              background-color 0.25s ease,
-              border-color 0.25s ease,
-              box-shadow 0.25s ease;
+  transition: opacity 0.24s ease,
+              transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.22s ease,
+              background-color 0.22s ease,
+              border-color 0.22s ease,
+              box-shadow 0.22s ease;
   cursor: pointer !important;
   pointer-events: auto !important;
   user-select: none;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  background: rgba(15, 23, 42, 0.65) !important;
-  backdrop-filter: blur(8px);
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  filter: none !important;
+}
+
+.lyric-stanza-card.passed,
+.stanza-card.passed,
+.stanza-card.stanza-passed,
+.karaoke-lyric-row.passed {
+  opacity: 0.56 !important;
+  filter: none !important;
 }
 
 .lyric-stanza-card:hover,
 .lyric-line:hover,
 .stanza-card:hover,
 .karaoke-lyric-row:hover {
-  opacity: 1 !important;
+  opacity: 0.92 !important;
   color: #ffffff !important;
-  background: rgba(30, 41, 59, 0.8) !important;
-  border-color: rgba(56, 189, 248, 0.4) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
 }
 
 .lyric-stanza-card .lyric-en,
 .lyric-line .lyric-en,
 .stanza-card .lyric-en,
-.karaoke-lyric-row .lyric-en,
+.karaoke-lyric-row .lyric-en {
+  color: rgba(226, 232, 240, 0.82) !important;
+  font-size: 1.16rem !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  letter-spacing: -0.012em !important;
+}
+
 .lyric-stanza-card .k-word,
 .lyric-line .k-word,
 .stanza-card .k-word,
 .karaoke-lyric-row .k-word {
-  color: #e2e8f0 !important;
-  font-size: 1.08rem !important;
-  font-weight: 600 !important;
-  opacity: 0.88 !important;
+  display: inline !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  opacity: 1 !important;
 }
 
 .lyric-stanza-card .lyric-es,
@@ -539,9 +562,12 @@
 .karaoke-lyric-row .lyric-es,
 .stanza-card .stanza-translation,
 .music-stanza-translation {
-  color: #38bdf8 !important;
-  font-size: 0.95rem !important;
+  color: rgba(125, 211, 252, 0.88) !important;
+  -webkit-text-fill-color: rgba(125, 211, 252, 0.88) !important;
+  font-size: 0.92rem !important;
   font-weight: 500 !important;
+  line-height: 1.45 !important;
+  margin-top: 0.35rem !important;
   opacity: 1 !important;
 }
 
@@ -554,37 +580,43 @@
 .karaoke-lyric-row.active,
 .karaoke-lyric-row.lyric-active {
   opacity: 1 !important;
-  transform: scale(1.02) !important;
+  transform: scale(1.015) !important;
   color: #ffffff !important;
-  border: 2px solid #38bdf8 !important;
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(30, 41, 59, 0.85)) !important;
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.3) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.45) 100%) !important;
+  box-shadow: 0 12px 30px -14px rgba(56, 189, 248, 0.45) !important;
   z-index: 10;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .lyric-stanza-card.active .lyric-en,
 .lyric-line.active .lyric-en,
 .stanza-card.active .lyric-en,
-.karaoke-lyric-row.active .lyric-en,
+.karaoke-lyric-row.active .lyric-en {
+  color: rgba(255, 255, 255, 0.56) !important;
+  font-size: 1.32rem !important;
+  font-weight: 800 !important;
+  line-height: 1.45 !important;
+  opacity: 1 !important;
+}
+
 .lyric-stanza-card.active .k-word,
 .lyric-line.active .k-word,
 .stanza-card.active .k-word,
 .karaoke-lyric-row.active .k-word {
-  color: #ffffff !important;
-  font-size: 1.25rem !important;
-  font-weight: 800 !important;
-  opacity: 1 !important;
-  text-shadow: 0 0 12px rgba(56, 189, 248, 0.5) !important;
+  color: rgba(255, 255, 255, 0.56) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.56) !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
 }
 
 .lyric-stanza-card.active .lyric-es,
 .lyric-line.active .lyric-es,
 .stanza-card.active .lyric-es,
 .karaoke-lyric-row.active .lyric-es {
-  color: #7dd3fc !important;
-  font-size: 1.02rem !important;
-  font-weight: 700 !important;
+  color: #bae6fd !important;
+  -webkit-text-fill-color: #bae6fd !important;
+  font-size: 0.98rem !important;
+  font-weight: 600 !important;
   opacity: 1 !important;
 }
 
@@ -620,73 +652,42 @@
 
 .lyric-word,
 .k-word {
-  display: inline-block;
+  display: inline !important;
   position: relative;
-  background-image: linear-gradient(90deg, #ffffff 0%, #38bdf8 100%);
-  background-size: 0% 100%;
-  background-repeat: no-repeat;
-  color: #f1f5f9 !important;
-  -webkit-text-fill-color: #f1f5f9 !important;
-  transition: color 0.15s ease, text-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
-  padding: 0 1.5px;
-  opacity: 0.92 !important;
-  font-weight: 600 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  transition: color 0.14s ease, -webkit-text-fill-color 0.14s ease, text-shadow 0.14s ease;
 }
 
 .lyric-active .lyric-word.word-sung,
 .active .lyric-word.word-sung,
-.k-word.word-sung {
-  background-size: 100% 100%;
-  -webkit-text-fill-color: #ffffff !important;
-  color: #ffffff !important;
-  text-shadow: 0 0 12px rgba(56, 189, 248, 0.95);
-  opacity: 0.95 !important;
-}
-
+.k-word.word-sung,
 .lyric-active .lyric-word.word-active,
 .active .lyric-word.word-active,
 .k-word.word-active,
 .k-word.lit,
 .lit,
 .word-active {
-  -webkit-background-clip: text;
-  background-clip: text;
+  background: transparent !important;
+  background-image: none !important;
   -webkit-text-fill-color: #ffffff !important;
   color: #ffffff !important;
   opacity: 1 !important;
-  text-shadow: 0 0 10px rgba(56, 189, 248, 0.8), 0 0 20px rgba(56, 189, 248, 0.4);
-  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85));
-  font-weight: bold;
-  transform: scale(1.03);
+  text-shadow: 0 0 18px rgba(56, 189, 248, 0.72) !important;
+  filter: none !important;
+  transform: none !important;
 }
 
 .k-word.word-inactive,
 .lyric-word.word-inactive,
 .word-inactive {
-  color: #e2e8f0 !important;
-  -webkit-text-fill-color: #e2e8f0 !important;
-  opacity: 0.92 !important;
+  background: transparent !important;
+  background-image: none !important;
   text-shadow: none !important;
-  transform: scale(1);
-}
-
-
-.k-word {
-  color: #f1f5f9 !important;
-  -webkit-text-fill-color: #f1f5f9 !important;
-  transition: color 0.12s ease, text-shadow 0.12s ease;
-  display: inline-block;
-  opacity: 0.92 !important;
-  font-weight: 600 !important;
-}
-
-.k-word.lit,
-.lit {
-  color: #ffffff !important;
-  text-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
-  /* text-shadow: 0 0 10px rgba(56, 189, 248, 0.8) */
-  font-weight: 700;
-  opacity: 1 !important;
+  transform: none !important;
 }
 
 #karaokeLoadingSkeleton {
@@ -1421,44 +1422,39 @@ header.auth-hidden,
 }
 
 #music-player-subview:not(.hidden) {
-  display: block !important;
   pointer-events: auto !important;
 }
 
 /* ========================================================
-   MOTOR UNIVERSAL LRC: ACELERACION POR HARDWARE Y CERO PARPADEO
+   MOTOR UNIVERSAL LRC: ESTÉTICA LIMPIA SPOTIFY / APPLE MUSIC
    ======================================================== */
 .stanza-card {
-  background: rgba(15, 23, 42, 0.65) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 14px;
-  padding: 14px 16px;
-  margin-bottom: 12px;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 16px;
+  padding: 12px 16px;
+  margin-bottom: 6px;
   cursor: pointer !important;
   pointer-events: auto !important;
-  opacity: 0.88 !important;
   transform: translateZ(0);
-  will-change: transform, opacity, border-color;
-  transition: opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  transition: opacity 0.22s ease, border-color 0.22s ease, background 0.22s ease;
 }
 
 .stanza-card.past {
-  opacity: 0.75 !important;
+  opacity: 0.68 !important;
 }
 
 .stanza-card.active {
   opacity: 1 !important;
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(30, 41, 59, 0.85)) !important;
-  border: 2px solid #38bdf8 !important;
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.3) !important;
+  background: rgba(56, 189, 248, 0.08) !important;
+  border: 1px solid rgba(56, 189, 248, 0.22) !important;
 }
 
 .k-word {
-  color: #e2e8f0 !important;
-  font-weight: 600;
-  transition: color 0.1s linear, text-shadow 0.1s linear;
-  display: inline-block;
-  margin-right: 4px;
+  color: inherit;
+  transition: color 0.14s ease, text-shadow 0.14s ease;
+  display: inline;
+  margin-right: 0;
   opacity: 1 !important;
 }
 
@@ -1466,8 +1462,8 @@ header.auth-hidden,
 .stanza-card.active .k-word.lit,
 .karaoke-lyric-row.active .k-word.lit {
   color: #ffffff !important;
-  font-weight: 800 !important;
-  text-shadow: 0 0 14px rgba(56, 189, 248, 0.85) !important;
+  font-weight: 700 !important;
+  text-shadow: 0 0 18px rgba(56, 189, 248, 0.55) !important;
 }
 
 /* Slider interactivo tactil para adelantar/atrasar */
@@ -1481,24 +1477,16 @@ header.auth-hidden,
 
 /* Optimizacion Mobile-First (Celulares) */
 @media (max-width: 768px) {
-  #music-player-subview {
+  #music-player-subview:not(.hidden) {
     display: flex !important;
     flex-direction: column !important;
-    gap: 10px !important;
-    padding: 8px !important;
   }
   .player-stage-column {
     width: 100% !important;
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: #0b1120;
   }
   #karaoke-lyrics-container {
-    max-height: calc(100dvh - 340px) !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 80px !important;
+    overflow: visible !important;
+    padding-bottom: 48px !important;
   }
   .stanza-text {
     font-size: 1.05rem !important;
@@ -2028,8 +2016,13 @@ body:not(.view-worldtour-active) #world3dFloatingBackBtn {
 }
 
 /* Garantizar visibilidad del Reproductor Musical cuando no tenga la clase .hidden */
-#view-music:not(.hidden) #music-player-subview:not(.hidden) {
+#view-music:not(.hidden):not(.kpro-player-open) #music-player-subview:not(.hidden) {
   display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+#view-music.kpro-player-open:not(.hidden) #music-player-subview:not(.hidden) {
   visibility: visible !important;
   opacity: 1 !important;
   pointer-events: auto !important;
@@ -4424,7 +4417,7 @@ body.in-immersive-portal:not(.view-home-active) #practice-today-hero {
 }
 
 /* ==========================================================================
-   KARAOKE: ESTILO COMERCIAL SPOTIFY LYRICS / APPLE MUSIC SING
+   KARAOKE: ESTILO COMERCIAL SPOTIFY LYRICS / APPLE MUSIC SING (LIMPIO SIN CAJAS)
    ========================================================================== */
 .karaoke-lyric-row,
 .stanza-card,
@@ -4433,52 +4426,69 @@ body.in-immersive-portal:not(.view-home-active) #practice-today-hero {
 .lyric-line {
   position: relative !important;
   display: block !important;
-  opacity: 0.56 !important;
-  filter: blur(0.35px);
-  background: rgba(15, 23, 42, 0.55) !important;
-  border: 1px solid rgba(56, 189, 248, 0.16) !important;
+  opacity: 0.44 !important;
+  filter: none !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
   border-radius: 16px !important;
   padding: 14px 18px !important;
-  margin-bottom: 12px !important;
+  margin-bottom: 6px !important;
   cursor: pointer !important;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, filter 0.28s ease, background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease !important;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease !important;
 }
 
 .karaoke-lyric-row.passed,
 .stanza-card.passed,
 .stanza-card.stanza-passed {
-  opacity: 0.42 !important;
+  opacity: 0.56 !important;
   filter: none !important;
 }
 
 .karaoke-lyric-row:hover,
 .stanza-card:hover,
 .lyric-line:hover {
-  opacity: 0.94 !important;
+  opacity: 0.92 !important;
   filter: none !important;
-  background: rgba(30, 41, 59, 0.88) !important;
-  border-color: rgba(56, 189, 248, 0.48) !important;
-  transform: translateY(-1px) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  transform: none !important;
 }
 
 .karaoke-lyric-row .lyric-en,
 .stanza-card .stanza-text,
 .stanza-card .lyric-en,
 .lyric-en,
-.stanza-text,
+.stanza-text {
+  color: rgba(226, 232, 240, 0.84) !important;
+  -webkit-text-fill-color: rgba(226, 232, 240, 0.84) !important;
+  opacity: 1 !important;
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  text-shadow: none !important;
+  transition: color 0.16s ease, font-size 0.2s ease !important;
+}
+
 .karaoke-lyric-row .k-word,
 .stanza-card .k-word,
 .karaoke-lyric-row .lyric-word,
 .k-word,
 .lyric-word {
-  color: #cbd5e1 !important;
-  -webkit-text-fill-color: #cbd5e1 !important;
-  opacity: 1 !important;
-  font-size: 1.15rem !important;
-  font-weight: 700 !important;
-  line-height: 1.5 !important;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85) !important;
-  transition: color 0.15s ease, -webkit-text-fill-color 0.15s ease, text-shadow 0.15s ease, transform 0.15s ease !important;
+  display: inline !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+  text-shadow: none !important;
+  transform: none !important;
+  transition: color 0.14s ease, -webkit-text-fill-color 0.14s ease, text-shadow 0.14s ease !important;
 }
 
 .karaoke-lyric-row .lyric-es,
@@ -4486,11 +4496,12 @@ body.in-immersive-portal:not(.view-home-active) #practice-today-hero {
 .lyric-es,
 .stanza-translation,
 .music-stanza-translation {
-  color: #38bdf8 !important;
-  -webkit-text-fill-color: #38bdf8 !important;
-  opacity: 0.9 !important;
-  font-size: 0.94rem !important;
-  font-weight: 600 !important;
+  color: rgba(125, 211, 252, 0.85) !important;
+  -webkit-text-fill-color: rgba(125, 211, 252, 0.85) !important;
+  opacity: 0.95 !important;
+  font-size: 0.90rem !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
   margin-top: 6px !important;
 }
 
@@ -4501,45 +4512,63 @@ body.in-immersive-portal:not(.view-home-active) #practice-today-hero {
 .stanza-card.stanza-active {
   opacity: 1 !important;
   filter: none !important;
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.30) 0%, rgba(236, 72, 153, 0.14) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
-  border: 2px solid #38bdf8 !important;
-  box-shadow: 0 0 28px rgba(56, 189, 248, 0.42), inset 0 0 14px rgba(56, 189, 248, 0.12) !important;
-  transform: scale(1.02) !important;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0.45) 100%) !important;
+  border: 1px solid rgba(56, 189, 248, 0.30) !important;
+  box-shadow: 0 12px 30px -14px rgba(56, 189, 248, 0.45) !important;
+  transform: scale(1.015) !important;
 }
 
 .karaoke-lyric-row.active .lyric-en,
 .stanza-card.active .stanza-text,
 .stanza-card.stanza-active .stanza-text {
-  color: #e2e8f0 !important;
-  -webkit-text-fill-color: #e2e8f0 !important;
-  font-size: 1.24rem !important;
+  color: rgba(255, 255, 255, 0.56) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.56) !important;
+  font-size: 1.32rem !important;
   font-weight: 800 !important;
+  line-height: 1.45 !important;
   opacity: 1 !important;
+}
+
+.karaoke-lyric-row.active .k-word,
+.karaoke-lyric-row.lyric-active .k-word,
+.stanza-card.active .k-word {
+  color: rgba(255, 255, 255, 0.56) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.56) !important;
 }
 
 .karaoke-lyric-row.active .k-word.lit,
 .karaoke-lyric-row.lyric-active .k-word.lit,
+.karaoke-lyric-row.active .k-word.word-active,
 .stanza-card.active .k-word.lit,
 .stanza-card.lyric-active .k-word.lit,
 .lyric-active .k-word.lit,
 .lyric-active .lyric-word.word-sung,
 .k-word.lit,
 .lyric-word.word-sung {
+  background: transparent !important;
+  background-image: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  font-size: 1.25rem !important;
-  font-weight: 800 !important;
-  text-shadow: 0 0 18px rgba(56, 189, 248, 0.98), 0 0 6px rgba(236, 72, 153, 0.65) !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  text-shadow: 0 0 18px rgba(56, 189, 248, 0.75) !important;
   opacity: 1 !important;
 }
 
-.karaoke-lyric-row .k-word:hover,
-.stanza-card .k-word:hover,
-.lyric-word:hover {
-  color: #fde047 !important;
-  -webkit-text-fill-color: #fde047 !important;
+.karaoke-lyric-row.active .k-word:hover,
+.stanza-card.active .k-word:hover {
+  color: #7dd3fc !important;
+  -webkit-text-fill-color: #7dd3fc !important;
   text-decoration: underline !important;
   text-underline-offset: 4px !important;
+}
+
+.karaoke-lyric-row.active .lyric-es,
+.stanza-card.active .lyric-es {
+  color: #bae6fd !important;
+  -webkit-text-fill-color: #bae6fd !important;
+  font-size: 0.96rem !important;
+  font-weight: 600 !important;
 }
 
 /* Limpieza absoluta de badges en arcos y anti-wrap en portal cards */

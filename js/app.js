@@ -10328,10 +10328,13 @@ window.logout = function() {
     /* ========================================================
        SISTEMA MULTI-RESPALDO PARA RESOLUCIÓN DE VIDEOID DE CANCIÓN COMPLETA
        ======================================================== */
-    window.lyricsOffset = typeof window.lyricsOffset === 'number' ? window.lyricsOffset : -0.6;
+    window.lyricsOffset = typeof window.lyricsOffset === 'number' ? window.lyricsOffset : 0.0;
     window._isUserScrollingLyrics = false;
 
     window.adjustLyricsOffset = function(delta) {
+      if (window.KaraokeSyncEngine && window.KaraokeSyncEngine.__isProV7Engine && typeof window.KaraokeSyncEngine.adjustOffset === 'function') {
+        return window.KaraokeSyncEngine.adjustOffset(delta);
+      }
       const d = parseFloat(delta);
       const current = (typeof window.lyricsOffset === 'number' && !isNaN(window.lyricsOffset)) ? window.lyricsOffset : 0;
       const nextVal = (!isNaN(d) && d !== 0)
@@ -11266,6 +11269,9 @@ window.logout = function() {
     };
 
     window.toggleMusicKaraokeSync = function() {
+      if (window.KaraokeSyncEngine && window.KaraokeSyncEngine.__isProV7Engine && typeof window.__proToggleMusicKaraokeSync === 'function') {
+        return window.__proToggleMusicKaraokeSync();
+      }
       if (typeof window.toggleMainStageAudio === 'function') {
         window.toggleMainStageAudio();
       }
@@ -11435,7 +11441,10 @@ window.logout = function() {
       }
     };
 
-    window.seekToStanza = function(seconds) {
+    window.seekToStanza = function(seconds, stanzaIdx) {
+      if (window.KaraokeSyncEngine && window.KaraokeSyncEngine.__isProV7Engine && typeof window.__proSeekToStanza === 'function') {
+        return window.__proSeekToStanza(seconds, stanzaIdx);
+      }
       const targetSec = parseFloat(seconds);
       if (isNaN(targetSec)) return;
 
@@ -11863,7 +11872,8 @@ window.logout = function() {
 
     // 4. Motor de sincronizacion cero parpadeo + adelantar/atrasar (seek bidireccional) — Fusionado con KaraokeSyncEngine de js/karaoke.js
     const _baseKaraokeEngine = window.KaraokeSyncEngine || {};
-    window.KaraokeSyncEngine = Object.assign(_baseKaraokeEngine, {
+    if (!_baseKaraokeEngine.__isProV7Engine) {
+      window.KaraokeSyncEngine = Object.assign(_baseKaraokeEngine, {
       rafId: _baseKaraokeEngine.rafId || null,
       sessionToken: 0,
       stanzas: _baseKaraokeEngine.stanzas || [],
@@ -12341,9 +12351,11 @@ window.logout = function() {
         }
       }
     });
+    }
 
     // 5. Conectar eventos tactiles y de mouse al slider de progreso
     window.initKaraokeSeekSliderEvents = function() {
+      if (window.KaraokeSyncEngine && window.KaraokeSyncEngine.__isProV7Engine) return;
       const seekSlider = document.getElementById('karaoke-seek-slider');
       const isSeekBound = seekSlider && ((seekSlider.dataset && seekSlider.dataset.seekBound) || seekSlider._seekBound);
       if (seekSlider && !isSeekBound && typeof seekSlider.addEventListener === 'function') {
@@ -12641,6 +12653,9 @@ window.logout = function() {
     };
 
     window.returnToMusicSearch = function(stopMedia = true) {
+      if (window.KaraokeSyncEngine && window.KaraokeSyncEngine.__isProV7Engine && typeof window.__proReturnToMusicSearch === 'function') {
+        return window.__proReturnToMusicSearch(stopMedia);
+      }
       window._userInitiatedMusicPlayback = false;
       if (stopMedia && typeof window.stopAllMedia === 'function') {
         try { window.stopAllMedia(); } catch (_) {}
@@ -13175,6 +13190,9 @@ window.logout = function() {
        REPRODUCTOR DE CANCIÓN COMPLETA (3 A 5 MINUTOS) EN ESCENARIO HOLOGRÁFICO
        ======================================================== */
     window.loadSongToKaraoke = function(trackName, artistName, previewUrl, artworkUrl, durationSec) {
+      if (window.KaraokeSyncEngine && window.KaraokeSyncEngine.__isProV7Engine && typeof window.__proLoadSongToKaraoke === 'function') {
+        return window.__proLoadSongToKaraoke(trackName, artistName, previewUrl, artworkUrl, durationSec);
+      }
       window._userInitiatedMusicPlayback = true;
       if (typeof window.openMusicPlayerStage === 'function') {
         window.openMusicPlayerStage();
@@ -15432,6 +15450,9 @@ window.stopAllMedia = function(exceptElement = null) {
 // --- RETORNO SEGURO AL BUSCADOR MUSICAL SIN PANTALLA NEGRA NI BUCLES ---
 window.returnToMusicSearch = function(e) {
   if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  if (typeof window.__proReturnToMusicSearch === 'function') {
+    return window.__proReturnToMusicSearch(e !== false);
+  }
   window._userInitiatedMusicPlayback = false;
   
   // 1. Apagar video, 3D, audio y temporizadores de tajo
@@ -15535,7 +15556,12 @@ window.toggleSpanishLyricsTranslation = function(e) {
     window.showFloatingToast(window.isSpanishTranslationActive ? 'Traducción al español activada' : 'Traducción al español desactivada', '🌐');
   }
 };
-window.toggleGlobalLyricsTranslation = window.toggleSpanishLyricsTranslation;
+window.toggleGlobalLyricsTranslation = function() {
+  if (typeof window.__proToggleGlobalLyricsTranslation === 'function') {
+    return window.__proToggleGlobalLyricsTranslation();
+  }
+  return window.toggleSpanishLyricsTranslation();
+};
 
 // --- GENERADOR INTELIGENTE DE TIEMPOS PARA CANCIONES SIN LRC ---
 window.buildSmartSyncedStanzasFromPlain = function(plainText, totalSongDuration = 200) {
@@ -17214,6 +17240,9 @@ window.updateAdminBugReportsCardUI = function(bugReports) {
 };
 
 window.openMusicPlayerStage = function() {
+  if (typeof window.__proOpenMusicPlayerStage === 'function') {
+    return window.__proOpenMusicPlayerStage();
+  }
   // 1. Garantizar que todas las demás vistas raíz estén ocultas EXCEPTO #view-music
   ['view-auth', 'view-home', 'view-path', 'view-stories', 'view-worldtour', 'ai-tutor-view', 'portal-3d-master-view', 'portalLoadingScreen'].forEach(function(id) {
     const el = document.getElementById(id);

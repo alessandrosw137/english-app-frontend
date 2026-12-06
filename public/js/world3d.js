@@ -2112,72 +2112,233 @@ ensureOrbitControls();
   // 6. CONSTRUCCIÓN DE ESCENARIO PROCEDURAL (CASA Y JARDÍN DE APRENDIZAJE)
   // ============================================================================
   // ============================================================================
-  // CATÁLOGO AUTORITATIVO DE VOCABULARIO INTERACTIVO (78 OBJETOS BLENDER 3D)
+  // CATÁLOGO AUTORITATIVO DE VOCABULARIO INTERACTIVO (OBJETOS COTIDIANOS 3D)
   // ============================================================================
   const MASTER_INTERACTIVE_OBJECTS = {
-  "microwave": {
-    "id": "microwave",
-    "en": "Microwave Oven",
-    "ipa": "/ˈmaɪ.kroʊ.weɪv ˈʌv.ən/",
-    "es": "Horno Microondas",
-    "category": "Kitchen",
-    "example": "Heat up your breakfast in the microwave oven."
+  // --- WORLD 1: HOUSE ---
+  "house_bed": {
+    "id": "house_bed",
+    "en": "Bed",
+    "ipa": "/bed/",
+    "es": "Cama",
+    "category": "Bedroom",
+    "example": "I make my bed every morning before breakfast."
   },
-  "blender": {
-    "id": "blender",
-    "en": "Kitchen Blender",
-    "ipa": "/ˈkɪtʃ.ən ˈblen.dɚ/",
-    "es": "Licuadora de Cocina",
-    "category": "Kitchen",
-    "example": "Blend fresh fruits and milk to make a delicious smoothie."
-  },
-  "toaster": {
-    "id": "toaster",
-    "en": "Bread Toaster",
-    "ipa": "/bred ˈtoʊ.stɚ/",
-    "es": "Tostadora de Pan",
-    "category": "Kitchen",
-    "example": "Two golden slices of bread pop out of the toaster."
-  },
-  "coffee_maker": {
-    "id": "coffee_maker",
-    "en": "Coffee Maker",
-    "ipa": "/ˈkɑː.fi ˌmeɪ.kɚ/",
-    "es": "Cafetera Eléctrica",
-    "category": "Kitchen",
-    "example": "Brew a hot cup of coffee with the digital coffee maker."
-  },
-  "refrigerator": {
-    "id": "refrigerator",
-    "en": "Refrigerator",
-    "ipa": "/rɪˈfrɪdʒ.ə.reɪ.t̬ɚ/",
-    "es": "Refrigerador / Refri",
-    "category": "Kitchen",
-    "example": "Keep the groceries cool and fresh in the refrigerator."
+  "bed": {
+    "id": "bed",
+    "en": "Bed",
+    "ipa": "/bed/",
+    "es": "Cama",
+    "category": "Bedroom",
+    "example": "I sleep peacefully in my comfortable bed."
   },
   "sofa": {
     "id": "sofa",
-    "en": "Living Room Sofa",
+    "en": "Sofa",
     "ipa": "/ˈsoʊ.fə/",
-    "es": "Sofá de Sala",
+    "es": "Sofá",
     "category": "Living Room",
-    "example": "Relax on the comfortable sofa while reading English books."
+    "example": "We sit on the sofa to watch a movie together."
   },
-  "laptop": {
-    "id": "laptop",
-    "en": "Laptop Computer",
-    "ipa": "/ˈlæp.tɑːp kəmˈpjuː.t̬ɚ/",
-    "es": "Computadora Portátil",
-    "category": "Study Room",
-    "example": "Type your English assignments on the lightweight laptop."
+  "living_table": {
+    "id": "living_table",
+    "en": "Coffee Table",
+    "ipa": "/ˈkɑː.fi ˈteɪ.bəl/",
+    "es": "Mesa de Centro",
+    "category": "Living Room",
+    "example": "Put your cup of tea on the coffee table."
   },
   "remote_control": {
     "id": "remote_control",
     "en": "Remote Control",
     "ipa": "/rɪˈmoʊt kənˈtroʊl/",
-    "es": "Control Remoto de TV",
+    "es": "Control Remoto",
     "category": "Living Room",
-    "example": "Use the remote control to turn on the English subtitles."
+    "example": "Use the remote control to turn on the TV."
+  },
+  "study_desk": {
+    "id": "study_desk",
+    "en": "Desk",
+    "ipa": "/desk/",
+    "es": "Escritorio",
+    "category": "Study Room",
+    "example": "I study my English lessons at the wooden desk."
+  },
+  "office_chair": {
+    "id": "office_chair",
+    "en": "Chair",
+    "ipa": "/tʃer/",
+    "es": "Silla",
+    "category": "Study Room",
+    "example": "Pull up a chair and sit comfortably at the desk."
+  },
+  "chair": {
+    "id": "chair",
+    "en": "Chair",
+    "ipa": "/tʃer/",
+    "es": "Silla",
+    "category": "Furniture",
+    "example": "Please have a seat on this comfortable chair."
+  },
+  "laptop": {
+    "id": "laptop",
+    "en": "Laptop",
+    "ipa": "/ˈlæp.tɑːp/",
+    "es": "Computadora Portátil",
+    "category": "Study Room",
+    "example": "I practice English on my laptop every day."
+  },
+  "bookshelf": {
+    "id": "bookshelf",
+    "en": "Bookshelf",
+    "ipa": "/ˈbʊk.ʃelf/",
+    "es": "Librero",
+    "category": "Living Room",
+    "example": "My favorite English books are on the bookshelf."
+  },
+  "window": {
+    "id": "window",
+    "en": "Window",
+    "ipa": "/ˈwɪn.doʊ/",
+    "es": "Ventana",
+    "category": "Home",
+    "example": "Open the window to let fresh air into the room."
+  },
+  "curtains": {
+    "id": "curtains",
+    "en": "Curtains",
+    "ipa": "/ˈkɝː.tənz/",
+    "es": "Cortinas",
+    "category": "Home",
+    "example": "Close the curtains before going to sleep at night."
+  },
+  "area_rug": {
+    "id": "area_rug",
+    "en": "Rug",
+    "ipa": "/rʌɡ/",
+    "es": "Alfombra",
+    "category": "Living Room",
+    "example": "This soft rug keeps your feet warm on the floor."
+  },
+  "rug": {
+    "id": "rug",
+    "en": "Rug",
+    "ipa": "/rʌɡ/",
+    "es": "Alfombra",
+    "category": "Living Room",
+    "example": "A colorful rug decorates the center of the room."
+  },
+  "floor_lamp": {
+    "id": "floor_lamp",
+    "en": "Lamp",
+    "ipa": "/læmp/",
+    "es": "Lámpara",
+    "category": "Living Room",
+    "example": "Turn on the lamp so you can read your book clearly."
+  },
+  "bedside_lamp": {
+    "id": "bedside_lamp",
+    "en": "Lamp",
+    "ipa": "/læmp/",
+    "es": "Lámpara",
+    "category": "Bedroom",
+    "example": "Switch off the lamp beside the bed before you sleep."
+  },
+  "lamp": {
+    "id": "lamp",
+    "en": "Lamp",
+    "ipa": "/læmp/",
+    "es": "Lámpara",
+    "category": "Lighting",
+    "example": "The warm lamp lights up the entire room."
+  },
+  "nightstand": {
+    "id": "nightstand",
+    "en": "Nightstand",
+    "ipa": "/ˈnaɪt.stænd/",
+    "es": "Mesa de Noche / Buró",
+    "category": "Bedroom",
+    "example": "I keep my phone and glasses on the nightstand."
+  },
+  "indoor_plant": {
+    "id": "indoor_plant",
+    "en": "Plant",
+    "ipa": "/plænt/",
+    "es": "Planta",
+    "category": "Home",
+    "example": "Remember to water the green plant once a week."
+  },
+  "painting": {
+    "id": "painting",
+    "en": "Painting",
+    "ipa": "/ˈpeɪn.tɪŋ/",
+    "es": "Cuadro",
+    "category": "Decor",
+    "example": "That colorful painting looks great on the wall."
+  },
+  "pillow": {
+    "id": "pillow",
+    "en": "Pillow",
+    "ipa": "/ˈpɪl.oʊ/",
+    "es": "Almohada",
+    "category": "Bedroom",
+    "example": "Put your head on the soft pillow and rest."
+  },
+  "kitchen_counter": {
+    "id": "kitchen_counter",
+    "en": "Kitchen Counter",
+    "ipa": "/ˈkɪtʃ.ən ˈkaʊn.t̬ɚ/",
+    "es": "Barra de Cocina",
+    "category": "Kitchen",
+    "example": "Chop fresh vegetables on the clean kitchen counter."
+  },
+  "refrigerator": {
+    "id": "refrigerator",
+    "en": "Refrigerator",
+    "ipa": "/rɪˈfrɪdʒ.ə.reɪ.t̬ɚ/",
+    "es": "Refrigerador",
+    "category": "Kitchen",
+    "example": "Keep the milk and fruit cold inside the refrigerator."
+  },
+  "microwave": {
+    "id": "microwave",
+    "en": "Microwave",
+    "ipa": "/ˈmaɪ.kroʊ.weɪv/",
+    "es": "Microondas",
+    "category": "Kitchen",
+    "example": "Heat up your breakfast in the microwave."
+  },
+  "blender": {
+    "id": "blender",
+    "en": "Blender",
+    "ipa": "/ˈblen.dɚ/",
+    "es": "Licuadora",
+    "category": "Kitchen",
+    "example": "Mix fruit and milk in the blender to make a smoothie."
+  },
+  "toaster": {
+    "id": "toaster",
+    "en": "Toaster",
+    "ipa": "/ˈtoʊ.stɚ/",
+    "es": "Tostadora",
+    "category": "Kitchen",
+    "example": "Put two slices of bread inside the toaster."
+  },
+  "coffee_maker": {
+    "id": "coffee_maker",
+    "en": "Coffee Maker",
+    "ipa": "/ˈkɑː.fi ˈmeɪ.kɚ/",
+    "es": "Cafetera",
+    "category": "Kitchen",
+    "example": "Make a hot cup of coffee with the coffee maker."
+  },
+  "bathroom_vanity": {
+    "id": "bathroom_vanity",
+    "en": "Bathroom Sink",
+    "ipa": "/ˈbæθ.ruːm sɪŋk/",
+    "es": "Lavabo",
+    "category": "Bathroom",
+    "example": "Wash your hands with warm water at the bathroom sink."
   },
   "toothbrush": {
     "id": "toothbrush",
@@ -2185,103 +2346,112 @@ ensureOrbitControls();
     "ipa": "/ˈtuːθ.brʌʃ/",
     "es": "Cepillo de Dientes",
     "category": "Bathroom",
-    "example": "Brush your teeth twice a day with fluoride toothpaste."
+    "example": "Brush your teeth twice a day with your toothbrush."
   },
   "soap_dispenser": {
     "id": "soap_dispenser",
-    "en": "Soap Dispenser",
-    "ipa": "/soʊp dɪˈspen.sɚ/",
-    "es": "Dispensador de Jabón",
+    "en": "Soap",
+    "ipa": "/soʊp/",
+    "es": "Jabón",
     "category": "Bathroom",
-    "example": "Press the pump of the soap dispenser to wash your hands."
-  },
-  "bathroom_vanity": {
-    "id": "bathroom_vanity",
-    "en": "Bathroom Vanity",
-    "ipa": "/ˈbæθ.ruːm ˈvæn.ə.t̬i/",
-    "es": "Mueble de Lavamanos",
-    "category": "Bathroom",
-    "example": "The modern bathroom vanity includes a ceramic sink and mirror."
-  },
-  "house_bed": {
-    "id": "house_bed",
-    "en": "Double Bed",
-    "ipa": "/ˈdʌb.əl bed/",
-    "es": "Cama Doble",
-    "category": "Bedroom",
-    "example": "Sleep comfortably in the warm double bed after studying."
-  },
-  "kitchen_counter": {
-    "id": "kitchen_counter",
-    "en": "Kitchen Counter",
-    "ipa": "/ˈkɪtʃ.ən ˈkaʊn.tɚ/",
-    "es": "Encimera de Cocina",
-    "category": "Kitchen",
-    "example": "Chop fresh vegetables on the clean granite kitchen counter."
-  },
-  "living_table": {
-    "id": "living_table",
-    "en": "Coffee Table",
-    "ipa": "/ˈkɑː.fi ˌteɪ.bəl/",
-    "es": "Mesa de Centro",
-    "category": "Living Room",
-    "example": "Place the tea cup and notebook on the living room table."
+    "example": "Press the pump to get some liquid soap."
   },
   "shampoo_bottle": {
     "id": "shampoo_bottle",
-    "en": "Shampoo Bottle",
-    "ipa": "/ʃæmˈpuː ˈbɑː.t̬əl/",
-    "es": "Botella de Champú",
+    "en": "Shampoo",
+    "ipa": "/ʃæmˈpuː/",
+    "es": "Champú",
     "category": "Bathroom",
-    "example": "This herbal shampoo bottle contains botanical extracts."
+    "example": "Use a little shampoo when you wash your hair."
   },
-  "study_desk": {
-    "id": "study_desk",
-    "en": "Study Desk",
-    "ipa": "/ˈstʌd.i desk/",
-    "es": "Escritorio de Estudio",
-    "category": "Study Room",
-    "example": "Study vocabulary and practice grammar notes at the desk."
+  // --- WORLD 2: SUPERMARKET ---
+  "shopping_cart": {
+    "id": "shopping_cart",
+    "en": "Shopping Cart",
+    "ipa": "/ˈʃɑː.pɪŋ kɑːrt/",
+    "es": "Carrito de Compras",
+    "category": "Supermarket",
+    "example": "Push the shopping cart down the supermarket aisle."
+  },
+  "gondola_aisle": {
+    "id": "gondola_aisle",
+    "en": "Shelves",
+    "ipa": "/ʃelvz/",
+    "es": "Estantes",
+    "category": "Supermarket",
+    "example": "You can find cereal and pasta on those shelves."
+  },
+  "checkout_counter": {
+    "id": "checkout_counter",
+    "en": "Checkout Counter",
+    "ipa": "/ˈtʃek.aʊt ˈkaʊn.t̬ɚ/",
+    "es": "Caja de Cobro",
+    "category": "Supermarket",
+    "example": "Put your groceries on the checkout counter to pay."
+  },
+  "cash_register": {
+    "id": "cash_register",
+    "en": "Cash Register",
+    "ipa": "/kæʃ ˈredʒ.ə.stɚ/",
+    "es": "Caja Registradora",
+    "category": "Supermarket",
+    "example": "The cashier scans every item at the cash register."
+  },
+  "barcode_scanner": {
+    "id": "barcode_scanner",
+    "en": "Scanner",
+    "ipa": "/ˈskæn.ɚ/",
+    "es": "Escáner",
+    "category": "Supermarket",
+    "example": "Pass the barcode over the scanner to check the price."
+  },
+  "card_reader": {
+    "id": "card_reader",
+    "en": "Card Reader",
+    "ipa": "/kɑːrd ˈriː.dɚ/",
+    "es": "Lector de Tarjetas",
+    "category": "Supermarket",
+    "example": "Tap your bank card on the card reader to pay."
   },
   "cereal_box": {
     "id": "cereal_box",
-    "en": "Cereal Box",
-    "ipa": "/ˈsɪr.i.əl bɑːks/",
-    "es": "Caja de Cereal",
+    "en": "Cereal",
+    "ipa": "/ˈsɪr.i.əl/",
+    "es": "Cereal",
     "category": "Supermarket",
-    "example": "Pour crunchy toasted corn flakes into the breakfast bowl."
+    "example": "Pour crunchy cereal into a bowl with milk."
   },
   "mayonnaise": {
     "id": "mayonnaise",
-    "en": "Mayonnaise Jar",
-    "ipa": "/ˈmeɪ.ə.neɪz dʒɑːr/",
-    "es": "Frasco de Mayonesa",
+    "en": "Mayonnaise",
+    "ipa": "/ˌmeɪ.əˈneɪz/",
+    "es": "Mayonesa",
     "category": "Supermarket",
-    "example": "Spread a spoonful of creamy mayonnaise on the sandwich."
+    "example": "Spread a little mayonnaise on your sandwich."
   },
   "table_cream": {
     "id": "table_cream",
-    "en": "Table Cream",
-    "ipa": "/ˈteɪ.bəl kriːm/",
-    "es": "Crema de Mesa",
+    "en": "Cream",
+    "ipa": "/kriːm/",
+    "es": "Crema",
     "category": "Supermarket",
-    "example": "Pour rich fresh table cream over ripe strawberries."
+    "example": "Add fresh cream on top of your strawberries."
   },
   "milk_carton": {
     "id": "milk_carton",
-    "en": "Milk Carton",
-    "ipa": "/ˈmɪlk ˈkɑːr.tən/",
-    "es": "Cartón de Leche",
+    "en": "Milk",
+    "ipa": "/mɪlk/",
+    "es": "Leche",
     "category": "Supermarket",
-    "example": "Keep the cold organic milk carton in the refrigerator."
+    "example": "Drink a cold glass of fresh milk in the morning."
   },
   "egg_carton": {
     "id": "egg_carton",
-    "en": "Egg Carton",
-    "ipa": "/eɡ ˈkɑːr.tən/",
-    "es": "Cartón de Huevos",
+    "en": "Eggs",
+    "ipa": "/eɡz/",
+    "es": "Huevos",
     "category": "Supermarket",
-    "example": "A carton holds one dozen fresh free-range eggs."
+    "example": "We need a dozen eggs to make breakfast."
   },
   "canned_tuna": {
     "id": "canned_tuna",
@@ -2289,23 +2459,23 @@ ensureOrbitControls();
     "ipa": "/kænd ˈtuː.nə/",
     "es": "Atún en Lata",
     "category": "Supermarket",
-    "example": "Open a tin of canned tuna for a healthy protein salad."
+    "example": "Open a can of tuna to make a quick salad."
   },
   "sliced_bread": {
     "id": "sliced_bread",
-    "en": "Sliced Bread",
-    "ipa": "/slaɪst bred/",
-    "es": "Pan de Molde Rebanado",
+    "en": "Bread",
+    "ipa": "/bred/",
+    "es": "Pan",
     "category": "Supermarket",
-    "example": "Toast two slices of whole wheat bread for breakfast."
+    "example": "Buy a loaf of fresh bread for sandwiches."
   },
   "ketchup": {
     "id": "ketchup",
-    "en": "Tomato Ketchup",
-    "ipa": "/təˈmeɪ.toʊ ˈketʃ.ʌp/",
-    "es": "Salsa de Tomate Kétchup",
+    "en": "Ketchup",
+    "ipa": "/ˈketʃ.ʌp/",
+    "es": "Salsa Kétchup",
     "category": "Supermarket",
-    "example": "Squeeze sweet tomato ketchup onto hot french fries."
+    "example": "Put some ketchup on your hot french fries."
   },
   "cooking_oil": {
     "id": "cooking_oil",
@@ -2313,756 +2483,839 @@ ensureOrbitControls();
     "ipa": "/ˈkʊk.ɪŋ ɔɪl/",
     "es": "Aceite de Cocina",
     "category": "Supermarket",
-    "example": "Pour a tablespoon of vegetable cooking oil into the pan."
+    "example": "Heat a spoonful of cooking oil in the pan."
   },
-  "cash_register": {
-    "id": "cash_register",
-    "en": "Cash Register",
-    "ipa": "/ˈkæʃ ˌredʒ.ə.stɚ/",
-    "es": "Caja Registradora",
+  "beverage_cooler": {
+    "id": "beverage_cooler",
+    "en": "Drink Cooler",
+    "ipa": "/drɪŋk ˈkuː.lɚ/",
+    "es": "Refrigerador de Bebidas",
     "category": "Supermarket",
-    "example": "The cashier scans items and calculates change on the register."
+    "example": "Cold juice and water bottles are inside the drink cooler."
   },
-  "barcode_scanner": {
-    "id": "barcode_scanner",
-    "en": "Barcode Scanner",
-    "ipa": "/ˈbɑːr.koʊd ˌskæn.ɚ/",
-    "es": "Escáner de Código de Barras",
+  "fruit_stand": {
+    "id": "fruit_stand",
+    "en": "Fruit Stand",
+    "ipa": "/fruːt stænd/",
+    "es": "Puesto de Frutas",
     "category": "Supermarket",
-    "example": "The red laser on the barcode scanner beeps for every product."
+    "example": "Pick fresh apples and oranges from the fruit stand."
   },
-  "card_reader": {
-    "id": "card_reader",
-    "en": "Payment Terminal / Card Reader",
-    "ipa": "/ˈkɑːrd ˌriː.dɚ/",
-    "es": "Lector de Tarjetas / Terminal",
-    "category": "Supermarket",
-    "example": "Tap your contactless credit card against the payment reader."
+  // --- WORLD 3: RESTAURANT ---
+  "dining_table": {
+    "id": "dining_table",
+    "en": "Table",
+    "ipa": "/ˈteɪ.bəl/",
+    "es": "Mesa",
+    "category": "Restaurant",
+    "example": "Our table is ready right next to the window."
   },
-  "shopping_cart": {
-    "id": "shopping_cart",
-    "en": "Shopping Cart",
-    "ipa": "/ˈʃɑː.pɪŋ kɑːrt/",
-    "es": "Carrito de Compras",
-    "category": "Supermarket",
-    "example": "Push the metal shopping cart down the supermarket aisle."
-  },
-  "checkout_counter": {
-    "id": "checkout_counter",
-    "en": "Checkout Counter",
-    "ipa": "/ˈtʃek.aʊt ˌkaʊn.tɚ/",
-    "es": "Mostrador de Caja",
-    "category": "Supermarket",
-    "example": "Place all your selected groceries onto the conveyor belt."
-  },
-  "gondola_aisle": {
-    "id": "gondola_aisle",
-    "en": "Supermarket Aisle",
-    "ipa": "/ˈsuː.pɚˌmɑːr.kɪt aɪl/",
-    "es": "Pasillo de Góndola",
-    "category": "Supermarket",
-    "example": "Browse the neatly stocked supermarket shelves for dry goods."
+  "dining_chair": {
+    "id": "dining_chair",
+    "en": "Chair",
+    "ipa": "/tʃer/",
+    "es": "Silla",
+    "category": "Restaurant",
+    "example": "Please take a seat on this comfortable chair."
   },
   "main_course": {
     "id": "main_course",
-    "en": "Main Course Dish",
-    "ipa": "/ˌmeɪn ˈkɔːrs dɪʃ/",
-    "es": "Plato Fuerte / Principal",
+    "en": "Plate",
+    "ipa": "/pleɪt/",
+    "es": "Plato de Comida",
     "category": "Restaurant",
-    "example": "The chef served grilled salmon as the delicious main course."
+    "example": "The waiter brings a hot plate of grilled steak."
   },
   "fork": {
     "id": "fork",
-    "en": "Dinner Fork",
-    "ipa": "/ˈdɪn.ɚ fɔːrk/",
-    "es": "Tenedor de Mesa",
+    "en": "Fork",
+    "ipa": "/fɔːrk/",
+    "es": "Tenedor",
     "category": "Restaurant",
-    "example": "Hold the stainless steel fork in your left hand during dinner."
+    "example": "Hold the fork in your left hand while eating."
   },
   "knife": {
     "id": "knife",
-    "en": "Steak Knife",
-    "ipa": "/steɪk naɪf/",
-    "es": "Cuchillo de Mesa",
+    "en": "Knife",
+    "ipa": "/naɪf/",
+    "es": "Cuchillo",
     "category": "Restaurant",
-    "example": "Use the sharp serrated knife to slice the tender steak."
+    "example": "Use the knife to cut your meat carefully."
   },
   "spoon": {
     "id": "spoon",
-    "en": "Soup Spoon",
-    "ipa": "/suːp spuːn/",
-    "es": "Cuchara Sopera",
+    "en": "Spoon",
+    "ipa": "/spuːn/",
+    "es": "Cuchara",
     "category": "Restaurant",
-    "example": "Stir and taste the creamy mushroom soup with the silver spoon."
+    "example": "Eat your warm soup with a silver spoon."
   },
   "wine_glass": {
     "id": "wine_glass",
-    "en": "Crystal Wine Glass",
-    "ipa": "/ˈwaɪn ˌɡlæs/",
-    "es": "Copa de Vino de Cristal",
+    "en": "Wine Glass",
+    "ipa": "/waɪn ɡlæs/",
+    "es": "Copa de Vino",
     "category": "Restaurant",
-    "example": "They raised their crystal wine glass for an evening toast."
+    "example": "Pour red wine into the crystal wine glass."
   },
   "napkin": {
     "id": "napkin",
-    "en": "Cloth Napkin",
-    "ipa": "/klɑːθ ˈnæp.kɪn/",
-    "es": "Servilleta de Tela",
+    "en": "Napkin",
+    "ipa": "/ˈnæp.kɪn/",
+    "es": "Servilleta",
     "category": "Restaurant",
-    "example": "Unfold the clean linen napkin and place it on your lap."
+    "example": "Place the clean napkin on your lap."
   },
   "menu": {
     "id": "menu",
-    "en": "Restaurant Menu",
-    "ipa": "/ˈres.trɑːnt ˈmen.juː/",
-    "es": "Carta del Menú",
+    "en": "Menu",
+    "ipa": "/ˈmen.juː/",
+    "es": "Menú",
     "category": "Restaurant",
-    "example": "Examine the menu carefully to choose appetizers and desserts."
+    "example": "Read the menu carefully before you order."
   },
   "salt_pepper_shakers": {
     "id": "salt_pepper_shakers",
-    "en": "Salt & Pepper Shakers",
-    "ipa": "/sɑːlt ənd ˈpep.ɚ ˈʃeɪ.kɚz/",
-    "es": "Salero y Pimentero",
+    "en": "Salt and Pepper",
+    "ipa": "/sɑːlt ənd ˈpep.ɚ/",
+    "es": "Sal y Pimienta",
     "category": "Restaurant",
-    "example": "Season your warm entrée with the salt and pepper shakers."
+    "example": "Pass me the salt and pepper, please."
   },
   "olive_oil": {
     "id": "olive_oil",
-    "en": "Extra Virgin Olive Oil",
-    "ipa": "/ˌek.strə ˈvɝː.dʒɪn ˈɑː.lɪv ɔɪl/",
-    "es": "Aceite de Oliva Extra Virgen",
+    "en": "Olive Oil",
+    "ipa": "/ˈɑː.lɪv ɔɪl/",
+    "es": "Aceite de Oliva",
     "category": "Restaurant",
-    "example": "Drizzle golden olive oil over the Italian salad."
+    "example": "Add a little olive oil to your fresh salad."
   },
   "espresso_machine": {
     "id": "espresso_machine",
-    "en": "Espresso Machine",
-    "ipa": "/esˈpres.oʊ məˌʃiːn/",
-    "es": "Máquina de Café Espresso",
+    "en": "Coffee Machine",
+    "ipa": "/ˈkɑː.fi məˈʃiːn/",
+    "es": "Máquina de Café",
     "category": "Restaurant",
-    "example": "The barista brews a rich espresso shot with creamy crema."
-  },
-  "dining_table": {
-    "id": "dining_table",
-    "en": "Bistro Dining Table",
-    "ipa": "/ˈdaɪ.nɪŋ ˈteɪ.bəl/",
-    "es": "Mesa de Restaurante",
-    "category": "Restaurant",
-    "example": "The round wooden dining table is beautifully set with candles."
+    "example": "The barista makes fresh coffee on the coffee machine."
   },
   "bar_credenza": {
     "id": "bar_credenza",
-    "en": "Bar Credenza / Counter",
-    "ipa": "/bɑːr krɪˈden.zə/",
-    "es": "Aparador / Barra del Bar",
+    "en": "Bar Counter",
+    "ipa": "/bɑːr ˈkaʊn.t̬ɚ/",
+    "es": "Barra del Bar",
     "category": "Restaurant",
-    "example": "Fine glassware and beverage bottles are stored on the credenza."
+    "example": "Sit at the bar counter while waiting for your table."
+  },
+  "wine_rack": {
+    "id": "wine_rack",
+    "en": "Wine Rack",
+    "ipa": "/waɪn ræk/",
+    "es": "Cava de Vinos",
+    "category": "Restaurant",
+    "example": "Many bottles are stored on the wooden wine rack."
+  },
+  // --- WORLD 4: HOTEL ---
+  "king_bed": {
+    "id": "king_bed",
+    "en": "Bed",
+    "ipa": "/bed/",
+    "es": "Cama",
+    "category": "Hotel",
+    "example": "This large hotel bed is very soft and comfortable."
   },
   "reception_desk": {
     "id": "reception_desk",
-    "en": "Reception Desk",
-    "ipa": "/rɪˈsep.ʃən desk/",
-    "es": "Mostrador de Recepción",
+    "en": "Front Desk",
+    "ipa": "/frʌnt desk/",
+    "es": "Recepción",
     "category": "Hotel",
-    "example": "Check in with the friendly receptionist at the front desk."
+    "example": "Check in at the front desk when you arrive at the hotel."
   },
   "bellhop_bell": {
     "id": "bellhop_bell",
-    "en": "Bellhop Service Bell",
-    "ipa": "/ˈbel.hɑːp bɔːl bel/",
-    "es": "Campanilla de Recepción",
+    "en": "Bell",
+    "ipa": "/bel/",
+    "es": "Timbre",
     "category": "Hotel",
-    "example": "Press the brass bellhop bell to request luggage assistance."
+    "example": "Ring the bell on the counter if you need help."
   },
   "room_keycard": {
     "id": "room_keycard",
-    "en": "Electronic Room Keycard",
-    "ipa": "/ˈruːm ˌkiː.kɑːrd/",
-    "es": "Tarjeta Llave Electrónica",
+    "en": "Key Card",
+    "ipa": "/kiː kɑːrd/",
+    "es": "Tarjeta Llave",
     "category": "Hotel",
-    "example": "Tap your RFID keycard on the lock to enter your hotel suite."
+    "example": "Use your key card to unlock your hotel door."
   },
   "passport": {
     "id": "passport",
-    "en": "Travel Passport",
+    "en": "Passport",
     "ipa": "/ˈpæs.pɔːrt/",
-    "es": "Pasaporte de Viajero",
+    "es": "Pasaporte",
     "category": "Hotel",
-    "example": "Present your biometric passport during international check-in."
+    "example": "Show your passport when checking into the hotel."
   },
   "luggage_cart": {
     "id": "luggage_cart",
-    "en": "Brass Luggage Cart",
+    "en": "Luggage Cart",
     "ipa": "/ˈlʌɡ.ɪdʒ kɑːrt/",
-    "es": "Carrito de Equipaje",
+    "es": "Carrito de Maletas",
     "category": "Hotel",
-    "example": "The bellhop stacks hard-shell suitcases onto the luggage cart."
+    "example": "Put the heavy bags onto the golden luggage cart."
   },
   "suitcase": {
     "id": "suitcase",
-    "en": "Travel Suitcase",
+    "en": "Suitcase",
     "ipa": "/ˈsuːt.keɪs/",
-    "es": "Maleta de Viaje",
+    "es": "Maleta",
     "category": "Hotel",
-    "example": "Unpack your clothes from the rolling travel suitcase."
+    "example": "Pack your clothes neatly inside your suitcase."
   },
   "elevator": {
     "id": "elevator",
-    "en": "Hotel Elevator",
+    "en": "Elevator",
     "ipa": "/ˈel.ə.veɪ.t̬ɚ/",
-    "es": "Elevador / Ascensor",
+    "es": "Elevador",
     "category": "Hotel",
-    "example": "Take the scenic glass elevator up to the penthouse floor."
+    "example": "Take the elevator up to the fifth floor."
   },
   "safe_box": {
     "id": "safe_box",
-    "en": "In-Room Electronic Safe",
-    "ipa": "/seɪf bɑːks/",
-    "es": "Caja Fuerte Electrónica",
+    "en": "Safe",
+    "ipa": "/seɪf/",
+    "es": "Caja Fuerte",
     "category": "Hotel",
-    "example": "Lock your valuables and documents inside the digital room safe."
+    "example": "Keep your money and passport locked in the safe."
   },
-  "king_bed": {
-    "id": "king_bed",
-    "en": "King-Size Bed",
-    "ipa": "/kɪŋ saɪz bed/",
-    "es": "Cama King-Size",
+  "lobby_sofa": {
+    "id": "lobby_sofa",
+    "en": "Sofa",
+    "ipa": "/ˈsoʊ.fə/",
+    "es": "Sofá",
     "category": "Hotel",
-    "example": "The luxurious king-size bed has high-thread-count cotton sheets."
+    "example": "Relax on the soft sofa in the hotel lobby."
   },
-  "minibar": {
-    "id": "minibar",
-    "en": "Hotel Room Minibar",
-    "ipa": "/ˈmɪn.i.bɑːr/",
-    "es": "Frigobar / Minibar",
-    "category": "Hotel",
-    "example": "Cold bottled water and refreshments are chilled in the minibar."
+  // --- WORLD 5: ROMANTIC DATE ---
+  "bistro_table": {
+    "id": "bistro_table",
+    "en": "Table",
+    "ipa": "/ˈteɪ.bəl/",
+    "es": "Mesa",
+    "category": "Romantic Date",
+    "example": "We reserved a nice table on the terrace tonight."
   },
-  "concierge_counter": {
-    "id": "concierge_counter",
-    "en": "Concierge Counter",
-    "ipa": "/koʊn.siˈerʒ ˈkaʊn.tɚ/",
-    "es": "Mostrador del Conserje",
-    "category": "Hotel",
-    "example": "Ask the knowledgeable concierge to book museum and theatre tickets."
-  },
-  "hotel_lounge_sofa": {
-    "id": "hotel_lounge_sofa",
-    "en": "Hotel Lounge Chesterfield Sofa",
-    "ipa": "/ˈtʃes.tɚ.fiːld ˈsoʊ.fə/",
-    "es": "Sofá de Espera Chesterfield",
-    "category": "Hotel",
-    "example": "Rest on the tufted leather sofa in the spacious hotel lobby."
+  "bistro_chair": {
+    "id": "bistro_chair",
+    "en": "Chair",
+    "ipa": "/tʃer/",
+    "es": "Silla",
+    "category": "Romantic Date",
+    "example": "He pulled out the chair for his date."
   },
   "candle": {
     "id": "candle",
-    "en": "Aromatic Candle",
+    "en": "Candle",
     "ipa": "/ˈkæn.dəl/",
-    "es": "Vela Aromática",
-    "category": "Romantic Terrace",
-    "example": "The warm candle flame creates a calm and romantic atmosphere."
+    "es": "Vela",
+    "category": "Romantic Date",
+    "example": "The warm candle shines brightly on the dinner table."
   },
   "wine_glasses": {
     "id": "wine_glasses",
-    "en": "Paired Wine Glasses",
-    "ipa": "/peəd ˈwaɪn ˌɡlæs.ɪz/",
-    "es": "Par de Copas de Vino",
-    "category": "Romantic Terrace",
-    "example": "Two sparkling wine glasses are set for the romantic dinner toast."
+    "en": "Wine Glasses",
+    "ipa": "/waɪn ˈɡlæs.ɪz/",
+    "es": "Copas de Vino",
+    "category": "Romantic Date",
+    "example": "Raise your wine glasses and make a happy toast."
   },
-  "rose_bouquet": {
-    "id": "rose_bouquet",
-    "en": "Crimson Rose Bouquet",
-    "ipa": "/roʊz buːˈkeɪ/",
-    "es": "Ramillete de Rosas Rojas",
-    "category": "Romantic Terrace",
-    "example": "A fresh bouquet of deep crimson roses decorates the bistro table."
+  "champagne_bottle": {
+    "id": "champagne_bottle",
+    "en": "Champagne",
+    "ipa": "/ʃæmˈpeɪn/",
+    "es": "Champaña",
+    "category": "Romantic Date",
+    "example": "The bottle of champagne is chilling inside the ice bucket."
   },
-  "champagne_bucket": {
-    "id": "champagne_bucket",
-    "en": "Champagne Ice Bucket",
-    "ipa": "/ʃæmˈpeɪn aɪs ˈbʌk.ɪt/",
-    "es": "Hielera de Champaña",
-    "category": "Romantic Terrace",
-    "example": "The celebratory champagne bottle chills inside the crushed ice bucket."
+  "bouquet_of_roses": {
+    "id": "bouquet_of_roses",
+    "en": "Roses",
+    "ipa": "/ˈroʊ.zɪz/",
+    "es": "Rosas",
+    "category": "Romantic Date",
+    "example": "He brought a bouquet of red roses for the dinner."
   },
-  "acoustic_guitar": {
-    "id": "acoustic_guitar",
-    "en": "Acoustic Guitar",
-    "ipa": "/əˈkuː.stɪk ɡɪˈtɑːr/",
-    "es": "Guitarra Acústica",
-    "category": "Romantic Terrace",
-    "example": "The musician strums an acoustic guitar under the evening stars."
+  "chocolate_fondant": {
+    "id": "chocolate_fondant",
+    "en": "Chocolate Cake",
+    "ipa": "/ˈtʃɑːk.lət keɪk/",
+    "es": "Pastel de Chocolate",
+    "category": "Romantic Date",
+    "example": "Would you like to share this warm chocolate cake?"
   },
-  "bistro_table": {
-    "id": "bistro_table",
-    "en": "Romantic Bistro Table",
-    "ipa": "/ˈbiː.stroʊ ˈteɪ.bəl/",
-    "es": "Mesa Redonda de Bistro",
-    "category": "Romantic Terrace",
-    "example": "The round mahogany table is elegantly adorned with fine linen."
+  "ring_box": {
+    "id": "ring_box",
+    "en": "Ring Box",
+    "ipa": "/rɪŋ bɑːks/",
+    "es": "Caja de Anillo",
+    "category": "Romantic Date",
+    "example": "There is a shiny ring inside the velvet box."
   },
-  "terrace_railing": {
-    "id": "terrace_railing",
-    "en": "Terrace Balcony Railing",
-    "ipa": "/ˈter.əs ˈreɪ.lɪŋ/",
-    "es": "Barandal de la Terraza",
-    "category": "Romantic Terrace",
-    "example": "Lean gently on the wrought iron railing to admire the city lights."
+  "violin": {
+    "id": "violin",
+    "en": "Violin",
+    "ipa": "/ˌvaɪ.əˈlɪn/",
+    "es": "Violín",
+    "category": "Romantic Date",
+    "example": "A musician plays a sweet song on the violin."
   },
-  "star_lantern": {
-    "id": "star_lantern",
-    "en": "Wrought-Iron Star Lantern",
-    "ipa": "/stɑːr ˈlæn.tɚn/",
-    "es": "Farol Colgante de Hierro",
-    "category": "Romantic Terrace",
-    "example": "The Moroccan-style lantern casts intricate golden patterns."
+  "wine_list": {
+    "id": "wine_list",
+    "en": "Menu",
+    "ipa": "/ˈmen.juː/",
+    "es": "Menú",
+    "category": "Romantic Date",
+    "example": "Let us look at the dinner menu together."
   },
+  "string_lights": {
+    "id": "string_lights",
+    "en": "String Lights",
+    "ipa": "/strɪŋ laɪts/",
+    "es": "Luces Colgantes",
+    "category": "Romantic Date",
+    "example": "Warm string lights glow overhead all evening."
+  },
+  "tree": {
+    "id": "tree",
+    "en": "Tree",
+    "ipa": "/triː/",
+    "es": "Árbol",
+    "category": "Nature",
+    "example": "Sit under the green tree to enjoy the cool shade."
+  },
+  "oak_tree": {
+    "id": "oak_tree",
+    "en": "Tree",
+    "ipa": "/triː/",
+    "es": "Árbol",
+    "category": "Garden",
+    "example": "Birds like to sing in the tall green tree."
+  },
+  "flowers": {
+    "id": "flowers",
+    "en": "Flowers",
+    "ipa": "/ˈflaʊ.ɚz/",
+    "es": "Flores",
+    "category": "Garden",
+    "example": "Colorful flowers bloom all across the garden."
+  },
+  // --- WORLD 6: GARDEN ---
   "stone_fountain": {
     "id": "stone_fountain",
-    "en": "Carved Stone Fountain",
-    "ipa": "/stoʊn ˈfaʊn.tən/",
-    "es": "Fuente de Cantera",
+    "en": "Fountain",
+    "ipa": "/ˈfaʊn.tən/",
+    "es": "Fuente",
     "category": "Garden",
-    "example": "Clear spring water cascades down the tiered stone fountain."
+    "example": "Listen to the fresh water in the stone fountain."
+  },
+  "park_bench": {
+    "id": "park_bench",
+    "en": "Bench",
+    "ipa": "/bentʃ/",
+    "es": "Banca",
+    "category": "Garden",
+    "example": "Let us sit down and rest on the wooden bench."
   },
   "garden_bench": {
     "id": "garden_bench",
-    "en": "Teak Garden Bench",
-    "ipa": "/ˈɡɑːr.dən bentʃ/",
-    "es": "Banca de Jardín de Teca",
+    "en": "Bench",
+    "ipa": "/bentʃ/",
+    "es": "Banca",
     "category": "Garden",
-    "example": "Sit peacefully on the wooden bench surrounded by fragrant flowers."
+    "example": "This wooden bench is a peaceful place to read."
   },
-  "gazebo": {
-    "id": "gazebo",
-    "en": "Garden Pergola / Gazebo",
-    "ipa": "/ɡəˈziː.boʊ/",
-    "es": "Glorieta / Cenador de Jardín",
+  "picket_fence": {
+    "id": "picket_fence",
+    "en": "Fence",
+    "ipa": "/fens/",
+    "es": "Cerca",
     "category": "Garden",
-    "example": "The climbing wisteria vines cover the wooden pergola roof."
+    "example": "A clean white fence goes all around the yard."
   },
   "wheelbarrow": {
     "id": "wheelbarrow",
-    "en": "Heavy-Duty Wheelbarrow",
+    "en": "Wheelbarrow",
     "ipa": "/ˈwiːlˌber.oʊ/",
-    "es": "Carretilla de Jardín",
+    "es": "Carretilla",
     "category": "Garden",
-    "example": "Transport compost and garden tools with the red wheelbarrow."
+    "example": "Move garden soil and tools using the wheelbarrow."
   },
   "watering_can": {
     "id": "watering_can",
-    "en": "Zinc Watering Can",
+    "en": "Watering Can",
     "ipa": "/ˈwɑː.t̬ɚ.ɪŋ kæn/",
-    "es": "Regadera de Jardín",
+    "es": "Regadera",
     "category": "Garden",
-    "example": "Water delicate morning seedlings using the long-spout watering can."
+    "example": "Use the watering can to water the thirsty plants."
   },
   "flower_pot": {
     "id": "flower_pot",
-    "en": "Terracotta Flower Pot",
+    "en": "Flower Pot",
     "ipa": "/ˈflaʊ.ɚ pɑːt/",
-    "es": "Maceta de Terracota",
+    "es": "Maceta",
     "category": "Garden",
-    "example": "Vibrant purple lavender blossoms inside the terracotta flower pot."
+    "example": "Plant purple flowers inside the clay flower pot."
   },
   "pruning_shears": {
     "id": "pruning_shears",
-    "en": "Pruning Shears",
-    "ipa": "/ˈpruː.nɪŋ ʃɪrz/",
+    "en": "Garden Shears",
+    "ipa": "/ˈɡɑːr.dən ʃɪrz/",
     "es": "Tijeras de Podar",
     "category": "Garden",
-    "example": "Trim dry branches and shape rosebushes with sharp pruning shears."
+    "example": "Cut dry leaves and stems with the garden shears."
   },
   "garden_trowel": {
     "id": "garden_trowel",
-    "en": "Hand Garden Trowel",
-    "ipa": "/ˈɡɑːr.dən ˈtraʊ.əl/",
-    "es": "Palita de Jardinería / Trasplantador",
+    "en": "Hand Shovel",
+    "ipa": "/hænd ˈʃʌv.əl/",
+    "es": "Pala de Jardín",
     "category": "Garden",
-    "example": "Dig small planting holes for seedling roots with the sturdy trowel."
+    "example": "Dig a small hole in the soil with the hand shovel."
   },
   "birdhouse": {
     "id": "birdhouse",
-    "en": "Wooden Birdhouse",
+    "en": "Birdhouse",
     "ipa": "/ˈbɝːd.haʊs/",
-    "es": "Casita de Pájaros de Madera",
+    "es": "Casita de Pájaros",
     "category": "Garden",
-    "example": "A family of singing bluebirds made their nest in the birdhouse."
+    "example": "Little blue birds live inside the wooden birdhouse."
   },
   "picnic_basket": {
     "id": "picnic_basket",
-    "en": "Woven Picnic Basket",
-    "ipa": "/ˈpɪk.nɪk ˌbæs.kɪt/",
-    "es": "Canasta de Picnic de Mimbre",
+    "en": "Picnic Basket",
+    "ipa": "/ˈpɪk.nɪk ˈbæs.kɪt/",
+    "es": "Canasta de Picnic",
     "category": "Garden",
-    "example": "Pack fresh sandwiches, grapes, and fruit juice in the picnic basket."
+    "example": "We packed sandwiches and fruit inside the picnic basket."
   },
   "garden_lantern": {
     "id": "garden_lantern",
-    "en": "Solar Garden Lantern",
-    "ipa": "/ˈɡɑːr.dən ˈlæn.tɚn/",
-    "es": "Farol Solar de Jardín",
+    "en": "Lantern",
+    "ipa": "/ˈlæn.tɚn/",
+    "es": "Farol",
     "category": "Garden",
-    "example": "The outdoor lantern illuminates stone garden walkways at dusk."
+    "example": "The garden lantern lights up the path at night."
   },
   "garden_pergola_table": {
     "id": "garden_pergola_table",
-    "en": "Pergola Garden Table",
-    "ipa": "/ˈpɝː.ɡə.lə ˈteɪ.bəl/",
-    "es": "Mesa de Jardín bajo Pérgola",
+    "en": "Garden Table",
+    "ipa": "/ˈɡɑːr.dən ˈteɪ.bəl/",
+    "es": "Mesa de Jardín",
     "category": "Garden",
-    "example": "Gather with friends under the wisteria pergola for afternoon tea."
+    "example": "Enjoy afternoon tea outdoors at the garden table."
+  },
+  // --- WORLD 7: SPACE ---
+  "earth": {
+    "id": "earth",
+    "en": "Earth",
+    "ipa": "/ɜːrθ/",
+    "es": "Planeta Tierra",
+    "category": "Space",
+    "example": "You can see blue planet Earth from the space window."
+  },
+  "moon": {
+    "id": "moon",
+    "en": "Moon",
+    "ipa": "/muːn/",
+    "es": "Luna",
+    "category": "Space",
+    "example": "The bright Moon shines in outer space."
+  },
+  "commander_chair": {
+    "id": "commander_chair",
+    "en": "Chair",
+    "ipa": "/tʃer/",
+    "es": "Silla",
+    "category": "Space",
+    "example": "The astronaut sits in the chair in front of the screens."
   },
   "control_console": {
     "id": "control_console",
-    "en": "Mission Control Console",
-    "ipa": "/kənˈtroʊl ˈkɑːn.soʊl/",
-    "es": "Consola de Control de Misión",
-    "category": "Space Station",
-    "example": "Telemetry monitors and thruster gauges line the control console."
+    "en": "Control Panel",
+    "ipa": "/kənˈtroʊl ˈpæn.əl/",
+    "es": "Panel de Control",
+    "category": "Space",
+    "example": "The screens on the control panel show the ship speed."
   },
   "astronaut_helmet": {
     "id": "astronaut_helmet",
-    "en": "Astronaut EVA Helmet",
-    "ipa": "/ˈæs.trə.nɑːt ˈhel.mət/",
-    "es": "Casco de Astronauta con Visor Dorado",
-    "category": "Space Station",
-    "example": "The reflective gold visor shields the astronaut during spacewalks."
+    "en": "Space Helmet",
+    "ipa": "/speɪs ˈhel.mət/",
+    "es": "Casco Espacial",
+    "category": "Space",
+    "example": "Astronauts wear a space helmet outside the ship."
   },
   "oxygen_tank": {
     "id": "oxygen_tank",
-    "en": "Pressurized Oxygen Tank",
+    "en": "Oxygen Tank",
     "ipa": "/ˈɑːk.sɪ.dʒən tæŋk/",
-    "es": "Tanque de Oxígeno Presurizado",
-    "category": "Space Station",
-    "example": "High-pressure tanks supply life-giving oxygen in the vacuum of space."
+    "es": "Tanque de Oxígeno",
+    "category": "Space",
+    "example": "The oxygen tank gives astronauts air to breathe."
   },
   "robotic_arm": {
     "id": "robotic_arm",
-    "en": "Orbital Robotic Arm (Canadarm)",
+    "en": "Robotic Arm",
     "ipa": "/roʊˈbɑː.t̬ɪk ɑːrm/",
-    "es": "Brazo Robótico Articulado",
-    "category": "Space Station",
-    "example": "The multi-joint robotic arm docks cargo spacecraft to the station."
+    "es": "Brazo Robótico",
+    "category": "Space",
+    "example": "The robotic arm catches cargo floating in space."
   },
   "space_telescope": {
     "id": "space_telescope",
-    "en": "Deep Space Telescope",
-    "ipa": "/speɪs ˈtel.ə.skoʊp/",
-    "es": "Telescopio de Espacio Profundo",
-    "category": "Space Station",
-    "example": "This infrared telescope captures crisp images of distant nebulae."
+    "en": "Telescope",
+    "ipa": "/ˈtel.ə.skoʊp/",
+    "es": "Telescopio",
+    "category": "Space",
+    "example": "Look at distant stars and galaxies with the telescope."
   },
   "hydroponic_pod": {
     "id": "hydroponic_pod",
-    "en": "Zero-G Hydroponic Plant Pod",
-    "ipa": "/ˌhaɪ.drəˈpɑː.nɪk pɑːd/",
-    "es": "Módulo Hidropónico de Cultivo",
-    "category": "Space Station",
-    "example": "Nutrient-rich water mist grows fresh greens in microgravity."
+    "en": "Plant Pod",
+    "ipa": "/plænt pɑːd/",
+    "es": "Cápsula de Plantas",
+    "category": "Space",
+    "example": "Fresh green leaves grow inside this space plant pod."
   },
   "airlock_door": {
     "id": "airlock_door",
-    "en": "Pressurized Airlock Door",
+    "en": "Airlock Door",
     "ipa": "/ˈer.lɑːk dɔːr/",
-    "es": "Compuerta Hermética de Esclusa",
-    "category": "Space Station",
-    "example": "Cycle the airlock hatch pressure before initiating extravehicular activity."
+    "es": "Puerta Espacial",
+    "category": "Space",
+    "example": "Close the heavy airlock door before stepping outside."
   }
 };
 
+  function isGenericMeshName(name) {
+    const s = String(name || '').trim();
+    if (!s) return true;
+    return /^(mesh|cube|box|cylinder|sphere|plane|cone|torus|icosphere|circle|grid|object|primitive|node|group|poly|shape|geo|geom|part|submesh|empty|armature|scene|gltf_parsed_group)([\s_.:-]*\d+)*$/i.test(s)
+      || /^blender_glb_/i.test(s)
+      || /^\d+([\s_.:-]*\d+)*$/.test(s);
+  }
+
   function normalizeKey(str) {
     return String(str || '')
-      .replace(/(\.|\_)\d+$/, '')
+      .trim()
+      .replace(/(?:[._-]\d+)+$/g, '')
       .trim()
       .toLowerCase()
-      .replace(/[^a-z0-9]/g, '_');
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
   }
 
   function isArchitecturalNode(name) {
     const norm = normalizeKey(name);
+    if (!norm) return false;
     return norm.includes('floor') ||
            norm.includes('diorama') ||
            norm.includes('wall') ||
            norm.includes('ceiling') ||
            norm.includes('baseboard') ||
            norm.includes('bounds_anchor') ||
-           norm.includes('anchor');
+           norm === 'anchor' ||
+           norm.endsWith('_anchor') ||
+           norm.includes('skydome') ||
+           norm.includes('spacedome');
   }
 
-  // DICCIONARIO UNIVERSAL DE RESPALDO EN ESPAÑOL MEXICANO Y FONÉTICA IPA PARA NODOS BLENDER
+  // DICCIONARIO UNIVERSAL DE RESPALDO EN ESPAÑOL Y FONÉTICA IPA PARA NODOS BLENDER
   const UNIVERSAL_SPANISH_FALLBACK_DICT = {
-    // Casa / Sala / Estudio
-    'remote_control': { en: 'Remote Control', es: 'Control remoto', ipa: '/rɪˈmoʊt kənˈtroʊl/' },
-    'living_table': { en: 'Coffee Table', es: 'Mesa de centro', ipa: '/ˈkɑː.fi ˈteɪ.bəl/' },
-    'bistro_table': { en: 'Bistro Table', es: 'Mesa de bistró', ipa: '/ˈbiː.stroʊ ˈteɪ.bəl/' },
-    'dining_table': { en: 'Dining Table', es: 'Mesa de comedor', ipa: '/ˈdaɪ.nɪŋ ˈteɪ.bəl/' },
-    'candle': { en: 'Candle', es: 'Vela aromática', ipa: '/ˈkæn.dəl/' },
-    'candles': { en: 'Candles', es: 'Velas aromáticas', ipa: '/ˈkæn.dəlz/' },
-    'wine_glass': { en: 'Wine Glass', es: 'Copa de vino', ipa: '/waɪn ɡlæs/' },
-    'wine_glasses': { en: 'Wine Glasses', es: 'Copas de vino', ipa: '/waɪn ˈɡlæs.ɪz/' },
-    'mayonnaise': { en: 'Mayonnaise', es: 'Mayonesa', ipa: '/ˌmeɪ.əˈneɪz/' },
-    'laptop': { en: 'Laptop', es: 'Computadora portátil', ipa: '/ˈlæp.tɑːp/' },
-    'television': { en: 'Television', es: 'Televisión', ipa: '/ˈtel.ə.vɪʒ.ən/' },
-    'tv': { en: 'TV Screen', es: 'Pantalla de TV', ipa: '/ˌtiːˈviː/' },
-    'sofa': { en: 'Sofa', es: 'Sofá', ipa: '/ˈsoʊ.fə/' },
-    'couch': { en: 'Couch', es: 'Sillón cómodo', ipa: '/kaʊtʃ/' },
-    'armchair': { en: 'Armchair', es: 'Sillón individual', ipa: '/ˈɑːrm.tʃer/' },
-    'bookshelf': { en: 'Bookshelf', es: 'Librero', ipa: '/ˈbʊk.ʃelf/' },
-    'book': { en: 'Book', es: 'Libro', ipa: '/bʊk/' },
-    'books': { en: 'Books', es: 'Libros', ipa: '/bʊks/' },
-    'lamp': { en: 'Lamp', es: 'Lámpara', ipa: '/læmp/' },
-    'floor_lamp': { en: 'Floor Lamp', es: 'Lámpara de piso', ipa: '/flɔːr læmp/' },
-    'plant': { en: 'Houseplant', es: 'Planta de interior', ipa: '/ˈhaʊs.plænt/' },
-    'pot': { en: 'Flowerpot', es: 'Maceta', ipa: '/ˈflaʊ.ɚ.pɑːt/' },
-    'rug': { en: 'Area Rug', es: 'Tapete decorativo', ipa: '/ˈer.i.ə rʌɡ/' },
-    'clock': { en: 'Wall Clock', es: 'Reloj de pared', ipa: '/wɑːl klɑːk/' },
-    'painting': { en: 'Framed Painting', es: 'Cuadro decorativo', ipa: '/freɪmd ˈpeɪn.tɪŋ/' },
-    'window': { en: 'Window', es: 'Ventana', ipa: '/ˈwɪn.doʊ/' },
-    'fireplace': { en: 'Fireplace', es: 'Chimenea', ipa: '/ˈfaɪr.pleɪs/' },
-    'cushion': { en: 'Cushion', es: 'Cojín', ipa: '/ˈkʊʃ.ən/' },
-    'desk': { en: 'Study Desk', es: 'Escritorio de estudio', ipa: '/ˈstʌd.i desk/' },
-    'chair': { en: 'Chair', es: 'Silla', ipa: '/tʃer/' },
-    'bed': { en: 'Bed', es: 'Cama', ipa: '/bed/' },
-    'pillow': { en: 'Pillow', es: 'Almohada', ipa: '/ˈpɪl.oʊ/' },
-    'blanket': { en: 'Blanket', es: 'Cobija', ipa: '/ˈblæŋ.kɪt/' },
-    
-    // Espacio / Astronomía
-    'earth': { en: 'Earth', es: 'Planeta Tierra', ipa: '/ɜːrθ/' },
-    'saturn': { en: 'Saturn', es: 'Saturno', ipa: '/ˈsæt.ərn/' },
-    'mars': { en: 'Mars', es: 'Marte', ipa: '/mɑːrz/' },
-    'jupiter': { en: 'Jupiter', es: 'Júpiter', ipa: '/ˈdʒuː.pə.t̬ɚ/' },
-    'moon': { en: 'Moon', es: 'Luna', ipa: '/muːn/' },
-    'sun': { en: 'Sun', es: 'Sol', ipa: '/sʌn/' },
-    'shooting_star': { en: 'Shooting Star', es: 'Estrella fugaz', ipa: '/ˌʃuː.tɪŋ ˈstɑːr/' },
-    'star': { en: 'Star', es: 'Estrella', ipa: '/stɑːr/' },
-    'rocket': { en: 'Rocket', es: 'Cohete espacial', ipa: '/ˈrɑː.kɪt/' },
-    'telescope': { en: 'Telescope', es: 'Telescopio', ipa: '/ˈtel.ə.skoʊp/' },
-    'satellite': { en: 'Satellite', es: 'Satélite', ipa: '/ˈsæt̬.əl.aɪt/' },
-    'black_hole': { en: 'Black Hole', es: 'Agujero negro', ipa: '/blæk hoʊl/' },
-    'asteroid': { en: 'Asteroid', es: 'Asteroide', ipa: '/ˈæs.tə.rɔɪd/' },
-    'comet': { en: 'Comet', es: 'Cometa', ipa: '/ˈkɑː.mɪt/' },
-    'space_station': { en: 'Space Station', es: 'Estación espacial', ipa: '/speɪs ˈsteɪ.ʃən/' },
-    'astronaut': { en: 'Astronaut', es: 'Astronauta', ipa: '/ˈæs.trə.nɑːt/' },
-    
-    // Cita Romántica / Restaurante / Bistro
-    'menu': { en: 'Dinner Menu', es: 'Menú de cena', ipa: '/ˈdɪn.ɚ ˈmen.juː/' },
-    'napkin': { en: 'Cloth Napkin', es: 'Servilleta de tela', ipa: '/klɑːθ ˈnæp.kɪn/' },
-    'cloth_napkin': { en: 'Cloth Napkin', es: 'Servilleta de tela', ipa: '/klɑːθ ˈnæp.kɪn/' },
-    'plate': { en: 'Plate', es: 'Plato', ipa: '/pleɪt/' },
-    'fork': { en: 'Fork', es: 'Tenedor', ipa: '/fɔːrk/' },
-    'knife': { en: 'Knife', es: 'Cuchillo', ipa: '/naɪf/' },
-    'spoon': { en: 'Spoon', es: 'Cuchara', ipa: '/spuːn/' },
-    'cutlery': { en: 'Cutlery', es: 'Cubertería', ipa: '/ˈkʌt.lɚ.i/' },
-    'salt_shaker': { en: 'Salt Shaker', es: 'Salero', ipa: '/sɑːlt ˈʃeɪ.kər/' },
-    'pepper_shaker': { en: 'Pepper Shaker', es: 'Pimentero', ipa: '/ˈpep.ər ˈʃeɪ.kər/' },
-    'ice_bucket': { en: 'Ice Bucket', es: 'Hielera', ipa: '/aɪs ˈbʌk.ɪt/' },
-    'wine_bottle': { en: 'Wine Bottle', es: 'Botella de vino', ipa: '/waɪn ˈbɑː.t̬əl/' },
-    'dessert': { en: 'Dessert', es: 'Postre', ipa: '/dɪˈzɝːt/' },
-    'chocolate_dessert': { en: 'Chocolate Dessert', es: 'Pastel de chocolate', ipa: '/ˈtʃɑːk.lət dɪˈzɝːt/' },
-    'conversation_cards': { en: 'Conversation Cards', es: 'Tarjetas de conversación', ipa: '/ˌkɑːn.vɚˈseɪ.ʃən kɑːrdz/' },
-    'string_lights': { en: 'String Lights', es: 'Luces colgantes', ipa: '/strɪŋ laɪts/' },
-    'flower_vase': { en: 'Flower Vase', es: 'Florero', ipa: '/ˈflaʊ.ɚ veɪs/' },
-    'rose': { en: 'Red Rose', es: 'Rosa roja', ipa: '/red roʊz/' },
-    'dating_waiter_npc': { en: 'Waiter NPC', es: 'Mesero interactivo', ipa: '/ˈweɪ.t̬ɚ/' },
-    
-    // Supermercado / Tienda
-    'shopping_cart': { en: 'Shopping Cart', es: 'Carrito del súper', ipa: '/ˈʃɑː.pɪŋ kɑːrt/' },
-    'cash_register': { en: 'Cash Register', es: 'Caja registradora', ipa: '/kæʃ ˈredʒ.ə.stɚ/' },
-    'apple': { en: 'Red Apple', es: 'Manzana roja', ipa: '/red ˈæp.əl/' },
-    'orange': { en: 'Fresh Orange', es: 'Naranja fresca', ipa: '/freʃ ˈɔːr.ɪndʒ/' },
-    'banana': { en: 'Banana', es: 'Plátano', ipa: '/bəˈnæn.ə/' },
-    'bread': { en: 'Loaf of Bread', es: 'Barra de pan', ipa: '/loʊf əv bred/' },
-    'milk': { en: 'Milk Carton', es: 'Cartón de leche', ipa: '/mɪlk ˈkɑːr.tən/' },
-    'cereal': { en: 'Cereal Box', es: 'Caja de cereal', ipa: '/ˈsɪr.i.əl bɑːks/' },
-    'soda': { en: 'Soda Can', es: 'Lata de refresco', ipa: '/ˈsoʊ.də kæn/' },
-    'water_bottle': { en: 'Water Bottle', es: 'Botella de agua', ipa: '/ˈwɑː.t̬ɚ ˈbɑː.t̬əl/' },
-    'shelf': { en: 'Supermarket Shelf', es: 'Estante de tienda', ipa: '/ˈsuː.pɚˌmɑːr.kɪt ʃelf/' },
-    'shelves': { en: 'Shelves', es: 'Estantes', ipa: '/ʃelvz/' },
-    'checkout_counter': { en: 'Checkout Counter', es: 'Banda de cobro', ipa: '/ˈtʃek.aʊt ˈkaʊn.t̬ɚ/' },
-    'scanner': { en: 'Barcode Scanner', es: 'Lector de código de barras', ipa: '/ˈbɑːr.koʊd ˈskæn.ɚ/' },
-    
-    // Hotel & Recepción
-    'reception_desk': { en: 'Reception Desk', es: 'Mostrador de recepción', ipa: '/rɪˈsep.ʃən desk/' },
-    'bell': { en: 'Service Bell', es: 'Timbre de recepción', ipa: '/ˈsɝː.vɪs bel/' },
-    'service_bell': { en: 'Service Bell', es: 'Timbre de recepción', ipa: '/ˈsɝː.vɪs bel/' },
-    'keycard': { en: 'Room Keycard', es: 'Tarjeta llave', ipa: '/ruːm ˈkiː.kɑːrd/' },
-    'luggage': { en: 'Suitcase', es: 'Maleta de viaje', ipa: '/ˈsuːt.keɪs/' },
-    'suitcase': { en: 'Suitcase', es: 'Maleta', ipa: '/ˈsuːt.keɪs/' },
-    'elevator': { en: 'Elevator', es: 'Elevador', ipa: '/ˈel.ə.veɪ.t̬ɚ/' },
-    'passport': { en: 'Passport', es: 'Pasaporte', ipa: '/ˈpæs.pɔːrt/' },
-    'lobby_sofa': { en: 'Lobby Sofa', es: 'Sillón del vestíbulo', ipa: '/ˈlɑː.bi ˈsoʊ.fə/' },
-    
-    // Jardín Botánico
-    'fountain': { en: 'Water Fountain', es: 'Fuente de agua', ipa: '/ˈwɑː.t̬ɚ ˈfaʊn.tən/' },
-    'bench': { en: 'Garden Bench', es: 'Banca de jardín', ipa: '/ˈɡɑːr.dən bentʃ/' },
-    'tree': { en: 'Green Tree', es: 'Árbol frondoso', ipa: '/ɡriːn triː/' },
-    'flower': { en: 'Blooming Flower', es: 'Flor en flor', ipa: '/ˈbluː.mɪŋ ˈflaʊ.ɚ/' },
-    'flowers': { en: 'Flowers', es: 'Flores coloridas', ipa: '/ˈflaʊ.ɚz/' },
-    'watering_can': { en: 'Watering Can', es: 'Regadera de plantas', ipa: '/ˈwɑː.t̬ɚ.ɪŋ kæn/' },
-    'pathway': { en: 'Stone Pathway', es: 'Camino de piedra', ipa: '/stoʊn ˈpæθ.weɪ/' }
+    'remote_control': { en: 'Remote Control', es: 'Control remoto', ipa: '/rɪˈmoʊt kənˈtroʊl/', example: 'Use the remote control to turn on the TV.' },
+    'living_table': { en: 'Coffee Table', es: 'Mesa de centro', ipa: '/ˈkɑː.fi ˈteɪ.bəl/', example: 'Put your cup of tea on the coffee table.' },
+    'bistro_table': { en: 'Table', es: 'Mesa', ipa: '/ˈteɪ.bəl/', example: 'We reserved a nice table on the terrace.' },
+    'bistro_chair': { en: 'Chair', es: 'Silla', ipa: '/tʃer/', example: 'Pull out the chair and have a seat.' },
+    'dining_table': { en: 'Table', es: 'Mesa', ipa: '/ˈteɪ.bəl/', example: 'Our table is ready next to the window.' },
+    'dining_chair': { en: 'Chair', es: 'Silla', ipa: '/tʃer/', example: 'Please have a seat on this comfortable chair.' },
+    'office_chair': { en: 'Chair', es: 'Silla', ipa: '/tʃer/', example: 'Pull up a chair and sit at the desk.' },
+    'commander_chair': { en: 'Chair', es: 'Silla', ipa: '/tʃer/', example: 'The astronaut sits in the chair in front of the screens.' },
+    'candle': { en: 'Candle', es: 'Vela', ipa: '/ˈkæn.dəl/', example: 'The warm candle lights up the dinner table.' },
+    'candles': { en: 'Candles', es: 'Velas', ipa: '/ˈkæn.dəlz/', example: 'Warm candles glow on the table.' },
+    'wine_glass': { en: 'Wine Glass', es: 'Copa de vino', ipa: '/waɪn ɡlæs/', example: 'Pour wine into the crystal wine glass.' },
+    'wine_glasses': { en: 'Wine Glasses', es: 'Copas de vino', ipa: '/waɪn ˈɡlæs.ɪz/', example: 'Raise your wine glasses for a toast.' },
+    'mayonnaise': { en: 'Mayonnaise', es: 'Mayonesa', ipa: '/ˌmeɪ.əˈneɪz/', example: 'Spread a little mayonnaise on your sandwich.' },
+    'laptop': { en: 'Laptop', es: 'Computadora portátil', ipa: '/ˈlæp.tɑːp/', example: 'I practice English on my laptop every day.' },
+    'television': { en: 'Television', es: 'Televisión', ipa: '/ˈtel.ə.vɪʒ.ən/', example: 'We watch movies on the television.' },
+    'tv': { en: 'TV', es: 'Televisión', ipa: '/ˌtiːˈviː/', example: 'Turn on the TV to watch the news.' },
+    'sofa': { en: 'Sofa', es: 'Sofá', ipa: '/ˈsoʊ.fə/', example: 'Relax on the comfortable sofa.' },
+    'couch': { en: 'Sofa', es: 'Sofá', ipa: '/ˈsoʊ.fə/', example: 'Sit down on the soft sofa.' },
+    'armchair': { en: 'Armchair', es: 'Sillón', ipa: '/ˈɑːrm.tʃer/', example: 'Read a book in the comfortable armchair.' },
+    'bookshelf': { en: 'Bookshelf', es: 'Librero', ipa: '/ˈbʊk.ʃelf/', example: 'My English books are on the bookshelf.' },
+    'book': { en: 'Book', es: 'Libro', ipa: '/bʊk/', example: 'Open your book to page ten.' },
+    'books': { en: 'Books', es: 'Libros', ipa: '/bʊks/', example: 'There are many books on the shelf.' },
+    'lamp': { en: 'Lamp', es: 'Lámpara', ipa: '/læmp/', example: 'Turn on the lamp so you can see clearly.' },
+    'floor_lamp': { en: 'Lamp', es: 'Lámpara', ipa: '/læmp/', example: 'The tall lamp lights up the living room.' },
+    'bedside_lamp': { en: 'Lamp', es: 'Lámpara', ipa: '/læmp/', example: 'Turn off the bedside lamp before you sleep.' },
+    'nightstand': { en: 'Nightstand', es: 'Mesa de noche', ipa: '/ˈnaɪt.stænd/', example: 'I leave my glasses on the nightstand.' },
+    'plant': { en: 'Plant', es: 'Planta', ipa: '/plænt/', example: 'Water the green plant once a week.' },
+    'indoor_plant': { en: 'Plant', es: 'Planta', ipa: '/plænt/', example: 'This green plant makes the room feel fresh.' },
+    'pot': { en: 'Flower Pot', es: 'Maceta', ipa: '/ˈflaʊ.ɚ pɑːt/', example: 'Put fresh soil inside the flower pot.' },
+    'rug': { en: 'Rug', es: 'Alfombra', ipa: '/rʌɡ/', example: 'The soft rug feels warm under your feet.' },
+    'area_rug': { en: 'Rug', es: 'Alfombra', ipa: '/rʌɡ/', example: 'A soft rug covers the middle of the room.' },
+    'clock': { en: 'Clock', es: 'Reloj', ipa: '/klɑːk/', example: 'Look at the clock on the wall.' },
+    'painting': { en: 'Painting', es: 'Cuadro', ipa: '/ˈpeɪn.tɪŋ/', example: 'That painting looks great on the wall.' },
+    'window': { en: 'Window', es: 'Ventana', ipa: '/ˈwɪn.doʊ/', example: 'Open the window to let in fresh air.' },
+    'curtains': { en: 'Curtains', es: 'Cortinas', ipa: '/ˈkɝː.tənz/', example: 'Close the curtains before going to bed.' },
+    'fireplace': { en: 'Fireplace', es: 'Chimenea', ipa: '/ˈfaɪr.pleɪs/', example: 'Warm up by the fireplace in winter.' },
+    'cushion': { en: 'Cushion', es: 'Cojín', ipa: '/ˈkʊʃ.ən/', example: 'Lean back against the soft cushion.' },
+    'desk': { en: 'Desk', es: 'Escritorio', ipa: '/desk/', example: 'I study English at my wooden desk.' },
+    'chair': { en: 'Chair', es: 'Silla', ipa: '/tʃer/', example: 'Please sit down on the chair.' },
+    'bed': { en: 'Bed', es: 'Cama', ipa: '/bed/', example: 'Make your bed every morning.' },
+    'house_bed': { en: 'Bed', es: 'Cama', ipa: '/bed/', example: 'Make your bed every morning before breakfast.' },
+    'king_bed': { en: 'Bed', es: 'Cama', ipa: '/bed/', example: 'This hotel bed is large and comfortable.' },
+    'pillow': { en: 'Pillow', es: 'Almohada', ipa: '/ˈpɪl.oʊ/', example: 'Rest your head on the soft pillow.' },
+    'blanket': { en: 'Blanket', es: 'Cobija', ipa: '/ˈblæŋ.kɪt/', example: 'Cover up with a warm blanket.' },
+    'table': { en: 'Table', es: 'Mesa', ipa: '/ˈteɪ.bəl/', example: 'Put the plates on the table.' },
+    'earth': { en: 'Earth', es: 'Planeta Tierra', ipa: '/ɜːrθ/', example: 'You can see planet Earth from space.' },
+    'moon': { en: 'Moon', es: 'Luna', ipa: '/muːn/', example: 'The Moon shines in the night sky.' },
+    'sun': { en: 'Sun', es: 'Sol', ipa: '/sʌn/', example: 'The bright Sun warms the Earth.' },
+    'menu': { en: 'Menu', es: 'Menú', ipa: '/ˈmen.juː/', example: 'Read the menu before ordering.' },
+    'napkin': { en: 'Napkin', es: 'Servilleta', ipa: '/ˈnæp.kɪn/', example: 'Put the napkin on your lap.' },
+    'plate': { en: 'Plate', es: 'Plato', ipa: '/pleɪt/', example: 'Serve the hot food on a clean plate.' },
+    'fork': { en: 'Fork', es: 'Tenedor', ipa: '/fɔːrk/', example: 'Use your fork to eat the salad.' },
+    'knife': { en: 'Knife', es: 'Cuchillo', ipa: '/naɪf/', example: 'Cut your food carefully with the knife.' },
+    'spoon': { en: 'Spoon', es: 'Cuchara', ipa: '/spuːn/', example: 'Eat your hot soup with a spoon.' },
+    'wine_bottle': { en: 'Wine Bottle', es: 'Botella de vino', ipa: '/waɪn ˈbɑː.t̬əl/', example: 'Chill the wine bottle before dinner.' },
+    'wine_rack': { en: 'Wine Rack', es: 'Cava de vinos', ipa: '/waɪn ræk/', example: 'The bottles are stored on the wine rack.' },
+    'string_lights': { en: 'String Lights', es: 'Luces colgantes', ipa: '/strɪŋ laɪts/', example: 'Warm string lights glow over the terrace.' },
+    'rose': { en: 'Roses', es: 'Rosas', ipa: '/ˈroʊ.zɪz/', example: 'Red roses smell sweet on the table.' },
+    'dating_waiter_npc': { en: 'Waiter', es: 'Mesero', ipa: '/ˈweɪ.t̬ɚ/', example: 'Ask the waiter for the menu.' },
+    'shopping_cart': { en: 'Shopping Cart', es: 'Carrito de compras', ipa: '/ˈʃɑː.pɪŋ kɑːrt/', example: 'Put the food inside the shopping cart.' },
+    'cash_register': { en: 'Cash Register', es: 'Caja registradora', ipa: '/kæʃ ˈredʒ.ə.stɚ/', example: 'Pay for your groceries at the cash register.' },
+    'beverage_cooler': { en: 'Drink Cooler', es: 'Refrigerador de bebidas', ipa: '/drɪŋk ˈkuː.lɚ/', example: 'Grab a cold drink from the cooler.' },
+    'fruit_stand': { en: 'Fruit Stand', es: 'Puesto de frutas', ipa: '/fruːt stænd/', example: 'Pick fresh apples from the fruit stand.' },
+    'apple': { en: 'Apple', es: 'Manzana', ipa: '/ˈæp.əl/', example: 'Eat a sweet red apple as a snack.' },
+    'orange': { en: 'Orange', es: 'Naranja', ipa: '/ˈɔːr.ɪndʒ/', example: 'Squeeze a fresh orange for juice.' },
+    'bread': { en: 'Bread', es: 'Pan', ipa: '/bred/', example: 'Buy a fresh loaf of bread.' },
+    'milk': { en: 'Milk', es: 'Leche', ipa: '/mɪlk/', example: 'Keep the milk cold in the fridge.' },
+    'cereal': { en: 'Cereal', es: 'Cereal', ipa: '/ˈsɪr.i.əl/', example: 'Eat a bowl of cereal for breakfast.' },
+    'shelf': { en: 'Shelf', es: 'Estante', ipa: '/ʃelf/', example: 'Put the box back on the shelf.' },
+    'shelves': { en: 'Shelves', es: 'Estantes', ipa: '/ʃelvz/', example: 'The supermarket shelves are full of food.' },
+    'reception_desk': { en: 'Front Desk', es: 'Recepción', ipa: '/frʌnt desk/', example: 'Check in at the front desk when you arrive.' },
+    'bell': { en: 'Bell', es: 'Timbre', ipa: '/bel/', example: 'Ring the bell if you need help.' },
+    'keycard': { en: 'Key Card', es: 'Tarjeta llave', ipa: '/kiː kɑːrd/', example: 'Use your key card to open the door.' },
+    'suitcase': { en: 'Suitcase', es: 'Maleta', ipa: '/ˈsuːt.keɪs/', example: 'Pack your clothes inside the suitcase.' },
+    'elevator': { en: 'Elevator', es: 'Elevador', ipa: '/ˈel.ə.veɪ.t̬ɚ/', example: 'Take the elevator to the top floor.' },
+    'passport': { en: 'Passport', es: 'Pasaporte', ipa: '/ˈpæs.pɔːrt/', example: 'Bring your passport when you travel.' },
+    'lobby_sofa': { en: 'Sofa', es: 'Sofá', ipa: '/ˈsoʊ.fə/', example: 'Wait on the soft sofa in the lobby.' },
+    'fountain': { en: 'Fountain', es: 'Fuente', ipa: '/ˈfaʊn.tən/', example: 'Listen to the water in the fountain.' },
+    'bench': { en: 'Bench', es: 'Banca', ipa: '/bentʃ/', example: 'Sit down and rest on the park bench.' },
+    'park_bench': { en: 'Bench', es: 'Banca', ipa: '/bentʃ/', example: 'Rest on the wooden bench in the park.' },
+    'tree': { en: 'Tree', es: 'Árbol', ipa: '/triː/', example: 'Sit under the green tree to stay cool.' },
+    'oak_tree': { en: 'Tree', es: 'Árbol', ipa: '/triː/', example: 'The tall green tree provides cool shade.' },
+    'flower': { en: 'Flower', es: 'Flor', ipa: '/ˈflaʊ.ɚ/', example: 'Smell the pretty flower in the garden.' },
+    'flowers': { en: 'Flowers', es: 'Flores', ipa: '/ˈflaʊ.ɚz/', example: 'Colorful flowers bloom in the garden.' },
+    'picket_fence': { en: 'Fence', es: 'Cerca', ipa: '/fens/', example: 'A white wooden fence surrounds the garden.' },
+    'watering_can': { en: 'Watering Can', es: 'Regadera', ipa: '/ˈwɑː.t̬ɚ.ɪŋ kæn/', example: 'Use the watering can to water the flowers.' }
   };
 
   function resolveBlenderNodeMeta(nodeName, scenarioKey) {
     if (!nodeName) return null;
+    if (isGenericMeshName(nodeName) || isArchitecturalNode(nodeName)) return null;
     const cleanKey = normalizeKey(nodeName);
-    
+    if (!cleanKey || isGenericMeshName(cleanKey)) return null;
+
+    if (MASTER_INTERACTIVE_OBJECTS[cleanKey]) {
+      return Object.assign({ id: cleanKey }, MASTER_INTERACTIVE_OBJECTS[cleanKey]);
+    }
     if (UNIVERSAL_SPANISH_FALLBACK_DICT[cleanKey]) {
       return Object.assign({ id: cleanKey }, UNIVERSAL_SPANISH_FALLBACK_DICT[cleanKey]);
     }
-    
-    for (const dictKey in UNIVERSAL_SPANISH_FALLBACK_DICT) {
-      if (cleanKey === dictKey || cleanKey.includes(dictKey) || dictKey.includes(cleanKey)) {
-        return Object.assign({ id: cleanKey }, UNIVERSAL_SPANISH_FALLBACK_DICT[dictKey]);
+
+    for (const dictKey in MASTER_INTERACTIVE_OBJECTS) {
+      if (cleanKey === dictKey || (cleanKey.length >= 3 && (cleanKey.includes(dictKey) || dictKey.includes(cleanKey)))) {
+        return Object.assign({ id: dictKey }, MASTER_INTERACTIVE_OBJECTS[dictKey]);
       }
     }
-    
-    const words = nodeName.replace(/[-_]+/g, ' ').trim();
+    for (const dictKey in UNIVERSAL_SPANISH_FALLBACK_DICT) {
+      if (cleanKey === dictKey || (cleanKey.length >= 3 && (cleanKey.includes(dictKey) || dictKey.includes(cleanKey)))) {
+        return Object.assign({ id: dictKey }, UNIVERSAL_SPANISH_FALLBACK_DICT[dictKey]);
+      }
+    }
+
+    const words = nodeName.replace(/[-_]+/g, ' ').replace(/\s+\d+$/, '').trim();
+    if (!words || isGenericMeshName(words)) return null;
     const formattedEn = words.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
-    
+
     const commonSpanishWords = {
       'remote': 'Control', 'control': 'remoto', 'table': 'Mesa', 'bistro': 'de bistró',
       'candle': 'Vela', 'wine': 'Vino', 'glass': 'Copa', 'glasses': 'Copas', 'mayonnaise': 'Mayonesa',
-      'laptop': 'Computadora portátil', 'star': 'Estrella', 'shooting': 'fugaz',
+      'laptop': 'Computadora portátil', 'star': 'Estrella', 'moon': 'Luna', 'earth': 'Tierra',
       'satellite': 'Satélite', 'rocket': 'Cohete', 'station': 'Estación',
       'chair': 'Silla', 'desk': 'Escritorio', 'lamp': 'Lámpara', 'light': 'Luz',
-      'book': 'Libro', 'shelf': 'Estante', 'sofa': 'Sofá', 'couch': 'Sillón',
+      'book': 'Libro', 'shelf': 'Estante', 'sofa': 'Sofá', 'couch': 'Sofá',
       'window': 'Ventana', 'door': 'Puerta', 'plate': 'Plato', 'fork': 'Tenedor',
       'knife': 'Cuchillo', 'spoon': 'Cuchara', 'napkin': 'Servilleta', 'cart': 'Carrito',
       'bread': 'Pan', 'milk': 'Leche', 'apple': 'Manzana', 'orange': 'Naranja',
       'water': 'Agua', 'bottle': 'Botella', 'bed': 'Cama', 'pillow': 'Almohada',
-      'fountain': 'Fuente', 'bench': 'Banca', 'tree': 'Árbol', 'flower': 'Flor'
+      'fountain': 'Fuente', 'bench': 'Banca', 'tree': 'Árbol', 'flower': 'Flor',
+      'flowers': 'Flores', 'fence': 'Cerca', 'rug': 'Alfombra', 'curtains': 'Cortinas',
+      'painting': 'Cuadro', 'plant': 'Planta'
     };
-    
+
     const translatedParts = words.toLowerCase().split(' ').map(w => commonSpanishWords[w] || w);
     const formattedEs = translatedParts.join(' ').replace(/^./, c => c.toUpperCase());
-    
+
     return {
       id: cleanKey,
       en: formattedEn,
       es: formattedEs,
-      ipa: `/${formattedEn.toLowerCase().replace(/\s+/g, '.')}/`,
+      ipa: '',
       category: scenarioKey || 'World Tour 3D',
-      example: `Explore the ${formattedEn} in the 3D world.`
+      example: `Look at the ${formattedEn.toLowerCase()} right here.`
     };
+  }
+
+  function computeNodeWorldCenter(obj) {
+    const worldPos = new THREE.Vector3();
+    try {
+      const box = new THREE.Box3().setFromObject(obj);
+      if (!box.isEmpty()) {
+        box.getCenter(worldPos);
+        return worldPos;
+      }
+    } catch (_) {}
+    if (obj.getWorldPosition) {
+      obj.getWorldPosition(worldPos);
+    } else if (obj.position) {
+      worldPos.set(obj.position.x || 0, obj.position.y || 0, obj.position.z || 0);
+    }
+    return worldPos;
   }
 
   function bindGlbInteractiveNodes(glbScene, scenarioKey) {
     if (!glbScene) return;
     const scen = (typeof WORLD_TOUR_SCENARIOS !== 'undefined' && WORLD_TOUR_SCENARIOS[scenarioKey]) || {};
     const scenObjects = scen.objects || [];
-    glbScene.traverse((child) => {
-      const rawName = child.name || '';
-      if (!rawName) return;
-      if (child.isMesh) {
-        child.castShadow = true;
-        child.receiveShadow = true;
-      }
+
+    // Pass 1: Propagar ignoreRaycast a TODOS los sub-meshes de nodos arquitectónicos (*_Diorama, Bounds_Anchor, etc.)
+    glbScene.traverse((node) => {
+      const rawName = node.name || '';
       if (isArchitecturalNode(rawName)) {
-        child.userData = Object.assign({}, child.userData || {}, {
-          isEnvironment: true,
-          interactive: false,
-          ignoreRaycast: true
+        node.traverse((sub) => {
+          sub.userData = Object.assign({}, sub.userData || {}, {
+            isEnvironment: true,
+            interactive: false,
+            ignoreRaycast: true
+          });
+          if (sub.isMesh) {
+            sub.castShadow = true;
+            sub.receiveShadow = true;
+          }
         });
+      }
+    });
+
+    // Pass 2: Vincular objetos interactivos completos como unidad cohesiva (nunca sub-mallas genéricas Mesh_4_1)
+    glbScene.traverse((child) => {
+      if (child === glbScene) return;
+      if (child.userData && (child.userData.ignoreRaycast || child.userData.isEnvironment || child.userData.interactive === false)) {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
         return;
       }
+      // Si ya fue agrupado bajo un objeto padre interactivo (ej. sub-primitiva mesh_3_1 dentro de House_Bed), no sobreescribir
+      if (child.userData && child.userData.parentGroup && child.userData.parentGroup !== child && child.userData.interactive) {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+        return;
+      }
+
+      const rawName = child.name || '';
+      if (!rawName || isGenericMeshName(rawName) || isArchitecturalNode(rawName)) {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+        return;
+      }
+
       const normName = normalizeKey(rawName);
-      let meta = MASTER_INTERACTIVE_OBJECTS[normName];
+      if (!normName || isGenericMeshName(normName)) return;
+
+      let meta = MASTER_INTERACTIVE_OBJECTS[normName] || UNIVERSAL_SPANISH_FALLBACK_DICT[normName] || null;
       if (!meta) {
         meta = scenObjects.find(o => {
           const oId = normalizeKey(o.id);
           const oEn = normalizeKey(o.en || o.wordEn);
-          return oId === normName || oEn === normName || normName.includes(oId) || oId.includes(normName);
-        });
-      }
-      if (!meta) {
-        for (const k in MASTER_INTERACTIVE_OBJECTS) {
-          if (normName.includes(k) || k.includes(normName)) {
-            meta = MASTER_INTERACTIVE_OBJECTS[k];
-            break;
-          }
-        }
+          return oId === normName || oEn === normName;
+        }) || null;
       }
       if (!meta) {
         meta = resolveBlenderNodeMeta(rawName, scenarioKey);
       }
-      if (meta) {
-        const cleanWord = meta.en || meta.wordEn || rawName.replace(/_/g, ' ');
-        const cleanEs = meta.es || meta.wordEs || cleanWord;
-        const ipaPhon = meta.ipa || meta.phonetic || `/${cleanWord.toLowerCase().replace(/\s+/g, '.')}/`;
-        const exText = meta.example || `Explore the ${cleanWord} in the 3D world.`;
-        const catText = meta.category || scenarioKey || 'World Tour 3D';
-        const worldPos = new THREE.Vector3();
-        if (child.getWorldPosition) {
-          child.getWorldPosition(worldPos);
-        } else if (child.position) {
-          if (worldPos.copy) { worldPos.copy(child.position); } else { worldPos.x = child.position.x || 0; worldPos.y = child.position.y || 0; worldPos.z = child.position.z || 0; }
+      if (!meta) return;
+
+      const cleanWord = meta.en || meta.wordEn || rawName.replace(/_/g, ' ');
+      const cleanEs = meta.es || meta.wordEs || cleanWord;
+      const ipaPhon = meta.ipa || meta.phonetic || '';
+      const exText = meta.example || `Look at the ${cleanWord.toLowerCase()} in this room.`;
+      const catText = meta.category || scenarioKey || 'World Tour 3D';
+      const worldPos = computeNodeWorldCenter(child);
+
+      const interactiveData = Object.assign({}, child.userData || {}, {
+        id: meta.id || normName,
+        wordEn: cleanWord,
+        wordEs: cleanEs,
+        en: cleanWord,
+        es: cleanEs,
+        ipa: ipaPhon,
+        phonetic: ipaPhon,
+        example: exText,
+        category: catText,
+        interactive: true,
+        isEnvironment: false,
+        ignoreRaycast: false,
+        parentGroup: child,
+        focusPos: {
+          x: worldPos.x + (worldPos.x >= 0 ? -1.8 : 1.8),
+          y: Math.max(1.8, worldPos.y + 1.1),
+          z: worldPos.z + 2.5
+        },
+        lookAtPos: {
+          x: worldPos.x,
+          y: Math.max(0.4, worldPos.y),
+          z: worldPos.z
         }
-        const interactiveData = Object.assign({}, child.userData || {}, {
-          id: meta.id || normName,
-          wordEn: cleanWord,
-          wordEs: cleanEs,
-          en: cleanWord,
-          es: cleanEs,
-          ipa: ipaPhon,
-          phonetic: ipaPhon,
-          example: exText,
-          category: catText,
-          interactive: true,
-          isEnvironment: false,
-          parentGroup: child,
-          focusPos: { x: worldPos.x + (worldPos.x >= 0 ? -1.6 : 1.6), y: Math.max(1.5, worldPos.y + 0.8), z: worldPos.z + 2.2 },
-          lookAtPos: { x: worldPos.x, y: Math.max(0.5, worldPos.y), z: worldPos.z }
+      });
+
+      child.userData = interactiveData;
+      if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+
+      // Agrupar TODAS las sub-piezas del objeto hacia este grupo padre único (ej. Bed -> cualquier parte devuelve "Bed / Cama")
+      child.traverse((subChild) => {
+        if (subChild === child) return;
+        subChild.userData = Object.assign({}, subChild.userData || {}, interactiveData, {
+          parentGroup: child
         });
-        child.userData = interactiveData;
-        child.traverse((subChild) => {
-          if (subChild !== child) {
-            const rawSub = subChild.name || '';
-            const normSub = normalizeKey(rawSub);
-            const isSubKnownProp = Boolean(MASTER_INTERACTIVE_OBJECTS[normSub] || scenObjects.some(o => normalizeKey(o.id) === normSub || normalizeKey(o.en || o.wordEn) === normSub) || UNIVERSAL_SPANISH_FALLBACK_DICT[normSub] || /remote|candle|wine|glass|mayonnaise|laptop|earth|saturn|star|comet|rocket|bread|apple|orange|banana|milk|cereal|soda|fork|knife|spoon|napkin|plate|dessert|menu|bell|card|keycard|passport|book|cup|bottle/i.test(rawSub));
-            
-            // Si el subChild tiene su propia identidad de vocabulario, NO sobreescribirlo con el mueble padre
-            if (isSubKnownProp) {
-              const subMeta = resolveBlenderNodeMeta(rawSub, scenarioKey);
-              if (subMeta) {
-                subChild.userData = Object.assign({}, subChild.userData || {}, {
-                  id: subMeta.id,
-                  en: subMeta.en,
-                  wordEn: subMeta.en,
-                  es: subMeta.es,
-                  wordEs: subMeta.es,
-                  ipa: subMeta.ipa,
-                  phonetic: subMeta.ipa,
-                  category: subMeta.category,
-                  interactive: true,
-                  isEnvironment: false,
-                  parentGroup: subChild
-                });
-              }
-            } else if (!subChild.userData || !subChild.userData.id) {
-              subChild.userData = Object.assign({}, subChild.userData || {}, {
-                interactive: true,
-                isEnvironment: false,
-                parentGroup: child,
-                id: interactiveData.id,
-                en: interactiveData.en,
-                wordEn: interactiveData.wordEn
-              });
-            }
-            if (subChild.isMesh) {
-              subChild.castShadow = true;
-              subChild.receiveShadow = true;
-            }
-          }
-        });
-        if (typeof WORLD3D_VOCAB_CATALOG !== 'undefined') {
-          WORLD3D_VOCAB_CATALOG[interactiveData.id] = interactiveData;
+        if (subChild.isMesh) {
+          subChild.castShadow = true;
+          subChild.receiveShadow = true;
         }
-        if (!interactiveObjects.includes(child)) {
-          interactiveObjects.push(child);
-        }
+      });
+
+      if (typeof WORLD3D_VOCAB_CATALOG !== 'undefined') {
+        WORLD3D_VOCAB_CATALOG[interactiveData.id] = interactiveData;
+      }
+      if (!interactiveObjects.includes(child)) {
+        interactiveObjects.push(child);
       }
     });
   }
@@ -4488,16 +4741,25 @@ ensureOrbitControls();
     function findItemSpec(obj) {
       if (!obj) return null;
       const u = obj.userData || {};
+      if (u.ignoreRaycast || u.isEnvironment || u.interactive === false) return null;
+      const rawName = obj.name || '';
+      if (isArchitecturalNode(rawName) || (isGenericMeshName(rawName) && !u.en && !u.wordEn)) return null;
+
+      const normRaw = normalizeKey(rawName);
+      if (normRaw && MASTER_INTERACTIVE_OBJECTS[normRaw]) return MASTER_INTERACTIVE_OBJECTS[normRaw];
+      const normUid = normalizeKey(u.id);
+      if (normUid && MASTER_INTERACTIVE_OBJECTS[normUid]) return MASTER_INTERACTIVE_OBJECTS[normUid];
+
       if (u.id && catalogById.has(u.id)) return catalogById.get(u.id);
       if (u.id && catalogByPrefix.has(String(u.id).toLowerCase())) return catalogByPrefix.get(String(u.id).toLowerCase());
-      if (u.en && catalogByEn.has(String(u.en).toLowerCase().trim())) return catalogByEn.get(String(u.en).toLowerCase().trim());
-      if (u.wordEn && catalogByEn.has(String(u.wordEn).toLowerCase().trim())) return catalogByEn.get(String(u.wordEn).toLowerCase().trim());
-      if (obj.name && catalogById.has(obj.name)) return catalogById.get(obj.name);
-      if (obj.name && catalogByPrefix.has(String(obj.name).toLowerCase())) return catalogByPrefix.get(String(obj.name).toLowerCase());
-      if (obj.name && catalogByName.has(String(obj.name).toLowerCase().trim())) return catalogByName.get(String(obj.name).toLowerCase().trim());
+      if (u.en && !isGenericMeshName(u.en) && catalogByEn.has(String(u.en).toLowerCase().trim())) return catalogByEn.get(String(u.en).toLowerCase().trim());
+      if (u.wordEn && !isGenericMeshName(u.wordEn) && catalogByEn.has(String(u.wordEn).toLowerCase().trim())) return catalogByEn.get(String(u.wordEn).toLowerCase().trim());
+      if (rawName && catalogById.has(rawName)) return catalogById.get(rawName);
+      if (rawName && catalogByPrefix.has(rawName.toLowerCase())) return catalogByPrefix.get(rawName.toLowerCase());
+      if (rawName && catalogByName.has(rawName.toLowerCase().trim())) return catalogByName.get(rawName.toLowerCase().trim());
 
-      const cleanName = String(obj.name || '').replace(/^(Object3D_|Group_|Mesh_|HoloBadge_|HoloPin_)/i, '').trim().toLowerCase();
-      if (cleanName) {
+      const cleanName = String(rawName).replace(/^(Object3D_|Group_|Mesh_|HoloBadge_|HoloPin_)/i, '').trim().toLowerCase();
+      if (cleanName && !isGenericMeshName(cleanName)) {
         if (catalogById.has(cleanName)) return catalogById.get(cleanName);
         if (catalogByPrefix.has(cleanName)) return catalogByPrefix.get(cleanName);
         if (catalogByName.has(cleanName)) return catalogByName.get(cleanName);
@@ -4518,12 +4780,16 @@ ensureOrbitControls();
           obj.userData.isLabelSprite = true;
           obj.userData.ignoreRaycast = true;
         }
+        return;
       }
+      if (obj.userData && (obj.userData.ignoreRaycast || obj.userData.isEnvironment || obj.userData.interactive === false)) return;
+      if (obj.userData && obj.userData.parentGroup && obj.userData.parentGroup !== obj) return;
 
       const spec = findItemSpec(obj);
-      if (!obj.isSprite && (spec || (obj.userData && (obj.userData.interactive || obj.userData.isConceptNode || obj.userData.en || obj.userData.wordEn)))) {
+      const existingEn = (obj.userData && (obj.userData.en || obj.userData.wordEn)) || '';
+      if (spec || (obj.userData && (obj.userData.interactive || obj.userData.isConceptNode || (existingEn && !isGenericMeshName(existingEn))))) {
         const n = String(obj.name || '').toLowerCase();
-        if (!n.includes('spacedome') && !n.includes('skydome')) {
+        if (!n.includes('spacedome') && !n.includes('skydome') && !isArchitecturalNode(obj.name)) {
           identifiedRootGroups.add(obj);
         }
       }
@@ -6671,22 +6937,28 @@ ensureOrbitControls();
 
     sharedLabelTexture.needsUpdate = true;
 
-    // Calcular posición Y sobre el objeto
-    let targetY = 1.6;
+    // Posicionar etiqueta exactamente centrada encima de la caja delimitadora real del objeto
+    let positioned = false;
     try {
       const bbox = new THREE.Box3().setFromObject(group);
-      const groupWorldPos = new THREE.Vector3();
-      group.getWorldPosition(groupWorldPos);
-      const localTopY = (bbox.max.y - groupWorldPos.y);
-      if (isFinite(localTopY) && localTopY > 0) {
-        targetY = localTopY + 0.38;
+      if (!bbox.isEmpty() && typeof group.worldToLocal === 'function') {
+        const boxCenterWorld = new THREE.Vector3();
+        bbox.getCenter(boxCenterWorld);
+        const targetWorldPos = new THREE.Vector3(boxCenterWorld.x, bbox.max.y + 0.36, boxCenterWorld.z);
+        const localPos = group.worldToLocal(targetWorldPos);
+        if (isFinite(localPos.x) && isFinite(localPos.y) && isFinite(localPos.z)) {
+          sprite.position.copy(localPos);
+          positioned = true;
+        }
       }
     } catch (_) {}
 
     if (sprite.parent && sprite.parent !== group) {
       sprite.parent.remove(sprite);
     }
-    sprite.position.set(0, targetY, 0);
+    if (!positioned) {
+      sprite.position.set(0, 1.6, 0);
+    }
     group.add(sprite);
     sprite.visible = true;
     activeLabelSprite = sprite;
@@ -6749,7 +7021,7 @@ ensureOrbitControls();
     if (data.id === 'dating_waiter_npc' && typeof global.triggerWaiterEvent === 'function') {
       global.triggerWaiterEvent();
     } else {
-      speakWorld3DText(data.wordEn);
+      speakWorld3DText(data.wordEn || data.en, data.id);
     }
   }
 
@@ -6834,13 +7106,19 @@ ensureOrbitControls();
 
   function speakWorld3DText(text, wordId) {
     if (!text && !wordId) return;
-    const cleanKey = String(wordId || text || '')
+    // Priorizar el archivo de audio que coincide exactamente con el nombre mostrado en inglés
+    const cleanTextKey = String(text || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    const cleanIdKey = String(wordId || '')
       .toLowerCase()
       .trim()
       .replace(/[^a-z0-9_-]/g, '_')
       .replace(/^_+|_+$/g, '');
+    const cleanKey = cleanTextKey || cleanIdKey;
 
-    // 1. Intentar reproducir el audio hiperrealista af_sarah generado con Kokoro TTS
     if (cleanKey) {
       const audioUrl = 'audio/vocab/' + cleanKey + '.wav';
       try {
@@ -6848,7 +7126,7 @@ ensureOrbitControls();
         const playPromise = audio.play();
         if (playPromise !== undefined) {
           playPromise.catch(() => {
-            fallbackWorld3DSpeech(text);
+            fallbackWorld3DSpeech(text || cleanKey.replace(/_/g, ' '));
           });
           return;
         }
@@ -6932,7 +7210,6 @@ ensureOrbitControls();
         const hit = intersects[i];
         const obj = hit && hit.object;
         if (!obj) continue;
-        if (obj.userData && (obj.userData.isEnvironment || obj.userData.interactive === false || obj.userData.ignoreRaycast)) continue;
 
         // Filtrar sprites decorativos, burbujas y etiquetas de texto
         if (obj.isSprite) {
@@ -6944,28 +7221,82 @@ ensureOrbitControls();
           }
         }
 
+        // Comprobar cadena completa de ancestros: si pertenece a arquitectura (*_Diorama, floor, wall, skydome), ignorar inmediatamente
+        let blockedByEnvironment = false;
+        let checkNode = obj;
+        while (checkNode && checkNode !== scene) {
+          if (checkNode.isPoints) {
+            blockedByEnvironment = true;
+            break;
+          }
+          if (checkNode.userData && (checkNode.userData.isEnvironment || checkNode.userData.ignoreRaycast || checkNode.userData.interactive === false)) {
+            if (!(checkNode.userData.interactive === true)) {
+              blockedByEnvironment = true;
+              break;
+            }
+          }
+          if (isArchitecturalNode(checkNode.name) && !(checkNode.userData && checkNode.userData.interactive === true)) {
+            blockedByEnvironment = true;
+            break;
+          }
+          checkNode = checkNode.parent;
+        }
+        if (blockedByEnvironment) continue;
+
         const name = String(obj.name || '').toLowerCase();
         const parentName = String(obj.parent?.name || '').toLowerCase();
+        if (name.includes('spacedome') || parentName.includes('spacedome') || name.includes('skydome') || parentName.includes('skydome')) continue;
 
-        // Filtrar elementos de fondo (sky domes, star points, pisos y paredes estáticos sin metadata)
-        if (name.includes('spacedome') || parentName.includes('spacedome') || obj.isPoints) continue;
-        if (name.includes('skydome') || parentName.includes('skydome')) continue;
-        if ((name.includes('floor') || name.includes('ground') || name.includes('lawn') || name.includes('patio') || name.includes('runner')) && (!obj.userData || (!obj.userData.en && !obj.userData.wordEn && !obj.userData.interactive))) {
-          continue;
+        // Si el rayo atraviesa el cristal transparente de una ventana hacia un planeta detrás (Earth/Moon), priorizar el planeta
+        const objMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+        const isTransparentGlass = Boolean(objMat && objMat.transparent && /glass|clean/i.test(objMat.name || ''));
+        if (isTransparentGlass && (parentName.includes('window') || name.includes('window') || (obj.userData && obj.userData.id === 'window'))) {
+          let hasCelestialBehind = false;
+          for (let j = i + 1; j < intersects.length; j++) {
+            const behindObj = intersects[j] && intersects[j].object;
+            const behindId = String(behindObj?.userData?.id || behindObj?.parent?.userData?.id || behindObj?.name || '').toLowerCase();
+            if (behindId === 'earth' || behindId === 'moon' || behindId === 'sun' || behindId === 'saturn') {
+              hasCelestialBehind = true;
+              break;
+            }
+          }
+          if (hasCelestialBehind) continue;
         }
-        if ((name.includes('wall') || name.includes('ceiling') || name.includes('roof') || name.includes('baseboard')) && (!obj.userData || (!obj.userData.en && !obj.userData.wordEn && !obj.userData.interactive))) {
-          continue;
+
+        // 1. Vinculación directa con parentGroup (si su nombre es vocabulario válido y NO genérico tipo Mesh_4_1)
+        const directParent = (obj.userData && (obj.userData.parentGroup || (obj.userData.isHotspot ? obj.userData.parentGroup : null))) || null;
+        if (directParent && directParent.userData && directParent.userData.interactive && (directParent.userData.en || directParent.userData.wordEn)) {
+          const candEn = directParent.userData.en || directParent.userData.wordEn;
+          if (!isGenericMeshName(candEn)) {
+            return directParent;
+          }
         }
 
-        // Si es un objeto específico pequeño sobre mesas, estantes o escenario:
-        // (ej. Remote_Control, Candle, Wine_Glass, Wine_Glasses, Mayonnaise, Laptop, Earth, Saturn, etc.)
-        const isSmallSpecificProp = /remote|candle|wine|glass|mayonnaise|laptop|earth|saturn|star|comet|rocket|satellite|bread|apple|orange|banana|milk|cereal|soda|fork|knife|spoon|napkin|plate|dessert|menu|bell|card|keycard|passport|book|cup|bottle/i.test(name) || /remote|candle|wine|glass|mayonnaise|laptop|earth|saturn|star|comet|rocket|satellite|bread|apple|orange|banana|milk|cereal|soda|fork|knife|spoon|napkin|plate|dessert|menu|bell|card|keycard|passport|book|cup|bottle/i.test(parentName);
+        // 2. Ascenso por la jerarquía hasta encontrar el grupo padre con metadata real de vocabulario
+        let curr = obj;
+        let matchedAncestor = null;
+        while (curr && curr !== scene && curr !== scenarioDynamicRoot) {
+          if (curr.userData && (curr.userData.en || curr.userData.wordEn)) {
+            const candEn = curr.userData.en || curr.userData.wordEn;
+            if (!isGenericMeshName(candEn)) {
+              matchedAncestor = curr.userData.parentGroup || curr;
+              break;
+            }
+          }
+          curr = curr.parent;
+        }
+        if (matchedAncestor && !isGenericMeshName(matchedAncestor.userData?.en || matchedAncestor.userData?.wordEn || '')) {
+          return matchedAncestor;
+        }
 
-        if (isSmallSpecificProp) {
-          if (!obj.userData || (!obj.userData.en && !obj.userData.wordEn)) {
-            const meta = resolveBlenderNodeMeta(obj.name || obj.parent?.name, currentScenarioKey);
-            if (meta) {
-              const intData = Object.assign({}, obj.userData || {}, {
+        // 3. Fallback SOLO si algún ancestro tiene un nombre real significativo (NUNCA mallas genéricas tipo Mesh_4_1, Cube.001)
+        let namedAncestor = obj;
+        while (namedAncestor && namedAncestor !== scene && namedAncestor !== scenarioDynamicRoot) {
+          if (namedAncestor.name && !isGenericMeshName(namedAncestor.name) && !isArchitecturalNode(namedAncestor.name)) {
+            const meta = resolveBlenderNodeMeta(namedAncestor.name, currentScenarioKey);
+            if (meta && meta.en && !isGenericMeshName(meta.en)) {
+              const worldPos = computeNodeWorldCenter(namedAncestor);
+              const intData = Object.assign({}, namedAncestor.userData || {}, {
                 id: meta.id,
                 en: meta.en,
                 wordEn: meta.en,
@@ -6973,55 +7304,24 @@ ensureOrbitControls();
                 wordEs: meta.es,
                 ipa: meta.ipa,
                 phonetic: meta.ipa,
-                category: meta.category,
+                example: meta.example || `Look at the ${meta.en.toLowerCase()} in this room.`,
+                category: meta.category || currentScenarioKey || 'World Tour 3D',
                 interactive: true,
-                parentGroup: obj
+                isEnvironment: false,
+                parentGroup: namedAncestor,
+                focusPos: { x: worldPos.x + (worldPos.x >= 0 ? -1.8 : 1.8), y: Math.max(1.8, worldPos.y + 1.1), z: worldPos.z + 2.5 },
+                lookAtPos: { x: worldPos.x, y: Math.max(0.4, worldPos.y), z: worldPos.z }
               });
-              obj.userData = intData;
+              namedAncestor.userData = intData;
+              namedAncestor.traverse((sub) => {
+                if (sub !== namedAncestor) {
+                  sub.userData = Object.assign({}, sub.userData || {}, intData, { parentGroup: namedAncestor });
+                }
+              });
+              return namedAncestor;
             }
           }
-          return (obj.userData && obj.userData.parentGroup) ? obj.userData.parentGroup : obj;
-        }
-
-        // 1. Vinculación directa con parentGroup
-        let target = (obj.userData && (obj.userData.parentGroup || (obj.userData.isHotspot ? obj.userData.parentGroup : null))) || null;
-        if (target && target.userData && (target.userData.en || target.userData.wordEn)) {
-          return target;
-        }
-
-        // 2. Ascenso por la jerarquía hasta encontrar el grupo con metadata de vocabulario
-        let curr = obj;
-        let matchedAncestor = null;
-        while (curr && curr !== scene && curr !== scenarioDynamicRoot) {
-          if (curr.userData && (curr.userData.en || curr.userData.wordEn)) {
-            matchedAncestor = curr.userData.parentGroup || curr;
-            break;
-          }
-          curr = curr.parent;
-        }
-        if (matchedAncestor) {
-          return matchedAncestor;
-        }
-
-        // 3. Fallback a diccionario universal para cualquier nodo nombrado de Blender
-        if (obj.name && !/wall|floor|ceiling|ground|baseboard|anchor|root|light/i.test(name)) {
-          const meta = resolveBlenderNodeMeta(obj.name, currentScenarioKey);
-          if (meta) {
-            const intData = Object.assign({}, obj.userData || {}, {
-              id: meta.id,
-              en: meta.en,
-              wordEn: meta.en,
-              es: meta.es,
-              wordEs: meta.es,
-              ipa: meta.ipa,
-              phonetic: meta.ipa,
-              category: meta.category,
-              interactive: true,
-              parentGroup: obj
-            });
-            obj.userData = intData;
-            return obj;
-          }
+          namedAncestor = namedAncestor.parent;
         }
       }
       return null;

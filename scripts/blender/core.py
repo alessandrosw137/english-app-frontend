@@ -1635,9 +1635,9 @@ def build_bookshelf_unit(prefix, x, y, z=0.0, facing='-Y'):
     return [shelf]
 
 
-def build_nightstand_with_lamp(prefix, x, y, z=0.0):
+def build_nightstand_with_lamp(prefix, x, y, z=0.0, split_props=False):
     """Builds a sculpted walnut bedside nightstand with brass pull and warm glowing table lamp."""
-    parts = [
+    ns_parts = [
         create_box(f"{prefix}_bd", (x, y, z + 0.30), (0.54, 0.44, 0.42), mat_dark_walnut(), bevel=0.010, segments=1),
         create_box(f"{prefix}_tp", (x, y, z + 0.525), (0.58, 0.48, 0.03), mat_white_quartz(), bevel=0.006, segments=1),
         create_box(f"{prefix}_dr", (x, y - 0.225, z + 0.35), (0.44, 0.02, 0.16), mat_warm_wood(), bevel=0.004, segments=1),
@@ -1645,18 +1645,22 @@ def build_nightstand_with_lamp(prefix, x, y, z=0.0):
     ]
     for lx in (-0.21, 0.21):
         for ly in (-0.16, 0.16):
-            parts.append(create_cylinder(f"{prefix}_lg_{lx}_{ly}", (x + lx, y + ly, z + 0.05), 0.016, 0.10, mat_gold(), vertices=10))
+            ns_parts.append(create_cylinder(f"{prefix}_lg_{lx}_{ly}", (x + lx, y + ly, z + 0.05), 0.016, 0.10, mat_gold(), vertices=10))
     # Ceramic & linen glowing bedside lamp
-    parts.append(create_lathe_profile(
-        [(0.065, 0.0, 'sharp'), (0.095, 0.10), (0.055, 0.22), (0.035, 0.26, 'sharp')],
-        segments=18, name=f"{prefix}_lb", material=mat_porcelain(), location=(x, y, z + 0.54)
-    ))
-    parts.append(create_lathe_profile(
-        [(0.15, 0.22, 'sharp'), (0.11, 0.42, 'sharp'), (0.10, 0.42, 'sharp'), (0.14, 0.22, 'sharp')],
-        segments=20, name=f"{prefix}_ls", material=mat_screen((0.99, 0.86, 0.60, 1.0), 1.5, f"{prefix}_LampGlow"),
-        location=(x, y, z + 0.54), cap_ends=False
-    ))
-    return parts
+    lamp_parts = [
+        create_lathe_profile(
+            [(0.065, 0.0, 'sharp'), (0.095, 0.10), (0.055, 0.22), (0.035, 0.26, 'sharp')],
+            segments=18, name=f"{prefix}_lb", material=mat_porcelain(), location=(x, y, z + 0.54)
+        ),
+        create_lathe_profile(
+            [(0.15, 0.22, 'sharp'), (0.11, 0.42, 'sharp'), (0.10, 0.42, 'sharp'), (0.14, 0.22, 'sharp')],
+            segments=20, name=f"{prefix}_ls", material=mat_screen((0.99, 0.86, 0.60, 1.0), 1.5, f"{prefix}_LampGlow"),
+            location=(x, y, z + 0.54), cap_ends=False
+        )
+    ]
+    if split_props:
+        return ns_parts, lamp_parts
+    return ns_parts + lamp_parts
 
 
 def build_stylized_tree(prefix, tx, ty, scale_f=1.0, style='oak'):
@@ -1765,12 +1769,14 @@ def build_isometric_room(base_name, floor_size=(16.0, 14.0), floor_mat=None, wal
                          baseboard_mat=None, north_y=6.0, west_x=-7.0, wall_height=3.6,
                          wall_thick=0.26, has_window=True, window_pos=(-1.5, 6.0, 2.0),
                          window_size=(3.2, 1.8), rug_config=None, floor_style='planks',
-                         wainscot=False, add_sconces=True):
+                         wainscot=False, add_sconces=True, extract_props=False):
     """
     Constructs a detailed Studio Isometric Diorama with textured floors/walls, molded baseboards,
     framed multi-pane windows, window-safe brass wall sconces, and textured studio rugs.
     """
     parts = []
+    rug_parts = []
+    win_parts = []
     fx, fy = floor_size
     w_mat = wall_mat or mat_plaster_warm(f"{base_name}_WallMat")
     bb_mat = baseboard_mat or mat_dark_walnut()
@@ -1784,11 +1790,13 @@ def build_isometric_room(base_name, floor_size=(16.0, 14.0), floor_mat=None, wal
         if is_circ:
             rug_border = create_cylinder(f"{base_name}_RugBdr", (rc_x, rc_y, 0.005), rs_x * 0.5 + 0.06, 0.010, mat_gold(), vertices=40, bevel=0.003)
             rug = create_cylinder(f"{base_name}_Rug", (rc_x, rc_y, 0.009), rs_x * 0.5, 0.012, r_mat, vertices=40, bevel=0.004)
-            parts.extend([rug_border, rug])
+            rug_parts.extend([rug_border, rug])
         else:
             rug_bdr = create_box(f"{base_name}_RugBdr", (rc_x, rc_y, 0.005), (rs_x + 0.14, rs_y + 0.14, 0.010), mat_dark_walnut(), bevel=0.004, segments=1)
             rug = create_box(f"{base_name}_Rug", (rc_x, rc_y, 0.009), (rs_x, rs_y, 0.014), r_mat, bevel=0.006, segments=1)
-            parts.extend([rug_bdr, rug])
+            rug_parts.extend([rug_bdr, rug])
+        if not extract_props:
+            parts.extend(rug_parts)
 
     # 3. L-Shaped Architectural Walls
     nw_len = (fx * 0.5) - (west_x - wall_thick * 0.5)
@@ -1822,7 +1830,7 @@ def build_isometric_room(base_name, floor_size=(16.0, 14.0), floor_mat=None, wal
                                     (w_w, wall_thick, bot_h), w_mat, bevel=0.008, segments=1))
 
         # Hollow Multi-Pane Architectural Window Frame, Mullions, Glass & Molded Sill
-        parts.extend(create_framed_glass_door(
+        win_parts.extend(create_framed_glass_door(
             f"{base_name}_Win", (wx, north_y, wz), (w_w + 0.12, wall_thick + 0.06, w_h + 0.12),
             frame_width=0.07, frame_mat=bb_mat, glass_mat=mat_glass(), facing='-Y'
         ))
@@ -1830,7 +1838,9 @@ def build_isometric_room(base_name, floor_size=(16.0, 14.0), floor_mat=None, wal
         mull_h = create_box(f"{base_name}_WinMH", (wx, north_y, wz + 0.12), (w_w, 0.06, 0.035), bb_mat, bevel=0.004, segments=1)
         win_sill = create_box(f"{base_name}_WinSill", (wx, north_y - 0.10, wz - w_h * 0.5 - 0.03),
                               (w_w + 0.30, 0.38, 0.065), bb_mat, bevel=0.010, segments=1)
-        parts.extend([mull_v, mull_h, win_sill])
+        win_parts.extend([mull_v, mull_h, win_sill])
+        if not extract_props:
+            parts.extend(win_parts)
     else:
         parts.append(create_box(f"{base_name}_Wall_North", (nw_center_x, north_y, wall_height * 0.5),
                                 (nw_len, wall_thick, wall_height), w_mat, bevel=0.008, segments=1))
@@ -1866,6 +1876,12 @@ def build_isometric_room(base_name, floor_size=(16.0, 14.0), floor_mat=None, wal
         if not (win_min_x <= cand_nx <= win_max_x):
             parts.extend(_build_wall_sconce(f"{base_name}_Sc1", (cand_nx, north_y - wall_thick * 0.5, 2.35), facing='-Y'))
         parts.extend(_build_wall_sconce(f"{base_name}_Sc2", (west_x + wall_thick * 0.5, -2.4, 2.35), facing='+X'))
+
+    if extract_props:
+        if win_parts:
+            join_as_named_object(win_parts, "Window")
+        if rug_parts:
+            join_as_named_object(rug_parts, "Area_Rug")
 
     return join_as_named_object(parts, f"{base_name}_Diorama")
 

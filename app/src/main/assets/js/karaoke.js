@@ -81,6 +81,8 @@
     userScrollingUntil: 0,
 
     // Reloj de precisión (PLL + Interpolación consciente de playbackRate)
+    __isProV7Engine: true,
+    isAudioFallback: false,
     anchorMediaTime: 0,
     anchorPerfTime: 0,
     lastYtTime: 0,
@@ -129,6 +131,7 @@
       this.sessionToken = Date.now();
       this.playerState = -1;
       this.isPlaying = false;
+      this.isAudioFallback = false;
       this.isUserSeeking = false;
       this.anchorMediaTime = 0;
       this.anchorPerfTime = now;
@@ -265,10 +268,11 @@
       if (typeof sampleTime !== 'number' || isNaN(sampleTime) || sampleTime < 0) return;
       const now = nowPerfMs();
 
-      if (typeof durationSample === 'number' && durationSample > 10) {
+      if (typeof durationSample === 'number' && durationSample > 10 && Math.abs(durationSample - this.durationSec) > 0.5) {
         this.durationSec = durationSample;
         window.currentTrackDurationSec = durationSample;
         window._currentTrackTotalDuration = durationSample;
+        this._lastRenderedTimeInt = -1;
       }
       if (typeof rateSample === 'number' && rateSample >= 0.25 && rateSample <= 2.5) {
         this.playbackRate = rateSample;
@@ -279,9 +283,14 @@
         return;
       }
 
-      // Seek Lock: ignorar muestras antiguas previas al seek durante 1200ms hasta que YouTube alcance el destino
+      // Evitar que YouTube cued/unstarted (0s) sobreescriba un seek manual reciente o posición pausada válida
+      if (sampleTime === 0 && this.anchorMediaTime > 1.5 && !isPlayingSample && this.playerState !== 0) {
+        return;
+      }
+
+      // Seek Lock: ignorar muestras antiguas previas al seek durante 1400ms hasta que YouTube alcance el destino
       if (now < this._seekLockUntilPerf) {
-        if (Math.abs(sampleTime - this._seekTargetTime) > 2.0) {
+        if (Math.abs(sampleTime - this._seekTargetTime) > 2.2 || (sampleTime === 0 && this._seekTargetTime >= 1.5)) {
           return;
         }
         // YouTube ya llegó al tiempo buscado -> liberar lock inmediatamente
@@ -303,6 +312,10 @@
       }
     },
 
+    getActiveYtPlayer() {
+      return window.activeYtPlayer || this.player || window.ytMusicPlayer || ytMusicPlayer || window._holoYtPlayer || window.ytPlayer || window.player || null;
+    },
+
     getInterpolatedMediaTime() {
       const now = nowPerfMs();
 
@@ -313,18 +326,28 @@
 
       // Si estamos en Seek Lock esperando que YouTube complete el salto
       if (now < this._seekLockUntilPerf) {
-        const elapsedSeek = this.isPlaying ? Math.min(1.2, Math.max(0, (now - this.anchorPerfTime) / 1000)) * this.playbackRate : 0;
+        const elapsedSeek = this.isPlaying ? Math.min(1.4, Math.max(0, (now - this.anchorPerfTime) / 1000)) * this.playbackRate : 0;
         return this._seekTargetTime + elapsedSeek;
       }
 
-      // Audio nativo de respaldo si está reproduciendo
+      // Audio nativo de respaldo si está activo o reproduciendo
       const audioEl = document.getElementById('mastereng-audio');
-      if (audioEl && !audioEl.paused && !audioEl.ended && !audioEl.muted && audioEl.currentTime > 0) {
-        return audioEl.currentTime;
+      if (audioEl && (this.isAudioFallback || (!audioEl.paused && !audioEl.ended && !audioEl.muted && audioEl.duration > 0))) {
+        if (audioEl.duration > 10 && Math.abs(audioEl.duration - this.durationSec) > 0.5) {
+          this.durationSec = audioEl.duration;
+          window.currentTrackDurationSec = audioEl.duration;
+          window._currentTrackTotalDuration = audioEl.duration;
+          this._lastRenderedTimeInt = -1;
+        }
+        if (!isNaN(audioEl.currentTime)) {
+          this.anchorMediaTime = audioEl.currentTime;
+          this.anchorPerfTime = now;
+          return audioEl.currentTime;
+        }
       }
 
-      // Sondear YT.Player directamente para mantener el ancla lo más fresca posible
-      const p = window.activeYtPlayer || this.player || ytMusicPlayer || window._holoYtPlayer;
+      // Sondear YT.Player directamente para mantener el ancla fresca sin pisar seeks pausados
+      const p = !this.isAudioFallback ? this.getActiveYtPlayer() : null;
       if (p && typeof p.getCurrentTime === 'function') {
         try {
           if (typeof p.getPlayerState === 'function') {
@@ -340,20 +363,23 @@
           }
           if (typeof p.getDuration === 'function') {
             const d = p.getDuration();
-            if (typeof d === 'number' && d > 10) {
+            if (typeof d === 'number' && d > 10 && Math.abs(d - this.durationSec) > 0.5) {
               this.durationSec = d;
               window.currentTrackDurationSec = d;
               window._currentTrackTotalDuration = d;
+              this._lastRenderedTimeInt = -1;
             }
           }
-          const t = p.getCurrentTime();
-          if (typeof t === 'number' && !isNaN(t) && t >= 0) {
-            this.ingestClockSample(t, this.isPlaying, this.durationSec, this.playbackRate);
+          if (this.playerState === 1 || this.playerState === 2 || this.playerState === 0) {
+            const t = p.getCurrentTime();
+            if (typeof t === 'number' && !isNaN(t) && t >= 0) {
+              this.ingestClockSample(t, this.isPlaying, this.durationSec, this.playbackRate);
+            }
           }
         } catch (_) {}
       }
 
-      // Si YouTube está reproduciendo (state === 1), interpolar suavemente a 60 FPS
+      // Si está reproduciendo (state === 1), interpolar suavemente a 60 FPS
       if (this.playerState === 1 || this.isPlaying) {
         const elapsed = Math.min(Math.max(0, (now - this.anchorPerfTime) / 1000), 0.45);
         return Math.max(0, this.anchorMediaTime + (elapsed * this.playbackRate));
@@ -761,9 +787,18 @@
       const isManualScroll = window._isUserScrollingLyrics || this.isUserTouchingLyrics;
 
       if (viewport && (!isManualScroll || forceScroll)) {
-        const scrollTarget = node.offsetTop - (viewport.clientHeight * 0.38) + (node.clientHeight / 2);
+        const vpRect = viewport.getBoundingClientRect();
+        const nodeRect = node.getBoundingClientRect();
+        let scrollTarget = 0;
+        if (vpRect.height > 20 && nodeRect.height > 0) {
+          scrollTarget = viewport.scrollTop + (nodeRect.top - vpRect.top) - (viewport.clientHeight * 0.35) + (nodeRect.height / 2);
+        } else {
+          scrollTarget = node.offsetTop - (viewport.clientHeight * 0.35) + (node.clientHeight / 2);
+        }
         if (typeof viewport.scrollTo === 'function') {
-          viewport.scrollTo({ top: Math.max(0, scrollTarget), behavior: forceScroll ? 'smooth' : 'smooth' });
+          viewport.scrollTo({ top: Math.max(0, scrollTarget), behavior: forceScroll ? 'auto' : 'smooth' });
+        } else {
+          viewport.scrollTop = Math.max(0, scrollTarget);
         }
         const recenterBtn = document.getElementById('kproRecenterBtn');
         if (recenterBtn) recenterBtn.classList.remove('visible');
@@ -780,15 +815,20 @@
 
     adjustOffset(delta, songId) {
       const sId = songId || this.currentSongId || 'custom_song';
-      this.offsetSec = Math.round((this.offsetSec + delta) * 10) / 10;
+      const d = Number(delta);
+      const next = !isNaN(d) ? Math.max(-15, Math.min(15, Math.round((this.offsetSec + d) * 10) / 10)) : this.offsetSec;
+      this.offsetSec = next;
       try {
         localStorage.setItem(STORAGE_OFFSET_PREFIX + sId, String(this.offsetSec));
+        localStorage.setItem('mastereng_lyrics_offset', String(this.offsetSec));
       } catch (_) {}
       this.updateOffsetBadgeUI();
-      // Recalcular inmediatamente sin esperar
       const cur = this.getInterpolatedMediaTime();
       this.currentIndex = -999;
+      this.lastStanzaIdx = -999;
       this.lastWordIdx = -999;
+      window._lastActiveStanzaIndex = -1;
+      window._lastActiveWordIndex = -1;
       this.updateActiveLine(cur + this.offsetSec, true);
       if (typeof showFloatingToast === 'function') {
         const sign = this.offsetSec > 0 ? '+' : '';
@@ -800,14 +840,18 @@
       const sId = songId || this.currentSongId || 'custom_song';
       const found = MUSIC_SESSION_TRACKS.find(t => t.id === sId);
       const targetVal = (val === 0 && found && typeof found.defaultOffset === 'number') ? found.defaultOffset : val;
-      this.offsetSec = Math.round(targetVal * 10) / 10;
+      this.offsetSec = Math.max(-15, Math.min(15, Math.round((Number(targetVal) || 0) * 10) / 10));
       try {
         localStorage.setItem(STORAGE_OFFSET_PREFIX + sId, String(this.offsetSec));
+        localStorage.setItem('mastereng_lyrics_offset', String(this.offsetSec));
       } catch (_) {}
       this.updateOffsetBadgeUI();
       const cur = this.getInterpolatedMediaTime();
       this.currentIndex = -999;
+      this.lastStanzaIdx = -999;
       this.lastWordIdx = -999;
+      window._lastActiveStanzaIndex = -1;
+      window._lastActiveWordIndex = -1;
       this.updateActiveLine(cur + this.offsetSec, true);
       if (typeof showFloatingToast === 'function') {
         const sign = this.offsetSec > 0 ? '+' : '';
@@ -817,14 +861,18 @@
 
     setExactOffset(val, songId) {
       const sId = songId || this.currentSongId || 'custom_song';
-      this.offsetSec = Math.round(val * 10) / 10;
+      this.offsetSec = Math.max(-15, Math.min(15, Math.round((Number(val) || 0) * 10) / 10));
       try {
         localStorage.setItem(STORAGE_OFFSET_PREFIX + sId, String(this.offsetSec));
+        localStorage.setItem('mastereng_lyrics_offset', String(this.offsetSec));
       } catch (_) {}
       this.updateOffsetBadgeUI();
       const cur = this.getInterpolatedMediaTime();
       this.currentIndex = -999;
+      this.lastStanzaIdx = -999;
       this.lastWordIdx = -999;
+      window._lastActiveStanzaIndex = -1;
+      window._lastActiveWordIndex = -1;
       this.updateActiveLine(cur + this.offsetSec, true);
       if (typeof showFloatingToast === 'function') {
         const sign = this.offsetSec > 0 ? '+' : '';
@@ -842,47 +890,114 @@
       if (b2) b2.textContent = text;
     },
 
-    // Seek unidireccional (ZERO recursión infinita)
-    seekToTime(targetSeconds) {
-      const maxDur = this.durationSec || window.currentTrackDurationSec || 210;
+    // Seek unidireccional directo a todos los reproductores reales
+    seekToTime(targetSeconds, options = {}) {
+      const autoPlay = Boolean(options && options.autoPlay);
+      const maxDur = Math.max(1, this.durationSec || window.currentTrackDurationSec || window._currentTrackTotalDuration || 210);
       const sec = Math.min(Math.max(0, Number(targetSeconds) || 0), maxDur);
       const now = nowPerfMs();
 
       // Activar Seek Lock para evitar snap-back de mensajes atrasados de YouTube
       this._seekTargetTime = sec;
-      this._seekLockUntilPerf = now + 1200;
+      this._seekLockUntilPerf = now + 1400;
       this.anchorMediaTime = sec;
       this.anchorPerfTime = now;
       this.lastYtTime = sec;
       this.lastPerfTime = now;
       window.lastKnownPlaybackTime = sec;
       window._currentTrackCurrentTime = sec;
+      window._currentTrackStartTime = Date.now() - (sec * 1000);
+      window._isSeekingGracePeriod = true;
+      window._lastSeekTimestamp = Date.now();
+      window._lastSeekTargetSeconds = sec;
 
+      if (window.YouTubeBridge) {
+        window.YouTubeBridge.currentTime = sec;
+        window.YouTubeBridge._lastMsgPerf = now;
+      }
       if (window.ytMasterState) {
         window.ytMasterState.lastReportedTime = sec;
         window.ytMasterState.currentTime = sec;
         window.ytMasterState.lastReportedTimestamp = now;
       }
 
-      if (window.YouTubeBridge && typeof window.YouTubeBridge.seekTo === 'function') {
-        try { window.YouTubeBridge.seekTo(sec, true); } catch (_) {}
-      }
-      const yt = window.activeYtPlayer || this.player || ytMusicPlayer || window._holoYtPlayer || window.ytPlayer;
-      if (yt && typeof yt.seekTo === 'function') {
-        try {
-          yt.seekTo(sec, true);
-          if (typeof yt.playVideo === 'function') yt.playVideo();
-        } catch (_) {}
-      }
-      const audioEl = document.getElementById('mastereng-audio');
-      if (audioEl && !audioEl.paused) {
-        try { audioEl.currentTime = sec; } catch (_) {}
+      if (!this.isAudioFallback) {
+        if (window.YouTubeBridge && typeof window.YouTubeBridge.seekTo === 'function') {
+          try { window.YouTubeBridge.seekTo(sec, true, autoPlay); } catch (_) {}
+        }
+        const ytCandidates = [window.activeYtPlayer, this.player, ytMusicPlayer, window.ytMusicPlayer, window._holoYtPlayer, window.ytPlayer];
+        const visited = new Set();
+        ytCandidates.forEach(yt => {
+          if (!yt || visited.has(yt)) return;
+          visited.add(yt);
+          if (typeof yt.seekTo === 'function') {
+            try {
+              yt.seekTo(sec, true);
+              if (autoPlay && typeof yt.playVideo === 'function') {
+                if (typeof yt.unMute === 'function') yt.unMute();
+                if (typeof yt.setVolume === 'function') yt.setVolume(100);
+                yt.playVideo();
+              }
+            } catch (_) {}
+          }
+        });
       }
 
+      const audioEl = document.getElementById('mastereng-audio');
+      if (audioEl && (this.isAudioFallback || !audioEl.paused || audioEl.src)) {
+        try {
+          const safeAudioDur = (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : maxDur;
+          audioEl.currentTime = Math.min(sec, Math.max(0, safeAudioDur - 0.1));
+          if (this.isAudioFallback && autoPlay) {
+            audioEl.muted = false;
+            audioEl.volume = 1.0;
+            audioEl.play().catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      if (autoPlay) {
+        this.isPlaying = true;
+        this.playerState = 1;
+        window._isHoloStagePlaying = true;
+        isKaraokeSyncRunning = true;
+        if (window.ytMasterState) {
+          window.ytMasterState.playerState = 1;
+          window.ytMasterState.isPlaying = true;
+        }
+        this.updateTransportPlayPauseUI(true);
+        if (!this.isRunning) {
+          this.start(this.getActiveYtPlayer(), this.lyricsData, this.currentSongId);
+        }
+      }
+
+      this._lastRenderedTimeInt = -1;
+      this._lastBadgeState = null;
       this.currentIndex = -999;
+      this.lastStanzaIdx = -999;
       this.lastWordIdx = -999;
+      window._lastActiveStanzaIndex = -1;
+      window._lastActiveWordIndex = -1;
       this.updateActiveLine(sec + this.offsetSec, true);
       this.updateSeekBarUI(sec);
+      this.updateLiveSyncBadge(sec, this.isPlaying, this.isPlaying ? 1 : this.playerState);
+    },
+
+    isPlayerPlaying() {
+      if (this.isUserSeeking) return false;
+      const audioEl = document.getElementById('mastereng-audio');
+      if (this.isAudioFallback && audioEl) {
+        return !audioEl.paused && !audioEl.ended;
+      }
+      const yt = this.getActiveYtPlayer();
+      if (yt && typeof yt.getPlayerState === 'function') {
+        try {
+          const st = yt.getPlayerState();
+          if (st === 1) return true;
+          if (st === 2 || st === 0) return false;
+        } catch (_) {}
+      }
+      return Boolean(this.isPlaying || this.playerState === 1);
     },
 
     syncFrame(time, force) {
@@ -1068,29 +1183,40 @@
       this.iframe = null;
     },
 
-    seekTo(seconds, fromEngine = false) {
+    seekTo(seconds, fromEngine = false, autoPlay = false) {
       const targetSec = Math.max(0, Number(seconds) || 0);
       this.currentTime = targetSec;
       this._lastMsgPerf = nowPerfMs();
 
-      const ifr = this.iframe || document.querySelector('#musicOriginalVideoWrapper iframe') || document.getElementById('yt-karaoke-mount');
-      if (ifr && ifr.contentWindow) {
-        try {
-          ifr.contentWindow.postMessage(JSON.stringify({
-            event: 'command',
-            func: 'seekTo',
-            args: [targetSec, true]
-          }), '*');
-          ifr.contentWindow.postMessage(JSON.stringify({
-            event: 'command',
-            func: 'playVideo',
-            args: []
-          }), '*');
-        } catch (_) {}
-      }
+      const iframes = [
+        this.iframe,
+        document.querySelector('#musicOriginalVideoWrapper iframe'),
+        document.getElementById('yt-karaoke-mount'),
+        document.getElementById('musicYouTubeIframe'),
+        document.getElementById('musicHoloYoutubeIframe')
+      ].filter((el, idx, arr) => el && el.tagName === 'IFRAME' && arr.indexOf(el) === idx);
+
+      iframes.forEach(ifr => {
+        if (ifr && ifr.contentWindow) {
+          try {
+            ifr.contentWindow.postMessage(JSON.stringify({
+              event: 'command',
+              func: 'seekTo',
+              args: [targetSec, true]
+            }), '*');
+            if (autoPlay) {
+              ifr.contentWindow.postMessage(JSON.stringify({
+                event: 'command',
+                func: 'playVideo',
+                args: []
+              }), '*');
+            }
+          } catch (_) {}
+        }
+      });
 
       if (!fromEngine) {
-        KaraokeSyncEngine.seekToTime(targetSec);
+        KaraokeSyncEngine.seekToTime(targetSec, { autoPlay });
       }
     }
   };
@@ -2355,26 +2481,41 @@
         color: #ffffff !important;
       }
       #karaoke-lyrics-container .k-word {
-        display: inline-block !important;
-        padding: 0 2px !important;
-        border-radius: 5px !important;
-        color: rgba(203, 213, 225, 0.65) !important;
-        transition: color 0.12s ease, text-shadow 0.12s ease, background 0.12s ease !important;
+        display: inline !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        background-image: none !important;
+        color: inherit !important;
+        transition: color 0.14s ease, text-shadow 0.14s ease !important;
+        cursor: pointer !important;
       }
       #karaoke-lyrics-container .k-word:hover {
-        background: rgba(56, 189, 248, 0.22) !important;
-        color: #ffffff !important;
+        background: transparent !important;
+        color: #7dd3fc !important;
+        text-decoration: underline rgba(125, 211, 252, 0.45) 1.5px !important;
+        text-underline-offset: 4px !important;
       }
       #karaoke-lyrics-container .karaoke-lyric-row.active .k-word {
-        color: rgba(226, 232, 240, 0.55) !important;
+        color: rgba(241, 245, 249, 0.72) !important;
       }
       #karaoke-lyrics-container .karaoke-lyric-row.active .k-word.lit,
+      #karaoke-lyrics-container .karaoke-lyric-row.active .k-word.word-active,
+      #karaoke-lyrics-container .karaoke-lyric-row.active .k-word.word-sung {
+        background: transparent !important;
+        background-image: none !important;
+        color: #ffffff !important;
+        text-shadow: 0 0 18px rgba(56, 189, 248, 0.55) !important;
+      }
       #karaoke-lyrics-container .karaoke-lyric-row.active .k-word.word-active {
         color: #38bdf8 !important;
-        text-shadow: 0 0 18px rgba(56, 189, 248, 0.65) !important;
+        text-shadow: 0 0 22px rgba(56, 189, 248, 0.78) !important;
       }
       #karaoke-lyrics-container .karaoke-lyric-row.passed .k-word {
-        color: rgba(226, 232, 240, 0.72) !important;
+        background: transparent !important;
+        background-image: none !important;
+        color: rgba(203, 213, 225, 0.78) !important;
       }
       #karaoke-lyrics-container .lyric-es {
         margin-top: 5px !important;
@@ -2413,37 +2554,60 @@
         transform: translateX(-50%) translateY(0);
       }
 
-      /* ================= RESPONSIVE MÓVIL (< 768px) ================= */
+      /* ================= RESPONSIVE DESKTOP & MÓVIL ================= */
+      @media (min-width: 768px) {
+        #view-music.kpro-player-open {
+          max-width: 74rem !important;
+          margin: 0 auto !important;
+          padding: 1rem !important;
+        }
+        #view-music.kpro-player-open #music-player-subview {
+          display: block !important;
+        }
+        #view-music.kpro-player-open #musicStageColumnsGrid {
+          display: grid !important;
+        }
+      }
       @media (max-width: 767px) {
         #view-music.kpro-player-open {
           padding: 0 !important;
           margin: 0 !important;
           max-width: 100vw !important;
           width: 100vw !important;
-          height: 100dvh !important;
+          height: calc(100dvh - 58px) !important;
+          max-height: calc(100dvh - 58px) !important;
           overflow: hidden !important;
           background: #070b14 !important;
         }
-        #view-music.kpro-player-open #music-player-subview {
+        #view-music.kpro-player-open:not(.hidden) #music-player-subview:not(.hidden) {
           display: flex !important;
           flex-direction: column !important;
-          height: 100dvh !important;
-          max-height: 100dvh !important;
+          height: 100% !important;
+          max-height: 100% !important;
           width: 100vw !important;
           overflow: hidden !important;
           padding: 0 !important;
         }
         #view-music.kpro-player-open #music-player-subview > .flex.items-center.justify-between {
           margin: 0 !important;
-          padding: 8px 12px !important;
+          padding: 5px 10px !important;
+          gap: 6px !important;
           background: rgba(7, 11, 20, 0.96) !important;
           border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
           flex-shrink: 0 !important;
         }
+        #view-music.kpro-player-open #music-player-subview > .flex.items-center.justify-between > button {
+          padding: 5px 12px !important;
+          font-size: 11px !important;
+          white-space: nowrap !important;
+        }
+        #view-music.kpro-player-open #music-player-subview > .flex.items-center.justify-between > span {
+          display: none !important;
+        }
         #view-music.kpro-player-open #musicStageColumnsGrid {
           display: flex !important;
           flex-direction: column !important;
-          flex: 1 1 auto !important;
+          flex: 1 1 0 !important;
           min-height: 0 !important;
           gap: 0 !important;
         }
@@ -2457,9 +2621,9 @@
           box-shadow: none !important;
         }
         #view-music.kpro-player-open #musicOriginalVideoWrapper {
-          height: 27dvh !important;
-          min-height: 170px !important;
-          max-height: 230px !important;
+          height: 22dvh !important;
+          min-height: 145px !important;
+          max-height: 175px !important;
           aspect-ratio: auto !important;
           border-radius: 0 !important;
           border: none !important;
@@ -2473,34 +2637,65 @@
           border-right: none !important;
           border-top: 1px solid rgba(56, 189, 248, 0.2) !important;
           border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
-          padding: 8px 12px !important;
-          gap: 6px !important;
+          padding: 6px 10px !important;
+          gap: 4px !important;
           background: #0b1120 !important;
         }
         #view-music.kpro-player-open .kpro-play-main {
-          width: 38px;
-          height: 38px;
+          width: 34px;
+          height: 34px;
         }
         #view-music.kpro-player-open .kpro-ctrl-btn {
-          height: 32px;
-          min-width: 32px;
-          padding: 0 8px;
-          font-size: 10.5px;
+          height: 30px;
+          min-width: 30px;
+          padding: 0 7px;
+          font-size: 10px;
         }
         #view-music.kpro-player-open #musicLyricsRightCol {
-          flex: 1 1 auto !important;
+          display: flex !important;
+          flex-direction: column !important;
+          flex: 1 1 0 !important;
           min-height: 0 !important;
           height: auto !important;
+          overflow: hidden !important;
           border-radius: 0 !important;
           border: none !important;
-          padding: 8px 10px 0 !important;
+          padding: 6px 10px 0 !important;
           background: #070b14 !important;
         }
+        #view-music.kpro-player-open #musicLyricsRightCol > div:first-child {
+          flex-wrap: nowrap !important;
+          overflow-x: auto !important;
+          justify-content: flex-start !important;
+          gap: 6px !important;
+          padding-bottom: 6px !important;
+          margin-bottom: 4px !important;
+          flex-shrink: 0 !important;
+          scrollbar-width: none;
+        }
+        #view-music.kpro-player-open #musicLyricsRightCol > div:first-child > * {
+          flex-shrink: 0 !important;
+        }
+        #view-music.kpro-player-open #musicLyricsRightCol > div:nth-child(2) {
+          display: none !important;
+        }
+        #view-music.kpro-player-open #karaoke-lyrics-viewport {
+          display: block !important;
+          flex: 1 1 0 !important;
+          min-height: 0 !important;
+          height: 100% !important;
+          max-height: none !important;
+          overflow-y: auto !important;
+          padding: 4px 2px 32px !important;
+        }
         #view-music.kpro-player-open #karaoke-lyrics-container .lyric-en {
-          font-size: 1.04rem !important;
+          font-size: 1.05rem !important;
+        }
+        #view-music.kpro-player-open #karaoke-lyrics-container .karaoke-lyric-row {
+          padding: 10px 12px !important;
         }
         #view-music.kpro-player-open #karaoke-lyrics-container .karaoke-lyric-row.active .lyric-en {
-          font-size: 1.15rem !important;
+          font-size: 1.05rem !important;
         }
         #view-music.kpro-player-open .kpro-row-sync-btn {
           opacity: 0.78;
@@ -2544,24 +2739,49 @@
       leftCol.appendChild(deck);
     }
 
-    const slider = document.getElementById('kproSeekSlider');
-    if (slider) {
-      slider.addEventListener('input', (e) => {
+    const bindSeekSliderControl = (el) => {
+      if (!el || el._kproBound) return;
+      el._kproBound = true;
+      const beginScrub = () => {
+        KaraokeSyncEngine.isUserSeeking = true;
+      };
+      const commitScrub = (rawVal) => {
+        const val = parseFloat(rawVal);
+        KaraokeSyncEngine.isUserSeeking = false;
+        if (!Number.isFinite(val)) return;
+        KaraokeSyncEngine.seekToTime(val, { autoPlay: KaraokeSyncEngine.isPlaying || KaraokeSyncEngine.isPlayerPlaying() });
+      };
+      el.addEventListener('pointerdown', beginScrub, { passive: true });
+      el.addEventListener('touchstart', beginScrub, { passive: true });
+      el.addEventListener('input', (e) => {
         KaraokeSyncEngine.isUserSeeking = true;
         const val = parseFloat(e.target.value) || 0;
-        const max = parseFloat(slider.max) || 210;
-        slider.style.setProperty('--kpro-pct', Math.min(100, (val / Math.max(1, max)) * 100).toFixed(2) + '%');
+        const max = parseFloat(el.max) || KaraokeSyncEngine.trackDurationSec || 210;
+        const pctStr = Math.min(100, Math.max(0, (val / Math.max(1, max)) * 100)).toFixed(2) + '%';
+        ['kproSeekSlider', 'karaoke-seek-slider'].forEach((sid) => {
+          const s = document.getElementById(sid);
+          if (s) {
+            if (s !== el) s.value = String(val);
+            s.style.setProperty('--kpro-pct', pctStr);
+          }
+        });
         const curEl = document.getElementById('kproTimeCurrent');
         if (curEl) curEl.textContent = formatTimeMMSS(val);
         KaraokeSyncEngine.anchorMediaTime = val;
-        KaraokeSyncEngine.updateActiveLine(val + KaraokeSyncEngine.offsetSec, false);
+        KaraokeSyncEngine.anchorPerfTime = nowPerfMs();
+        KaraokeSyncEngine.updateActiveLine(val + KaraokeSyncEngine.offsetSec, true);
       });
-      slider.addEventListener('change', (e) => {
-        const val = parseFloat(e.target.value) || 0;
-        KaraokeSyncEngine.isUserSeeking = false;
-        KaraokeSyncEngine.seekToTime(val);
+      el.addEventListener('change', (e) => commitScrub(e.target.value));
+      el.addEventListener('pointerup', () => {
+        if (KaraokeSyncEngine.isUserSeeking) commitScrub(el.value);
       });
-    }
+      el.addEventListener('touchend', () => {
+        if (KaraokeSyncEngine.isUserSeeking) commitScrub(el.value);
+      });
+    };
+
+    bindSeekSliderControl(document.getElementById('kproSeekSlider'));
+    bindSeekSliderControl(document.getElementById('karaoke-seek-slider'));
 
     // Botón flotante para recentrar letras
     const rightCol = document.getElementById('musicLyricsRightCol');
@@ -2740,10 +2960,10 @@
         <div class="karaoke-song-card group flex flex-col justify-between" onclick="selectMusicTrack(${origIdx})">
           <div>
             <div class="kpro-thumb-wrap">
-              <img src="https://img.youtube.com/vi/${track.youtubeId}/hqdefault.jpg"
+              <img src="https://img.youtube.com/vi/${track.youtubeId}/mqdefault.jpg"
                    alt="${escapeMusicHtml(track.title)}"
                    loading="lazy"
-                   onerror="this.onerror=null; this.src='https://img.youtube.com/vi/${track.youtubeId}/mqdefault.jpg';" />
+                   onerror="this.onerror=null; this.src='https://img.youtube.com/vi/${track.youtubeId}/default.jpg';" />
               <div class="kpro-thumb-scrim"></div>
               <span class="kpro-badge ${badgeClass}">${levelLabel}</span>
               <span class="kpro-dur-pill">${track.duration}</span>
@@ -2803,6 +3023,7 @@
     const trackDurSec = foundTrack ? parseDurationToSeconds(foundTrack.duration, 210) : (window.currentTrackDurationSec || 210);
 
     KaraokeSyncEngine.resetClock(currentSongId, trackDurSec);
+    KaraokeSyncEngine.isAudioFallback = false;
     KaraokeSyncEngine.currentTrack = foundTrack || { id: currentSongId, youtubeId: videoId };
 
     const searchSub = document.getElementById('music-search-subview');
@@ -2812,7 +3033,7 @@
       searchSub.classList.add('hidden');
     }
     if (playerSub) {
-      playerSub.style.setProperty('display', 'block', 'important');
+      playerSub.style.removeProperty('display');
       playerSub.classList.remove('hidden');
     }
     if (musicViewEl) musicViewEl.classList.add('kpro-player-open');
@@ -2824,7 +3045,7 @@
     }
     const origMetaWrapper = document.getElementById('musicOriginalMetaWrapper');
     if (origMetaWrapper) {
-      origMetaWrapper.style.setProperty('display', 'flex', 'important');
+      origMetaWrapper.style.removeProperty('display');
       origMetaWrapper.classList.remove('hidden');
     }
     const holoStage = document.getElementById('musicHolographicStage');
@@ -2869,17 +3090,19 @@
       }
 
       try {
-        const originStr = (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : '';
+        const originStr = (typeof window !== 'undefined' && window.location && /^https?:/i.test(window.location.origin || '')) ? window.location.origin : '';
+        const playerVars = {
+          autoplay: 1,
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          enablejsapi: 1
+        };
+        if (originStr) playerVars.origin = originStr;
+
         window.activeYtPlayer = new YT.Player('yt-karaoke-mount', {
           videoId: videoId,
-          playerVars: {
-            autoplay: 1,
-            playsinline: 1,
-            rel: 0,
-            modestbranding: 1,
-            enablejsapi: 1,
-            origin: originStr
-          },
+          playerVars: playerVars,
           events: {
             onReady: (e) => {
               try {
@@ -2895,6 +3118,7 @@
               KaraokeSyncEngine.onPlayerStateChange(e.data);
             },
             onError: (e) => {
+              activateMusicAudioFallback(currentLyricsArray, currentSongId, trackDurSec, e && e.data);
               if (typeof window.handleHoloPlayerError === 'function') {
                 window.handleHoloPlayerError(e.data);
               }
@@ -2910,8 +3134,8 @@
         }, 350);
       } catch (_) {
         if (origVideoWrapper) {
-          const safeOrigin = encodeURIComponent((window.location && window.location.origin) || '');
-          origVideoWrapper.innerHTML = `<iframe id="yt-karaoke-mount" class="w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen src="https://www.youtube.com/embed/${videoId}?enablejsapi=1&playsinline=1&autoplay=1&rel=0&origin=${safeOrigin}"></iframe><audio id="mastereng-audio" preload="none" class="hidden" style="display:none;"></audio>`;
+          const safeOrigin = (window.location && /^https?:/i.test(window.location.origin || '')) ? `&origin=${encodeURIComponent(window.location.origin)}` : '';
+          origVideoWrapper.innerHTML = `<iframe id="yt-karaoke-mount" class="w-full h-full border-0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen src="https://www.youtube.com/embed/${videoId}?enablejsapi=1&playsinline=1&autoplay=1&rel=0${safeOrigin}"></iframe><audio id="mastereng-audio" preload="none" class="hidden" style="display:none;"></audio>`;
           const fallbackIfr = document.getElementById('yt-karaoke-mount');
           if (fallbackIfr) YouTubeBridge.attach(fallbackIfr);
           KaraokeSyncEngine.start(null, currentLyricsArray, currentSongId);
@@ -2919,6 +3143,30 @@
       }
     });
   };
+
+  function activateMusicAudioFallback(lyricsList, songId, durationSec, errorCode) {
+    const audioEl = document.getElementById('mastereng-audio');
+    const previewUrl = window._currentPlayingPreviewUrl || (KaraokeSyncEngine.currentTrack && KaraokeSyncEngine.currentTrack.previewUrl) || '';
+    KaraokeSyncEngine.isAudioFallback = Boolean(audioEl && previewUrl);
+    if (audioEl && previewUrl) {
+      try {
+        if (audioEl.src !== previewUrl) audioEl.src = previewUrl;
+        audioEl.muted = false;
+        audioEl.volume = 1;
+        const p = audioEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+        KaraokeSyncEngine.start(audioEl, lyricsList || activeLyricsList, songId);
+        if (typeof showFloatingToast === 'function') {
+          showFloatingToast('Video bloqueado en este origen; usando audio de respaldo sincronizado', '🎧');
+        }
+        return;
+      } catch (_) {}
+    }
+    if (typeof showFloatingToast === 'function' && errorCode) {
+      showFloatingToast('Sincronizando letras en modo estudio local', '🎼');
+    }
+    KaraokeSyncEngine.start(null, lyricsList || activeLyricsList, songId);
+  }
 
   window.onYouTubeIframeAPIReady = function() {
     isYtApiReady = true;
@@ -3376,6 +3624,8 @@
     if (titleEl) titleEl.textContent = trackName;
     if (artistEl) artistEl.textContent = artistName;
 
+    window._currentPlayingPreviewUrl = previewUrl || '';
+
     const matchIdx = MUSIC_SESSION_TRACKS.findIndex(t =>
       t.title.toLowerCase() === (trackName || '').toLowerCase() ||
       ((trackName || '').toLowerCase().includes(t.title.toLowerCase()) && (artistName || '').toLowerCase().includes(t.artist.toLowerCase()))
@@ -3411,6 +3661,15 @@
         { time: 32, text: "Touch any word in the lyrics to inspect its phonetic pronunciation", es: "Toca cualquier palabra de la letra para ver su pronunciación fonética" },
         { time: 50, text: "Sing along with the music to master spoken English fluency", es: "Canta con la música para dominar la fluidez en inglés hablado" }
       ];
+    }
+
+    if (typeof window.translateEnglishVerseToSpanishStudy === 'function') {
+      lyrics = lyrics.map((item) => {
+        if (item && !(item.es || item.textEs)) {
+          return Object.assign({}, item, { es: window.translateEnglishVerseToSpanishStudy(item.text || '') });
+        }
+        return item;
+      });
     }
 
     const norm = KaraokeSyncEngine.normalizeLyricsArray(lyrics);
@@ -3544,7 +3803,7 @@
     if (viewMusic) {
       viewMusic.classList.remove('hidden', 'offline-locked');
       viewMusic.classList.add('kpro-player-open');
-      viewMusic.style.cssText = 'display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; position: relative !important; z-index: 35 !important; width: 100% !important; max-width: 72rem !important; margin: 0 auto !important; padding: 1rem !important;';
+      viewMusic.style.cssText = 'display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; position: relative !important; z-index: 35 !important; width: 100% !important;';
     }
 
     const searchSub = document.getElementById('music-search-subview');
@@ -3557,23 +3816,23 @@
     if (playerSub) {
       playerSub.classList.remove('hidden', 'offline-locked');
       playerSub.removeAttribute('style');
-      playerSub.style.cssText = 'display: block !important; visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 100% !important;';
+      playerSub.style.cssText = 'visibility: visible !important; opacity: 1 !important; pointer-events: auto !important; width: 100% !important;';
     }
 
     const grid = document.getElementById('musicStageColumnsGrid');
     if (grid) {
       grid.classList.remove('hidden');
-      grid.style.setProperty('display', 'grid', 'important');
+      grid.style.removeProperty('display');
     }
     const leftCol = document.getElementById('musicPlayerLeftCol');
     if (leftCol) {
       leftCol.classList.remove('hidden');
-      leftCol.style.setProperty('display', 'flex', 'important');
+      leftCol.style.removeProperty('display');
     }
     const rightCol = document.getElementById('musicLyricsRightCol');
     if (rightCol) {
       rightCol.classList.remove('hidden');
-      rightCol.style.setProperty('display', 'flex', 'important');
+      rightCol.style.removeProperty('display');
     }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3596,12 +3855,27 @@
     KaraokeSyncEngine.resetClock(track.id, durSec);
     KaraokeSyncEngine.loadSavedOffsetForSong(track.id, track.defaultOffset || 0.0);
 
+    if (!window._currentPlayingPreviewUrl && Array.isArray(window.TRENDING_LEARNING_TRACKS)) {
+      const trendingMatch = window.TRENDING_LEARNING_TRACKS.find(item =>
+        (item.title || '').toLowerCase() === (track.title || '').toLowerCase()
+      );
+      if (trendingMatch && trendingMatch.previewUrl) {
+        window._currentPlayingPreviewUrl = trendingMatch.previewUrl;
+      }
+    }
+
     const titleEl = document.getElementById('activeMusicTitle');
     const artistEl = document.getElementById('activeMusicArtist');
     if (titleEl) titleEl.textContent = track.title;
     if (artistEl) artistEl.textContent = `${track.artist}${track.genre ? ' • ' + track.genre : ''}`;
 
-    const normLyrics = KaraokeSyncEngine.normalizeLyricsArray(track.lyrics || []);
+    const rawLyrics = (track.lyrics || []).map((item) => {
+      if (item && !(item.es || item.textEs) && typeof window.translateEnglishVerseToSpanishStudy === 'function') {
+        return Object.assign({}, item, { es: window.translateEnglishVerseToSpanishStudy(item.text || '') });
+      }
+      return item;
+    });
+    const normLyrics = KaraokeSyncEngine.normalizeLyricsArray(rawLyrics);
     activeLyricsList = normLyrics;
     window.activeLyricsList = normLyrics;
     renderLyricsFromList(normLyrics);
@@ -3642,10 +3916,10 @@
     translations.forEach(el => {
       if (isGlobalSpanishTranslationActive) {
         el.classList.remove('hidden');
-        el.style.display = 'block';
+        el.style.setProperty('display', 'block', 'important');
       } else {
         el.classList.add('hidden');
-        el.style.display = 'none';
+        el.style.setProperty('display', 'none', 'important');
       }
     });
   }
@@ -3700,7 +3974,9 @@
     if (vp) vp.scrollTop = 0;
 
     ensureKaraokeOffsetControls();
-    const showEs = Boolean(isGlobalSpanishTranslationActive);
+    const showEs = Boolean(typeof window !== 'undefined' && typeof window.isGlobalSpanishTranslationActive !== 'undefined'
+      ? window.isGlobalSpanishTranslationActive
+      : isGlobalSpanishTranslationActive);
 
     container.innerHTML = norm.map((stanza, lIdx) => {
       const lineTime = stanza.time || 0;
@@ -3711,11 +3987,13 @@
       let wordStanzaCounter = 0;
       const renderedVerses = (verses.length > 0 ? verses : [stanza.text || '']).map((verseStr) => {
         const rawWords = verseStr.split(/\s+/).filter(Boolean);
-        const renderedWords = rawWords.map((w) => {
+        const renderedWords = rawWords.map((w, wPos) => {
           const cleanWord = w.toLowerCase().replace(/[^a-z']/g, '');
           const safeEscaped = escapeMusicHtml(w);
           const currentWordIdx = wordStanzaCounter++;
-          return `<span class="k-word lyric-word word-inactive" data-widx="${currentWordIdx}" onclick="event.stopPropagation(); inspectLyricsWord('${cleanWord}', event)" title="Ver fonética IPA">${safeEscaped} </span>`;
+          const trailingSpace = wPos < rawWords.length - 1 ? ' ' : '';
+          const safeWordAttr = escapeMusicHtml(cleanWord);
+          return `<span class="k-word lyric-word word-inactive" data-widx="${currentWordIdx}" data-word="${safeWordAttr}" onclick="window.handleLyricWordClick(this.dataset.word, ${lIdx}, ${lineTime}, event)" title="Toca para saltar o inspeccionar fonética">${safeEscaped}</span>${trailingSpace}`;
         }).join('');
         return `<span class="lyric-verse-line block">${renderedWords}</span>`;
       }).join('');
@@ -3740,9 +4018,7 @@
             </button>
           </div>
           <div class="lyric-en">${renderedVerses}</div>
-          <div class="lyric-es music-stanza-translation stanza-translation ${showEs ? '' : 'hidden'}" id="stanza-es-${lIdx}" style="display: ${showEs ? 'block' : 'none'};">
-            ${escapeMusicHtml(esText)}
-          </div>
+          ${esText ? `<div class="lyric-es music-stanza-translation stanza-translation ${showEs ? '' : 'hidden'}" id="stanza-es-${lIdx}" style="display: ${showEs ? 'block' : 'none'};">${escapeMusicHtml(esText)}</div>` : ''}
         </div>
       `;
     }).join('');
@@ -3776,6 +4052,15 @@
     KaraokeSyncEngine.setExactOffset(newOffset, sId);
   };
 
+  window.handleLyricWordClick = function(cleanWord, stanzaIdx, lineTime, event) {
+    if (window._calibrateOffsetOnTap) return; // Deja propagar hacia handleStanzaClick
+    if (stanzaIdx === KaraokeSyncEngine.currentIndex && cleanWord) {
+      if (event) event.stopPropagation();
+      inspectLyricsWord(cleanWord, event);
+    }
+    // En estrofas inactivas o pasadas no detenemos la propagación: handleStanzaClick salta y reproduce al instante.
+  };
+
   window.handleStanzaClick = function(stanzaIdx, lineTime, event) {
     if (event && event.target && event.target.closest('button')) return;
     if (window._calibrateOffsetOnTap) {
@@ -3785,7 +4070,10 @@
     const targetTime = Math.max(0, Number(lineTime) - (KaraokeSyncEngine.offsetSec || 0));
     window._isUserScrollingLyrics = false;
     KaraokeSyncEngine.isUserTouchingLyrics = false;
-    KaraokeSyncEngine.seekToTime(targetTime);
+    KaraokeSyncEngine.seekToTime(targetTime, { autoPlay: true });
+    if (typeof stanzaIdx === 'number' && stanzaIdx >= 0) {
+      KaraokeSyncEngine.updateActiveLine(Number(lineTime), true);
+    }
   };
 
   window.syncStanzaHere = function(lineTime, stanzaIdx, event) {
@@ -3853,8 +4141,11 @@
 
   function seekToStanza(seconds, stanzaIdx = null) {
     const lineTime = parseFloat(seconds) || 0;
-    const sIdx = (stanzaIdx !== null && stanzaIdx !== undefined && stanzaIdx >= 0) ? stanzaIdx : 0;
-    window.handleStanzaClick(sIdx, lineTime);
+    let sIdx = (stanzaIdx !== null && stanzaIdx !== undefined && stanzaIdx >= 0) ? stanzaIdx : -1;
+    if (sIdx < 0 && Array.isArray(KaraokeSyncEngine.lyricsData)) {
+      sIdx = KaraokeSyncEngine.lyricsData.findIndex(st => Math.abs((st.time || 0) - lineTime) < 0.25);
+    }
+    window.handleStanzaClick(sIdx >= 0 ? sIdx : 0, lineTime);
   }
   window.seekToStanza = seekToStanza;
 
@@ -4083,7 +4374,20 @@
 
   function resumeYouTubePlayer() {
     closeMusicWordModal();
-    const activeYt = window.activeYtPlayer || ytMusicPlayer || window._holoYtPlayer;
+    const audioEl = document.getElementById('mastereng-audio') || document.getElementById('karaokeAudioSync');
+    if (KaraokeSyncEngine.isAudioFallback && audioEl && audioEl.src) {
+      try {
+        audioEl.muted = false;
+        audioEl.volume = 1;
+        const p = audioEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) {}
+      window._isHoloStagePlaying = true;
+      KaraokeSyncEngine.anchorPerfTime = nowPerfMs();
+      startMusicKaraokeSync();
+      return;
+    }
+    const activeYt = KaraokeSyncEngine.getActiveYtPlayer ? KaraokeSyncEngine.getActiveYtPlayer() : (window.activeYtPlayer || ytMusicPlayer || window._holoYtPlayer);
     if (activeYt && typeof activeYt.playVideo === 'function') {
       try {
         activeYt.unMute();
@@ -4099,7 +4403,6 @@
         ifr.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
       } catch (_) {}
     }
-    const audioEl = document.getElementById('mastereng-audio') || document.getElementById('karaokeAudioSync');
     if (audioEl) {
       try { audioEl.pause(); audioEl.muted = true; } catch (_) {}
     }
@@ -4207,6 +4510,13 @@
   window.toggleMusicKaraokeSync = toggleMusicKaraokeSync;
   window.startMusicKaraokeSync = startMusicKaraokeSync;
   window.stopMusicKaraokeSync = stopMusicKaraokeSync;
+  window.__proToggleMusicKaraokeSync = toggleMusicKaraokeSync;
+  window.__proSeekToStanza = seekToStanza;
+  window.__proReturnToMusicSearch = returnToMusicSearch;
+  window.__proLoadSongToKaraoke = window.loadSongToKaraoke;
+  window.__proToggleGlobalLyricsTranslation = toggleGlobalLyricsTranslation;
+  window.__proOpenMusicPlayerStage = window.openMusicPlayerStage;
+  window.__proOpenMusicPortal = openMusicPortal;
   window.toggleGlobalLyricsTranslation = toggleGlobalLyricsTranslation;
   window.inspectLyricsWord = inspectLyricsWord;
   window.speakMusicWord = speakMusicWord;

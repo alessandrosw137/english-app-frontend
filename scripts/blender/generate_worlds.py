@@ -177,7 +177,8 @@ def build_house():
         window_size=(3.0, 1.65),
         rug_config=(-3.3, -1.8, 4.8, 4.0, mat_woven_beige(), False),
         floor_style='planks',
-        add_sconces=True
+        add_sconces=True,
+        extract_props=True
     )
     h_env = [diorama]
     # Kitchen upper wall cabinets + warm under-cabinet LED glow strip
@@ -186,22 +187,6 @@ def build_house():
     h_env.append(create_box("h_ucd2", (-4.85, 5.46, 2.48), (1.02, 0.03, 0.72), mat_light_oak(), bevel=0.006, segments=1))
     h_env.append(create_box("h_uc_led", (-5.4, 5.56, 2.08), (2.0, 0.04, 0.018),
                             mat_screen((0.99, 0.88, 0.64, 1.0), 1.5, "Kitchen_UnderCab_LED"), bevel=0.0))
-    # Kitchen window linen curtains
-    h_env.extend(build_window_curtains("h_curt", -2.6, 6.0, 2.05, 3.0, 1.65, curtain_mat=mat_linen_white()))
-    # Cozy living room brass ring chandelier + oak bookcase + framed gallery art + floor lamp + indoor plants
-    h_env.extend(build_pendant_chandelier("h_chnd", -3.3, -1.8, z=3.25, radius=0.38, globes=4))
-    h_env.extend(build_bookshelf_unit("h_bksh", -6.58, -1.6, z=0.0, facing='+X'))
-    h_env.extend(build_framed_artwork("h_art_w", (-6.84, -4.45, 2.10), size=(1.55, 1.05), facing='+X', palette='warm'))
-    h_env.extend(build_framed_artwork("h_art_n", (1.65, 5.84, 2.15), size=(1.70, 1.08), facing='-Y', palette='botanical'))
-    h_env.extend(build_framed_artwork("h_art_st", (4.40, 5.84, 2.10), size=(1.35, 0.88), facing='-Y', palette='warm'))
-    h_env.extend(build_floor_lamp("h_flmp", -5.25, -0.55, z=0.0))
-    h_env.extend(build_potted_plant("h_plt1", -6.25, 0.65, z=0.0, style='fiddle', scale=1.15))
-    h_env.extend(build_potted_plant("h_plt2", 6.65, 5.15, z=0.0, style='olive', scale=1.12))
-    h_env.extend(build_potted_plant("h_plt3", -0.35, -3.95, z=0.0, style='palm', scale=1.0))
-    # Bedroom woven rug + walnut nightstand with glowing bedside lamp next to House_Bed
-    h_env.append(create_box("h_bed_rug", (4.60, 0.20, 0.008), (3.45, 3.10, 0.014), mat_sage_fabric(), bevel=0.006, segments=1))
-    h_env.extend(build_nightstand_with_lamp("h_ns1", 6.18, 0.95, z=0.0))
-    h_env.extend(build_nightstand_with_lamp("h_ns2", 3.02, 0.95, z=0.0))
     # Defined Marble Tile Bathroom Zone Pad + Low Architectural Frosted Glass Partition behind Bathroom_Vanity
     h_env.append(create_box("h_bath_tile", (4.80, -4.25, 0.008), (3.30, 2.60, 0.016), mat_white_quartz(), bevel=0.006, segments=1))
     h_env.append(create_box("h_bath_trim", (4.80, -4.25, 0.005), (3.40, 2.70, 0.010), mat_gold(), bevel=0.004, segments=1))
@@ -211,6 +196,28 @@ def build_house():
     for si in range(5):
         h_env.append(create_box(f"h_slat_{si}", (0.65, 5.55 - si * 0.24, 1.75), (0.06, 0.08, 3.50), mat_warm_wood(), bevel=0.005, segments=1))
     join_as_named_object(h_env, "House_Diorama")
+
+    # Separate named everyday props (each cleanly interactive & grouped!)
+    join_as_named_object(build_window_curtains("h_curt", -2.6, 6.0, 2.05, 3.0, 1.65, curtain_mat=mat_linen_white()), "Curtains")
+    join_as_named_object(build_pendant_chandelier("h_chnd", -3.3, -1.8, z=3.25, radius=0.38, globes=4), "Lamp")
+    bksh = build_bookshelf_unit("h_bksh", -6.58, -1.6, z=0.0, facing='+X')[0]
+    bksh.name = "Bookshelf"
+    if bksh.data:
+        bksh.data.name = "Bookshelf"
+    join_as_named_object(build_framed_artwork("h_art_w", (-6.84, -4.45, 2.10), size=(1.55, 1.05), facing='+X', palette='warm'), "Painting_1")
+    join_as_named_object(build_framed_artwork("h_art_n", (1.65, 5.84, 2.15), size=(1.70, 1.08), facing='-Y', palette='botanical'), "Painting_2")
+    join_as_named_object(build_framed_artwork("h_art_st", (4.40, 5.84, 2.10), size=(1.35, 0.88), facing='-Y', palette='warm'), "Painting_3")
+    join_as_named_object(build_floor_lamp("h_flmp", -5.25, -0.55, z=0.0), "Floor_Lamp")
+    join_as_named_object(build_potted_plant("h_plt1", -6.25, 0.65, z=0.0, style='fiddle', scale=1.15), "Indoor_Plant_1")
+    join_as_named_object(build_potted_plant("h_plt2", 6.65, 5.15, z=0.0, style='olive', scale=1.12), "Indoor_Plant_2")
+    join_as_named_object(build_potted_plant("h_plt3", -0.35, -3.95, z=0.0, style='palm', scale=1.0), "Indoor_Plant_3")
+    join_as_named_object([create_box("h_bed_rug", (4.60, 0.20, 0.008), (3.45, 3.10, 0.014), mat_sage_fabric(), bevel=0.006, segments=1)], "Area_Rug_2")
+    ns1_p, lmp1_p = build_nightstand_with_lamp("h_ns1", 6.18, 0.95, z=0.0, split_props=True)
+    join_as_named_object(ns1_p, "Nightstand_1")
+    join_as_named_object(lmp1_p, "Bedside_Lamp_1")
+    ns2_p, lmp2_p = build_nightstand_with_lamp("h_ns2", 3.02, 0.95, z=0.0, split_props=True)
+    join_as_named_object(ns2_p, "Nightstand_2")
+    join_as_named_object(lmp2_p, "Bedside_Lamp_2")
 
     # --- NORTHWEST QUADRANT: L-SHAPED KITCHEN COUNTER (top_z = 0.90m) ---
     kc_parts = []
@@ -478,10 +485,11 @@ def build_house():
         drw = create_box(f"dk_dr_{di}", (0.50, -0.358, dz), (0.40, 0.02, 0.18), mat_warm_wood(), bevel=0.005)
         hnd = create_curved_handle(f"dk_hd_{di}", (0.50, -0.37, dz), length=0.14, standoff=0.02, axis='X', facing='-Y')
         dk_parts.extend([drw, hnd])
-    # Ergonomic Swivel Chair at (X=-0.12, Y=-0.72) facing +Y (toward desk)
-    cx_c, cy_c = -0.12, -0.72
+    # Separate Ergonomic Swivel Chair (Office_Chair) at (4.28, 4.24, 0.0) facing +Y (toward desk)
+    ch_parts = []
+    cx_c, cy_c = 0.0, 0.0
     ch_cyl = create_cylinder("ch_cy", (cx_c, cy_c, 0.24), 0.026, 0.34, mat_chrome())
-    dk_parts.append(ch_cyl)
+    ch_parts.append(ch_cyl)
     for si in range(5):
         ang = (2.0 * math.pi * si) / 5.0
         leg_a = create_curved_tube(
@@ -491,7 +499,7 @@ def build_house():
         )
         whl = create_cylinder(f"ch_wh_{si}", (cx_c + 0.27 * math.cos(ang), cy_c + 0.27 * math.sin(ang), 0.028),
                               0.026, 0.022, mat_dark_steel(), rotation=(0, math.radians(90), ang))
-        dk_parts.extend([leg_a, whl])
+        ch_parts.extend([leg_a, whl])
     ch_seat = create_soft_cushion((0.50, 0.48, 0.09), bevel_width=0.025, subdiv=2, name="ch_st",
                                   location=(cx_c, cy_c, 0.45), material=mat_dark_steel(), puff=0.12)
     ch_back = create_soft_cushion((0.46, 0.08, 0.54), bevel_width=0.025, subdiv=2, name="ch_bk",
@@ -503,9 +511,11 @@ def build_house():
     ch_arm_r = create_curved_tube("ch_ar", [(cx_c + 0.25, cy_c - 0.16, 0.45), (cx_c + 0.27, cy_c - 0.16, 0.62),
                                             (cx_c + 0.27, cy_c + 0.10, 0.62), (cx_c + 0.25, cy_c + 0.10, 0.45)],
                                   radius=0.013, material=mat_dark_steel())
-    dk_parts.extend([ch_seat, ch_back, ch_arm_l, ch_arm_r])
+    ch_parts.extend([ch_seat, ch_back, ch_arm_l, ch_arm_r])
     dk = join_as_named_object(dk_parts, "Study_Desk")
-    place_on_surface(dk, 4.4, 4.65, 0.0)
+    place_on_surface(dk, 4.4, 4.96, 0.0)
+    ch_obj = join_as_named_object(ch_parts, "Office_Chair")
+    place_on_surface(ch_obj, 4.28, 4.24, 0.0)
 
     # 10. Laptop (on Study_Desk tabletop Z = 0.76m)
     lp_base = create_recessed_box(
@@ -645,9 +655,12 @@ def build_supermarket():
         window_pos=(-1.8, 6.0, 2.15),
         window_size=(4.2, 1.65),
         floor_style='tiles',
-        add_sconces=True
+        add_sconces=True,
+        extract_props=True
     )
     mkt_env = [mkt_dio]
+    cooler_parts = []
+    produce_parts = []
     mat_mkt_emerald = get_material("Market_Brand_Emerald", (0.07, 0.30, 0.18, 1.0), roughness=0.45)
     mat_mkt_amber = get_material("Market_Brand_Amber", (0.86, 0.54, 0.12, 1.0), roughness=0.38)
     mat_mkt_crimson = get_material("Market_Brand_Crimson", (0.68, 0.12, 0.12, 1.0), roughness=0.40)
@@ -656,22 +669,22 @@ def build_supermarket():
     for sx in [1.4 + i * 0.28 for i in range(18)]:
         mkt_env.append(create_box(f"mk_slat_n_{sx:.1f}", (sx, 5.83, 2.95), (0.10, 0.04, 1.15), mat_warm_wood(), bevel=0.004, segments=1))
     # Illuminated Glass-Door Beverage & Dairy Refrigerated Cooler Wall (North-East: X=2.2..6.8, Y=5.42)
-    mkt_env.append(create_box("mk_cl_bd", (4.5, 5.46, 1.12), (4.50, 0.72, 2.24), mat_dark_steel(), bevel=0.012, segments=1))
-    mkt_env.append(create_box("mk_cl_hd", (4.5, 5.08, 2.10), (4.42, 0.06, 0.24), mat_mkt_emerald, bevel=0.005, segments=1))
-    mkt_env.append(create_box("mk_cl_led", (4.5, 5.14, 1.94), (4.20, 0.04, 0.04),
-                              mat_screen((0.88, 0.96, 1.0, 1.0), 1.6, "Cooler_LED_Strip"), bevel=0.0))
+    cooler_parts.append(create_box("mk_cl_bd", (4.5, 5.46, 1.12), (4.50, 0.72, 2.24), mat_dark_steel(), bevel=0.012, segments=1))
+    cooler_parts.append(create_box("mk_cl_hd", (4.5, 5.08, 2.10), (4.42, 0.06, 0.24), mat_mkt_emerald, bevel=0.005, segments=1))
+    cooler_parts.append(create_box("mk_cl_led", (4.5, 5.14, 1.94), (4.20, 0.04, 0.04),
+                                   mat_screen((0.88, 0.96, 1.0, 1.0), 1.6, "Cooler_LED_Strip"), bevel=0.0))
     bottle_cols = [(0.82, 0.14, 0.12, 1.0), (0.12, 0.45, 0.85, 1.0), (0.94, 0.62, 0.10, 1.0), (0.16, 0.58, 0.24, 1.0)]
     for di in range(4):
         dx = 2.85 + di * 1.10
-        mkt_env.append(create_box(f"mk_cl_fr_{di}", (dx, 5.10, 1.00), (1.02, 0.05, 1.84), mat_steel(), bevel=0.006, segments=1))
-        mkt_env.append(create_box(f"mk_cl_gl_{di}", (dx, 5.09, 1.00), (0.90, 0.02, 1.72), mat_glass(), bevel=0.0))
+        cooler_parts.append(create_box(f"mk_cl_fr_{di}", (dx, 5.10, 1.00), (1.02, 0.05, 1.84), mat_steel(), bevel=0.006, segments=1))
+        cooler_parts.append(create_box(f"mk_cl_gl_{di}", (dx, 5.09, 1.00), (0.90, 0.02, 1.72), mat_glass(), bevel=0.0))
         # Colorful stocked beverage shelves inside cooler
         b_mat = get_material(f"Cooler_Drink_{di}", bottle_cols[di], roughness=0.25, coat_weight=0.35)
         for sz in (0.45, 0.92, 1.38):
-            mkt_env.append(create_box(f"mk_cl_sh_{di}_{sz}", (dx, 5.38, sz - 0.14), (0.92, 0.42, 0.025), mat_porcelain(), bevel=0.0))
+            cooler_parts.append(create_box(f"mk_cl_sh_{di}_{sz}", (dx, 5.38, sz - 0.14), (0.92, 0.42, 0.025), mat_porcelain(), bevel=0.0))
             for bi in range(4):
-                mkt_env.append(create_cylinder(f"mk_cl_bt_{di}_{sz}_{bi}", (dx - 0.30 + bi * 0.20, 5.26, sz),
-                                               0.048, 0.22, b_mat, vertices=12, bevel=0.003))
+                cooler_parts.append(create_cylinder(f"mk_cl_bt_{di}_{sz}_{bi}", (dx - 0.30 + bi * 0.20, 5.26, sz),
+                                                    0.048, 0.22, b_mat, vertices=12, bevel=0.003))
 
     # Vibrant Fresh Produce Timber Display Crates along West Wall (X=-6.25, Y=-1.6..+3.8)
     produce_sets = [
@@ -682,14 +695,14 @@ def build_supermarket():
     ]
     for pi, (py, pname, pcol) in enumerate(produce_sets):
         # Slanted artisanal oak produce stand + crate
-        mkt_env.append(create_box(f"mk_pr_bs_{pi}", (-6.28, py, 0.36), (0.92, 1.24, 0.72), mat_warm_wood(), bevel=0.010, segments=1))
-        mkt_env.append(create_box(f"mk_pr_cr_{pi}", (-6.24, py, 0.82), (0.86, 1.16, 0.20), mat_dark_walnut(),
-                                  rotation=(0, math.radians(14), 0), bevel=0.008, segments=1))
+        produce_parts.append(create_box(f"mk_pr_bs_{pi}", (-6.28, py, 0.36), (0.92, 1.24, 0.72), mat_warm_wood(), bevel=0.010, segments=1))
+        produce_parts.append(create_box(f"mk_pr_cr_{pi}", (-6.24, py, 0.82), (0.86, 1.16, 0.20), mat_dark_walnut(),
+                                        rotation=(0, math.radians(14), 0), bevel=0.008, segments=1))
         f_mat = get_material(f"Fresh_{pname}", pcol, roughness=0.34, coat_weight=0.28)
         for fx in (-0.22, 0.0, 0.22):
             for fy in (-0.36, -0.12, 0.12, 0.36):
-                mkt_env.append(create_sphere(f"mk_fr_{pi}_{fx}_{fy}", (-6.22 + fx, py + fy, 0.94 - fx * 0.25),
-                                             0.088, f_mat, segments=10, rings=8))
+                produce_parts.append(create_sphere(f"mk_fr_{pi}_{fx}_{fy}", (-6.22 + fx, py + fy, 0.94 - fx * 0.25),
+                                                   0.088, f_mat, segments=10, rings=8))
     # Produce Chalkboard Header Awning on West Wall
     mkt_env.append(create_box("mk_awn_w", (-6.42, 0.92, 2.25), (0.95, 5.80, 0.12), mat_mkt_emerald,
                               rotation=(0, math.radians(22), 0), bevel=0.010, segments=1))
@@ -703,9 +716,11 @@ def build_supermarket():
                                   mat_screen((0.98, 0.94, 0.80, 1.0), 1.4, f"Market_SignGlow_{ai}"), bevel=0.0))
         for sy in (0.65, 1.95):
             mkt_env.append(create_cylinder(f"mk_srd_{ai}_{sy}", (ax, sy, 3.15), 0.012, 0.72, mat_dark_steel(), vertices=8))
-    mkt_env.extend(build_potted_plant("mk_plt1", -6.25, -4.85, z=0.0, style='olive', scale=1.05))
-    mkt_env.extend(build_potted_plant("mk_plt2", 6.85, 4.45, z=0.0, style='fiddle', scale=1.0))
     join_as_named_object(mkt_env, "Supermarket_Diorama")
+    join_as_named_object(cooler_parts, "Beverage_Cooler")
+    join_as_named_object(produce_parts, "Fruit_Stand")
+    join_as_named_object(build_potted_plant("mk_plt1", -6.25, -4.85, z=0.0, style='olive', scale=1.05), "Indoor_Plant_1")
+    join_as_named_object(build_potted_plant("mk_plt2", 6.85, 4.45, z=0.0, style='fiddle', scale=1.0), "Indoor_Plant_2")
 
     # 2. Gondola_Aisle: 3 Double-Sided Commercial Gondolas with 4 Tiers & Price Tag Rails!
     # Shelf top surfaces strictly at Z = 0.32m, 0.78m, 1.24m, 1.70m
@@ -1060,38 +1075,37 @@ def build_restaurant():
         rug_config=(0.0, -0.85, 9.6, 7.5, mat_burgundy_rug(), False),
         floor_style='parquet',
         wainscot=True,
-        add_sconces=True
+        add_sconces=True,
+        extract_props=True
     )
-    r_env = [r_dio]
-    # Pleated velvet drapes framing the North bistro window
-    r_env.extend(build_window_curtains("r_curt", 0.0, 6.0, 2.05, 3.8, 1.75, curtain_mat=mat_burgundy_rug()))
+    join_as_named_object([r_dio], "Restaurant_Diorama")
+    join_as_named_object(build_window_curtains("r_curt", 0.0, 6.0, 2.05, 3.8, 1.75, curtain_mat=mat_burgundy_rug()), "Curtains")
     # Backlit Walnut & Brass Wine Bottle Display Racks flanking the North Window behind Bar_Credenza
     mat_wine_g = get_material("Bistro_Wine_Emerald", (0.04, 0.18, 0.08, 1.0), roughness=0.14, coat_weight=0.65)
     mat_wine_r = get_material("Bistro_Wine_Ruby", (0.24, 0.02, 0.04, 1.0), roughness=0.14, coat_weight=0.65)
-    for side, wx_r in (("l", -4.45), ("r", 4.65)):
-        r_env.append(create_box(f"r_wr_bk_{side}", (wx_r, 5.76, 1.92), (2.20, 0.12, 1.95), mat_dark_walnut(), bevel=0.008, segments=1))
-        r_env.append(create_box(f"r_wr_gl_{side}", (wx_r, 5.72, 2.82), (2.05, 0.04, 0.04),
-                                mat_screen((0.99, 0.82, 0.48, 1.0), 1.6, f"WineRack_LED_{side}"), bevel=0.0))
+    for rack_idx, (side, wx_r) in enumerate((("l", -4.45), ("r", 4.65)), start=1):
+        wr_parts = [
+            create_box(f"r_wr_bk_{side}", (wx_r, 5.76, 1.92), (2.20, 0.12, 1.95), mat_dark_walnut(), bevel=0.008, segments=1),
+            create_box(f"r_wr_gl_{side}", (wx_r, 5.72, 2.82), (2.05, 0.04, 0.04),
+                       mat_screen((0.99, 0.82, 0.48, 1.0), 1.6, f"WineRack_LED_{side}"), bevel=0.0)
+        ]
         for si, sz in enumerate((1.35, 1.85, 2.35)):
-            r_env.append(create_box(f"r_wr_sh_{side}_{si}", (wx_r, 5.64, sz), (2.10, 0.28, 0.035), mat_warm_wood(), bevel=0.004, segments=1))
+            wr_parts.append(create_box(f"r_wr_sh_{side}_{si}", (wx_r, 5.64, sz), (2.10, 0.28, 0.035), mat_warm_wood(), bevel=0.004, segments=1))
             for bi in range(6):
                 bx = wx_r - 0.82 + bi * 0.32
-                r_env.append(create_cylinder(f"r_wb_{side}_{si}_{bi}", (bx, 5.62, sz + 0.15), 0.038, 0.26,
-                                             mat_wine_g if bi % 2 == 0 else mat_wine_r, vertices=12, bevel=0.004))
-                r_env.append(create_cylinder(f"r_wn_{side}_{si}_{bi}", (bx, 5.62, sz + 0.30), 0.014, 0.08,
-                                             mat_gold(), vertices=10, bevel=0.002))
-    # Two Grand Warm Brass Bistro Chandeliers hanging over the dining tables
-    r_env.extend(build_pendant_chandelier("r_ch1", -3.2, -0.85, z=3.22, radius=0.48, globes=5))
-    r_env.extend(build_pendant_chandelier("r_ch2",  3.2, -0.85, z=3.22, radius=0.48, globes=5))
-    # Parisian Bistro Gallery Artwork & Menu Chalkboard along West Wall
-    r_env.extend(build_framed_artwork("r_art1", (-6.84, 2.25, 2.15), size=(1.55, 1.15), facing='+X', palette='bistro'))
-    r_env.extend(build_framed_artwork("r_art2", (-6.84, -0.55, 2.15), size=(1.75, 1.15), facing='+X', palette='warm'))
-    r_env.extend(build_framed_artwork("r_art3", (-6.84, -3.55, 2.15), size=(1.55, 1.15), facing='+X', palette='bistro'))
-    # Potted Mediterranean Olive Trees anchoring the corners & entrance
-    r_env.extend(build_potted_plant("r_plt1", -6.15, 4.95, z=0.0, style='olive', scale=1.22))
-    r_env.extend(build_potted_plant("r_plt2",  6.45, 4.95, z=0.0, style='olive', scale=1.18))
-    r_env.extend(build_potted_plant("r_plt3", -6.15, -5.25, z=0.0, style='fiddle', scale=1.12))
-    join_as_named_object(r_env, "Restaurant_Diorama")
+                wr_parts.append(create_cylinder(f"r_wb_{side}_{si}_{bi}", (bx, 5.62, sz + 0.15), 0.038, 0.26,
+                                                mat_wine_g if bi % 2 == 0 else mat_wine_r, vertices=12, bevel=0.004))
+                wr_parts.append(create_cylinder(f"r_wn_{side}_{si}_{bi}", (bx, 5.62, sz + 0.30), 0.014, 0.08,
+                                                mat_gold(), vertices=10, bevel=0.002))
+        join_as_named_object(wr_parts, f"Wine_Rack_{rack_idx}")
+    join_as_named_object(build_pendant_chandelier("r_ch1", -3.2, -0.85, z=3.22, radius=0.48, globes=5), "Lamp_1")
+    join_as_named_object(build_pendant_chandelier("r_ch2",  3.2, -0.85, z=3.22, radius=0.48, globes=5), "Lamp_2")
+    join_as_named_object(build_framed_artwork("r_art1", (-6.84, 2.25, 2.15), size=(1.55, 1.15), facing='+X', palette='bistro'), "Painting_1")
+    join_as_named_object(build_framed_artwork("r_art2", (-6.84, -0.55, 2.15), size=(1.75, 1.15), facing='+X', palette='warm'), "Painting_2")
+    join_as_named_object(build_framed_artwork("r_art3", (-6.84, -3.55, 2.15), size=(1.55, 1.15), facing='+X', palette='bistro'), "Painting_3")
+    join_as_named_object(build_potted_plant("r_plt1", -6.15, 4.95, z=0.0, style='olive', scale=1.22), "Indoor_Plant_1")
+    join_as_named_object(build_potted_plant("r_plt2",  6.45, 4.95, z=0.0, style='olive', scale=1.18), "Indoor_Plant_2")
+    join_as_named_object(build_potted_plant("r_plt3", -6.15, -5.25, z=0.0, style='fiddle', scale=1.12), "Indoor_Plant_3")
 
     # 2. Bar_Credenza (Chef's Walnut & Nero Marble Bar at X=0, Y=4.55, top_z = 0.95m)
     bc_parts = []
@@ -1167,9 +1181,9 @@ def build_restaurant():
     olive_oil = join_as_named_object([oo_glass, oo_loop, oo_cork, oo_spout], "Olive_Oil")
     place_on_surface(olive_oil, 0.90, 4.52, 0.95)
 
-    # 5. Dining_Table: 4 Round Bistro Tables with Draped Linen Tablecloths (strictly top_z = 0.78m) & Chairs
+    # 5. Dining_Table_1..4 & Dining_Chair_1..8 (individually clickable Tables & Chairs!)
     table_coords = [(-3.2, -2.5), (3.2, -2.5), (-3.2, 0.85), (3.2, 0.85)]
-    table_objs = []
+    chair_idx = 1
     for i, (tx, ty) in enumerate(table_coords):
         ped = create_lathe_profile([
             (0.32, 0.000, 'sharp'), (0.31, 0.025), (0.12, 0.065),
@@ -1179,11 +1193,12 @@ def build_restaurant():
         cloth = create_draped_tablecloth(f"dt_cl_{i}", (tx, ty), top_z=0.78,
                                          table_radius=0.74, drop_height=0.23, pleats=16,
                                          material=mat_linen_white())
-        table_objs.extend([ped, wood_top, cloth])
+        join_as_named_object([ped, wood_top, cloth], f"Dining_Table_{i + 1}")
 
         # 2 Upholstered Bistro Chairs per table (East and West so tabletop is 100% unobstructed from South camera!)
         for side_s, dx in (("w", -0.96), ("e", 0.96)):
             ch_x = tx + dx
+            ch_parts = []
             seat = create_soft_cushion((0.44, 0.44, 0.07), bevel_width=0.02, subdiv=2,
                                        name=f"dt_cs_{i}_{side_s}", location=(ch_x, ty, 0.45),
                                        material=mat_burgundy_rug(), puff=0.14)
@@ -1191,13 +1206,14 @@ def build_restaurant():
                                        name=f"dt_cb_{i}_{side_s}",
                                        location=(ch_x + (-0.20 if dx < 0 else 0.20), ty, 0.72),
                                        material=mat_burgundy_rug(), puff=0.14)
-            table_objs.extend([seat, back])
+            ch_parts.extend([seat, back])
             for lx_o in (-0.17, 0.17):
                 for ly_o in (-0.17, 0.17):
                     lg = create_cone(f"dt_clg_{i}_{side_s}_{lx_o}_{ly_o}",
                                      (ch_x + lx_o, ty + ly_o, 0.21), 0.012, 0.020, 0.42, mat_dark_walnut())
-                    table_objs.append(lg)
-    join_as_named_object(table_objs, "Dining_Table")
+                    ch_parts.append(lg)
+            join_as_named_object(ch_parts, f"Dining_Chair_{chair_idx}")
+            chair_idx += 1
 
     # --- TABLE 1 (-3.2, -2.5): GOURMET PLACE SETTING AT EXACT Z = 0.78m ---
     # 6. Main_Course (Lathe-turned plate + organic filet mignon steak + mashed potato puré + 3 asparagus)
@@ -1327,7 +1343,8 @@ def build_hotel():
         rug_config=(3.0, 0.9, 5.8, 5.2, mat_burgundy_rug(), False),
         floor_style='marble',
         wainscot=True,
-        add_sconces=True
+        add_sconces=True,
+        extract_props=True
     )
     h_env = [diorama]
     # Architectural walnut suite credenza pedestal at (5.35, -3.65) top_z=0.52m to hold Safe_Box cleanly
@@ -1342,25 +1359,29 @@ def build_hotel():
     h_env.append(create_torus("ht_crs_r", (-3.1, 5.71, 2.55), 0.42, 0.028, mat_gold(), rotation=(math.radians(90), 0, 0)))
     h_env.append(create_cylinder("ht_crs_p", (-3.1, 5.73, 2.55), 0.38, 0.020,
                                  mat_screen((0.98, 0.84, 0.52, 1.0), 1.4, "Hotel_Crest_Backlight"), rotation=(math.radians(90), 0, 0)))
-    # Grand Multi-Globe Brass Lobby Chandelier + Suite Velvet Curtains
-    h_env.extend(build_pendant_chandelier("ht_chnd", -3.1, 0.4, z=3.35, radius=0.65, globes=6))
-    h_env.extend(build_window_curtains("ht_curt", 2.8, 6.0, 2.10, 3.6, 1.80, curtain_mat=mat_burgundy_rug()))
-    # Two Walnut Nightstands with Warm Bedside Lamps flanking King_Bed (X=3.0, Y=1.25)
-    h_env.extend(build_nightstand_with_lamp("ht_ns_l", 1.25, 2.02, z=0.0))
-    h_env.extend(build_nightstand_with_lamp("ht_ns_r", 4.75, 2.02, z=0.0))
     # Slatted Architectural Walnut & Brass Screen softly dividing Lobby from Presidential Suite
     for si in range(6):
         h_env.append(create_box(f"ht_scr_{si}", (-0.15, 5.40 - si * 0.34, 1.82), (0.07, 0.11, 3.55), mat_dark_walnut(), bevel=0.005, segments=1))
-    # Art-Deco Gold-Framed Gallery Art on West Wall + 4 Lush Tropical Lobby Palms
-    h_env.extend(build_framed_artwork("ht_art1", (-6.84, -2.55, 2.20), size=(1.85, 1.25), facing='+X', palette='hotel'))
-    h_env.extend(build_potted_plant("ht_plm1", -6.10, 3.40, z=0.0, style='palm', scale=1.28))
-    h_env.extend(build_potted_plant("ht_plm2", -6.10, -4.95, z=0.0, style='palm', scale=1.22))
-    h_env.extend(build_potted_plant("ht_plm3",  6.40, 4.95, z=0.0, style='palm', scale=1.25))
-    h_env.extend(build_potted_plant("ht_plm4",  0.35, -4.60, z=0.0, style='fiddle', scale=1.12))
-    # Plush Velvet Lobby Waiting Ottoman near Elevator
-    h_env.append(create_cylinder("ht_ott_b", (-4.8, -4.3, 0.06), 0.72, 0.12, mat_gold(), vertices=28))
-    h_env.append(create_cylinder("ht_ott_c", (-4.8, -4.3, 0.28), 0.76, 0.34, mat_burgundy_rug(), vertices=28, bevel=0.04))
     join_as_named_object(h_env, "Hotel_Diorama")
+
+    # Separate named Hotel props
+    join_as_named_object(build_pendant_chandelier("ht_chnd", -3.1, 0.4, z=3.35, radius=0.65, globes=6), "Lamp")
+    join_as_named_object(build_window_curtains("ht_curt", 2.8, 6.0, 2.10, 3.6, 1.80, curtain_mat=mat_burgundy_rug()), "Curtains")
+    ns1_p, lmp1_p = build_nightstand_with_lamp("ht_ns_l", 1.25, 2.02, z=0.0, split_props=True)
+    join_as_named_object(ns1_p, "Nightstand_1")
+    join_as_named_object(lmp1_p, "Bedside_Lamp_1")
+    ns2_p, lmp2_p = build_nightstand_with_lamp("ht_ns_r", 4.75, 2.02, z=0.0, split_props=True)
+    join_as_named_object(ns2_p, "Nightstand_2")
+    join_as_named_object(lmp2_p, "Bedside_Lamp_2")
+    join_as_named_object(build_framed_artwork("ht_art1", (-6.84, -2.55, 2.20), size=(1.85, 1.25), facing='+X', palette='hotel'), "Painting")
+    join_as_named_object(build_potted_plant("ht_plm1", -6.10, 3.40, z=0.0, style='palm', scale=1.28), "Indoor_Plant_1")
+    join_as_named_object(build_potted_plant("ht_plm2", -6.10, -4.95, z=0.0, style='palm', scale=1.22), "Indoor_Plant_2")
+    join_as_named_object(build_potted_plant("ht_plm3",  6.40, 4.95, z=0.0, style='palm', scale=1.25), "Indoor_Plant_3")
+    join_as_named_object(build_potted_plant("ht_plm4",  0.35, -4.60, z=0.0, style='fiddle', scale=1.12), "Indoor_Plant_4")
+    join_as_named_object([
+        create_cylinder("ht_ott_b", (-4.8, -4.3, 0.06), 0.72, 0.12, mat_gold(), vertices=28),
+        create_cylinder("ht_ott_c", (-4.8, -4.3, 0.28), 0.76, 0.34, mat_burgundy_rug(), vertices=28, bevel=0.04)
+    ], "Lobby_Sofa")
 
     # 2. Reception_Desk (Concierge Walnut, Fluted Brass & Nero Marble Desk at X=-3.1, Y=4.35, top_z = 1.05m)
     rd_parts = []
@@ -1592,9 +1613,11 @@ def build_dating():
     for bx, by, bw, bd, tag in ((0, 5.15, 13.4, 0.04, 'n'), (0, -5.95, 13.4, 0.04, 's'), (-6.15, -0.4, 0.04, 11.2, 'w'), (6.7, -0.4, 0.04, 11.2, 'e')):
         dio_parts.append(create_box(f"dt_in_{tag}", (bx, by, 0.001), (bw, bd, 0.002), mat_gold(), bevel=0.0))
 
-    # Circular Deep Royal Burgundy Rug under Bistro Table
-    dio_parts.append(create_cylinder("dt_rug_b", (0.0, -0.4, 0.005), 2.75, 0.010, mat_gold(), vertices=40, bevel=0.003))
-    dio_parts.append(create_cylinder("dt_rug", (0.0, -0.4, 0.009), 2.66, 0.012, mat_burgundy_rug(), vertices=40, bevel=0.004))
+    # Circular Deep Royal Burgundy Rug under Bistro Table (extracted as Area_Rug)
+    join_as_named_object([
+        create_cylinder("dt_rug_b", (0.0, -0.4, 0.005), 2.75, 0.010, mat_gold(), vertices=40, bevel=0.003),
+        create_cylinder("dt_rug", (0.0, -0.4, 0.009), 2.66, 0.012, mat_burgundy_rug(), vertices=40, bevel=0.004)
+    ], "Area_Rug")
 
     # Low Stone Parapet Curb + Wrought-Iron Balustrade Railing along North (Y=5.8) and West (X=-6.8)
     ny_r, wx_r = 5.8, -6.8
@@ -1632,36 +1655,40 @@ def build_dating():
         dio_parts.extend([pier, cap, pole, l_base, l_glass, l_bulb, l_roof])
 
     # Overhead Romantic Catenary Fairy String Lights draped between pillars & across the dining terrace!
-    dio_parts.extend(build_string_lights("dt_fl1", (-6.8, 5.8, 2.82), (-2.2, 5.8, 2.82), sag=0.35, bulbs=6))
-    dio_parts.extend(build_string_lights("dt_fl2", (-2.2, 5.8, 2.82), (2.4, 5.8, 2.82), sag=0.35, bulbs=6))
-    dio_parts.extend(build_string_lights("dt_fl3", (2.4, 5.8, 2.82), (7.2, 5.8, 2.82), sag=0.35, bulbs=6))
-    dio_parts.extend(build_string_lights("dt_fl4", (-6.8, 5.8, 2.82), (-6.8, 1.2, 2.82), sag=0.35, bulbs=6))
-    dio_parts.extend(build_string_lights("dt_fl5", (-6.8, 1.2, 2.82), (-6.8, -3.6, 2.82), sag=0.35, bulbs=6))
-    # Overhead canopy diagonal fairy light strands spanning above the bistro table
-    dio_parts.extend(build_string_lights("dt_fl6", (-6.8, 1.2, 2.82), (2.4, 5.8, 2.82), sag=0.55, bulbs=9))
-    dio_parts.extend(build_string_lights("dt_fl7", (-6.8, -3.6, 2.82), (7.2, 5.8, 2.82), sag=0.72, bulbs=11))
+    str_lights = []
+    str_lights.extend(build_string_lights("dt_fl1", (-6.8, 5.8, 2.82), (-2.2, 5.8, 2.82), sag=0.35, bulbs=6))
+    str_lights.extend(build_string_lights("dt_fl2", (-2.2, 5.8, 2.82), (2.4, 5.8, 2.82), sag=0.35, bulbs=6))
+    str_lights.extend(build_string_lights("dt_fl3", (2.4, 5.8, 2.82), (7.2, 5.8, 2.82), sag=0.35, bulbs=6))
+    str_lights.extend(build_string_lights("dt_fl4", (-6.8, 5.8, 2.82), (-6.8, 1.2, 2.82), sag=0.35, bulbs=6))
+    str_lights.extend(build_string_lights("dt_fl5", (-6.8, 1.2, 2.82), (-6.8, -3.6, 2.82), sag=0.35, bulbs=6))
+    str_lights.extend(build_string_lights("dt_fl6", (-6.8, 1.2, 2.82), (2.4, 5.8, 2.82), sag=0.55, bulbs=9))
+    str_lights.extend(build_string_lights("dt_fl7", (-6.8, -3.6, 2.82), (7.2, 5.8, 2.82), sag=0.72, bulbs=11))
+    join_as_named_object(str_lights, "String_Lights")
 
     # Romantic Limestone & Terracotta Planter Boxes with Sculpted Cypress Trees, Olive Trees & Crimson Roses
     rose_bush_mat = get_material("Terrace_Crimson_Bloom", (0.52, 0.05, 0.10, 1.0), roughness=0.65)
-    for ci, (cx_t, cy_t) in enumerate([(-5.65, 4.65), (5.85, 4.65), (-5.65, -4.65)]):
-        dio_parts.append(create_box(f"dt_cpb_{ci}", (cx_t, cy_t, 0.24), (0.92, 0.92, 0.48), mat_terracotta(), bevel=0.015, segments=1))
-        dio_parts.extend(build_stylized_tree(f"dt_cyp_{ci}", cx_t, cy_t, scale_f=0.95, style='cypress'))
+    for ci, (cx_t, cy_t) in enumerate([(-5.65, 4.65), (5.85, 4.65), (-5.65, -4.65)], start=1):
+        tr_p = [create_box(f"dt_cpb_{ci}", (cx_t, cy_t, 0.24), (0.92, 0.92, 0.48), mat_terracotta(), bevel=0.015, segments=1)]
+        tr_p.extend(build_stylized_tree(f"dt_cyp_{ci}", cx_t, cy_t, scale_f=0.95, style='cypress'))
+        join_as_named_object(tr_p, f"Tree_{ci}")
     # Lush flowering rose hedges framing North and West balustrades
+    flower_parts = []
     for ri, (rx_h, ry_h, rw, rd) in enumerate([(-0.1, 5.10, 3.4, 0.65), (-4.4, 5.10, 2.2, 0.65), (4.2, 5.10, 2.2, 0.65), (-6.05, 2.2, 0.65, 2.8), (-6.05, -1.6, 0.65, 2.8)]):
-        dio_parts.append(create_box(f"dt_plb_{ri}", (rx_h, ry_h, 0.20), (rw, rd, 0.40), mat_parapet_stone, bevel=0.012, segments=1))
+        flower_parts.append(create_box(f"dt_plb_{ri}", (rx_h, ry_h, 0.20), (rw, rd, 0.40), mat_parapet_stone, bevel=0.012, segments=1))
         steps = max(3, int(max(rw, rd) / 0.65))
         for si in range(steps):
             t = (si + 0.5) / steps - 0.5
             bx_b = rx_h + (t * (rw - 0.35) if rw >= rd else 0.0)
             by_b = ry_h + (t * (rd - 0.35) if rd > rw else 0.0)
-            dio_parts.append(create_sphere(f"dt_hdg_{ri}_{si}", (bx_b, by_b, 0.52), 0.34,
-                                           mat_foliage_emerald() if si % 2 == 0 else mat_foliage_olive(),
-                                           segments=12, rings=8, scale=(1.1, 1.0, 0.82)))
-            dio_parts.append(create_sphere(f"dt_rbl_{ri}_{si}", (bx_b + 0.08, by_b - 0.08, 0.72), 0.11,
-                                           rose_bush_mat, segments=8, rings=6))
+            flower_parts.append(create_sphere(f"dt_hdg_{ri}_{si}", (bx_b, by_b, 0.52), 0.34,
+                                              mat_foliage_emerald() if si % 2 == 0 else mat_foliage_olive(),
+                                              segments=12, rings=8, scale=(1.1, 1.0, 0.82)))
+            flower_parts.append(create_sphere(f"dt_rbl_{ri}_{si}", (bx_b + 0.08, by_b - 0.08, 0.72), 0.11,
+                                              rose_bush_mat, segments=8, rings=6))
+    join_as_named_object(flower_parts, "Flowers")
     # Romantic stone candle pedestals & potted olive trees flanking the south-east and north-west
-    dio_parts.extend(build_potted_plant("dt_olv1", 5.45, -3.95, z=0.0, style='olive', scale=1.18))
-    dio_parts.extend(build_potted_plant("dt_olv2", -3.95, 3.65, z=0.0, style='olive', scale=1.08))
+    join_as_named_object(build_potted_plant("dt_olv1", 5.45, -3.95, z=0.0, style='olive', scale=1.18), "Indoor_Plant_1")
+    join_as_named_object(build_potted_plant("dt_olv2", -3.95, 3.65, z=0.0, style='olive', scale=1.08), "Indoor_Plant_2")
     for pi, (px_c, py_c) in enumerate([(-3.2, -3.4), (3.4, -3.2), (3.8, 3.1)]):
         dio_parts.append(create_lathe_profile(
             [(0.22, 0.0, 'sharp'), (0.16, 0.10), (0.13, 0.65), (0.20, 0.75, 'sharp')],
@@ -1672,7 +1699,7 @@ def build_dating():
 
     join_as_named_object(dio_parts, "Dating_Diorama")
 
-    # 2. Bistro_Table (Central Romantic Table at X=0.0, Y=-0.4, tabletop strictly at Z = 0.78m + 2 Wrought-Iron Chairs)
+    # 2. Bistro_Table (Central Romantic Table at X=0.0, Y=-0.4, tabletop strictly at Z = 0.78m) + 2 Separate Wrought-Iron Chairs
     bt_parts = []
     bt_ped = create_lathe_profile([
         (0.36, 0.000, 'sharp'), (0.34, 0.030), (0.14, 0.085),
@@ -1681,11 +1708,13 @@ def build_dating():
     bt_rim = create_cylinder("bt_rm", (0.0, -0.4, 0.758), 0.84, 0.036, mat_gold(), vertices=48, bevel=0.006)
     bt_top = create_cylinder("bt_tp", (0.0, -0.4, 0.762), 0.815, 0.036, mat_white_quartz(), vertices=48, bevel=0.006)
     bt_parts.extend([bt_ped, bt_rim, bt_top])
+    join_as_named_object(bt_parts, "Bistro_Table")
 
-    # 2 Romantic Wrought-Iron & Velvet Bistro Chairs (West X=-1.12, East X=+1.12)
-    for side, dx in (("w", -1.12), ("e", 1.12)):
+    # 2 Separate Romantic Wrought-Iron & Velvet Bistro Chairs (West X=-1.12, East X=+1.12)
+    for c_idx, (side, dx) in enumerate((("w", -1.12), ("e", 1.12)), start=1):
         cx_c = dx
         cy_c = -0.4
+        ch_parts = []
         seat = create_soft_cushion((0.46, 0.46, 0.075), bevel_width=0.022, subdiv=2,
                                    name=f"bt_cs_{side}", location=(cx_c, cy_c, 0.46),
                                    material=mat_velvet_red(), puff=0.15)
@@ -1700,12 +1729,12 @@ def build_dating():
         )
         scroll = create_torus(f"bt_sc_{side}", (cx_c + (-0.23 if dx < 0 else 0.23), cy_c, 0.72),
                               0.11, 0.009, mat_gold(), rotation=(0, math.radians(90), 0))
-        bt_parts.extend([seat, back_arch, scroll])
+        ch_parts.extend([seat, back_arch, scroll])
         for lx_o in (-0.18, 0.18):
             for ly_o in (-0.18, 0.18):
-                bt_parts.append(create_cone(f"bt_lg_{side}_{lx_o}_{ly_o}",
+                ch_parts.append(create_cone(f"bt_lg_{side}_{lx_o}_{ly_o}",
                                             (cx_c + lx_o, cy_c + ly_o, 0.22), 0.011, 0.018, 0.44, mat_iron))
-    join_as_named_object(bt_parts, "Bistro_Table")
+        join_as_named_object(ch_parts, f"Bistro_Chair_{c_idx}")
 
     # --- ROMANTIC TABLETOP ITEMS STRICTLY AT Z = 0.78m ---
     # 3. Candle (Lathe-turned antique brass candelabra holder + ivory taper candle + warm flame)
@@ -2017,13 +2046,14 @@ def build_garden():
                                  rotation=(0, 0, math.radians(sang)), scale=(1.0, sd / sw, 1.0))
             gd_parts.append(st)
 
-    # Crisp White Pointed-Picket Fence along North (Y = 5.85) and West (X = -6.85)
+    # Crisp White Pointed-Picket Fence along North (Y = 5.85) and West (X = -6.85) -> extracted as Picket_Fence
     ny_f, wx_f = 5.85, -6.85
-    # Horizontal rails
-    gd_parts.append(create_box("gd_fr_nt", (0.55, ny_f + 0.03, 0.86), (14.8, 0.045, 0.07), mat_fence, bevel=0.005))
-    gd_parts.append(create_box("gd_fr_nb", (0.55, ny_f + 0.03, 0.28), (14.8, 0.045, 0.07), mat_fence, bevel=0.005))
-    gd_parts.append(create_box("gd_fr_wt", (wx_f - 0.03, -0.55, 0.86), (0.045, 12.8, 0.07), mat_fence, bevel=0.005))
-    gd_parts.append(create_box("gd_fr_wb", (wx_f - 0.03, -0.55, 0.28), (0.045, 12.8, 0.07), mat_fence, bevel=0.005))
+    fence_parts = [
+        create_box("gd_fr_nt", (0.55, ny_f + 0.03, 0.86), (14.8, 0.045, 0.07), mat_fence, bevel=0.005),
+        create_box("gd_fr_nb", (0.55, ny_f + 0.03, 0.28), (14.8, 0.045, 0.07), mat_fence, bevel=0.005),
+        create_box("gd_fr_wt", (wx_f - 0.03, -0.55, 0.86), (0.045, 12.8, 0.07), mat_fence, bevel=0.005),
+        create_box("gd_fr_wb", (wx_f - 0.03, -0.55, 0.28), (0.045, 12.8, 0.07), mat_fence, bevel=0.005),
+    ]
 
     def _add_picket(name_p, px, py, along_x=True):
         w_p = (0.085, 0.024, 0.98) if along_x else (0.024, 0.085, 0.98)
@@ -2035,47 +2065,56 @@ def build_garden():
 
     for i in range(52):
         px = -6.70 + i * 0.28
-        gd_parts.extend(_add_picket(f"pk_n_{i}", px, ny_f, along_x=True))
+        fence_parts.extend(_add_picket(f"pk_n_{i}", px, ny_f, along_x=True))
     for i in range(46):
         py = -6.65 + i * 0.28
-        gd_parts.extend(_add_picket(f"pk_w_{i}", wx_f, py, along_x=False))
+        fence_parts.extend(_add_picket(f"pk_w_{i}", wx_f, py, along_x=False))
     for pi, (post_x, post_y) in enumerate([(-6.85, 5.85), (-2.0, 5.85), (2.8, 5.85), (7.6, 5.85), (-6.85, 1.2), (-6.85, -3.6)]):
         pst = create_box(f"gd_fp_{pi}", (post_x, post_y, 0.58), (0.14, 0.14, 1.16), mat_fence, bevel=0.006, segments=1)
         cap = create_sphere(f"gd_fc_{pi}", (post_x, post_y, 1.21), 0.065, mat_fence, segments=12, rings=8)
-        gd_parts.extend([pst, cap])
+        fence_parts.extend([pst, cap])
+    join_as_named_object(fence_parts, "Picket_Fence")
 
-    # 5 Lush Modern Stylized Trees (Sunlit Oaks, Cherry Blossom & Italian Cypress!)
-    gd_parts.extend(_build_organic_tree("tree_nw", -5.85, 4.95, scale_f=1.18, style='oak'))
-    gd_parts.extend(_build_organic_tree("tree_nc",  0.35, 5.10, scale_f=1.08, style='blossom'))
-    gd_parts.extend(_build_organic_tree("tree_ne",  6.25, 4.90, scale_f=1.15, style='oak'))
-    gd_parts.extend(_build_organic_tree("tree_w1", -6.05, -0.35, scale_f=0.95, style='cypress'))
-    gd_parts.extend(_build_organic_tree("tree_w2", -6.05, -4.65, scale_f=1.02, style='oak'))
+    # 5 Lush Modern Stylized Trees (separately selectable as Tree!)
+    join_as_named_object(_build_organic_tree("tree_nw", -5.85, 4.95, scale_f=1.18, style='oak'), "Oak_Tree_1")
+    join_as_named_object(_build_organic_tree("tree_nc",  0.35, 5.10, scale_f=1.08, style='blossom'), "Oak_Tree_2")
+    join_as_named_object(_build_organic_tree("tree_ne",  6.25, 4.90, scale_f=1.15, style='oak'), "Oak_Tree_3")
+    join_as_named_object(_build_organic_tree("tree_w1", -6.05, -0.35, scale_f=0.95, style='cypress'), "Oak_Tree_4")
+    join_as_named_object(_build_organic_tree("tree_w2", -6.05, -4.65, scale_f=1.02, style='oak'), "Oak_Tree_5")
 
-    # Sculpted Botanical Hedges & Colorful Blooming Flowerbeds along the Mulch Beds
+    # Sculpted Botanical Hedges & Colorful Blooming Flowerbeds along the Mulch Beds (extracted as Flowers)
     bloom_mats = [
         get_material("Garden_Marigold", (0.94, 0.62, 0.08, 1.0), roughness=0.62),
         get_material("Garden_Lavender", (0.48, 0.32, 0.78, 1.0), roughness=0.65),
         get_material("Garden_CoralRose", (0.86, 0.24, 0.26, 1.0), roughness=0.62),
         get_material("Garden_Daisy", (0.96, 0.94, 0.88, 1.0), roughness=0.60),
     ]
+    flower_parts = []
     for hi, hx in enumerate([-3.8, -2.5, -1.2, 2.2, 3.6, 4.9]):
-        gd_parts.append(create_sphere(f"gd_hdn_{hi}", (hx, 5.18, 0.36), 0.44,
-                                      mat_foliage_emerald() if hi % 2 == 0 else mat_foliage_olive(),
-                                      segments=12, rings=8, scale=(1.35, 0.85, 0.78)))
+        flower_parts.append(create_sphere(f"gd_hdn_{hi}", (hx, 5.18, 0.36), 0.44,
+                                          mat_foliage_emerald() if hi % 2 == 0 else mat_foliage_olive(),
+                                          segments=12, rings=8, scale=(1.35, 0.85, 0.78)))
         for bi in range(4):
-            gd_parts.append(create_sphere(f"gd_fln_{hi}_{bi}", (hx - 0.35 + bi * 0.24, 4.88, 0.22 + (bi % 2) * 0.08),
-                                          0.11, bloom_mats[(hi + bi) % len(bloom_mats)], segments=8, rings=6))
+            flower_parts.append(create_sphere(f"gd_fln_{hi}_{bi}", (hx - 0.35 + bi * 0.24, 4.88, 0.22 + (bi % 2) * 0.08),
+                                              0.11, bloom_mats[(hi + bi) % len(bloom_mats)], segments=8, rings=6))
     for hi, hy in enumerate([1.8, -2.2, -3.4]):
-        gd_parts.append(create_sphere(f"gd_hdw_{hi}", (-6.12, hy, 0.35), 0.42,
-                                      mat_foliage_olive() if hi % 2 == 0 else mat_foliage_emerald(),
-                                      segments=12, rings=8, scale=(0.85, 1.35, 0.78)))
+        flower_parts.append(create_sphere(f"gd_hdw_{hi}", (-6.12, hy, 0.35), 0.42,
+                                          mat_foliage_olive() if hi % 2 == 0 else mat_foliage_emerald(),
+                                          segments=12, rings=8, scale=(0.85, 1.35, 0.78)))
         for bi in range(3):
-            gd_parts.append(create_sphere(f"gd_flw_{hi}_{bi}", (-5.84, hy - 0.28 + bi * 0.28, 0.22),
-                                          0.11, bloom_mats[(hi + bi + 1) % len(bloom_mats)], segments=8, rings=6))
+            flower_parts.append(create_sphere(f"gd_flw_{hi}_{bi}", (-5.84, hy - 0.28 + bi * 0.28, 0.22),
+                                              0.11, bloom_mats[(hi + bi + 1) % len(bloom_mats)], segments=8, rings=6))
+    join_as_named_object(flower_parts, "Flowers")
 
-    # Classic Slatted Cedar & Wrought-Iron Park Bench + Decorative Garden Boulders + Pergola String Lights
-    gd_parts.extend(build_park_bench("gd_bnch1", -0.45, 3.15, z=0.0, rot_z_deg=0.0))
-    gd_parts.extend(build_park_bench("gd_bnch2", -3.85, -4.95, z=0.0, rot_z_deg=35.0))
+    # Classic Slatted Cedar & Wrought-Iron Park Benches (extracted as Park_Bench_1 & Park_Bench_2)
+    bn1 = build_park_bench("gd_bnch1", -0.45, 3.15, z=0.0, rot_z_deg=0.0)[0]
+    bn1.name = "Park_Bench_1"
+    if bn1.data:
+        bn1.data.name = "Park_Bench_1"
+    bn2 = build_park_bench("gd_bnch2", -3.85, -4.95, z=0.0, rot_z_deg=35.0)[0]
+    bn2.name = "Park_Bench_2"
+    if bn2.data:
+        bn2.data.name = "Park_Bench_2"
     gd_parts.extend(build_string_lights("gd_pgl1", (2.10, 0.15, 2.55), (4.80, 0.15, 2.55), sag=0.22, bulbs=5))
     gd_parts.extend(build_string_lights("gd_pgl2", (2.10, 2.35, 2.55), (4.80, 2.35, 2.55), sag=0.22, bulbs=5))
     # Lush climbing ivy clusters draped across pergola corner beams & natural boulders near fountain
@@ -2373,7 +2412,8 @@ def build_space():
         window_pos=(0.3, 6.0, 2.05),
         window_size=(5.2, 1.85),
         floor_style='scifi',
-        add_sconces=False
+        add_sconces=False,
+        extract_props=True
     )
     sp_env = [diorama]
     # Structural Bulkhead Ribs & Overhead Conduit Pipes along North and West walls
@@ -2399,7 +2439,9 @@ def build_space():
                              get_material("Lunar_Orb", (0.76, 0.78, 0.82, 1.0), roughness=0.80,
                                           emission=(0.60, 0.65, 0.74, 1.0), emission_strength=0.35),
                              segments=14, rings=10, scale=(1.0, 0.15, 1.0))
-    sp_env.extend([cosmos_bg, planet_arc, planet_atm, moon_orb])
+    sp_env.append(cosmos_bg)
+    join_as_named_object([planet_arc, planet_atm], "Earth")
+    join_as_named_object([moon_orb], "Moon")
     star_mat = mat_screen((0.92, 0.96, 1.0, 1.0), 2.0, "Star_Pinpoint")
     for si, (sx, sz) in enumerate([(-2.0, 2.65), (-1.1, 2.05), (-0.4, 2.75), (0.6, 2.60), (2.1, 2.72), (-1.7, 1.55), (-0.6, 1.85), (0.1, 2.35)]):
         sp_env.append(create_sphere(f"sp_st_{si}", (sx, 6.33, sz), 0.022, star_mat, segments=8, rings=6))
@@ -2413,14 +2455,16 @@ def build_space():
                                mat_screen((0.18, 0.78, 0.98, 1.0), 1.8, "Deck_Holo_Ring"), major_segments=36, minor_segments=10))
     sp_env.append(create_torus("sp_hr_in", (0.0, -1.8, 0.055), 0.85, 0.018, mat_ochre_accent, major_segments=28, minor_segments=8))
 
-    # Ergonomic Commander Swivel Chair facing Control_Console at (X=-0.45, Y=0.85)
-    sp_env.append(create_cylinder("sp_ch_b", (-0.45, 0.85, 0.06), 0.34, 0.12, mat_dark_steel(), vertices=20))
-    sp_env.append(create_cylinder("sp_ch_p", (-0.45, 0.85, 0.28), 0.055, 0.36, mat_chrome(), vertices=14))
-    sp_env.append(create_box("sp_ch_s", (-0.45, 0.85, 0.48), (0.62, 0.56, 0.10), mat_navy_fabric(), bevel=0.02, segments=1))
-    sp_env.append(create_box("sp_ch_bk", (-0.45, 0.58, 0.92), (0.58, 0.12, 0.84), mat_hull_white, bevel=0.025, segments=1))
-    sp_env.append(create_box("sp_ch_pd", (-0.45, 0.64, 0.92), (0.46, 0.04, 0.68), mat_navy_fabric(), bevel=0.015, segments=1))
-    sp_env.append(create_box("sp_ch_al", (-0.77, 0.82, 0.66), (0.08, 0.44, 0.06), mat_ochre_accent, bevel=0.01, segments=1))
-    sp_env.append(create_box("sp_ch_ar", (-0.13, 0.82, 0.66), (0.08, 0.44, 0.06), mat_ochre_accent, bevel=0.01, segments=1))
+    # Ergonomic Commander Swivel Chair facing Control_Console at (X=-0.45, Y=0.85) -> extracted as Commander_Chair
+    join_as_named_object([
+        create_cylinder("sp_ch_b", (-0.45, 0.85, 0.06), 0.34, 0.12, mat_dark_steel(), vertices=20),
+        create_cylinder("sp_ch_p", (-0.45, 0.85, 0.28), 0.055, 0.36, mat_chrome(), vertices=14),
+        create_box("sp_ch_s", (-0.45, 0.85, 0.48), (0.62, 0.56, 0.10), mat_navy_fabric(), bevel=0.02, segments=1),
+        create_box("sp_ch_bk", (-0.45, 0.58, 0.92), (0.58, 0.12, 0.84), mat_hull_white, bevel=0.025, segments=1),
+        create_box("sp_ch_pd", (-0.45, 0.64, 0.92), (0.46, 0.04, 0.68), mat_navy_fabric(), bevel=0.015, segments=1),
+        create_box("sp_ch_al", (-0.77, 0.82, 0.66), (0.08, 0.44, 0.06), mat_ochre_accent, bevel=0.01, segments=1),
+        create_box("sp_ch_ar", (-0.13, 0.82, 0.66), (0.08, 0.44, 0.06), mat_ochre_accent, bevel=0.01, segments=1),
+    ], "Commander_Chair")
 
     # Wall-Mounted Glowing Orbital Telemetry & Star-Map Diagnostic Panels on West & North Bulkheads
     for pi, (py_p, pcol) in enumerate([(-3.8, (0.16, 0.72, 0.94, 1.0)), (-0.8, (0.94, 0.62, 0.18, 1.0))]):
