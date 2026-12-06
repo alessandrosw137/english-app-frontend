@@ -2806,6 +2806,7 @@ el.style.setProperty('visibility',on?'visible':'hidden','important');
 el.classList.toggle('hidden',!on);
 });
 if(targetId==='view-home'){
+if(window.MasterHistory&&!window.MasterHistory._isHandlingPopstate&&typeof window.MasterHistory.resetToHome==='function')window.MasterHistory.resetToHome();
 if(document.body){
 document.body.classList.remove('in-immersive-portal','view-worldtour-active','culinary-studio-active','hedbanz-3d-active','soccer-active','view-community-active');
 document.body.classList.add('view-home-active');
@@ -2890,7 +2891,7 @@ if(targetId!=='view-music'&&typeof pauseYouTubePlayer==='function')pauseYouTubeP
 };
 window.navigateToView=window.navigateTo;
 // 2. Cierre Universal de Modales
-window.closeAllModals = function() {
+window.closeAllModals = function(opts) {
 document.querySelectorAll('.modal, .modal-backdrop, .modal-overlay, [id$="-modal"]').forEach(function(m) {
 m.style.setProperty('display', 'none', 'important');
 m.classList.remove('active', 'open');
@@ -2900,13 +2901,19 @@ m.style.setProperty('display', 'none', 'important');
 m.classList.remove('active', 'show', 'open');
 m.classList.add('hidden');
 });
+if ((!opts || !opts.fromPopstate) && window.MasterHistory && typeof window.MasterHistory.syncBackFromUI === 'function') {
+window.MasterHistory.syncBackFromUI('modal');
+}
 };
-window.closeModal = function(modalId) {
+window.closeModal = function(modalId, opts) {
 var modal = typeof modalId === 'string' ? (document.getElementById(modalId) || document.getElementById(modalId + 'Modal')) : modalId?.closest?.('.modal, [id$="-modal"]');
 if (modal) {
 modal.style.setProperty('display', 'none', 'important');
 modal.classList.remove('active', 'show', 'open');
 modal.classList.add('hidden');
+if ((!opts || !opts.fromPopstate) && window.MasterHistory && typeof window.MasterHistory.syncBackFromUI === 'function') {
+window.MasterHistory.syncBackFromUI('modal', modal.id);
+}
 }
 };
 // 3. Cerrar Sesión

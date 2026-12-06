@@ -1,5 +1,5 @@
-// mastereng-pwa-v42 Service Worker Network-First with Auto-Cache Cleanup
-const CACHE_NAME = 'mastereng-pwa-v42-' + Date.now();
+// mastereng-pwa-v43 Service Worker Network-First with Auto-Cache Cleanup
+const CACHE_NAME = 'mastereng-pwa-v43-' + Date.now();
 const CORE_ASSETS = [
   './',
   './index.html',

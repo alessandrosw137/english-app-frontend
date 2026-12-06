@@ -4459,6 +4459,9 @@ window.logout = function() {
           const input = document.getElementById('chatbotInput');
           if (input) setTimeout(() => input.focus(), 60);
         }
+        if (window.MasterHistory && typeof window.MasterHistory.pushModal === 'function') {
+          window.MasterHistory.pushModal(modal.id);
+        }
       }
     }
     window.toggleModal = toggleModal;
@@ -5831,6 +5834,9 @@ window.logout = function() {
         modal.style.setProperty('visibility', 'visible', 'important');
         modal.style.setProperty('pointer-events', 'auto', 'important');
         modal.style.setProperty('z-index', '100000', 'important');
+        if (window.MasterHistory && typeof window.MasterHistory.pushModal === 'function') {
+          window.MasterHistory.pushModal('glossaryModal', { moduleKey: activeGlossaryModuleKey });
+        }
       }
     }
 
@@ -18546,9 +18552,12 @@ if (window._musicStageGuardInterval) {
   window.openWorld3DScenario = function (id) {
     window.MasterRouter.showWorld3DScenario(id);
   };
-  function openKaraokePortal() {
+  function openKaraokePortal(opts = {}) {
     if (typeof window.stopAllBackgroundAudioAndLoops === 'function') {
       try { window.stopAllBackgroundAudioAndLoops('music'); } catch (_) {}
+    }
+    if ((!opts || !opts.fromPopstate) && window.MasterHistory && typeof window.MasterHistory.pushPortal === 'function') {
+      window.MasterHistory.pushPortal('view-music', { section: 'search' });
     }
     if (typeof window.hideAllModules === 'function') {
       try { window.hideAllModules(); } catch (_) {}
@@ -18642,7 +18651,7 @@ if (window._musicStageGuardInterval) {
   window.goToHomePortals = function () {
     window.MasterRouter.returnToPortals();
   };
-  window.showMainMenu = function (e) {
+  window.showMainMenu = function (e, opts = {}) {
     if (e && e.preventDefault) e.preventDefault();
     if (e && e.stopPropagation) e.stopPropagation();
 
@@ -18654,7 +18663,7 @@ if (window._musicStageGuardInterval) {
     }
 
     if (typeof window.closeAllModals === 'function') {
-      try { window.closeAllModals(); } catch (_) {}
+      try { window.closeAllModals({ fromPopstate: true }); } catch (_) {}
     }
 
     const residualThreeOverlays = [
@@ -18684,6 +18693,9 @@ if (window._musicStageGuardInterval) {
     });
 
     window.MasterRouter.returnToPortals(e);
+    if ((!opts || !opts.fromPopstate) && window.MasterHistory && typeof window.MasterHistory.syncBackFromUI === 'function') {
+      window.MasterHistory.syncBackFromUI('portal');
+    }
   };
 
   // Robust universal back-button delegation (operates on capture phase, immune to race conditions)
@@ -18705,93 +18717,311 @@ if (window._musicStageGuardInterval) {
     }
 
     // ========================================================
-    // NAVEGACIÓN NATIVA (BOTÓN ATRÁS DEL HARDWARE MÓVIL Y POPSTATE)
+    // NAVEGACIÓN MULTINIVEL SPA (HISTORY API PARA PC Y MÓVIL)
     // ========================================================
     let isNavigatingBackInternally = false;
+    const TRACKED_MODAL_IDS = [
+      'musicWordModal',
+      'world3dGlossaryModal',
+      'world3d-catalog-modal',
+      'glossaryModal',
+      'learningMissionModal',
+      'waAddFriendModal',
+      'waRoleProposalModal',
+      'waRanksGuideModal',
+      'waCreateGroupModal',
+      'waInboxInvitesModal',
+      'inboxInvitesModal',
+      'adminSecurityPromptModal',
+      'adminConfirmDeleteModal',
+      'adminViewProgressModal',
+      'adminDashboardModal',
+      'profileModal',
+      'settingsModal',
+      'feedbackModal',
+      'rouletteModal',
+      'chatbotWindow',
+      'auth-modal',
+      'login-modal',
+      'guestPaywallModal',
+      'googleAccountPickerModal',
+      'threeObjectInspectCard'
+    ];
+
+    function isNodeVisible(el) {
+      if (!el) return false;
+      try {
+        const cs = window.getComputedStyle ? window.getComputedStyle(el) : null;
+        if (cs) {
+          return cs.display !== 'none' && cs.visibility !== 'hidden' && !el.classList.contains('hidden');
+        }
+      } catch (_) {}
+      if (el.classList && el.classList.contains('hidden')) return false;
+      if (el.style && el.style.display === 'none') return false;
+      return true;
+    }
+
+    const MasterHistory = {
+      _pushedDepth: 0,
+      _skipPopstateCount: 0,
+      _isHandlingPopstate: false,
+      _observedEls: new WeakSet(),
+
+      _resolvePortal(rawId) {
+        if (!rawId) return 'view-home';
+        if (typeof window.resolveMasterViewId === 'function') {
+          return window.resolveMasterViewId(rawId);
+        }
+        if (rawId === 'music' || rawId === 'karaoke') return 'view-music';
+        if (rawId === 'path' || rawId === 'learning-path') return 'view-path';
+        if (rawId === 'stories') return 'view-stories';
+        if (rawId === 'world3d' || rawId === 'worldtour') return 'view-worldtour';
+        if (rawId === 'ai-tutor' || rawId === 'tutor') return 'ai-tutor-view';
+        if (rawId === 'social' || rawId === 'chat' || rawId === 'community') return 'view-community';
+        if (rawId === 'jest') return 'view-jest-game';
+        return rawId;
+      },
+
+      initRoot(forceReset = false) {
+        if (typeof window === 'undefined' || !window.history || typeof window.history.replaceState !== 'function') return;
+        try {
+          const cur = window.history.state;
+          if (forceReset || !cur || !cur.masterNav) {
+            const basePath = (window.location.pathname || '/') + (window.location.search || '');
+            window.history.replaceState({ masterNav: true, depth: 0, type: 'home', view: 'view-home' }, '', basePath);
+            this._pushedDepth = 0;
+          } else {
+            this._pushedDepth = Math.max(0, Number(cur.depth) || 0);
+          }
+        } catch (_) {}
+      },
+
+      resetToHome() {
+        this.initRoot(true);
+      },
+
+      pushPortal(viewId, meta = {}) {
+        if (this._isHandlingPopstate) return;
+        if (typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
+        const pid = this._resolvePortal(viewId);
+        if (!pid || pid === 'view-home' || pid === 'hub' || pid === 'home' || pid === 'view-auth') return;
+
+        const cur = window.history.state;
+        if (cur && cur.masterNav && cur.type === 'portal' && cur.portalId === pid) return;
+
+        const nextState = { masterNav: true, depth: 1, type: 'portal', portalId: pid, meta: meta, ts: Date.now() };
+        try {
+          if (cur && cur.masterNav && cur.depth === 1) {
+            window.history.replaceState(nextState, '', '#' + pid);
+            this._pushedDepth = Math.max(1, this._pushedDepth);
+          } else {
+            window.history.pushState(nextState, '', '#' + pid);
+            this._pushedDepth = Math.max(1, this._pushedDepth + 1);
+          }
+        } catch (_) {}
+      },
+
+      pushSubview(portalId, subviewId, meta = {}) {
+        if (this._isHandlingPopstate) return;
+        if (typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
+        const pid = this._resolvePortal(portalId);
+        const cur = window.history.state;
+
+        if (cur && cur.masterNav && cur.type === 'subview' && cur.portalId === pid && cur.subviewId === subviewId) {
+          try {
+            window.history.replaceState({ masterNav: true, depth: 2, type: 'subview', portalId: pid, subviewId: subviewId, meta: meta, ts: Date.now() }, '', '#' + pid + '/' + subviewId);
+          } catch (_) {}
+          return;
+        }
+
+        try {
+          if (!cur || !cur.masterNav || (Number(cur.depth) || 0) === 0) {
+            window.history.pushState({ masterNav: true, depth: 1, type: 'portal', portalId: pid, ts: Date.now() }, '', '#' + pid);
+            this._pushedDepth = Math.max(1, this._pushedDepth + 1);
+          }
+          window.history.pushState({ masterNav: true, depth: 2, type: 'subview', portalId: pid, subviewId: subviewId, meta: meta, ts: Date.now() }, '', '#' + pid + '/' + subviewId);
+          this._pushedDepth = Math.max(2, this._pushedDepth + 1);
+        } catch (_) {}
+      },
+
+      pushModal(modalId, meta = {}) {
+        if (this._isHandlingPopstate || !modalId) return;
+        if (typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
+        const cur = window.history.state;
+        if (cur && cur.masterNav && cur.type === 'modal' && cur.modalId === modalId) return;
+        try {
+          window.history.pushState({ masterNav: true, depth: 3, type: 'modal', modalId: modalId, meta: meta, ts: Date.now() }, '', '#modal/' + modalId);
+          this._pushedDepth = Math.max(1, this._pushedDepth + 1);
+        } catch (_) {}
+      },
+
+      syncBackFromUI(expectedType, idMatch) {
+        if (this._isHandlingPopstate) return;
+        if (typeof window === 'undefined' || !window.history) return;
+        const cur = window.history.state;
+        if (!cur || !cur.masterNav || this._pushedDepth <= 0) return;
+
+        if (expectedType === 'modal') {
+          if (cur.type === 'modal' && (!idMatch || cur.modalId === idMatch)) {
+            this._skipPopstateCount++;
+            this._pushedDepth = Math.max(0, this._pushedDepth - 1);
+            try { window.history.back(); } catch (_) { this._skipPopstateCount = Math.max(0, this._skipPopstateCount - 1); }
+          }
+        } else if (expectedType === 'subview') {
+          if (cur.type === 'subview' && (!idMatch || cur.subviewId === idMatch)) {
+            this._skipPopstateCount++;
+            this._pushedDepth = Math.max(0, this._pushedDepth - 1);
+            try { window.history.back(); } catch (_) { this._skipPopstateCount = Math.max(0, this._skipPopstateCount - 1); }
+          }
+        } else if (expectedType === 'portal') {
+          const steps = Math.min(this._pushedDepth, Number(cur.depth) || 1);
+          if (steps >= 1) {
+            this._skipPopstateCount++;
+            this._pushedDepth = Math.max(0, this._pushedDepth - steps);
+            try { window.history.go(-steps); } catch (_) { this._skipPopstateCount = Math.max(0, this._skipPopstateCount - 1); }
+          }
+        }
+      },
+
+      observeModalElement(el) {
+        if (!el || this._observedEls.has(el) || typeof MutationObserver === 'undefined') return;
+        this._observedEls.add(el);
+        let prevVisible = isNodeVisible(el);
+        const obs = new MutationObserver(() => {
+          const nowVisible = isNodeVisible(el);
+          if (nowVisible && !prevVisible) {
+            prevVisible = true;
+            if (!this._isHandlingPopstate) {
+              this.pushModal(el.id);
+            }
+          } else if (!nowVisible && prevVisible) {
+            prevVisible = false;
+          }
+        });
+        obs.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
+      },
+
+      attachModalObservers() {
+        TRACKED_MODAL_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) this.observeModalElement(el);
+        });
+        if (typeof document !== 'undefined' && document.body && !this._bodyObserver && typeof MutationObserver !== 'undefined') {
+          this._bodyObserver = new MutationObserver((mutations) => {
+            for (const m of mutations) {
+              m.addedNodes.forEach(node => {
+                if (node && node.nodeType === 1) {
+                  if (TRACKED_MODAL_IDS.includes(node.id)) {
+                    this.observeModalElement(node);
+                    if (isNodeVisible(node) && !this._isHandlingPopstate) {
+                      this.pushModal(node.id);
+                    }
+                  }
+                  if (typeof node.querySelectorAll === 'function') {
+                    TRACKED_MODAL_IDS.forEach(tid => {
+                      const found = document.getElementById(tid);
+                      if (found) this.observeModalElement(found);
+                    });
+                  }
+                }
+              });
+            }
+          });
+          this._bodyObserver.observe(document.body, { childList: true, subtree: true });
+        }
+      }
+    };
+    window.MasterHistory = MasterHistory;
 
     window.pushPortalHistory = function(viewId, meta = {}) {
-      if (typeof window === 'undefined' || !window.history || typeof window.history.pushState !== 'function') return;
-      if (viewId === 'view-home' || viewId === 'hub' || viewId === 'home') {
-        return;
-      }
-      const current = window.history.state;
-      if (current && current.view === viewId) {
-        return;
-      }
-      try {
-        window.history.pushState({ view: viewId, isPortal: true, meta: meta, timestamp: Date.now() }, '', '#' + viewId);
-      } catch (_) {}
+      MasterHistory.pushPortal(viewId, meta);
     };
 
     function initNativeHardwareBackNavigation() {
       if (typeof window === 'undefined' || !window.history) return;
+      MasterHistory.initRoot();
+      MasterHistory.attachModalObservers();
 
-      try {
-        if (!window.history.state || window.history.state.view !== 'home') {
-          window.history.replaceState({ view: 'home', isHome: true }, '', window.location.pathname);
-        }
-      } catch (_) {}
-
-      window.addEventListener('popstate', function(e) {
-        if (isNavigatingBackInternally) return;
-
-        // 1. Cerrar modales abiertos en primer lugar
-        const activeModalIds = [
-          'adminDashboardModal',
-          'login-modal',
-          'guestPaywallModal',
-          'adminSecurityPromptModal',
-          'adminConfirmDeleteModal',
-          'world3d-catalog-modal',
-          'profileModal',
-          'rouletteModal',
-          'chatbotWindow'
-        ];
-        let closedModal = false;
-        for (const mId of activeModalIds) {
-          const m = document.getElementById(mId);
-          if (m && m.style.display !== 'none' && !m.classList.contains('hidden')) {
-            m.style.setProperty('display', 'none', 'important');
-            m.classList.add('hidden');
-            closedModal = true;
-          }
-        }
-        if (closedModal) {
+      window.addEventListener('popstate', function() {
+        if (MasterHistory._skipPopstateCount > 0) {
+          MasterHistory._skipPopstateCount--;
           return;
         }
+        if (isNavigatingBackInternally) return;
 
-        // 2. Si el usuario está dentro de un portal o subvista, volver al menú principal sin cerrar la PWA
-        const portalViewIds = [
-          'view-music',
-          'view-path',
-          'view-stories',
-          'ai-tutor-view',
-          'view-worldtour',
-          'view-soccer-3d',
-          'culinary-studio-root',
-          'view-jest-game',
-          'view-community',
-          'view-auth'
-        ];
+        isNavigatingBackInternally = true;
+        MasterHistory._isHandlingPopstate = true;
+        MasterHistory._pushedDepth = Math.max(0, MasterHistory._pushedDepth - 1);
 
-        const inPortalView = portalViewIds.some(id => {
-          const el = document.getElementById(id);
-          return el && el.style.display !== 'none' && !el.classList.contains('hidden');
-        }) || (document.body && (document.body.classList.contains('in-immersive-portal') || document.body.classList.contains('view-worldtour-active')));
+        try {
+          // NIVEL 3: Si hay algún modal/drawer abierto encima, cerrarlo primero (1 nivel atrás)
+          const openModals = TRACKED_MODAL_IDS.filter(id => isNodeVisible(document.getElementById(id)));
+          if (openModals.length > 0) {
+            if (openModals.includes('musicWordModal') && typeof window.closeMusicWordModal === 'function') {
+              try { window.closeMusicWordModal({ fromPopstate: true }); } catch (_) {}
+            }
+            if (openModals.includes('world3dGlossaryModal') && typeof window.closeWorld3DGlossaryModal === 'function') {
+              try { window.closeWorld3DGlossaryModal(); } catch (_) {}
+            }
+            if (openModals.includes('world3d-catalog-modal') && typeof window.closeWorld3DCatalogModal === 'function') {
+              try { window.closeWorld3DCatalogModal(); } catch (_) {}
+            }
+            if (openModals.includes('threeObjectInspectCard') && typeof window.close3DInspectCard === 'function') {
+              try { window.close3DInspectCard(); } catch (_) {}
+            }
+            TRACKED_MODAL_IDS.forEach(id => {
+              const el = document.getElementById(id);
+              if (el && isNodeVisible(el)) {
+                el.classList.add('hidden');
+                el.classList.remove('active', 'show', 'open');
+                el.style.setProperty('display', 'none', 'important');
+              }
+            });
+            return;
+          }
 
-        if (inPortalView) {
-          isNavigatingBackInternally = true;
-          try {
+          // NIVEL 2: Sub-vista dentro de un portal (Ej. Reproductor de Canción -> Buscador de Música)
+          const viewMusicEl = document.getElementById('view-music');
+          const musicPlayerSubEl = document.getElementById('music-player-subview');
+          if (isNodeVisible(viewMusicEl) && isNodeVisible(musicPlayerSubEl)) {
+            if (typeof window.returnToMusicSearch === 'function') {
+              window.returnToMusicSearch(true, { fromPopstate: true });
+            }
+            return;
+          }
+
+          // NIVEL 1: Dentro de cualquier Portal Principal -> Dashboard de Portales
+          const portalViewIds = [
+            'view-music',
+            'view-path',
+            'view-stories',
+            'ai-tutor-view',
+            'view-worldtour',
+            'view-soccer-3d',
+            'culinary-studio-root',
+            'view-jest-game',
+            'view-community',
+            'hedbanz-3d-modal',
+            'view-auth'
+          ];
+
+          const inPortalView = portalViewIds.some(id => isNodeVisible(document.getElementById(id))) ||
+            (document.body && (document.body.classList.contains('in-immersive-portal') || document.body.classList.contains('view-worldtour-active')));
+
+          if (inPortalView) {
             if (typeof window.showMainMenu === 'function') {
-              window.showMainMenu();
+              window.showMainMenu(null, { fromPopstate: true });
             } else if (typeof window.restoreHomeAndCarousel === 'function') {
               window.restoreHomeAndCarousel();
             } else if (typeof window.navigateTo === 'function') {
               window.navigateTo('home');
             }
-          } finally {
-            setTimeout(() => { isNavigatingBackInternally = false; }, 150);
           }
+        } finally {
+          setTimeout(() => {
+            isNavigatingBackInternally = false;
+            MasterHistory._isHandlingPopstate = false;
+          }, 80);
         }
       });
     }
