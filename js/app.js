@@ -2423,19 +2423,6 @@ window.logout = function() {
         heroEl.style.setProperty('visibility', 'visible', 'important');
         heroEl.style.setProperty('opacity', '1', 'important');
       }
-      const promoCard = document.getElementById('promoBubbleTranslatorCard');
-      if (promoCard) {
-        if (window.IS_PLAY_STORE_BUILD) {
-          promoCard.classList.add('hidden');
-          promoCard.style.setProperty('display', 'none', 'important');
-        } else {
-          promoCard.classList.remove('hidden');
-          promoCard.style.setProperty('display', 'block', 'important');
-          promoCard.style.setProperty('visibility', 'visible', 'important');
-          promoCard.style.setProperty('opacity', '1', 'important');
-          promoCard.style.setProperty('pointer-events', 'auto', 'important');
-        }
-      }
       const dotsEl = document.getElementById('portalCarouselDots');
       if (dotsEl) {
         dotsEl.classList.remove('hidden');
@@ -2559,7 +2546,13 @@ window.logout = function() {
         return;
       }
       if (index === window.currentPortal) {
-        const modules = ['path', 'worldtour', 'music', 'ai-tutor', 'stories', 'jest', 'social', 'pets', 'soccer', 'culinary'];
+        const modules = ['path', 'worldtour', 'music', 'ai-tutor', 'stories', 'jest', 'social', 'pets', 'soccer', 'culinary', 'bubble-translator'];
+        if (modules[index] === 'bubble-translator') {
+          if (typeof window.openBubbleTranslatorPortal === 'function') {
+            return window.openBubbleTranslatorPortal();
+          }
+          return;
+        }
         if (modules[index] === 'ai-tutor' && typeof window.isUserRegistered === 'function' && !window.isUserRegistered()) {
           if (typeof showFloatingToast === 'function') {
             showFloatingToast('🔒 Inicia sesión con tu cuenta para acceder al Tutor IA.', '🔒');
@@ -2600,6 +2593,12 @@ window.logout = function() {
         }
         return;
       }
+      if (targetPortal === 'bubble-translator' || targetPortal === 'bubbleTranslator') {
+        if (typeof window.openBubbleTranslatorPortal === 'function') {
+          return window.openBubbleTranslatorPortal();
+        }
+        return;
+      }
       if (typeof document !== 'undefined' && document.body && document.body.classList) {
         document.body.classList.add('in-immersive-portal');
       }
@@ -2619,7 +2618,7 @@ window.logout = function() {
     };
     window.initWorld3D = window.open3DPortalView;
     window.openPortalModules = function(targetPortal) {
-      const portalModules = ['path', 'worldtour', 'music', 'ai-tutor', 'stories', 'jest', 'social', 'pets', 'soccer', 'culinary'];
+      const portalModules = ['path', 'worldtour', 'music', 'ai-tutor', 'stories', 'jest', 'social', 'pets', 'soccer', 'culinary', 'bubble-translator'];
       const activeIdx = (typeof window.currentPortal === 'number')
         ? ((window.currentPortal % portalModules.length + portalModules.length) % portalModules.length)
         : 0;
@@ -2629,6 +2628,12 @@ window.logout = function() {
           window.showFloatingToast('Mundo disponible pronto..', '🔒');
         } else {
           alert('Mundo disponible pronto..');
+        }
+        return;
+      }
+      if (portal === 'bubble-translator' || portal === 'bubbleTranslator') {
+        if (typeof window.openBubbleTranslatorPortal === 'function') {
+          return window.openBubbleTranslatorPortal();
         }
         return;
       }
@@ -18376,11 +18381,6 @@ if (window._musicStageGuardInterval) {
       dotsEl.classList.add("hidden");
       dotsEl.style.setProperty("display", "none", "important");
     }
-    const promoCard = document.getElementById("promoBubbleTranslatorCard");
-    if (promoCard) {
-      promoCard.classList.add("hidden");
-      promoCard.style.setProperty("display", "none", "important");
-    }
     document.querySelectorAll(".carousel-nav-btn, .carousel-btn").forEach(btn => {
       btn.style.setProperty("display", "none", "important");
       btn.style.setProperty("pointer-events", "none", "important");
@@ -18433,19 +18433,6 @@ if (window._musicStageGuardInterval) {
       dotsEl.style.setProperty("display", "flex", "important");
       dotsEl.style.setProperty("visibility", "visible", "important");
       dotsEl.style.setProperty("opacity", "1", "important");
-    }
-    const promoCard = document.getElementById("promoBubbleTranslatorCard");
-    if (promoCard) {
-      if (window.IS_PLAY_STORE_BUILD) {
-        promoCard.classList.add("hidden");
-        promoCard.style.setProperty("display", "none", "important");
-      } else {
-        promoCard.classList.remove("hidden");
-        promoCard.style.setProperty("display", "block", "important");
-        promoCard.style.setProperty("visibility", "visible", "important");
-        promoCard.style.setProperty("opacity", "1", "important");
-        promoCard.style.setProperty("pointer-events", "auto", "important");
-      }
     }
     if (typeof window.syncExternalAppsUI === "function") {
       try { window.syncExternalAppsUI(); } catch (_) {}
@@ -18884,6 +18871,7 @@ if (window._musicStageGuardInterval) {
       'world3dGlossaryModal',
       'world3d-catalog-modal',
       'onboardingTourModal',
+      'bubbleTranslatorModal',
       'glossaryModal',
       'learningMissionModal',
       'waAddFriendModal',
@@ -19117,6 +19105,10 @@ if (window._musicStageGuardInterval) {
           // NIVEL 3: Si hay algún modal/drawer abierto encima, cerrarlo primero (1 nivel atrás)
           const openModals = TRACKED_MODAL_IDS.filter(id => isNodeVisible(document.getElementById(id)));
           if (openModals.length > 0) {
+            if (openModals.includes('bubbleTranslatorModal') && typeof window.handleBubbleTranslatorBackNavigation === 'function') {
+              try { window.handleBubbleTranslatorBackNavigation(); } catch (_) {}
+              return;
+            }
             if (openModals.includes('onboardingTourModal') && typeof window.handleOnboardingBackNavigation === 'function') {
               const onbAction = window.handleOnboardingBackNavigation();
               if (onbAction === 'step_back') {

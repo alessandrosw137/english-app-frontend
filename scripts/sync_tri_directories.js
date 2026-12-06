@@ -42,6 +42,7 @@ const filesToSync = [
   'js/jest_game.js',
   'js/social_chat.js',
   'js/onboarding_tour.js',
+  'js/bubble_translator_portal.js',
   'js/pdf-generator.js',
   'js/pet_minigames_2d.js',
   'js/pet_engine_2d.js',

@@ -308,27 +308,23 @@ button, [role="button"], .cursor-pointer { touch-action: manipulation; }
     </div>
     <span id="headerDropdownInboxBadge" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-bold text-[10px]" style="display: none;">0</span>
   </button>
-    <!-- Enlace Rápido: English Bubble Translator (Beta) -->
-  <a id="headerDropdownBubbleLink"
-     data-original-href="https://www.mediafire.com/file/jwas5jtmuyhdkuj/english-bubble-translator-latest.apk/file"
-     target="_blank"
-     rel="noopener noreferrer"
-     data-external-app="bubbleTranslator"
-     onclick="event.stopPropagation(); closeHeaderMobileDropdown(); if(typeof window.downloadExternalApp==='function') window.downloadExternalApp('bubbleTranslator', event);"
-     style="display: none;"
-     class="hidden flex items-center justify-between px-3 py-2.5 rounded-lg bg-white/[0.04] border border-white/[0.09] hover:border-amber-400/50 text-slate-200 font-semibold transition text-left cursor-pointer group">
+    <!-- Enlace Rápido: English Bubble Translator (Portal Interactivo) -->
+  <button id="headerDropdownBubbleLink"
+     type="button"
+     onclick="event.stopPropagation(); closeHeaderMobileDropdown(); if(typeof window.openBubbleTranslatorPortal==='function') window.openBubbleTranslatorPortal();"
+     class="flex items-center justify-between px-3 py-2.5 rounded-lg bg-white/[0.04] border border-white/[0.09] hover:border-sky-400/50 text-slate-200 font-semibold transition text-left cursor-pointer group">
     <div class="flex items-center gap-2.5">
       <svg class="w-4 h-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
       <div class="flex flex-col">
         <div class="flex items-center gap-1.5">
           <span class="font-semibold text-white text-xs">Bubble Translator</span>
-          <span data-external-badge="bubbleTranslator" class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-[8px] uppercase tracking-wider">BETA</span>
+          <span data-external-badge="bubbleTranslator" class="px-1.5 py-0.2 rounded bg-sky-500/15 border border-sky-400/30 text-sky-300 font-bold text-[8px] uppercase tracking-wider">BETA</span>
         </div>
         <span class="text-[10px] text-slate-400">Traductor Flotante con IA</span>
       </div>
     </div>
-    <span class="text-[10px] font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/25">APK</span>
-  </a>
+    <span class="text-[10px] font-bold text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-400/25">VER</span>
+  </button>
   <div class="h-px bg-white/[0.07] my-0.5"></div>
   <button id="headerDropdownTourBtn" type="button" onclick="closeHeaderMobileDropdown(); if(typeof window.openOnboardingTour==='function') window.openOnboardingTour({ force: true });" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg hover:bg-white/[0.06] text-amber-300 font-semibold transition text-left cursor-pointer">
     <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -1658,6 +1654,97 @@ Estaciones de cocina, fuego lento, recetas e inglés gastronómico profesional.
 </div>
 </div>
 
+<!-- ================= PORTAL 11: ENGLISH BUBBLE TRANSLATOR (APP COMPLEMENTARIA DEL ECOSISTEMA) ================= -->
+<div id="coverCard-10" onclick="handleCoverCardClick(10)" onmousemove="if(window.handlePortalCardParallax) window.handlePortalCardParallax(event, this)" onmouseleave="if(window.resetPortalCardParallax) window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-10 hidden-back" style="--portal-glow: rgba(56, 189, 248, 0.30); --card-accent: #38bdf8;">
+<div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-2.5 py-0.5 rounded-md bg-sky-500/12 border border-sky-400/25 text-[10px] font-semibold text-sky-300 uppercase tracking-wider">App Complementaria</span>
+<span data-external-badge="bubbleTranslator" class="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-300 tracking-wide">Android • IA</span>
+</div>
+<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
+English Bubble Translator
+</h3>
+<p class="text-[11px] text-slate-400 mt-1 leading-snug">
+Traduce texto en vivo sobre cualquier app con una burbuja flotante inteligente EN ⇄ ES.
+</p>
+</div>
+<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#09111f] flex items-center justify-center shrink-0">
+  <svg class="w-full h-full object-cover portal-svg-scene" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="bubbleCardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#0b1324" />
+        <stop offset="55%" stop-color="#0f1d35" />
+        <stop offset="100%" stop-color="#080e1a" />
+      </linearGradient>
+      <radialGradient id="bubbleOrbGlow" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#7dd3fc" />
+        <stop offset="55%" stop-color="#0ea5e9" />
+        <stop offset="100%" stop-color="#2563eb" />
+      </radialGradient>
+      <linearGradient id="bubbleScanBeam" x1="100%" y1="50%" x2="0%" y2="50%">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <!-- Fondo sobrio estilo estudio -->
+    <rect width="340" height="180" fill="url(#bubbleCardBg)" />
+    <circle cx="255" cy="64" r="56" fill="#38bdf8" opacity="0.09" />
+    <circle cx="82" cy="136" r="46" fill="#6366f1" opacity="0.08" />
+
+    <!-- Marco de teléfono minimalista centrado-izquierda -->
+    <g transform="translate(48, 16)">
+      <rect x="0" y="0" width="136" height="150" rx="18" fill="#0d1526" stroke="rgba(148,163,184,0.28)" stroke-width="1.5" />
+      <rect x="48" y="7" width="40" height="4" rx="2" fill="#334155" />
+
+      <!-- Mensaje de app externa en inglés -->
+      <rect x="12" y="22" width="106" height="36" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
+      <circle cx="23" cy="34" r="5" fill="#475569" />
+      <text x="33" y="34" fill="#94a3b8" font-size="6.8" font-weight="700" font-family="system-ui,sans-serif">Alex • Chat</text>
+      <text x="19" y="49" fill="#e2e8f0" font-size="7.5" font-weight="600" font-family="system-ui,sans-serif">"Did you pull it off?"</text>
+
+      <!-- Tarjeta flotante de traducción contextual EN ⇄ ES -->
+      <rect x="10" y="68" width="116" height="58" rx="11" fill="#0a1628" stroke="#38bdf8" stroke-width="1.2" />
+      <rect x="17" y="75" width="42" height="11" rx="5.5" fill="rgba(56,189,248,0.18)" />
+      <text x="23" y="83" fill="#7dd3fc" font-size="6.5" font-weight="800" font-family="system-ui,sans-serif">EN ⇄ ES</text>
+      <text x="17" y="100" fill="#f8fafc" font-size="8" font-weight="700" font-family="system-ui,sans-serif">¿Lo conseguiste?</text>
+      <text x="17" y="114" fill="#94a3b8" font-size="6.5" font-weight="600" font-family="system-ui,sans-serif">pull off · lograr algo difícil</text>
+
+      <!-- Barra inferior simulada -->
+      <rect x="12" y="133" width="112" height="9" rx="4.5" fill="rgba(255,255,255,0.05)" />
+    </g>
+
+    <!-- Haz de detección suave -->
+    <polygon points="184,66 246,56 246,84 184,88" fill="url(#bubbleScanBeam)" />
+
+    <!-- Burbuja flotante luminosa en el borde derecho -->
+    <g transform="translate(254, 72)">
+      <g class="portal-floating-badge">
+        <circle cx="0" cy="0" r="30" fill="#38bdf8" opacity="0.14" />
+        <circle cx="0" cy="0" r="22" fill="url(#bubbleOrbGlow)" stroke="#bae6fd" stroke-width="1.5" />
+        <ellipse cx="-6" cy="-8" rx="7" ry="4" fill="#ffffff" opacity="0.35" transform="rotate(-24 -6 -8)" />
+        <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="900" font-family="system-ui,sans-serif">A⇄文</text>
+      </g>
+    </g>
+
+    <!-- Chip discreto de estado -->
+    <g transform="translate(204, 122)">
+      <rect x="0" y="0" width="116" height="22" rx="11" fill="rgba(15,23,42,0.9)" stroke="rgba(56,189,248,0.35)" stroke-width="1" />
+      <circle cx="12" cy="11" r="3" fill="#38bdf8" />
+      <text x="21" y="14" fill="#bae6fd" font-size="7.5" font-weight="700" font-family="system-ui,sans-serif">Sobre cualquier app</text>
+    </g>
+  </svg>
+  <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/80 via-transparent to-transparent pointer-events-none"></div>
+  <div class="absolute bottom-2 right-2.5 z-10">
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-sky-400/30 text-[10px] font-semibold text-sky-200 shadow-md">
+      TRADUCCIÓN EN VIVO
+    </span>
+  </div>
+</div>
+<button type="button" onclick="event.stopPropagation(); if(typeof window.openBubbleTranslatorPortal==='function') window.openBubbleTranslatorPortal();" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="bubble-translator">Ver demostración &rarr;</button>
+</div>
+</div>
+
 
 </div>
 <button type="button" onclick="window.nextPortal()" class="carousel-nav-btn next carousel-btn carousel-next nav-arrow absolute right-0 sm:-right-3 z-40 w-10 h-10 rounded-full bg-[#161922] hover:bg-[#1E222D] border border-white/10 text-slate-300 flex items-center justify-center shadow-md transition cursor-pointer" style="cursor: pointer !important; pointer-events: auto !important; z-index: 1000 !important;" data-action="next" title="Portal Siguiente">
@@ -1675,48 +1762,7 @@ Estaciones de cocina, fuego lento, recetas e inglés gastronómico profesional.
 <span id="coverDot-7" onclick="window.goToPortal(7)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-slate-600 transition-all duration-300 cursor-pointer"></span>
 <span id="coverDot-8" onclick="window.goToPortal(8)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-slate-600 transition-all duration-300 cursor-pointer"></span>
 <span id="coverDot-9" onclick="window.goToPortal(9)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-slate-600 transition-all duration-300 cursor-pointer"></span>
-</div>
-
-<!-- ================= SECCIÓN HERRAMIENTAS EXTRA & APP COMPLEMENTARIA ================= -->
-<div id="promoBubbleTranslatorCard" class="hidden w-full max-w-xl mt-4 sm:mt-5 mb-2 z-10 px-1" style="display: none;">
-  <div class="relative overflow-hidden rounded-2xl bg-[#13161F] border border-white/[0.09] p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 group hover:border-white/20 transition-all duration-200">
-    <div class="flex items-center sm:items-start gap-3.5 text-center sm:text-left w-full sm:w-auto">
-      <div class="w-12 h-12 sm:w-13 sm:h-13 rounded-xl bg-[#1A1F2E] border border-white/10 flex-shrink-0 flex items-center justify-center">
-        <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
-      </div>
-
-      <div class="flex-1 min-w-0">
-        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">¡Mejora tu inglés en cualquier app!</span>
-          <span data-external-badge="bubbleTranslator" class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold text-[9px] uppercase tracking-wider">BETA</span>
-        </div>
-        <h4 class="text-base sm:text-lg font-bold text-[#F8FAFC] tracking-tight">
-          English Bubble Translator
-        </h4>
-        <p class="text-xs text-slate-400 mt-1 leading-relaxed max-w-sm">
-          Traduce al instante sobre cualquier aplicación con nuestra burbuja flotante impulsada por IA.
-        </p>
-      </div>
-    </div>
-
-    <!-- Botón CTA de Descarga APK -->
-    <div class="flex-shrink-0 w-full sm:w-auto flex flex-col items-center sm:items-end gap-1.5">
-      <a id="btnDownloadBubbleApk"
-         href="https://www.mediafire.com/file/jwas5jtmuyhdkuj/english-bubble-translator-latest.apk/file"
-         target="_blank"
-         rel="noopener noreferrer"
-         data-external-app="bubbleTranslator"
-         onclick="event.stopPropagation(); if(typeof window.downloadExternalApp==='function') window.downloadExternalApp('bubbleTranslator', event);"
-         class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center gap-2">
-        <!-- Icono Android SVG -->
-        <svg class="w-4 h-4 text-slate-950 fill-current" viewBox="0 0 24 24">
-          <path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-1.0003 0-.5516.4482-1.0002.9993-1.0002.5516 0 .9998.4486.9998 1.0002 0 .5517-.4482 1.0003-.9998 1.0003m-11.046 0c-.5511 0-.9993-.4486-.9993-1.0003 0-.5516.4482-1.0002.9993-1.0002.5516 0 .9998.4486.9998 1.0002 0 .5517-.4482 1.0003-.9998 1.0003m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.411 13.8559 8.125 12 8.125c-1.856 0-3.5903.286-5.1368.8247L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9974 3.4592C2.689 11.233.375 14.887.375 19.125h23.25c0-4.238-2.314-7.892-5.7435-9.8036"/>
-        </svg>
-        <span>Descargar APK</span>
-      </a>
-      <span data-external-version="bubbleTranslator" class="text-[10px] font-mono text-slate-400 text-center sm:text-right">Android (APK) • Versión Beta</span>
-    </div>
-  </div>
+<span id="coverDot-10" onclick="window.goToPortal(10)" class="carousel-dot w-2.5 h-2.5 rounded-full bg-slate-600 transition-all duration-300 cursor-pointer"></span>
 </div>
 
 </div>
@@ -2815,7 +2861,8 @@ Cerrar
 <script src="js/karaoke.js"></script>
 <script src="js/social_chat.js"></script>
 <script src="js/profile_social.js"></script>
-<script src="js/onboarding_tour.js?v=47"></script>
+<script src="js/onboarding_tour.js?v=48"></script>
+<script src="js/bubble_translator_portal.js?v=48"></script>
 <script src="js/app.js"></script>
 <script>
 function downloadActiveGlossaryPdf() {
@@ -2972,16 +3019,11 @@ document.body.classList.add('view-home-active');
 if(typeof window.restoreHomeAndCarousel==='function'){
 try{window.restoreHomeAndCarousel();}catch(_){}
 }
-['practice-today-hero','coverFlowViewport','coverFlowTrack','portalCarouselDots','promoBubbleTranslatorCard'].forEach(function(hid){
-if(hid==='promoBubbleTranslatorCard'&&window.IS_PLAY_STORE_BUILD){
-var phel=document.getElementById(hid);
-if(phel){phel.classList.add('hidden');phel.style.setProperty('display','none','important');}
-return;
-}
+['practice-today-hero','coverFlowViewport','coverFlowTrack','portalCarouselDots'].forEach(function(hid){
 var hel=document.getElementById(hid);
 if(hel){
 hel.classList.remove('hidden');
-hel.style.setProperty('display',(hid==='practice-today-hero'||hid==='promoBubbleTranslatorCard')?'block':'flex','important');
+hel.style.setProperty('display',(hid==='practice-today-hero')?'block':'flex','important');
 hel.style.setProperty('visibility','visible','important');
 hel.style.setProperty('opacity','1','important');
 hel.style.setProperty('pointer-events','auto','important');
@@ -3210,6 +3252,10 @@ return;
 else if (pAttr === 'culinary' || (!pAttr && window.currentPortalIdx === 9)) {
 if (typeof window.showFloatingToast === 'function') window.showFloatingToast('Mundo disponible pronto..', '🔒');
 else alert('Mundo disponible pronto..');
+return;
+}
+else if (pAttr === 'bubble-translator' || (!pAttr && window.currentPortalIdx === 10)) {
+if (typeof window.openBubbleTranslatorPortal === 'function') window.openBubbleTranslatorPortal();
 return;
 }
 return;

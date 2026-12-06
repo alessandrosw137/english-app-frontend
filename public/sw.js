@@ -1,5 +1,5 @@
-// mastereng-pwa-v47 Service Worker Network-First with Offline App Shell & Branded Fallback
-const CACHE_NAME = 'mastereng-pwa-v47-' + Date.now();
+// mastereng-pwa-v48 Service Worker Network-First with Offline App Shell & Branded Fallback
+const CACHE_NAME = 'mastereng-pwa-v48-' + Date.now();
 const OFFLINE_FALLBACK_URL = './offline.html';
 const CORE_ASSETS = [
   './',
@@ -32,6 +32,7 @@ const CORE_ASSETS = [
   './js/pet_sanctuary.js',
   './js/profile_social.js',
   './js/onboarding_tour.js',
+  './js/bubble_translator_portal.js',
   './js/soccer_tactics_3d.js',
   './js/asset_download_manager.js',
   './js/culinary_databank.js',

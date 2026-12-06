@@ -16,47 +16,88 @@ const EXTERNAL_APPS = {
     version: "Versión Beta",
     badge: "BETA",
     url: "https://www.mediafire.com/file/jwas5jtmuyhdkuj/english-bubble-translator-latest.apk/file",
+    officialUrl: "https://english-app-frontend-3j9w.onrender.com/#bubble-translator",
+    playStoreUrl: "https://play.google.com/store/apps/developer?id=MasterENG",
     title: "¡Mejora tu inglés en cualquier app!",
-    subtitle: "Descarga nuestra App Complementaria",
+    subtitle: "App Complementaria del Ecosistema",
     description: "Traduce al instante sobre cualquier aplicación con nuestra burbuja flotante impulsada por IA.",
     icon: "🫧",
     platform: "Android (APK)",
     features: [
-      "Burbuja flotante siempre accesible en pantalla sobre cualquier app",
-      "Traducción contextual instantánea impulsada por IA",
-      "Pronunciación natural y captura de texto en vivo"
+      "Traducción sobre cualquier app (chats, juegos, redes y lecturas)",
+      "Sin configurar claves API: lista para usar desde el primer segundo",
+      "Actualizaciones automáticas y desglose contextual inteligente (EN ⇄ ES)"
     ]
   }
 };
+
+// Detección de entorno TWA / Android Play Store vs Web/PWA estándar
+function isRunningInsidePlayStoreTwa() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    if (params.get('source') === 'twa' || params.get('playstore') === '1') return true;
+    const ref = (typeof document !== 'undefined' && document.referrer) ? String(document.referrer) : '';
+    if (ref.startsWith('android-app://')) return true;
+    const ua = String(navigator.userAgent || '');
+    if (/\bwv\b/i.test(ua) && /Android/i.test(ua)) return true;
+    if (window.ReactNativeWebView || window.AndroidInterface || window.Capacitor) return true;
+  } catch (_) {}
+  return false;
+}
 
 // Exposición global en window
 if (typeof window !== 'undefined') {
   window.IS_PLAY_STORE_BUILD = IS_PLAY_STORE_BUILD;
   window.EXTERNAL_APPS = EXTERNAL_APPS;
+  window.isRunningInsidePlayStoreTwa = isRunningInsidePlayStoreTwa;
 
   /**
-   * Disparador global para descarga directa de la APK (bloqueado en Play Store Build)
+   * Indica si se debe aplicar el modo estricto de Google Play Store (sin enlaces directos a .apk).
+   * Activo cuando IS_PLAY_STORE_BUILD === true y la app corre dentro de TWA/Android Play Store
+   * (o si se activa explícitamente FORCE_PLAY_STORE_STRICT).
+   */
+  window.isPlayStoreRestrictedContext = function() {
+    if (!window.IS_PLAY_STORE_BUILD) return false;
+    if (window.FORCE_PLAY_STORE_STRICT === true) return true;
+    return isRunningInsidePlayStoreTwa();
+  };
+
+  /**
+   * Disparador global para descarga directa de la APK (abre una sola pestaña).
+   * En contexto estricto de Play Store/TWA evita descargas directas .apk y redirige a ficha oficial.
    * @param {string} appKey - Clave de la aplicación (por defecto 'bubbleTranslator')
    */
   window.downloadExternalApp = function(appKey, event) {
     if (event && typeof event.stopPropagation === 'function') {
       event.stopPropagation();
     }
-    if (window.IS_PLAY_STORE_BUILD) {
+    const key = appKey || 'bubbleTranslator';
+    const app = window.EXTERNAL_APPS && window.EXTERNAL_APPS[key];
+    if (!app) return false;
+
+    const isAnchorTarget = Boolean(event && event.target && event.target.closest && event.target.closest('a[href][target="_blank"]'));
+
+    if (window.isPlayStoreRestrictedContext()) {
       if (event && typeof event.preventDefault === 'function') {
         event.preventDefault();
       }
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('Consulta la ficha oficial de English Bubble Translator en Google Play.', '🫧');
+      }
+      const safeUrl = app.playStoreUrl || app.officialUrl;
+      if (safeUrl) {
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
+      }
       return false;
     }
-    const key = appKey || 'bubbleTranslator';
-    const app = window.EXTERNAL_APPS && window.EXTERNAL_APPS[key];
-    if (app && app.url) {
+
+    if (app.url) {
       if (typeof window.showFloatingToast === 'function') {
-        window.showFloatingToast(`Iniciando descarga de ${app.name}... 📲`, '🫧');
+        window.showFloatingToast(`Abriendo descarga de ${app.name}... 📲`, '🫧');
       }
-      // Evitar pestañas duplicadas si ya es manejado por el atributo href/target del <a>
-      const isAnchorTarget = event && event.target && event.target.closest && event.target.closest('a[href][target="_blank"]');
-      if (!isAnchorTarget && (!event || !event.target)) {
+      // Evitar pestañas duplicadas si el clic ya proviene de un <a href="..." target="_blank">
+      if (!isAnchorTarget) {
         const win = window.open(app.url, '_blank', 'noopener,noreferrer');
         if (!win) {
           window.location.href = app.url;
@@ -67,56 +108,48 @@ if (typeof window !== 'undefined') {
   };
 
   /**
-   * Actualiza dinámicamente la visibilidad y atributos de distribución externa
-   * según la bandera IS_PLAY_STORE_BUILD.
+   * Actualiza dinámicamente atributos de distribución externa según IS_PLAY_STORE_BUILD y entorno TWA.
    */
   window.syncExternalAppsUI = function() {
-    const isPlayStore = Boolean(window.IS_PLAY_STORE_BUILD);
+    const isRestricted = typeof window.isPlayStoreRestrictedContext === 'function'
+      ? window.isPlayStoreRestrictedContext()
+      : Boolean(window.IS_PLAY_STORE_BUILD);
     const app = window.EXTERNAL_APPS && window.EXTERNAL_APPS.bubbleTranslator;
 
-    const promoContainers = document.querySelectorAll('#promoBubbleTranslatorCard, #headerDropdownBubbleLink');
-    promoContainers.forEach(el => {
-      if (isPlayStore) {
-        el.classList.add('hidden');
-        el.setAttribute('aria-hidden', 'true');
-        el.setAttribute('data-play-store-blocked', 'true');
-        el.style.setProperty('display', 'none', 'important');
-        el.style.setProperty('visibility', 'hidden', 'important');
-        el.style.setProperty('pointer-events', 'none', 'important');
-      } else {
-        el.classList.remove('hidden');
-        el.removeAttribute('aria-hidden');
-        el.removeAttribute('data-play-store-blocked');
-        el.style.removeProperty('display');
-        el.style.removeProperty('visibility');
-        el.style.removeProperty('pointer-events');
-      }
-    });
+    // Mantener oculto cualquier banner heredado si existiera
+    const legacyPromo = document.getElementById('promoBubbleTranslatorCard');
+    if (legacyPromo) {
+      legacyPromo.classList.add('hidden');
+      legacyPromo.style.setProperty('display', 'none', 'important');
+    }
 
-    const downloadLinks = document.querySelectorAll('[data-external-app="bubbleTranslator"], #btnDownloadBubbleApk, #headerDropdownBubbleLink, a[href*="mediafire.com"], a[href*=".apk"]');
+    // Enlace del menú móvil: siempre abre el portal cinemático discreto (sin enlazar .apk directo)
+    const dropdownLink = document.getElementById('headerDropdownBubbleLink');
+    if (dropdownLink) {
+      dropdownLink.classList.remove('hidden');
+      dropdownLink.removeAttribute('aria-hidden');
+      dropdownLink.style.removeProperty('display');
+      dropdownLink.style.removeProperty('visibility');
+      dropdownLink.style.removeProperty('pointer-events');
+    }
+
+    const downloadLinks = document.querySelectorAll('[data-external-app="bubbleTranslator"], #btnDownloadBubbleApk');
     downloadLinks.forEach(el => {
-      if (isPlayStore) {
+      if (!app) return;
+      if (isRestricted) {
         if (el.tagName === 'A') {
-          const curHref = el.getAttribute('href');
-          if (curHref && curHref !== '#') {
-            el.setAttribute('data-original-href', curHref);
-          }
-          el.removeAttribute('href');
+          el.setAttribute('href', app.playStoreUrl || app.officialUrl);
+          el.removeAttribute('data-apk-direct');
         }
-        el.classList.add('hidden');
-        el.setAttribute('aria-hidden', 'true');
-        el.style.setProperty('display', 'none', 'important');
-      } else if (app) {
+      } else {
         if (el.tagName === 'A') {
-          el.href = el.getAttribute('data-original-href') || app.url;
+          el.setAttribute('href', app.url);
+          el.setAttribute('data-apk-direct', 'true');
         }
-        el.classList.remove('hidden');
-        el.removeAttribute('aria-hidden');
-        el.style.removeProperty('display');
       }
     });
 
-    if (!isPlayStore && app) {
+    if (app) {
       const badgeEls = document.querySelectorAll('[data-external-badge="bubbleTranslator"]');
       badgeEls.forEach(el => {
         el.textContent = app.badge || 'BETA';
@@ -124,8 +157,14 @@ if (typeof window !== 'undefined') {
 
       const versionEls = document.querySelectorAll('[data-external-version="bubbleTranslator"]');
       versionEls.forEach(el => {
-        el.textContent = `${app.platform} • ${app.version}`;
+        el.textContent = isRestricted
+          ? `Google Play • ${app.version}`
+          : `${app.platform} • ${app.version}`;
       });
+    }
+
+    if (typeof window.refreshBubbleTranslatorPortalCTA === 'function') {
+      try { window.refreshBubbleTranslatorPortalCTA(); } catch (_) {}
     }
   };
 
