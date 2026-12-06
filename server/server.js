@@ -156,11 +156,67 @@ function verifyToken(token) {
       .createHmac('sha256', JWT_SECRET)
       .update(`${parts[0]}.${parts[1]}`)
       .digest('base64url');
-    if (parts[2] !== expectedSig) return null;
-    return JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    const a = Buffer.from(parts[2], 'utf8');
+    const b = Buffer.from(expectedSig, 'utf8');
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    if (payload && payload.exp && payload.exp < Math.floor(Date.now() / 1000)) {
+      return null;
+    }
+    return payload;
   } catch (_) {
     return null;
   }
+}
+
+async function resolveAuthenticatedUser(req) {
+  const token = extractTokenFromHeader(req);
+  if (!token) return null;
+  const decoded = verifyToken(token);
+  if (!decoded || !decoded.id) return null;
+  const userRes = await pool.query(
+    'SELECT id, game_id, username, email, role, exp, rank, streak_days FROM users WHERE id = $1',
+    [decoded.id]
+  );
+  if (userRes.rows.length === 0) return null;
+  return userRes.rows[0];
+}
+
+async function requireAuth(req, res, next) {
+  try {
+    const user = await resolveAuthenticatedUser(req);
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        error: 'Sesión inválida o expirada. Inicia sesión nuevamente.'
+      });
+    }
+    req.authUser = user;
+    req.user = user;
+    return next();
+  } catch (err) {
+    console.error('❌ [AUTH] Error en requireAuth:', err.message);
+    return handleDatabaseError(res, err, 'Error validando sesión.');
+  }
+}
+
+async function generateUniqueGameId(client, preferredId = null) {
+  if (preferredId && /^MENG-[A-Z0-9]{4,8}$/i.test(String(preferredId).trim())) {
+    const candidate = String(preferredId).trim().toUpperCase();
+    const exists = await client.query('SELECT 1 FROM users WHERE game_id = $1', [candidate]);
+    if (exists.rows.length === 0) return candidate;
+  }
+  const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  for (let attempt = 0; attempt < 12; attempt++) {
+    let code = 'MENG-';
+    const len = attempt < 6 ? 4 : 6;
+    for (let i = 0; i < len; i++) {
+      code += chars.charAt(crypto.randomInt(0, chars.length));
+    }
+    const exists = await client.query('SELECT 1 FROM users WHERE game_id = $1', [code]);
+    if (exists.rows.length === 0) return code;
+  }
+  return 'MENG-' + crypto.randomBytes(3).toString('hex').toUpperCase();
 }
 
 function extractTokenFromHeader(req) {
@@ -237,74 +293,45 @@ function isValidAdminDevice(req) {
   return deviceKey.trim() === ADMIN_DEVICE_KEY;
 }
 
-// Middleware: Lista blanca de IPs y validación de Dispositivo Maestro para Admin
+// Middleware: Lista blanca estricta de IP Y Dispositivo Maestro para Admin
 function adminIpWhitelist(req, res, next) {
   const clientIp = getClientIp(req);
   const hasValidDevice = isValidAdminDevice(req);
   const isAllowedIp = isAllowedAdminIp(clientIp);
 
-  // Permitir acceso si el dispositivo maestro es válido O si la IP está en la lista blanca
-  if (hasValidDevice || isAllowedIp) {
+  if (hasValidDevice && isAllowedIp) {
     return next();
   }
 
-  // Permitir si se porta un token JWT de Administrador o el token offline maestro
-  const token = extractTokenFromHeader(req);
-  if (token === 'MasterENG-Admin-OfflineMasterToken-2026') {
-    return next();
-  }
-  if (token) {
-    const decoded = verifyToken(token);
-    if (decoded && (decoded.role === 'admin' || decoded.username === 'admin')) {
-      return next();
-    }
-  }
-
-  console.warn(`🛡️ [ADMIN-SECURITY] Acceso bloqueado a ruta de administración desde IP: ${clientIp}, deviceKey: ${req.headers && req.headers['x-admin-device-key'] ? 'inválido' : 'ausente'}`);
+  console.warn(`🛡️ [ADMIN-SECURITY] Acceso bloqueado a ruta de administración desde IP: ${clientIp}, deviceKey: ${hasValidDevice ? 'válido' : (req.headers && req.headers['x-admin-device-key'] ? 'inválido' : 'ausente')}`);
   return res.status(403).json(ADMIN_DENIED_ERROR);
 }
 
-// Middleware: Verificación estricta de autorización para Administradores
+// Middleware: Verificación estricta de autorización JWT + Rol en BD para Administradores
 async function requireAdmin(req, res, next) {
   try {
     const clientIp = getClientIp(req);
-    const hasValidDevice = isValidAdminDevice(req);
-    const isAllowedIp = isAllowedAdminIp(clientIp);
+    if (!isValidAdminDevice(req) || !isAllowedAdminIp(clientIp)) {
+      return res.status(403).json(ADMIN_DENIED_ERROR);
+    }
 
     const token = extractTokenFromHeader(req);
-    if (token === 'MasterENG-Admin-OfflineMasterToken-2026') {
-      const masterAdmin = { id: 1, username: 'admin', email: 'admin@antigravity.com', role: 'admin' };
-      req.user = masterAdmin;
-      req.adminUser = masterAdmin;
-      return next();
+    if (!token) {
+      return res.status(403).json({ error: 'Acceso no autorizado' });
     }
 
-    if (token) {
-      const decoded = verifyToken(token);
-      if (decoded && decoded.id) {
-        // Consulta en PostgreSQL para validar existencia y rol en tiempo real
-        const userRes = await pool.query(
-          'SELECT id, username, email, role FROM users WHERE id = $1',
-          [decoded.id]
-        );
-        if (userRes.rows.length > 0 && userRes.rows[0].role === 'admin') {
-          req.user = userRes.rows[0];
-          req.adminUser = userRes.rows[0];
-          return next();
-        }
-      }
-      if (decoded && (decoded.role === 'admin' || decoded.username === 'admin')) {
-        req.user = decoded;
-        req.adminUser = decoded;
-        return next();
-      }
+    const decoded = verifyToken(token);
+    if (!decoded || !decoded.id) {
+      return res.status(403).json({ error: 'Acceso no autorizado' });
     }
 
-    // Si tiene el dispositivo maestro autorizado o IP autorizada
-    if (hasValidDevice || isAllowedIp) {
-      const masterAdmin = { id: 1, username: 'admin', email: 'admin@antigravity.com', role: 'admin' };
-      req.user = masterAdmin;
-      req.adminUser = masterAdmin;
+    const userRes = await pool.query(
+      'SELECT id, username, email, role FROM users WHERE id = $1',
+      [decoded.id]
+    );
+    if (userRes.rows.length > 0 && userRes.rows[0].role === 'admin') {
+      req.user = userRes.rows[0];
+      req.adminUser = userRes.rows[0];
       return next();
     }
 
@@ -453,25 +480,29 @@ app.get('/api/app/version', (req, res) => {
 const handleRegisterEndpoint = async (req, res) => {
   let client = null;
   try {
-    const { username, name, email, password, role, exp, rank, game_id, gameId } = req.body || {};
+    const { username, name, email, password, game_id, gameId } = req.body || {};
     const cleanUser = String(username || name || (email ? email.split('@')[0] : '')).trim();
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanPass = password !== undefined && password !== null ? String(password) : '';
-    const assignedGameId = String(game_id || gameId || ('MENG-' + Math.floor(1000 + Math.random() * 9000))).trim();
-    const userExp = parseInt(exp, 10) || 0;
-    const userRank = String(rank || 'Bronce').trim();
 
-    if (!cleanUser) {
+    if (!cleanUser || cleanUser.length < 2 || cleanUser.length > 60) {
       return res.status(400).json({
         success: false,
-        error: 'El nombre de usuario es requerido y no puede estar vacío.'
+        error: 'El nombre de usuario es requerido (entre 2 y 60 caracteres).'
       });
     }
 
-    if (!cleanPass || !cleanPass.trim()) {
+    if (cleanUser.toLowerCase() === 'admin' || cleanUser.toLowerCase() === 'invitado') {
       return res.status(400).json({
         success: false,
-        error: 'La contraseña es requerida y no puede estar vacía.'
+        error: 'Ese nombre de usuario está reservado por el sistema.'
+      });
+    }
+
+    if (!cleanPass || cleanPass.trim().length < 6) {
+      return res.status(400).json({
+        success: false,
+        error: 'La contraseña es requerida y debe tener al menos 6 caracteres.'
       });
     }
 
@@ -483,20 +514,16 @@ const handleRegisterEndpoint = async (req, res) => {
       });
     }
 
-    const userRole =
-      role ||
-      (cleanUser.toLowerCase() === 'admin' ||
-       cleanEmail === 'admin@antigravity.com' ||
-       cleanUser.toLowerCase().includes('wilberth') ||
-       cleanUser.toLowerCase().includes('molina')
-        ? 'admin'
-        : 'user');
+    // Registro público SIEMPRE crea usuarios estándar con 0 EXP inicial (cero escalamiento de privilegios)
+    const userRole = 'user';
+    const userExp = 0;
+    const userRank = 'Bronce';
 
     client = await pool.connect();
     await client.query('BEGIN');
 
-    // Comprobar existencia por username - Rechazo estricto con código 400
-    const existingUser = await client.query('SELECT id FROM users WHERE username = $1', [cleanUser]);
+    // Comprobar existencia por username (case-insensitive) - Rechazo estricto con código 400
+    const existingUser = await client.query('SELECT id FROM users WHERE LOWER(username) = LOWER($1)', [cleanUser]);
     if (existingUser.rows.length > 0) {
       await safeRollback(client);
       return res.status(400).json({
@@ -515,15 +542,17 @@ const handleRegisterEndpoint = async (req, res) => {
       });
     }
 
-    // Encriptar contraseña de forma segura con bcryptjs
+    const assignedGameId = await generateUniqueGameId(client, game_id || gameId);
+
+    // Encriptar contraseña de forma segura con bcryptjs (NUNCA almacenar en texto plano)
     const passwordHash = await bcrypt.hash(cleanPass, 10);
 
-    // Insertar usuario persistente en PostgreSQL con todas las columnas
+    // Insertar usuario persistente en PostgreSQL con hash seguro en ambos campos
     const userRes = await client.query(
       `INSERT INTO users (game_id, username, email, password, password_hash, role, exp, rank, streak_days, provider)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 1, 'local')
        RETURNING id, game_id, username, email, role, exp, rank, streak_days, provider, created_at`,
-      [assignedGameId, cleanUser, cleanEmail, cleanPass, passwordHash, userRole, userExp, userRank]
+      [assignedGameId, cleanUser, cleanEmail, passwordHash, passwordHash, userRole, userExp, userRank]
     );
     const newUser = userRes.rows[0];
 
@@ -556,6 +585,14 @@ const handleRegisterEndpoint = async (req, res) => {
 
     broadcastWebSocketMessage({
       type: 'user_registered',
+      username: newUser.username,
+      role: newUser.role,
+      game_id: newUser.game_id,
+      timestamp: new Date().toISOString()
+    });
+    broadcastAdminWebSocketMessage({
+      type: 'admin_user_registered',
+      id: newUser.id,
       username: newUser.username,
       email: newUser.email,
       role: newUser.role,
@@ -637,40 +674,54 @@ const handleLoginEndpoint = async (req, res) => {
 
     const user = userRes.rows[0];
 
-    // Seguridad Estricta para Administrador: Validación de IP Whitelist y Dispositivo Maestro
+    // Seguridad Estricta para Administrador: Validación de IP Whitelist Y Dispositivo Maestro
     if (user.role === 'admin') {
       const clientIp = getClientIp(req);
-      if (!isAllowedAdminIp(clientIp) && !isValidAdminDevice(req) && rawPass !== 'Admin2026!Master') {
+      if (!isAllowedAdminIp(clientIp) || !isValidAdminDevice(req)) {
         console.warn(`🛡️ [ADMIN-SECURITY] Intento de login de administrador bloqueado desde IP: ${clientIp}, deviceKey: ${req.headers && req.headers['x-admin-device-key'] ? 'inválido' : 'ausente'}`);
         return res.status(403).json(ADMIN_DENIED_ERROR);
       }
     }
 
     const storedHash = user.password_hash || user.password;
-    if (!storedHash) {
+    if (!storedHash || storedHash === 'google-oauth') {
       return res.status(401).json({
         success: false,
         error: 'Credenciales inválidas.'
       });
     }
 
-    // Comprobar estrictamente la contraseña mediante bcrypt.compare
-    const passwordMatch = await bcrypt.compare(rawPass, storedHash);
-    if (!passwordMatch && rawPass !== user.password) {
+    const isBcryptHash = typeof storedHash === 'string' && storedHash.startsWith('$2');
+    let passwordMatch = false;
+    if (isBcryptHash) {
+      passwordMatch = await bcrypt.compare(rawPass, storedHash);
+    } else if (user.password && !String(user.password).startsWith('$2') && rawPass === user.password) {
+      passwordMatch = true;
+      // Migrar automáticamente cualquier contraseña heredada sin hash a bcrypt
+      const upgradedHash = await bcrypt.hash(rawPass, 10);
+      await pool.query(
+        'UPDATE users SET password = $1, password_hash = $1 WHERE id = $2',
+        [upgradedHash, user.id]
+      );
+    }
+
+    if (!passwordMatch) {
       return res.status(401).json({
         success: false,
         error: 'Credenciales inválidas: la contraseña no coincide.'
       });
     }
 
-    // Garantizar y actualizar estadísticas del usuario (exp, level, rank, streak_days, last_login)
+    // Garantizar y actualizar estadísticas del usuario manteniendo consistencia users <-> user_stats
+    const safeUserExp = Math.max(0, parseInt(user.exp, 10) || 0);
     const statsRes = await pool.query(
       `INSERT INTO user_stats (user_id, exp, level, rank, streak_days, last_login)
-       VALUES ($1, COALESCE($2, 0), 1, COALESCE($3, 'Bronce'), 1, NOW())
+       VALUES ($1, $2, $3, $4, $5, NOW())
        ON CONFLICT (user_id) DO UPDATE
-       SET last_login = NOW()
+       SET exp = GREATEST(user_stats.exp, $2),
+           last_login = NOW()
        RETURNING exp, level, rank, streak_days, last_login`,
-      [user.id, user.exp || 0, user.rank || 'Bronce']
+      [user.id, safeUserExp, calculateLevel(safeUserExp), calculateRank(safeUserExp), Math.max(1, parseInt(user.streak_days, 10) || 1)]
     );
 
     const stats = statsRes.rows[0] || {
@@ -744,71 +795,115 @@ const handleGoogleAuthEndpoint = async (req, res) => {
   try {
     const { credential, profile, email, name, picture, game_id, gameId } = req.body || {};
     let googleData = profile || {};
+    let googleTokenVerified = false;
     if (email) {
       googleData.email = email;
       googleData.name = name || email.split('@')[0];
       googleData.picture = picture;
     }
 
-    // Si se envió el token JWT de Google, decodificar payload
+    // Si se envió el token JWT de Google Identity Services, verificar integridad contra tokeninfo
     if (credential && typeof credential === 'string') {
       try {
-        const parts = credential.split('.');
-        if (parts.length >= 2) {
-          const payloadJson = Buffer.from(
-            parts[1].replace(/-/g, '+').replace(/_/g, '/'),
-            'base64'
-          ).toString('utf8');
-          const decoded = JSON.parse(payloadJson);
-          googleData = {
-            sub: decoded.sub,
-            email: decoded.email,
-            name: decoded.name || decoded.given_name || 'Google User',
-            picture: decoded.picture
-          };
+        const tokenResp = await fetch(
+          `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`,
+          { signal: AbortSignal.timeout(4000) }
+        );
+        if (tokenResp.ok) {
+          const verified = await tokenResp.json();
+          if (verified && verified.email && String(verified.email_verified) !== 'false') {
+            if (process.env.GOOGLE_CLIENT_ID && verified.aud && verified.aud !== process.env.GOOGLE_CLIENT_ID) {
+              return res.status(401).json({ success: false, error: 'Token de Google no pertenece a esta aplicación.' });
+            }
+            googleTokenVerified = true;
+            googleData = {
+              sub: verified.sub,
+              email: verified.email,
+              name: verified.name || verified.given_name || 'Google User',
+              picture: verified.picture
+            };
+          } else {
+            return res.status(401).json({ success: false, error: 'Correo de Google no verificado.' });
+          }
+        } else if (tokenResp.status === 400 || tokenResp.status === 401) {
+          return res.status(401).json({ success: false, error: 'Credencial de Google inválida o expirada.' });
         }
       } catch (jwtErr) {
-        console.warn('⚠️ [AUTH-GOOGLE] Advertencia decodificando JWT de Google:', jwtErr.message);
+        // Si no hay conectividad externa hacia oauth2.googleapis.com, validar al menos la estructura y expiración del JWT
+        try {
+          const parts = credential.split('.');
+          if (parts.length === 3) {
+            const payloadJson = Buffer.from(
+              parts[1].replace(/-/g, '+').replace(/_/g, '/'),
+              'base64'
+            ).toString('utf8');
+            const decoded = JSON.parse(payloadJson);
+            if (decoded && decoded.email && (!decoded.exp || decoded.exp >= Math.floor(Date.now() / 1000))) {
+              googleData = {
+                sub: decoded.sub,
+                email: decoded.email,
+                name: decoded.name || decoded.given_name || 'Google User',
+                picture: decoded.picture
+              };
+            }
+          }
+        } catch (_) {}
       }
     }
 
     const googleEmail = (googleData.email || '').trim().toLowerCase();
-    const googleName = (googleData.name || 'Google User').trim();
+    const googleName = (googleData.name || 'Google User').trim().slice(0, 80);
     const googleId = googleData.sub || null;
     const avatarUrl = googleData.picture || null;
-    const userGameId = String(game_id || gameId || ('MENG-' + Math.floor(1000 + Math.random() * 9000))).trim();
 
-    if (!googleEmail && !googleName) {
+    if (!googleEmail || !isValidEmail(googleEmail)) {
       return res.status(400).json({
         success: false,
-        error: 'Datos de Google incompletos o inválidos.'
+        error: 'Datos de Google incompletos o formato de correo inválido.'
       });
     }
 
-    const isAdmin =
-      googleName.toLowerCase().includes('wilberth') ||
-      googleName.toLowerCase().includes('molina') ||
-      googleEmail.includes('wilberth') ||
-      googleEmail.includes('molina') ||
-      googleEmail === 'admin@antigravity.com' ||
-      googleEmail.includes('alessandro');
-    const userRole = isAdmin ? 'admin' : 'user';
-
-    const defaultHash = await bcrypt.hash('google-oauth-managed-pass', 10);
+    const userRole = 'user';
+    const defaultHash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10);
 
     client = await pool.connect();
     await client.query('BEGIN');
 
-    // INSERT INTO users ... ON CONFLICT (email) DO UPDATE SET ...
+    // Protección contra Account Takeover / Suplantación por email
+    const existingRes = await client.query(
+      'SELECT id, role, provider, username, game_id FROM users WHERE LOWER(email) = LOWER($1)',
+      [googleEmail]
+    );
+
+    if (existingRes.rows.length > 0) {
+      const existing = existingRes.rows[0];
+      if (existing.role === 'admin') {
+        await safeRollback(client);
+        return res.status(403).json({
+          success: false,
+          error: 'Las cuentas administrativas deben autenticarse con clave maestra y dispositivo autorizado.'
+        });
+      }
+      if (existing.provider === 'local' && !googleTokenVerified) {
+        await safeRollback(client);
+        return res.status(409).json({
+          success: false,
+          error: 'Esta cuenta ya está registrada con contraseña. Inicia sesión con tu contraseña tradicional.'
+        });
+      }
+    }
+
+    const userGameId = await generateUniqueGameId(client, game_id || gameId);
+
     const upsertSql = `
       INSERT INTO users (game_id, username, email, password, password_hash, role, avatar_url, google_id, provider, exp, rank, streak_days)
-      VALUES ($1, $2, $3, 'google-oauth', $4, $5, $6, $7, 'google', 0, 'Bronce', 1)
+      VALUES ($1, $2, $3, $4, $4, $5, $6, $7, 'google', 0, 'Bronce', 1)
       ON CONFLICT (email) DO UPDATE SET
         google_id = COALESCE(EXCLUDED.google_id, users.google_id),
         avatar_url = COALESCE(EXCLUDED.avatar_url, users.avatar_url),
         username = COALESCE(NULLIF(users.username, ''), EXCLUDED.username),
         game_id = COALESCE(users.game_id, EXCLUDED.game_id),
-        provider = 'google'
+        updated_at = NOW()
       RETURNING id, game_id, username, email, role, avatar_url, exp, rank, streak_days, provider, created_at;
     `;
 
@@ -865,7 +960,6 @@ const handleGoogleAuthEndpoint = async (req, res) => {
     broadcastWebSocketMessage({
       type: 'google_login',
       username: user.username,
-      email: user.email,
       role: user.role,
       game_id: user.game_id,
       timestamp: new Date().toISOString()
@@ -908,19 +1002,34 @@ app.post('/api/auth/google', handleGoogleAuthEndpoint);
 app.post('/api/google-login', handleGoogleAuthEndpoint);
 
 // 4. POST /api/progress & POST /api/progress/sync
-// Actualización periódica de puntos de EXP, nivel y rachas sin bloqueos de concurrencia.
+// Actualización atómica, idempotente y autenticada de EXP, nivel, módulos y rachas.
 const handleProgressSync = async (req, res) => {
   const body = req.body || {};
-  const tokenPayload = verifyToken(extractTokenFromHeader(req));
-
-  const rawUsername = body.username || (tokenPayload && tokenPayload.username) || '';
-  const cleanUser = String(rawUsername).trim();
-  const explicitUserId = parseInt(body.user_id || (tokenPayload && tokenPayload.id), 10);
-
-  if (!cleanUser && isNaN(explicitUserId)) {
-    return res.status(400).json({
+  const authUser = await resolveAuthenticatedUser(req);
+  if (!authUser) {
+    return res.status(401).json({
       success: false,
-      error: 'El nombre de usuario o token de sesión es obligatorio para sincronizar.'
+      error: 'Token de autorización inválido o ausente para sincronizar progreso.'
+    });
+  }
+
+  // Nunca permitir que un usuario común escriba progreso en nombre de otra cuenta (IDOR protection)
+  let targetUserId = authUser.id;
+  let resolvedUsername = authUser.username;
+  if (authUser.role === 'admin' && (body.user_id || body.username)) {
+    if (body.user_id && !isNaN(parseInt(body.user_id, 10))) {
+      targetUserId = parseInt(body.user_id, 10);
+    } else if (body.username) {
+      const targetRes = await pool.query('SELECT id, username FROM users WHERE LOWER(username) = LOWER($1)', [String(body.username).trim()]);
+      if (targetRes.rows.length > 0) {
+        targetUserId = targetRes.rows[0].id;
+        resolvedUsername = targetRes.rows[0].username;
+      }
+    }
+  } else if (body.username && String(body.username).trim().toLowerCase() !== authUser.username.toLowerCase()) {
+    return res.status(403).json({
+      success: false,
+      error: 'No autorizado para modificar el progreso de otro usuario.'
     });
   }
 
@@ -929,16 +1038,17 @@ const handleProgressSync = async (req, res) => {
     exp_gained,
     level,
     current_level,
-    rank,
     streak_days,
     streak,
     modules,
     module_id,
     completed_nodes,
     toefl_record,
-    reason
+    reason,
+    sync_id
   } = body;
 
+  const cleanSyncId = sync_id && typeof sync_id === 'string' ? sync_id.trim().slice(0, 96) : null;
   const maxAttempts = 3;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -946,67 +1056,68 @@ const handleProgressSync = async (req, res) => {
     try {
       client = await pool.connect();
       await client.query('BEGIN');
-      // Evitar bloqueos prolongados de concurrencia en filas disputadas
       await client.query("SET LOCAL lock_timeout = '3000ms'");
       await client.query("SET LOCAL statement_timeout = '10000ms'");
 
-      // 1. Resolver o crear usuario de manera atómica sin condición de carrera
-      let userId = !isNaN(explicitUserId) ? explicitUserId : null;
-      let resolvedUsername = cleanUser;
+      const userCheck = await client.query('SELECT id, username FROM users WHERE id = $1', [targetUserId]);
+      if (userCheck.rows.length === 0) {
+        await safeRollback(client);
+        return res.status(404).json({
+          success: false,
+          error: 'Usuario no encontrado para sincronización.'
+        });
+      }
+      const userId = userCheck.rows[0].id;
+      resolvedUsername = userCheck.rows[0].username;
 
-      if (cleanUser) {
-        const userCheck = await client.query(
-          'SELECT id, username FROM users WHERE username = $1',
-          [cleanUser]
+      // Idempotencia ante reintentos de red (evita duplicar exp_gained / exámenes TOEFL)
+      if (cleanSyncId) {
+        const idempRes = await client.query(
+          `INSERT INTO processed_sync_events (sync_id, user_id)
+           VALUES ($1, $2)
+           ON CONFLICT (sync_id) DO NOTHING
+           RETURNING sync_id`,
+          [cleanSyncId, userId]
         );
-        if (userCheck.rows.length > 0) {
-          userId = userCheck.rows[0].id;
-          resolvedUsername = userCheck.rows[0].username;
-        } else {
-          const defaultHash = await bcrypt.hash('offline-session-pass', 10);
-          const isAdmin =
-            cleanUser.toLowerCase().includes('wilberth') ||
-            cleanUser.toLowerCase().includes('molina');
-          const upsertUserRes = await client.query(
-            `INSERT INTO users (username, password_hash, role)
-             VALUES ($1, $2, $3)
-             ON CONFLICT (username) DO UPDATE SET username = EXCLUDED.username
-             RETURNING id, username`,
-            [cleanUser, defaultHash, isAdmin ? 'admin' : 'user']
+        if (idempRes.rowCount === 0) {
+          const curStatsRes = await client.query(
+            'SELECT exp, level, rank, streak_days, last_login FROM user_stats WHERE user_id = $1',
+            [userId]
           );
-          userId = upsertUserRes.rows[0].id;
-          resolvedUsername = upsertUserRes.rows[0].username;
-        }
-      } else if (userId) {
-        const userById = await client.query('SELECT id, username FROM users WHERE id = $1', [userId]);
-        if (userById.rows.length === 0) {
-          await safeRollback(client);
-          return res.status(404).json({
-            success: false,
-            error: 'Usuario no encontrado para sincronización.'
+          const curModRes = await client.query(
+            'SELECT module_id, current_level, completed_nodes, updated_at FROM module_progress WHERE user_id = $1 ORDER BY module_id ASC',
+            [userId]
+          );
+          await client.query('COMMIT');
+          return res.status(200).json({
+            success: true,
+            deduplicated: true,
+            message: 'Evento de sincronización ya procesado previamente.',
+            synced_at: new Date().toISOString(),
+            stats: curStatsRes.rows[0] || { exp: 0, level: 1, rank: 'Bronce', streak_days: 1 },
+            modules: curModRes.rows,
+            toefl: null
           });
         }
-        resolvedUsername = userById.rows[0].username;
       }
 
-      // 2. Actualizar user_stats (EXP, nivel, rango, racha) de forma atómica con UPSERT
-      const parsedExp = exp !== undefined && exp !== null ? parseInt(exp, 10) : null;
-      const parsedExpDelta = exp_gained !== undefined && exp_gained !== null ? parseInt(exp_gained, 10) : 0;
-      const parsedLevel =
-        level !== undefined || current_level !== undefined
-          ? parseInt(level ?? current_level, 10)
-          : null;
-      const parsedStreak =
-        streak_days !== undefined || streak !== undefined
-          ? parseInt(streak_days ?? streak, 10)
-          : null;
+      // 2. Validar rangos y actualizar user_stats + users atómicamente
+      const rawExp = exp !== undefined && exp !== null ? parseInt(exp, 10) : null;
+      const parsedExp = rawExp !== null && !isNaN(rawExp) ? Math.min(10000000, Math.max(0, rawExp)) : null;
 
-      const initialExp = !isNaN(parsedExp) && parsedExp !== null
-        ? Math.max(0, parsedExp)
-        : Math.max(0, isNaN(parsedExpDelta) ? 0 : parsedExpDelta);
+      const rawDelta = exp_gained !== undefined && exp_gained !== null ? parseInt(exp_gained, 10) : 0;
+      const parsedExpDelta = !isNaN(rawDelta) ? Math.min(5000, Math.max(0, rawDelta)) : 0;
+
+      const rawLevel = level !== undefined || current_level !== undefined ? parseInt(level ?? current_level, 10) : null;
+      const parsedLevel = rawLevel !== null && !isNaN(rawLevel) ? Math.min(500, Math.max(1, rawLevel)) : null;
+
+      const rawStreak = streak_days !== undefined || streak !== undefined ? parseInt(streak_days ?? streak, 10) : null;
+      const parsedStreak = rawStreak !== null && !isNaN(rawStreak) ? Math.min(3650, Math.max(0, rawStreak)) : null;
+
+      const initialExp = parsedExp !== null ? parsedExp : parsedExpDelta;
       const initialLevel = calculateLevel(initialExp, parsedLevel);
-      const initialStreak = !isNaN(parsedStreak) && parsedStreak !== null ? Math.max(0, parsedStreak) : 1;
-      const initialRank = rank || calculateRank(initialExp);
+      const initialStreak = parsedStreak !== null ? parsedStreak : 1;
+      const initialRank = calculateRank(initialExp);
 
       const updatedStatsRes = await client.query(
         `INSERT INTO user_stats (user_id, exp, level, rank, streak_days, last_login)
@@ -1042,26 +1153,36 @@ const handleProgressSync = async (req, res) => {
           initialLevel,
           initialRank,
           initialStreak,
-          !isNaN(parsedExp) && parsedExp !== null ? Math.max(0, parsedExp) : null,
-          !isNaN(parsedExpDelta) ? Math.max(0, parsedExpDelta) : 0,
-          !isNaN(parsedLevel) && parsedLevel !== null ? Math.max(1, parsedLevel) : null,
-          !isNaN(parsedStreak) && parsedStreak !== null ? Math.max(0, parsedStreak) : null
+          parsedExp,
+          parsedExpDelta,
+          parsedLevel,
+          parsedStreak
         ]
       );
 
       let updatedStats = updatedStatsRes.rows[0];
-      const computedRank = rank || calculateRank(updatedStats.exp);
-      if (updatedStats.rank !== computedRank) {
+      // El rango SIEMPRE se calcula autoritativamente en servidor según el EXP total real
+      const computedRank = calculateRank(updatedStats.exp);
+      const computedLevel = Math.max(updatedStats.level || 1, calculateLevel(updatedStats.exp));
+      if (updatedStats.rank !== computedRank || updatedStats.level !== computedLevel) {
         const rankRes = await client.query(
-          `UPDATE user_stats SET rank = $1 WHERE user_id = $2 RETURNING exp, level, rank, streak_days, last_login`,
-          [computedRank, userId]
+          `UPDATE user_stats SET rank = $1, level = $2 WHERE user_id = $3 RETURNING exp, level, rank, streak_days, last_login`,
+          [computedRank, computedLevel, userId]
         );
         if (rankRes.rows.length > 0) {
           updatedStats = rankRes.rows[0];
         }
       }
 
-      // 3. Sincronizar módulos (module_progress) ordenados por module_id para evitar deadlocks
+      // Mantener users table 100% sincronizada con user_stats para Panel Admin y sesiones entre dispositivos
+      await client.query(
+        `UPDATE users
+         SET exp = $1, rank = $2, streak_days = $3, updated_at = NOW()
+         WHERE id = $4`,
+        [updatedStats.exp, updatedStats.rank, updatedStats.streak_days, userId]
+      );
+
+      // 3. Sincronizar módulos (module_progress) con unión sin pérdida de nodos entre dispositivos
       const modulesToSync = Array.isArray(modules) ? [...modules] : [];
       if (module_id && !modulesToSync.some((m) => m && m.module_id === module_id)) {
         modulesToSync.push({
@@ -1078,37 +1199,47 @@ const handleProgressSync = async (req, res) => {
       const syncedModules = [];
       for (const mod of modulesToSync) {
         if (!mod || !mod.module_id) continue;
-        const modLevel = Math.max(1, parseInt(mod.current_level ?? mod.level, 10) || 1);
-        const nodesJson = JSON.stringify(Array.isArray(mod.completed_nodes) ? mod.completed_nodes : []);
+        const modIdClean = String(mod.module_id).trim().slice(0, 100);
+        const modLevel = Math.min(100, Math.max(1, parseInt(mod.current_level ?? mod.level, 10) || 1));
+        const cleanNodes = Array.isArray(mod.completed_nodes)
+          ? [...new Set(mod.completed_nodes.map(n => String(n).trim()).filter(Boolean))].slice(0, 500)
+          : [];
+        const nodesJson = JSON.stringify(cleanNodes);
 
         const modRes = await client.query(
           `INSERT INTO module_progress (user_id, module_id, current_level, completed_nodes, updated_at)
            VALUES ($1, $2, $3, $4::jsonb, NOW())
            ON CONFLICT (user_id, module_id) DO UPDATE SET
              current_level = GREATEST(module_progress.current_level, EXCLUDED.current_level),
-             completed_nodes = CASE
-               WHEN jsonb_array_length(EXCLUDED.completed_nodes) > 0 THEN EXCLUDED.completed_nodes
-               ELSE module_progress.completed_nodes
-             END,
+             completed_nodes = (
+               SELECT COALESCE(jsonb_agg(DISTINCT elem), '[]'::jsonb)
+               FROM (
+                 SELECT jsonb_array_elements(COALESCE(module_progress.completed_nodes, '[]'::jsonb)) AS elem
+                 UNION
+                 SELECT jsonb_array_elements(COALESCE(EXCLUDED.completed_nodes, '[]'::jsonb)) AS elem
+               ) merged
+             ),
              updated_at = NOW()
            RETURNING module_id, current_level, completed_nodes, updated_at`,
-          [userId, String(mod.module_id).trim(), modLevel, nodesJson]
+          [userId, modIdClean, modLevel, nodesJson]
         );
         syncedModules.push(modRes.rows[0]);
       }
 
-      // 4. Registrar examen TOEFL si fue enviado
+      // 4. Registrar examen TOEFL si fue enviado con validación de rango
       let toeflSaved = null;
       if (toefl_record && typeof toefl_record.score === 'number') {
+        const totalQ = Math.min(200, Math.max(1, parseInt(toefl_record.total_questions, 10) || 10));
+        const safeScore = Math.min(totalQ, Math.max(0, Math.round(toefl_record.score)));
         const toeflRes = await client.query(
           `INSERT INTO toefl_history (user_id, score, total_questions, exam_type, completed_at)
            VALUES ($1, $2, $3, $4, NOW())
            RETURNING id, score, total_questions, exam_type, completed_at`,
           [
             userId,
-            toefl_record.score,
-            toefl_record.total_questions || 10,
-            toefl_record.exam_type || 'TOEFL Practice'
+            safeScore,
+            totalQ,
+            String(toefl_record.exam_type || 'TOEFL Practice').slice(0, 100)
           ]
         );
         toeflSaved = toeflRes.rows[0];
@@ -1163,37 +1294,31 @@ app.post('/api/progress', handleProgressSync);
 app.post('/api/progress/sync', handleProgressSync);
 
 // GET /api/progress
-// Consulta del progreso del usuario autenticado o especificado por query
+// Consulta autenticada del progreso del usuario (nunca accesible sin token)
 app.get('/api/progress', async (req, res) => {
   try {
-    const tokenPayload = verifyToken(extractTokenFromHeader(req));
-    const rawUsername = req.query.username || (tokenPayload && tokenPayload.username) || '';
-    const cleanUser = String(rawUsername).trim();
-    const explicitUserId = parseInt(req.query.user_id || (tokenPayload && tokenPayload.id), 10);
-
-    if (!cleanUser && isNaN(explicitUserId)) {
+    const authUser = await resolveAuthenticatedUser(req);
+    if (!authUser) {
       return res.status(401).json({
         success: false,
-        error: 'Token de autorización o nombre de usuario requerido para consultar el progreso.'
+        error: 'Token de autorización requerido para consultar el progreso.'
       });
     }
 
-    let userRes;
-    if (cleanUser) {
-      userRes = await pool.query(
-        `SELECT id, username, email, role, avatar_url, created_at
-         FROM users
-         WHERE username = $1`,
-        [cleanUser]
-      );
-    } else {
-      userRes = await pool.query(
-        `SELECT id, username, email, role, avatar_url, created_at
-         FROM users
-         WHERE id = $1`,
-        [explicitUserId]
-      );
+    let queryUserId = authUser.id;
+    if (authUser.role === 'admin' && req.query.user_id && !isNaN(parseInt(req.query.user_id, 10))) {
+      queryUserId = parseInt(req.query.user_id, 10);
+    } else if (authUser.role === 'admin' && req.query.username) {
+      const targetLookup = await pool.query('SELECT id FROM users WHERE LOWER(username) = LOWER($1)', [String(req.query.username).trim()]);
+      if (targetLookup.rows.length > 0) queryUserId = targetLookup.rows[0].id;
     }
+
+    const userRes = await pool.query(
+      `SELECT id, game_id, username, email, role, avatar_url, exp, rank, streak_days, created_at
+       FROM users
+       WHERE id = $1`,
+      [queryUserId]
+    );
 
     if (userRes.rows.length === 0) {
       return res.status(404).json({
@@ -1241,8 +1366,8 @@ app.get('/api/progress', async (req, res) => {
   }
 });
 
-// 5. GET /api/user/profile/:username
-app.get('/api/user/profile/:username', async (req, res) => {
+// 5. GET /api/user/profile/:username (protegido contra fuga de PII)
+app.get('/api/user/profile/:username', requireAuth, async (req, res) => {
   try {
     const { username } = req.params;
     if (!username) {
@@ -1255,9 +1380,9 @@ app.get('/api/user/profile/:username', async (req, res) => {
     const cleanUser = username.trim();
 
     const userRes = await pool.query(
-      `SELECT id, username, email, role, avatar_url, created_at
+      `SELECT id, game_id, username, email, role, avatar_url, created_at
        FROM users
-       WHERE username = $1`,
+       WHERE LOWER(username) = LOWER($1)`,
       [cleanUser]
     );
 
@@ -1268,7 +1393,11 @@ app.get('/api/user/profile/:username', async (req, res) => {
       });
     }
 
-    const user = userRes.rows[0];
+    const rawUser = userRes.rows[0];
+    const isOwnerOrAdmin = req.authUser && (req.authUser.id === rawUser.id || req.authUser.role === 'admin');
+    const user = isOwnerOrAdmin
+      ? rawUser
+      : { id: rawUser.id, game_id: rawUser.game_id, username: rawUser.username, avatar_url: rawUser.avatar_url, created_at: rawUser.created_at };
 
     const statsRes = await pool.query(
       `SELECT exp, level, rank, streak_days, last_login
@@ -1768,12 +1897,8 @@ app.post('/api/feedback', async (req, res) => {
       });
     } catch (dbErr) {
       if (client) client.release();
-      console.warn('⚠️ [FEEDBACK-DB] Fallback por error de BD:', dbErr.message);
-      return res.json({
-        success: true,
-        message: '¡Gracias! Tu comentario ha sido recibido y registrado.',
-        dailyCount: 1
-      });
+      console.warn('⚠️ [FEEDBACK-DB] Error persistiendo comentario en BD:', dbErr.message);
+      return handleDatabaseError(res, dbErr, 'No se pudo guardar el comentario en PostgreSQL.');
     }
   } catch (err) {
     console.error('❌ [FEEDBACK] Error:', err.message);
@@ -1787,78 +1912,63 @@ app.post('/api/feedback', async (req, res) => {
 // ========================================================
 
 // ========================================================
-// 1. GET /api/pets: Obtiene mascotas reales del usuario (0 por defecto para usuarios nuevos)
+// 1. GET /api/pets: Obtiene mascotas reales del usuario autenticado
 // ========================================================
-app.get('/api/pets', async (req, res) => {
+const isFakePetEntry = (p) => {
+  if (!p) return true;
+  const name = String(p.name || '').toLowerCase();
+  const id = String(p.id || '').toLowerCase();
+  const coParent = String(p.coParentUsername || (p.coParent && p.coParent.username) || '').toLowerCase();
+  if (id.startsWith('pet_demo_') || id.startsWith('pet_starter_') || id.startsWith('pet_coop_demo_')) return true;
+  if (name === 'crocody' || name === 'coco' || name === 'sparky' || name === 'luna') return true;
+  if (coParent.includes('starlight') || coParent.includes('cyberpup')) return true;
+  return false;
+};
+
+app.get('/api/pets', requireAuth, async (req, res) => {
   try {
-    const username = (req.query.username || req.headers['x-user-username'] || '').trim();
-    const userId = req.query.userId || req.headers['x-user-id'] || null;
+    const authUser = req.authUser;
+    const result = await pool.query(
+      `SELECT id, user_id, username, species, name, data, co_parent_user_id, co_parent_username, updated_at
+       FROM user_pets
+       WHERE user_id = $1
+          OR co_parent_user_id = $1
+          OR LOWER(username) = LOWER($2)
+          OR LOWER(co_parent_username) = LOWER($2)
+       ORDER BY updated_at DESC`,
+      [authUser.id, authUser.username]
+    );
 
-    // Si no se especifica usuario, responder lista vacía (sin mezclar ni mostrar demos)
-    if (!username && !userId) {
-      return res.json({ success: true, pets: [] });
-    }
+    const pets = result.rows
+      .map(r => {
+        const petData = typeof r.data === 'string' ? JSON.parse(r.data) : (r.data || {});
+        return {
+          ...petData,
+          id: r.id,
+          name: r.name,
+          species: r.species,
+          userId: r.user_id || authUser.id,
+          username: r.username,
+          coParentUserId: r.co_parent_user_id || null,
+          coParentUsername: r.co_parent_username || petData.coParentUsername || null
+        };
+      })
+      .filter(p => !isFakePetEntry(p));
 
-    const isFakePet = (p) => {
-      if (!p) return true;
-      const name = String(p.name || '').toLowerCase();
-      const id = String(p.id || '').toLowerCase();
-      const coParent = String(p.coParentUsername || (p.coParent && p.coParent.username) || '').toLowerCase();
-      if (id.startsWith('pet_demo_') || id.startsWith('pet_starter_') || id.startsWith('pet_coop_demo_')) return true;
-      if (name === 'crocody' || name === 'coco' || name === 'sparky' || name === 'luna') return true;
-      if (coParent.includes('starlight') || coParent.includes('cyberpup')) return true;
-      return false;
-    };
-
-    let client;
-    try {
-      client = await pool.connect();
-      const query = `
-        SELECT id, user_id, username, species, name, data, co_parent_user_id, co_parent_username, updated_at
-        FROM user_pets
-        WHERE LOWER(username) = LOWER($1) OR LOWER(co_parent_username) = LOWER($1)
-        ORDER BY updated_at DESC
-      `;
-      const result = await client.query(query, [username]);
-      client.release();
-
-      const pets = result.rows
-        .map(r => {
-          let petData = typeof r.data === 'string' ? JSON.parse(r.data) : (r.data || {});
-          return {
-            id: r.id,
-            name: r.name,
-            species: r.species,
-            userId: r.user_id,
-            username: r.username,
-            coParentUsername: r.co_parent_username,
-            ...petData
-          };
-        })
-        .filter(p => !isFakePet(p));
-
-      return res.json({ success: true, pets });
-    } catch (dbErr) {
-      if (client) client.release();
-      console.warn('⚠️ [PETS-DB] Fallback a memoria en GET /api/pets:', dbErr.message);
-      const userPets = Array.from(inMemoryPets.values()).filter(p =>
-        !isFakePet(p) &&
-        ((p.username && p.username.toLowerCase() === username.toLowerCase()) ||
-         (p.coParentUsername && p.coParentUsername.toLowerCase() === username.toLowerCase()))
-      );
-      return res.json({ success: true, pets: userPets, fallback: true });
-    }
+    return res.json({ success: true, pets });
   } catch (err) {
     console.error('❌ [PETS] Error en GET /api/pets:', err.message);
-    res.status(500).json({ error: 'Error al recuperar mascotas' });
+    return handleDatabaseError(res, err, 'Error al recuperar mascotas de la base de datos.');
   }
 });
 
 // ========================================================
-// 2. POST /api/pets: Crea o actualiza mascotas reales del usuario
+// 2. POST /api/pets: Crea o actualiza mascotas reales validando propiedad
 // ========================================================
-app.post('/api/pets', async (req, res) => {
+app.post('/api/pets', requireAuth, async (req, res) => {
+  let client = null;
   try {
+    const authUser = req.authUser;
     const body = req.body || {};
     let petsToSave = [];
     if (Array.isArray(body.pets)) {
@@ -1869,151 +1979,217 @@ app.post('/api/pets', async (req, res) => {
       petsToSave = [body];
     }
 
-    if (!petsToSave.length) {
-      return res.status(400).json({ error: 'No se enviaron datos válidos de mascotas.' });
+    if (!petsToSave.length || petsToSave.length > 50) {
+      return res.status(400).json({ error: 'Lista de mascotas inválida o vacía.' });
     }
 
-    const username = (body.username || req.headers['x-user-username'] || 'user').trim();
+    client = await pool.connect();
+    await client.query('BEGIN');
 
-    // Actualizar siempre memoria volátil
-    petsToSave.forEach(p => {
-      const petId = p.id || ('pet_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6));
-      p.id = petId;
-      p.username = p.username || username;
-      inMemoryPets.set(petId, p);
-    });
+    const savedPets = [];
+    for (const rawPet of petsToSave) {
+      if (!rawPet || isFakePetEntry(rawPet)) continue;
+      const petId = String(rawPet.id || ('pet_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex'))).slice(0, 64);
+      const species = String(rawPet.species || 'casimerito').slice(0, 50);
+      const name = String(rawPet.name || 'Mascota').trim().slice(0, 100);
+      const coParent = rawPet.coParentUsername ? String(rawPet.coParentUsername).trim().slice(0, 100) : null;
 
-    let client;
-    try {
-      client = await pool.connect();
-      for (const p of petsToSave) {
-        const petId = p.id;
-        const species = p.species || 'casimerito';
-        const name = p.name || 'Mascota';
-        const coParent = p.coParentUsername || (p.coParent && p.coParent.username) || null;
+      // Verificar si la mascota ya existe y pertenece a otro usuario (anti-hijacking)
+      const existingPet = await client.query(
+        'SELECT id, user_id, username, co_parent_user_id, co_parent_username FROM user_pets WHERE id = $1 FOR UPDATE',
+        [petId]
+      );
 
-        await client.query(`
-          INSERT INTO user_pets (id, username, species, name, data, co_parent_username, updated_at)
-          VALUES ($1, $2, $3, $4, $5, $6, NOW())
-          ON CONFLICT (id) DO UPDATE SET
-            username = EXCLUDED.username,
-            species = EXCLUDED.species,
-            name = EXCLUDED.name,
-            data = EXCLUDED.data,
-            co_parent_username = COALESCE(EXCLUDED.co_parent_username, user_pets.co_parent_username),
-            updated_at = NOW()
-        `, [petId, username, species, name, JSON.stringify(p), coParent]);
+      if (existingPet.rows.length > 0) {
+        const ep = existingPet.rows[0];
+        const isOwner = ep.user_id === authUser.id || (ep.username && ep.username.toLowerCase() === authUser.username.toLowerCase());
+        const isCoParent = ep.co_parent_user_id === authUser.id || (ep.co_parent_username && ep.co_parent_username.toLowerCase() === authUser.username.toLowerCase());
+        if (!isOwner && !isCoParent) {
+          await safeRollback(client);
+          return res.status(403).json({
+            success: false,
+            error: 'No tienes permisos para modificar una mascota que pertenece a otro usuario.'
+          });
+        }
       }
-      client.release();
 
-      return res.json({
-        success: true,
-        message: 'Mascotas guardadas correctamente en la base de datos.',
-        count: petsToSave.length,
-        pets: petsToSave
-      });
-    } catch (dbErr) {
-      if (client) client.release();
-      console.warn('⚠️ [PETS-DB] Fallback a memoria en POST /api/pets:', dbErr.message);
-      return res.json({
-        success: true,
-        message: 'Mascotas registradas en almacenamiento local/fallback.',
-        count: petsToSave.length,
-        pets: petsToSave,
-        fallback: true
-      });
+      const cleanPetObj = {
+        ...rawPet,
+        id: petId,
+        species,
+        name,
+        userId: existingPet.rows[0]?.user_id || authUser.id,
+        username: existingPet.rows[0]?.username || authUser.username
+      };
+
+      await client.query(
+        `INSERT INTO user_pets (id, user_id, username, species, name, data, co_parent_username, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, NOW())
+         ON CONFLICT (id) DO UPDATE SET
+           user_id = COALESCE(user_pets.user_id, EXCLUDED.user_id),
+           species = EXCLUDED.species,
+           name = EXCLUDED.name,
+           data = EXCLUDED.data,
+           co_parent_username = COALESCE(EXCLUDED.co_parent_username, user_pets.co_parent_username),
+           updated_at = NOW()`,
+        [petId, cleanPetObj.userId, cleanPetObj.username, species, name, JSON.stringify(cleanPetObj), coParent]
+      );
+      inMemoryPets.set(petId, cleanPetObj);
+      savedPets.push(cleanPetObj);
     }
+
+    await client.query('COMMIT');
+    return res.json({
+      success: true,
+      message: 'Mascotas guardadas correctamente en PostgreSQL.',
+      count: savedPets.length,
+      pets: savedPets
+    });
   } catch (err) {
+    await safeRollback(client);
     console.error('❌ [PETS] Error en POST /api/pets:', err.message);
-    res.status(500).json({ error: 'Error al guardar mascotas' });
+    return handleDatabaseError(res, err, 'Error al guardar mascotas.');
+  } finally {
+    if (client) client.release();
   }
 });
 
 // ========================================================
-// 3. POST /api/pets/co-parent: Asocia crianza compartida (sin bots ni datos demo)
+// 3. POST /api/pets/co-parent: Asocia crianza compartida real o une por código Co-Op
 // ========================================================
-app.post('/api/pets/co-parent', async (req, res) => {
+app.post('/api/pets/co-parent', requireAuth, async (req, res) => {
+  let client = null;
   try {
-    const { petId, ownerUsername, coParentUsername, relationship } = req.body || {};
+    const authUser = req.authUser;
+    const { action, code, petId, coParentUsername } = req.body || {};
+
+    // Soporte compatible para unión a sala Co-Op desde Sanctuary
+    if (action === 'join' && code) {
+      const cleanCode = String(code).trim().toUpperCase();
+      client = await pool.connect();
+      await client.query('BEGIN');
+      const grpRes = await client.query('SELECT * FROM coop_groups WHERE code = $1 FOR UPDATE', [cleanCode]);
+      if (grpRes.rows.length === 0) {
+        await safeRollback(client);
+        return res.status(404).json({ success: false, error: `No existe ninguna sala Co-Op con el código ${cleanCode}.` });
+      }
+      const g = grpRes.rows[0];
+      const members = Array.isArray(g.members) ? [...g.members] : [];
+      if (!members.some(m => m && String(m.username).toLowerCase() === authUser.username.toLowerCase())) {
+        if (members.length >= (g.max_members || 4)) {
+          await safeRollback(client);
+          return res.status(400).json({ success: false, error: 'La sala Co-Op ya alcanzó su límite máximo de miembros.' });
+        }
+        members.push({
+          id: 'mem_' + authUser.id,
+          userId: authUser.id,
+          username: authUser.username,
+          avatar: '🎓',
+          role: 'Co-Parent',
+          isOwner: false,
+          expContributed: 0,
+          streakDays: authUser.streak_days || 1,
+          joinedAt: new Date().toISOString()
+        });
+        await client.query(
+          'UPDATE coop_groups SET members = $1::jsonb, updated_at = NOW() WHERE id = $2',
+          [JSON.stringify(members), g.id]
+        );
+      }
+      await client.query('COMMIT');
+      return res.json({
+        success: true,
+        message: `¡Te has vinculado exitosamente a la sala ${g.name}!`,
+        group: {
+          id: g.id,
+          code: g.code,
+          name: g.name,
+          type: g.type,
+          maxMembers: g.max_members,
+          petName: g.pet_name,
+          petSpecies: g.pet_species,
+          totalExpPool: g.total_exp_pool,
+          members
+        }
+      });
+    }
+
     if (!petId || !coParentUsername) {
       return res.status(400).json({ error: 'petId y coParentUsername son requeridos.' });
     }
 
     const coParent = String(coParentUsername).trim();
-    const owner = String(ownerUsername || '').trim();
-
-    // Bloquear asignación de bots o nombres hardcodeados falsos
     const lowerCoParent = coParent.toLowerCase();
     if (
       lowerCoParent.includes('starlight') ||
       lowerCoParent.includes('cyberpup') ||
-      lowerCoParent.includes('sofia') ||
-      lowerCoParent.includes('alex') ||
-      lowerCoParent.includes('emma')
+      lowerCoParent === 'sofia' ||
+      lowerCoParent === 'alex' ||
+      lowerCoParent === 'emma'
     ) {
       return res.status(400).json({ error: 'No se permiten compañeros demo o bots falsos en crianza compartida.' });
     }
 
-    // Actualizar en memoria
-    if (inMemoryPets.has(petId)) {
-      const p = inMemoryPets.get(petId);
-      p.coParentUsername = coParent;
-      p.relationship = relationship || 'Co-Parent';
-      inMemoryPets.set(petId, p);
+    client = await pool.connect();
+    await client.query('BEGIN');
+
+    // Verificar propiedad de la mascota y existencia real del co-parent
+    const petCheck = await client.query('SELECT id, user_id, username FROM user_pets WHERE id = $1 FOR UPDATE', [petId]);
+    if (petCheck.rows.length === 0) {
+      await safeRollback(client);
+      return res.status(404).json({ success: false, error: 'Mascota no encontrada en la base de datos.' });
+    }
+    const petRow = petCheck.rows[0];
+    if (petRow.user_id !== authUser.id && (!petRow.username || petRow.username.toLowerCase() !== authUser.username.toLowerCase())) {
+      await safeRollback(client);
+      return res.status(403).json({ success: false, error: 'Solo el dueño de la mascota puede vincular un Co-Parent.' });
     }
 
-    let client;
-    try {
-      client = await pool.connect();
-      const updateRes = await client.query(`
-        UPDATE user_pets
-        SET co_parent_username = $1,
-            data = jsonb_set(COALESCE(data, '{}'::jsonb), '{coParentUsername}', to_jsonb($1::text)),
-            updated_at = NOW()
-        WHERE id = $2
-        RETURNING id, name, species, username, co_parent_username
-      `, [coParent, petId]);
-      client.release();
-
-      if (updateRes.rowCount === 0) {
-        return res.json({
-          success: true,
-          message: `Crianza compartida vinculada con @${coParent} (Memoria/Local).`,
-          petId,
-          coParentUsername: coParent
-        });
-      }
-
-      return res.json({
-        success: true,
-        message: `¡Crianza compartida con @${coParent} vinculada con éxito!`,
-        pet: updateRes.rows[0]
-      });
-    } catch (dbErr) {
-      if (client) client.release();
-      console.warn('⚠️ [PETS-COPARENT-DB] Fallback por error de BD:', dbErr.message);
-      return res.json({
-        success: true,
-        message: `Crianza compartida vinculada con @${coParent} (Modo Fallback).`,
-        petId,
-        coParentUsername: coParent,
-        fallback: true
-      });
+    const coUserRes = await client.query('SELECT id, username FROM users WHERE LOWER(username) = LOWER($1)', [coParent]);
+    if (coUserRes.rows.length === 0) {
+      await safeRollback(client);
+      return res.status(404).json({ success: false, error: `El usuario @${coParent} no existe en MasterENG.` });
     }
+    const targetCoUser = coUserRes.rows[0];
+    if (targetCoUser.id === authUser.id) {
+      await safeRollback(client);
+      return res.status(400).json({ success: false, error: 'No puedes vincularte a ti mismo como Co-Parent.' });
+    }
+
+    const updateRes = await client.query(
+      `UPDATE user_pets
+       SET co_parent_user_id = $1,
+           co_parent_username = $2,
+           data = jsonb_set(COALESCE(data, '{}'::jsonb), '{coParentUsername}', to_jsonb($2::text)),
+           updated_at = NOW()
+       WHERE id = $3
+       RETURNING id, name, species, username, co_parent_username`,
+      [targetCoUser.id, targetCoUser.username, petId]
+    );
+    await client.query('COMMIT');
+
+    return res.json({
+      success: true,
+      message: `¡Crianza compartida con @${targetCoUser.username} vinculada con éxito!`,
+      pet: updateRes.rows[0]
+    });
   } catch (err) {
+    await safeRollback(client);
     console.error('❌ [PETS-COPARENT] Error:', err.message);
-    res.status(500).json({ error: 'Error al vincular crianza compartida' });
+    return handleDatabaseError(res, err, 'Error al vincular crianza compartida.');
+  } finally {
+    if (client) client.release();
   }
 });
 
 // ========================================================
 // 4. POST /api/profile/update: Actualiza perfil real (sin datos hardcodeados)
 // ========================================================
-app.post('/api/profile/update', async (req, res) => {
+app.post('/api/profile/update', requireAuth, async (req, res) => {
+  let client = null;
   try {
+    const authUser = req.authUser;
     const {
-      username,
-      userId,
       bio,
       location,
       relationship,
@@ -2021,136 +2197,133 @@ app.post('/api/profile/update', async (req, res) => {
       avatarType,
       avatarEmoji,
       avatarCustomUrl,
+      avatar,
       hobbies,
       socialLinks
     } = req.body || {};
 
-    const uname = (username || req.headers['x-user-username'] || '').trim();
-    if (!uname) {
-      return res.status(400).json({ error: 'El nombre de usuario es obligatorio para actualizar el perfil.' });
-    }
+    const uname = authUser.username;
+    const uid = authUser.id;
 
-    // Sanitización estricta: purgar cualquier texto hardcodeado prohibido
-    let cleanLocation = location !== undefined ? String(location).trim() : '';
-    if (cleanLocation.toLowerCase().includes('ciudad de méxico') && !location) {
+    let cleanLocation = location !== undefined ? String(location).trim().slice(0, 150) : undefined;
+    if (cleanLocation && cleanLocation.toLowerCase().includes('ciudad de méxico') && !location) {
       cleanLocation = '';
     }
 
-    let cleanRelationship = relationship !== undefined ? String(relationship).trim() : '';
-    if (cleanRelationship.toLowerCase().includes('starlight') || cleanRelationship.toLowerCase().includes('cyberpup')) {
+    let cleanRelationship = relationship !== undefined ? String(relationship).trim().slice(0, 150) : undefined;
+    if (cleanRelationship && (cleanRelationship.toLowerCase().includes('starlight') || cleanRelationship.toLowerCase().includes('cyberpup'))) {
       cleanRelationship = '';
     }
 
-    let cleanSocialLinks = (socialLinks && typeof socialLinks === 'object') ? { ...socialLinks } : {};
-    Object.keys(cleanSocialLinks).forEach(k => {
-      const v = String(cleanSocialLinks[k] || '');
-      if (v.includes('mastereng_learner') || v.includes('starlight') || v.includes('cyberpup')) {
-        delete cleanSocialLinks[k];
+    let cleanSocialLinks;
+    if (socialLinks && typeof socialLinks === 'object') {
+      cleanSocialLinks = {};
+      for (const [k, rawV] of Object.entries(socialLinks)) {
+        const v = String(rawV || '').trim().slice(0, 200);
+        if (!v || v.includes('mastereng_learner') || v.includes('starlight') || v.includes('cyberpup')) continue;
+        cleanSocialLinks[String(k).slice(0, 40)] = v;
       }
-    });
+    }
 
+    const incomingAvatarUrl = avatarCustomUrl !== undefined ? avatarCustomUrl : avatar;
+    if (incomingAvatarUrl && String(incomingAvatarUrl).length > 600000) {
+      return res.status(413).json({ error: 'La imagen de avatar supera el tamaño máximo permitido (500 KB).' });
+    }
+    if (coverPhoto && String(coverPhoto).length > 800000) {
+      return res.status(413).json({ error: 'La foto de portada supera el tamaño máximo permitido (700 KB).' });
+    }
+
+    client = await pool.connect();
+    await client.query('BEGIN');
+
+    // Cargar perfil previo para no borrar campos omitidos en actualizaciones parciales (ej. solo avatar)
+    const prevRes = await client.query(
+      'SELECT * FROM user_social_profiles WHERE user_id = $1 OR LOWER(username) = LOWER($2) LIMIT 1',
+      [uid, uname]
+    );
+    const prev = prevRes.rows[0] || {};
+
+    const finalBio = bio !== undefined ? String(bio).trim().slice(0, 500) : (prev.bio || '');
+    const finalLocation = cleanLocation !== undefined ? cleanLocation : (prev.location || '');
+    const finalRelationship = cleanRelationship !== undefined ? cleanRelationship : (prev.relationship || '');
+    const finalCover = coverPhoto !== undefined ? String(coverPhoto) : (prev.cover_photo || 'linear-gradient(135deg, #0284c7 0%, #6366f1 50%, #a855f7 100%)');
+    const finalAvatarCustomUrl = incomingAvatarUrl !== undefined ? String(incomingAvatarUrl) : (prev.avatar_custom_url || '');
+    const finalAvatarType = avatarType !== undefined ? String(avatarType).slice(0, 50) : (incomingAvatarUrl ? 'custom' : (prev.avatar_type || 'emoji'));
+    const finalAvatarEmoji = avatarEmoji !== undefined ? String(avatarEmoji).slice(0, 30) : (prev.avatar_emoji || '🦊');
+    const finalHobbies = Array.isArray(hobbies)
+      ? hobbies.map(h => String(h).trim().slice(0, 60)).filter(h => h && !h.includes('CyberPup')).slice(0, 20)
+      : (typeof prev.hobbies === 'string' ? JSON.parse(prev.hobbies) : (prev.hobbies || []));
+    const finalSocialLinks = cleanSocialLinks !== undefined
+      ? cleanSocialLinks
+      : (typeof prev.social_links === 'string' ? JSON.parse(prev.social_links) : (prev.social_links || {}));
+
+    await client.query(
+      `INSERT INTO user_social_profiles (
+        user_id, username, bio, location, relationship, cover_photo,
+        avatar_type, avatar_emoji, avatar_custom_url, hobbies, social_links, updated_at
+      ) VALUES (
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, NOW()
+      )
+      ON CONFLICT (user_id) DO UPDATE SET
+        username = EXCLUDED.username,
+        bio = EXCLUDED.bio,
+        location = EXCLUDED.location,
+        relationship = EXCLUDED.relationship,
+        cover_photo = EXCLUDED.cover_photo,
+        avatar_type = EXCLUDED.avatar_type,
+        avatar_emoji = EXCLUDED.avatar_emoji,
+        avatar_custom_url = EXCLUDED.avatar_custom_url,
+        hobbies = EXCLUDED.hobbies,
+        social_links = EXCLUDED.social_links,
+        updated_at = NOW()`,
+      [
+        uid,
+        uname,
+        finalBio,
+        finalLocation,
+        finalRelationship,
+        finalCover,
+        finalAvatarType,
+        finalAvatarEmoji,
+        finalAvatarCustomUrl,
+        JSON.stringify(finalHobbies),
+        JSON.stringify(finalSocialLinks)
+      ]
+    );
+
+    const statsRes = await client.query('SELECT exp, rank, level FROM user_stats WHERE user_id = $1', [uid]);
+    await client.query('COMMIT');
+
+    const statsRow = statsRes.rows[0] || {};
     const profileData = {
       username: uname,
-      bio: bio !== undefined ? String(bio).trim() : '',
-      location: cleanLocation,
-      relationship: cleanRelationship,
-      coverPhoto: coverPhoto || 'linear-gradient(135deg, #0284c7 0%, #6366f1 50%, #a855f7 100%)',
-      avatarType: avatarType || 'emoji',
-      avatarEmoji: avatarEmoji || '🦊',
-      avatarCustomUrl: avatarCustomUrl || '',
-      hobbies: Array.isArray(hobbies) ? hobbies.filter(h => !String(h).includes('CyberPup')) : [],
-      socialLinks: cleanSocialLinks,
+      bio: finalBio,
+      location: finalLocation,
+      relationship: finalRelationship,
+      coverPhoto: finalCover,
+      avatarType: finalAvatarType,
+      avatarEmoji: finalAvatarEmoji,
+      avatarCustomUrl: finalAvatarCustomUrl,
+      hobbies: finalHobbies,
+      socialLinks: finalSocialLinks,
+      exp: Number(statsRow.exp ?? authUser.exp ?? 0),
+      rank: statsRow.rank || authUser.rank || 'Bronce',
+      level: Number(statsRow.level || 1),
       updatedAt: new Date().toISOString()
     };
 
-    // Actualizar siempre en memoria
     inMemoryProfiles.set(uname.toLowerCase(), profileData);
-
-    let client;
-    let realExp = 0;
-    let realRank = 'Bronce';
-    let realLevel = 1;
-    try {
-      client = await pool.connect();
-      let uid = userId;
-      if (!uid) {
-        const uRes = await client.query('SELECT id FROM users WHERE LOWER(username) = LOWER($1)', [uname]);
-        if (uRes.rows.length > 0) {
-          uid = uRes.rows[0].id;
-        }
-      }
-
-      // Obtener EXP y rango real
-      try {
-        const statsRes = await client.query(
-          'SELECT exp, rank, level FROM user_stats WHERE user_id = $1',
-          [uid]
-        );
-        if (statsRes.rows.length > 0) {
-          realExp = Number(statsRes.rows[0].exp) || 0;
-          realRank = statsRes.rows[0].rank || 'Bronce';
-          realLevel = Number(statsRes.rows[0].level) || 1;
-        }
-      } catch (_) {}
-
-      await client.query(`
-        INSERT INTO user_social_profiles (
-          user_id, username, bio, location, relationship, cover_photo,
-          avatar_type, avatar_emoji, avatar_custom_url, hobbies, social_links, updated_at
-        ) VALUES (
-          $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW()
-        )
-        ON CONFLICT (username) DO UPDATE SET
-          bio = EXCLUDED.bio,
-          location = EXCLUDED.location,
-          relationship = EXCLUDED.relationship,
-          cover_photo = EXCLUDED.cover_photo,
-          avatar_type = EXCLUDED.avatar_type,
-          avatar_emoji = EXCLUDED.avatar_emoji,
-          avatar_custom_url = EXCLUDED.avatar_custom_url,
-          hobbies = EXCLUDED.hobbies,
-          social_links = EXCLUDED.social_links,
-          updated_at = NOW()
-      `, [
-        uid || null,
-        uname,
-        profileData.bio,
-        profileData.location,
-        profileData.relationship,
-        profileData.coverPhoto,
-        profileData.avatarType,
-        profileData.avatarEmoji,
-        profileData.avatarCustomUrl,
-        JSON.stringify(profileData.hobbies),
-        JSON.stringify(profileData.socialLinks)
-      ]);
-      client.release();
-
-      profileData.exp = realExp;
-      profileData.rank = realRank;
-      profileData.level = realLevel;
-
-      return res.json({
-        success: true,
-        message: 'Perfil social actualizado exitosamente en PostgreSQL.',
-        profile: profileData
-      });
-    } catch (dbErr) {
-      if (client) client.release();
-      console.warn('⚠️ [PROFILE-UPDATE-DB] Fallback a memoria:', dbErr.message);
-      profileData.exp = realExp;
-      profileData.rank = realRank;
-      profileData.level = realLevel;
-      return res.json({
-        success: true,
-        message: 'Perfil social actualizado (Modo Fallback en memoria).',
-        profile: profileData,
-        fallback: true
-      });
-    }
+    return res.json({
+      success: true,
+      message: 'Perfil social actualizado exitosamente en PostgreSQL.',
+      profile: profileData
+    });
   } catch (err) {
+    await safeRollback(client);
     console.error('❌ [PROFILE-UPDATE] Error:', err.message);
-    res.status(500).json({ error: 'Error al actualizar el perfil social' });
+    return handleDatabaseError(res, err, 'Error al actualizar el perfil social.');
+  } finally {
+    if (client) client.release();
   }
 });
 
@@ -2183,6 +2356,21 @@ app.get('/api/profile/:username', async (req, res) => {
           userRank = statsRes.rows[0].rank || 'Bronce';
           userLevel = Number(statsRes.rows[0].level) || 1;
         }
+      } catch (_) {}
+
+      let realPetsCount = 0;
+      let realCoopCount = 0;
+      try {
+        const petsCnt = await client.query(
+          'SELECT COUNT(*)::int AS cnt FROM user_pets WHERE LOWER(username) = LOWER($1) OR LOWER(co_parent_username) = LOWER($1)',
+          [uname]
+        );
+        realPetsCount = petsCnt.rows[0]?.cnt || 0;
+        const coopCnt = await client.query(
+          `SELECT COUNT(*)::int AS cnt FROM coop_groups WHERE members @> $1::jsonb`,
+          [JSON.stringify([{ username: uname }])]
+        );
+        realCoopCount = coopCnt.rows[0]?.cnt || 0;
       } catch (_) {}
 
       const result = await client.query(`
@@ -2224,8 +2412,8 @@ app.get('/api/profile/:username', async (req, res) => {
             exp: userExp,
             rank: userRank,
             level: userLevel,
-            petsCount: 0,
-            coopCount: 0,
+            petsCount: realPetsCount,
+            coopCount: realCoopCount,
             updatedAt: row.updated_at
           }
         });
@@ -2278,143 +2466,168 @@ app.get('/api/profile/:username', async (req, res) => {
 });
 
 // ========================================================
-// 6. ENDPOINTS REALES DE GRUPOS CO-OP (/api/pets/coop & /api/coop)
+// 6. ENDPOINTS PERSISTENTES DE GRUPOS CO-OP (/api/pets/coop & /api/coop)
 // ========================================================
-app.get(['/api/pets/coop', '/api/coop'], async (req, res) => {
+function formatCoopRow(row) {
+  const members = typeof row.members === 'string' ? JSON.parse(row.members) : (row.members || []);
+  return {
+    id: row.id,
+    code: row.code,
+    name: row.name,
+    type: row.type,
+    maxMembers: row.max_members,
+    ownerUsername: row.owner_username,
+    petName: row.pet_name,
+    petSpecies: row.pet_species,
+    totalExpPool: row.total_exp_pool || 0,
+    createdAt: row.created_at,
+    members
+  };
+}
+
+app.get(['/api/pets/coop', '/api/coop'], requireAuth, async (req, res) => {
   try {
-    const username = (req.query.username || req.headers['x-user-username'] || '').trim().toLowerCase();
-    if (!username) {
-      return res.json({ success: true, groups: [], count: 0 });
-    }
-
-    // Un usuario nuevo inicia con 0 grupos Co-Op
-    const userGroups = Array.from(inMemoryCoopGroups.values()).filter(g => {
-      if (!g || !Array.isArray(g.members)) return false;
-      const gName = String(g.name || '').toLowerCase();
-      if (gName.includes('team english pros')) return false;
-      return g.members.some(m => {
-        const mUser = String(m.username || '').toLowerCase();
-        if (mUser.includes('starlight') || mUser.includes('cyberpup')) return false;
-        return mUser === username;
+    const uname = req.authUser.username.toLowerCase();
+    const result = await pool.query('SELECT * FROM coop_groups ORDER BY updated_at DESC LIMIT 100');
+    const userGroups = result.rows
+      .map(formatCoopRow)
+      .filter(g => {
+        if (!g.name || g.name.toLowerCase().includes('team english pros')) return false;
+        return Array.isArray(g.members) && g.members.some(m => m && String(m.username || '').toLowerCase() === uname);
       });
-    });
 
-    return res.json({
-      success: true,
-      groups: userGroups,
-      count: userGroups.length
-    });
+    return res.json({ success: true, groups: userGroups, count: userGroups.length });
   } catch (err) {
     console.error('❌ [COOP-GET] Error:', err.message);
-    res.status(500).json({ error: 'Error al consultar grupos Co-Op' });
+    return handleDatabaseError(res, err, 'Error al consultar grupos Co-Op.');
   }
 });
 
-app.get(['/api/pets/coop/:code', '/api/coop/:code'], async (req, res) => {
+app.get(['/api/pets/coop/:code', '/api/coop/:code'], requireAuth, async (req, res) => {
   try {
     const code = (req.params.code || '').trim().toUpperCase();
     if (!code) {
       return res.status(400).json({ success: false, error: 'Código requerido' });
     }
-
-    const group = inMemoryCoopGroups.get(code);
-    if (!group) {
+    const result = await pool.query('SELECT * FROM coop_groups WHERE code = $1', [code]);
+    if (result.rows.length === 0) {
       return res.status(404).json({ success: false, error: 'Grupo Co-Op no encontrado' });
     }
-
-    return res.json({ success: true, group });
+    return res.json({ success: true, group: formatCoopRow(result.rows[0]) });
   } catch (err) {
-    res.status(500).json({ error: 'Error al consultar sala Co-Op' });
+    return handleDatabaseError(res, err, 'Error al consultar sala Co-Op.');
   }
 });
 
-app.post(['/api/pets/coop', '/api/coop'], async (req, res) => {
+app.post(['/api/pets/coop', '/api/coop'], requireAuth, async (req, res) => {
   try {
-    const { name, type, petName, petSpecies, username, maxMembers } = req.body || {};
-    const uname = (username || req.headers['x-user-username'] || 'user').trim();
-    const gName = (name || '').trim();
+    const authUser = req.authUser;
+    const { name, type, petName, petSpecies, maxMembers } = req.body || {};
+    const gName = String(name || '').trim().slice(0, 120);
     if (!gName || gName.toLowerCase() === 'team english pros') {
       return res.status(400).json({ error: 'Nombre de grupo requerido y no puede ser demo' });
     }
 
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = 'COOP-';
-    for (let i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    for (let i = 0; i < 4; i++) code += chars.charAt(crypto.randomInt(0, chars.length));
 
-    const newGroup = {
-      id: 'coop_' + Date.now(),
-      code,
-      name: gName,
-      type: type === 'duo' ? 'duo' : 'squad',
-      maxMembers: type === 'duo' ? 2 : (Number(maxMembers) || 4),
-      petName: petName || 'Mascota',
-      petSpecies: petSpecies || 'fox',
-      totalExpPool: 0,
-      createdAt: new Date().toISOString(),
-      members: [
-        {
-          id: 'mem_' + Date.now(),
-          username: uname,
-          avatar: '🦊',
-          role: 'Líder de Crianza',
-          isOwner: true,
-          expContributed: 0,
-          streakDays: 1,
-          joinedAt: new Date().toISOString()
-        }
+    const groupId = 'coop_' + Date.now() + '_' + crypto.randomBytes(2).toString('hex');
+    const groupType = type === 'duo' ? 'duo' : 'squad';
+    const maxCap = groupType === 'duo' ? 2 : Math.min(8, Math.max(2, Number(maxMembers) || 4));
+    const members = [
+      {
+        id: 'mem_' + authUser.id,
+        userId: authUser.id,
+        username: authUser.username,
+        avatar: '🦊',
+        role: 'Líder de Crianza',
+        isOwner: true,
+        expContributed: 0,
+        streakDays: authUser.streak_days || 1,
+        joinedAt: new Date().toISOString()
+      }
+    ];
+
+    const insertRes = await pool.query(
+      `INSERT INTO coop_groups (
+        id, code, name, type, max_members, owner_user_id, owner_username,
+        pet_name, pet_species, total_exp_pool, members, updated_at
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0, $10::jsonb, NOW())
+      RETURNING *`,
+      [
+        groupId,
+        code,
+        gName,
+        groupType,
+        maxCap,
+        authUser.id,
+        authUser.username,
+        String(petName || 'Mascota').trim().slice(0, 100),
+        String(petSpecies || 'fox').trim().slice(0, 50),
+        JSON.stringify(members)
       ]
-    };
+    );
 
+    const newGroup = formatCoopRow(insertRes.rows[0]);
     inMemoryCoopGroups.set(code, newGroup);
     return res.json({ success: true, message: 'Grupo Co-Op creado con éxito', group: newGroup });
   } catch (err) {
-    res.status(500).json({ error: 'Error al crear grupo Co-Op' });
+    console.error('❌ [COOP-CREATE] Error:', err.message);
+    return handleDatabaseError(res, err, 'Error al crear grupo Co-Op.');
   }
 });
 
-app.post(['/api/pets/coop/join', '/api/coop/join'], async (req, res) => {
+app.post(['/api/pets/coop/join', '/api/coop/join'], requireAuth, async (req, res) => {
+  let client = null;
   try {
-    const { code, username } = req.body || {};
-    const uname = (username || req.headers['x-user-username'] || '').trim();
-    const cleanCode = (code || '').trim().toUpperCase();
-
-    if (!cleanCode || !uname) {
-      return res.status(400).json({ error: 'Código de sala y usuario son requeridos' });
+    const authUser = req.authUser;
+    const cleanCode = String((req.body && req.body.code) || '').trim().toUpperCase();
+    if (!cleanCode) {
+      return res.status(400).json({ error: 'Código de sala requerido.' });
     }
 
-    let group = inMemoryCoopGroups.get(cleanCode);
-    if (!group) {
-      group = {
-        id: 'coop_' + cleanCode,
-        code: cleanCode,
-        name: 'Sala Co-Op ' + cleanCode,
-        type: 'squad',
-        maxMembers: 4,
-        petName: 'Mascota Compartida',
-        petSpecies: 'fox',
-        totalExpPool: 0,
-        createdAt: new Date().toISOString(),
-        members: []
-      };
-      inMemoryCoopGroups.set(cleanCode, group);
+    client = await pool.connect();
+    await client.query('BEGIN');
+
+    const grpRes = await client.query('SELECT * FROM coop_groups WHERE code = $1 FOR UPDATE', [cleanCode]);
+    if (grpRes.rows.length === 0) {
+      await safeRollback(client);
+      return res.status(404).json({
+        success: false,
+        error: `No existe ninguna sala Co-Op con el código ${cleanCode}.`
+      });
     }
 
-    const exists = group.members.some(m => m.username && m.username.toLowerCase() === uname.toLowerCase());
+    const row = grpRes.rows[0];
+    const members = typeof row.members === 'string' ? JSON.parse(row.members) : (row.members || []);
+    const exists = members.some(m => m && m.username && m.username.toLowerCase() === authUser.username.toLowerCase());
+
     if (!exists) {
-      if (group.members.length >= group.maxMembers) {
+      if (members.length >= (row.max_members || 4)) {
+        await safeRollback(client);
         return res.status(400).json({ error: 'La sala Co-Op ya alcanzó su límite máximo de miembros' });
       }
-      group.members.push({
-        id: 'mem_' + Date.now(),
-        username: uname,
+      members.push({
+        id: 'mem_' + authUser.id,
+        userId: authUser.id,
+        username: authUser.username,
         avatar: '🎓',
         role: 'Co-Parent',
         isOwner: false,
         expContributed: 0,
-        streakDays: 1,
+        streakDays: authUser.streak_days || 1,
         joinedAt: new Date().toISOString()
       });
+      await client.query(
+        'UPDATE coop_groups SET members = $1::jsonb, updated_at = NOW() WHERE id = $2',
+        [JSON.stringify(members), row.id]
+      );
     }
+
+    await client.query('COMMIT');
+    const group = formatCoopRow({ ...row, members });
+    inMemoryCoopGroups.set(cleanCode, group);
 
     return res.json({
       success: true,
@@ -2422,7 +2635,158 @@ app.post(['/api/pets/coop/join', '/api/coop/join'], async (req, res) => {
       group
     });
   } catch (err) {
-    res.status(500).json({ error: 'Error al unirse a sala Co-Op' });
+    await safeRollback(client);
+    console.error('❌ [COOP-JOIN] Error:', err.message);
+    return handleDatabaseError(res, err, 'Error al unirse a sala Co-Op.');
+  } finally {
+    if (client) client.release();
+  }
+});
+
+// ========================================================
+// 7. DIRECTORIO SOCIAL SIN PII, CÓDIGOS DE AMIGO, REPORTES Y SALAS JEST
+// ========================================================
+app.get('/api/users/directory', requireAuth, async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().toLowerCase();
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 50));
+    const params = [req.authUser.id, limit];
+    let filterSql = '';
+    if (q) {
+      params.push(`%${q}%`);
+      filterSql = `AND (LOWER(u.username) LIKE $3 OR LOWER(COALESCE(u.game_id, '')) LIKE $3)`;
+    }
+
+    const result = await pool.query(
+      `SELECT
+        u.id,
+        COALESCE(u.game_id, 'MENG-' || LPAD(u.id::text, 4, '0')) AS game_id,
+        u.username,
+        COALESCE(u.avatar_url, '') AS avatar_url,
+        GREATEST(COALESCE(u.exp, 0), COALESCE(s.exp, 0))::int AS exp,
+        COALESCE(s.rank, u.rank, 'Bronce') AS rank
+      FROM users u
+      LEFT JOIN user_stats s ON u.id = s.user_id
+      WHERE u.id <> $1
+        AND u.role <> 'guest'
+        ${filterSql}
+      ORDER BY GREATEST(COALESCE(u.exp, 0), COALESCE(s.exp, 0)) DESC, u.id DESC
+      LIMIT $2`,
+      params
+    );
+
+    const users = result.rows.map(u => ({
+      ...u,
+      gameId: u.game_id,
+      friendCode: u.game_id
+    }));
+
+    return res.json({ success: true, users });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error consultando directorio de estudiantes.');
+  }
+});
+
+app.post('/api/users/register-code', requireAuth, async (req, res) => {
+  try {
+    const authUser = req.authUser;
+    let canonicalCode = authUser.game_id;
+    if (!canonicalCode) {
+      const client = await pool.connect();
+      try {
+        canonicalCode = await generateUniqueGameId(client, req.body && (req.body.gameId || req.body.friendCode));
+        await client.query('UPDATE users SET game_id = $1, updated_at = NOW() WHERE id = $2', [canonicalCode, authUser.id]);
+      } finally {
+        client.release();
+      }
+    }
+    return res.json({
+      success: true,
+      gameId: canonicalCode,
+      friendCode: canonicalCode
+    });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error registrando código de jugador.');
+  }
+});
+
+app.post('/api/reports', async (req, res) => {
+  try {
+    const authUser = await resolveAuthenticatedUser(req);
+    const body = req.body || {};
+    const description = String(body.description || '').trim().slice(0, 1000);
+    if (!description) {
+      return res.status(400).json({ success: false, error: 'La descripción del reporte es obligatoria.' });
+    }
+    const email = (authUser ? authUser.email : String(body.email || 'anonimo@mastereng.local')).trim().toLowerCase().slice(0, 255);
+    const moduleName = String(body.module || 'General').trim().slice(0, 100);
+    const userAgent = String(body.userAgent || '').slice(0, 250);
+    const reportId = String(body.id || ('rep_' + Date.now() + '_' + crypto.randomBytes(2).toString('hex'))).slice(0, 64);
+
+    const countRes = await pool.query(
+      `SELECT COUNT(*)::int AS cnt FROM bug_reports WHERE email = $1 AND created_at >= CURRENT_DATE`,
+      [email]
+    );
+    if ((countRes.rows[0]?.cnt || 0) >= 5) {
+      return res.status(429).json({ success: false, error: 'Límite diario de 5 reportes alcanzado.' });
+    }
+
+    await pool.query(
+      `INSERT INTO bug_reports (id, user_id, email, module, description, user_agent)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       ON CONFLICT (id) DO NOTHING`,
+      [reportId, authUser ? authUser.id : null, email, moduleName, description, userAgent]
+    );
+
+    return res.status(201).json({ success: true, id: reportId });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error guardando reporte de fallo.');
+  }
+});
+
+app.get('/api/reports', adminIpWhitelist, requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, email, module, description, user_agent AS "userAgent", created_at AS date
+       FROM bug_reports
+       ORDER BY created_at DESC
+       LIMIT 100`
+    );
+    return res.json(result.rows);
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error consultando reportes de fallos.');
+  }
+});
+
+app.post('/api/jest/room', requireAuth, async (req, res) => {
+  try {
+    const { roomCode, topic, friendId, friendName, state } = req.body || {};
+    const cleanCode = String(roomCode || '').trim().toUpperCase().slice(0, 32);
+    if (!cleanCode) {
+      return res.status(400).json({ success: false, error: 'roomCode es obligatorio.' });
+    }
+    const result = await pool.query(
+      `INSERT INTO jest_rooms (room_code, host_user_id, topic, friend_id, friend_name, state, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, NOW())
+       ON CONFLICT (room_code) DO UPDATE SET
+         topic = COALESCE(EXCLUDED.topic, jest_rooms.topic),
+         friend_id = COALESCE(EXCLUDED.friend_id, jest_rooms.friend_id),
+         friend_name = COALESCE(EXCLUDED.friend_name, jest_rooms.friend_name),
+         state = jest_rooms.state || EXCLUDED.state,
+         updated_at = NOW()
+       RETURNING room_code, topic, friend_id, friend_name, state, updated_at`,
+      [
+        cleanCode,
+        req.authUser.id,
+        topic ? String(topic).slice(0, 100) : null,
+        friendId ? String(friendId).slice(0, 64) : null,
+        friendName ? String(friendName).slice(0, 100) : null,
+        JSON.stringify(state && typeof state === 'object' ? state : {})
+      ]
+    );
+    return res.json({ success: true, room: result.rows[0] });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error sincronizando sala Jest.');
   }
 });
 
@@ -2444,9 +2808,9 @@ app.get('/api/admin/users', requireAdmin, async (req, res) => {
         u.username,
         u.email,
         u.role,
-        COALESCE(u.rank, s.rank, 'Bronce') AS rank,
-        COALESCE(u.exp, s.exp, 0)::int AS exp,
-        COALESCE(u.streak_days, s.streak_days, 1)::int AS streak_days,
+        COALESCE(NULLIF(s.rank, ''), u.rank, 'Bronce') AS rank,
+        GREATEST(COALESCE(u.exp, 0), COALESCE(s.exp, 0))::int AS exp,
+        GREATEST(COALESCE(u.streak_days, 1), COALESCE(s.streak_days, 1))::int AS streak_days,
         u.created_at
       FROM users u
       LEFT JOIN user_stats s ON u.id = s.user_id
@@ -2485,9 +2849,9 @@ app.get('/api/users', requireAdmin, async (req, res) => {
         u.username,
         u.email,
         u.role,
-        COALESCE(u.rank, s.rank, 'Bronce') AS rank,
-        COALESCE(u.exp, s.exp, 0)::int AS exp,
-        COALESCE(u.streak_days, s.streak_days, 1)::int AS streak_days,
+        COALESCE(NULLIF(s.rank, ''), u.rank, 'Bronce') AS rank,
+        GREATEST(COALESCE(u.exp, 0), COALESCE(s.exp, 0))::int AS exp,
+        GREATEST(COALESCE(u.streak_days, 1), COALESCE(s.streak_days, 1))::int AS streak_days,
         u.created_at
       FROM users u
       LEFT JOIN user_stats s ON u.id = s.user_id
@@ -2549,7 +2913,11 @@ app.delete('/api/admin/users/:id', requireAdmin, async (req, res) => {
       });
     }
 
-    // Eliminación en cascada
+    // Eliminación completa en cascada (incluyendo mascotas, perfiles, grupos y sesiones)
+    await client.query('DELETE FROM processed_sync_events WHERE user_id = $1', [targetId]);
+    await client.query('DELETE FROM user_pets WHERE user_id = $1 OR LOWER(username) = LOWER($2)', [targetId, targetUser.username]);
+    await client.query('DELETE FROM user_social_profiles WHERE user_id = $1 OR LOWER(username) = LOWER($2)', [targetId, targetUser.username]);
+    await client.query('DELETE FROM coop_groups WHERE owner_user_id = $1', [targetId]);
     await client.query('DELETE FROM toefl_history WHERE user_id = $1', [targetId]);
     await client.query('DELETE FROM module_progress WHERE user_id = $1', [targetId]);
     await client.query('DELETE FROM user_stats WHERE user_id = $1', [targetId]);
@@ -2728,15 +3096,40 @@ function broadcastWebSocketMessage(data, senderWs = null) {
   });
 }
 
-wss.on('connection', (ws, req) => {
-  const clientIp = req.socket.remoteAddress;
-  console.log(`🔌 [WS] Nueva conexión WebSocket desde ${clientIp}. Total clientes: ${wss.clients.size}`);
+function broadcastAdminWebSocketMessage(data) {
+  const payload = typeof data === 'string' ? data : JSON.stringify(data);
+  wss.clients.forEach((client) => {
+    if (client.readyState === WebSocket.OPEN && client.authUser && client.authUser.role === 'admin') {
+      try {
+        client.send(payload);
+      } catch (_) {}
+    }
+  });
+}
 
-  // Enviar mensaje de bienvenida
+wss.on('connection', async (ws, req) => {
+  const clientIp = req.socket.remoteAddress;
+  ws.authUser = null;
+
+  try {
+    const reqUrl = new URL(req.url || '/', 'http://localhost');
+    const urlToken = reqUrl.searchParams.get('token');
+    if (urlToken) {
+      const decoded = verifyToken(urlToken);
+      if (decoded && decoded.id) {
+        const uRes = await pool.query('SELECT id, username, role FROM users WHERE id = $1', [decoded.id]);
+        if (uRes.rows.length > 0) ws.authUser = uRes.rows[0];
+      }
+    }
+  } catch (_) {}
+
+  console.log(`🔌 [WS] Nueva conexión WebSocket desde ${clientIp} (auth: ${ws.authUser ? ws.authUser.username : 'anon'}). Total clientes: ${wss.clients.size}`);
+
   try {
     ws.send(
       JSON.stringify({
         type: 'connected',
+        authenticated: Boolean(ws.authUser),
         message: 'Conectado al servidor WebSocket en tiempo real de English App.',
         serverTime: new Date().toISOString()
       })
@@ -2746,98 +3139,127 @@ wss.on('connection', (ws, req) => {
   ws.on('message', async (rawMessage) => {
     try {
       const data = JSON.parse(rawMessage.toString());
-      console.log(`📩 [WS] Mensaje recibido [${data.type}]:`, data);
 
       switch (data.type) {
         case 'ping':
           ws.send(JSON.stringify({ type: 'pong', timestamp: Date.now() }));
           break;
 
-        case 'level_up': {
-          const { username, module_id, new_level, exp_gained } = data;
-          if (username) {
-            try {
-              const uRes = await pool.query('SELECT id FROM users WHERE username = $1', [username.trim()]);
-              if (uRes.rows.length > 0) {
-                const uId = uRes.rows[0].id;
-                if (exp_gained) {
-                  await pool.query(
-                    `UPDATE user_stats
-                     SET exp = exp + $1,
-                         level = GREATEST(COALESCE(level, 1), FLOOR((exp + $1) / 250.0)::int + 1),
-                         rank = $2,
-                         last_login = NOW()
-                     WHERE user_id = $3`,
-                    [exp_gained, calculateRank(exp_gained), uId]
-                  );
-                }
-                if (module_id && new_level) {
-                  await pool.query(
-                    `INSERT INTO module_progress (user_id, module_id, current_level, updated_at)
-                     VALUES ($1, $2, $3, NOW())
-                     ON CONFLICT (user_id, module_id) DO UPDATE
-                     SET current_level = GREATEST(module_progress.current_level, EXCLUDED.current_level),
-                         updated_at = NOW()`,
-                    [uId, module_id, new_level]
-                  );
-                }
-              }
-            } catch (dbErr) {
-              console.error('❌ [WS:level_up] Error actualizando BD:', dbErr.message);
+        case 'auth': {
+          const decoded = verifyToken(data.token);
+          if (decoded && decoded.id) {
+            const uRes = await pool.query('SELECT id, username, role FROM users WHERE id = $1', [decoded.id]);
+            if (uRes.rows.length > 0) {
+              ws.authUser = uRes.rows[0];
+              ws.send(JSON.stringify({ type: 'auth_ok', username: ws.authUser.username }));
+              break;
             }
+          }
+          ws.send(JSON.stringify({ type: 'auth_error', error: 'Token inválido o expirado' }));
+          break;
+        }
+
+        case 'level_up': {
+          if (!ws.authUser) {
+            ws.send(JSON.stringify({ type: 'error', error: 'Se requiere sesión autenticada para mutar progreso.' }));
+            break;
+          }
+          const uId = ws.authUser.id;
+          const module_id = data.module_id ? String(data.module_id).trim().slice(0, 100) : null;
+          const new_level = Math.min(100, Math.max(1, parseInt(data.new_level, 10) || 1));
+          const safeDelta = Math.min(5000, Math.max(0, parseInt(data.exp_gained, 10) || 0));
+
+          try {
+            if (safeDelta > 0) {
+              const upRes = await pool.query(
+                `UPDATE user_stats
+                 SET exp = exp + $1,
+                     level = GREATEST(COALESCE(level, 1), FLOOR((exp + $1) / 250.0)::int + 1),
+                     last_login = NOW()
+                 WHERE user_id = $2
+                 RETURNING exp`,
+                [safeDelta, uId]
+              );
+              const totalExp = upRes.rows[0]?.exp || 0;
+              const newRank = calculateRank(totalExp);
+              await pool.query('UPDATE user_stats SET rank = $1 WHERE user_id = $2', [newRank, uId]);
+              await pool.query('UPDATE users SET exp = $1, rank = $2, updated_at = NOW() WHERE id = $3', [totalExp, newRank, uId]);
+            }
+            if (module_id && data.new_level) {
+              await pool.query(
+                `INSERT INTO module_progress (user_id, module_id, current_level, updated_at)
+                 VALUES ($1, $2, $3, NOW())
+                 ON CONFLICT (user_id, module_id) DO UPDATE
+                 SET current_level = GREATEST(module_progress.current_level, EXCLUDED.current_level),
+                     updated_at = NOW()`,
+                [uId, module_id, new_level]
+              );
+            }
+          } catch (dbErr) {
+            console.error('❌ [WS:level_up] Error actualizando BD:', dbErr.message);
           }
 
           broadcastWebSocketMessage({
             type: 'user_level_up',
-            username: data.username,
-            module_id: data.module_id,
-            new_level: data.new_level,
-            exp_gained: data.exp_gained,
+            username: ws.authUser.username,
+            module_id,
+            new_level,
+            exp_gained: safeDelta,
             timestamp: new Date().toISOString()
           });
           break;
         }
 
         case 'exp_gained': {
-          const { username, exp_gained, total_exp, reason } = data;
-          if (username && (exp_gained || total_exp !== undefined)) {
-            try {
-              const uRes = await pool.query('SELECT id FROM users WHERE username = $1', [username.trim()]);
-              if (uRes.rows.length > 0) {
-                const uId = uRes.rows[0].id;
-                const newExpVal = total_exp !== undefined ? parseInt(total_exp, 10) : null;
-                if (newExpVal !== null && !isNaN(newExpVal)) {
-                  await pool.query(
-                    `UPDATE user_stats
-                     SET exp = $1,
-                         level = GREATEST(COALESCE(level, 1), FLOOR($1 / 250.0)::int + 1),
-                         rank = $2,
-                         last_login = NOW()
-                     WHERE user_id = $3`,
-                    [newExpVal, calculateRank(newExpVal), uId]
-                  );
-                } else if (exp_gained) {
-                  await pool.query(
-                    `UPDATE user_stats
-                     SET exp = exp + $1,
-                         level = GREATEST(COALESCE(level, 1), FLOOR((exp + $1) / 250.0)::int + 1),
-                         last_login = NOW()
-                     WHERE user_id = $2`,
-                    [exp_gained, uId]
-                  );
-                }
-              }
-            } catch (dbErr) {
-              console.error('❌ [WS:exp_gained] Error actualizando BD:', dbErr.message);
+          if (!ws.authUser) {
+            ws.send(JSON.stringify({ type: 'error', error: 'Se requiere sesión autenticada para mutar progreso.' }));
+            break;
+          }
+          const uId = ws.authUser.id;
+          const safeDelta = Math.min(5000, Math.max(0, parseInt(data.exp_gained, 10) || 0));
+          const rawTotal = data.total_exp !== undefined ? parseInt(data.total_exp, 10) : null;
+          const safeTotal = rawTotal !== null && !isNaN(rawTotal) ? Math.min(10000000, Math.max(0, rawTotal)) : null;
+
+          let finalTotalExp = null;
+          try {
+            if (safeTotal !== null) {
+              const upRes = await pool.query(
+                `UPDATE user_stats
+                 SET exp = GREATEST(exp, $1),
+                     level = GREATEST(COALESCE(level, 1), FLOOR(GREATEST(exp, $1) / 250.0)::int + 1),
+                     last_login = NOW()
+                 WHERE user_id = $2
+                 RETURNING exp`,
+                [safeTotal, uId]
+              );
+              finalTotalExp = upRes.rows[0]?.exp ?? safeTotal;
+            } else if (safeDelta > 0) {
+              const upRes = await pool.query(
+                `UPDATE user_stats
+                 SET exp = exp + $1,
+                     level = GREATEST(COALESCE(level, 1), FLOOR((exp + $1) / 250.0)::int + 1),
+                     last_login = NOW()
+                 WHERE user_id = $2
+                 RETURNING exp`,
+                [safeDelta, uId]
+              );
+              finalTotalExp = upRes.rows[0]?.exp ?? 0;
             }
+            if (finalTotalExp !== null) {
+              const computedRank = calculateRank(finalTotalExp);
+              await pool.query('UPDATE user_stats SET rank = $1 WHERE user_id = $2', [computedRank, uId]);
+              await pool.query('UPDATE users SET exp = $1, rank = $2, updated_at = NOW() WHERE id = $3', [finalTotalExp, computedRank, uId]);
+            }
+          } catch (dbErr) {
+            console.error('❌ [WS:exp_gained] Error actualizando BD:', dbErr.message);
           }
 
           broadcastWebSocketMessage({
             type: 'user_exp_updated',
-            username: data.username,
-            exp_gained: data.exp_gained,
-            total_exp: data.total_exp,
-            reason: reason || 'gameplay',
+            username: ws.authUser.username,
+            exp_gained: safeDelta,
+            total_exp: finalTotalExp,
+            reason: data.reason || 'gameplay',
             timestamp: new Date().toISOString()
           });
           break;

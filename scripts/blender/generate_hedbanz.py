@@ -12,7 +12,7 @@ from core import (
     create_torus, create_lathe_profile, create_soft_cushion, create_curved_tube,
     join_as_named_object, export_glb, place_on_surface,
     mat_chrome, mat_steel, mat_dark_steel, mat_gold, mat_glass,
-    mat_porcelain, mat_dark_walnut, mat_screen
+    mat_porcelain, mat_dark_walnut, mat_warm_wood, mat_burgundy_rug, mat_screen
 )
 
 OUTPUT_HEDBANZ_DIR = os.path.abspath(os.path.join(script_dir, "..", "..", "assets", "models", "hedbanz"))
@@ -117,7 +117,40 @@ def build_hedbanz():
 
     hg_parts.extend([hg_glass, sand_bot, sand_top, sand_stream])
     hourglass = join_as_named_object(hg_parts, "Game_Timer_Hourglass")
-    place_on_surface(hourglass, cx_h, cy_h, 0.0)
+    place_on_surface(hourglass, 0.92, -0.25, 0.93)
+
+    # 4. Party_Table_Pro (Handcrafted Walnut & Crimson Felt Game Table with Brass Trim & Fanned Deck)
+    pt_parts = []
+    pt_ped = create_lathe_profile([
+        (0.68, 0.00, 'sharp'), (0.64, 0.06), (0.34, 0.18),
+        (0.24, 0.45), (0.32, 0.68), (0.58, 0.78, 'sharp')
+    ], segments=28, name="pt_ped", material=mat_dark_walnut(), location=(0, 0, 0.0))
+    pt_wood_top = create_cylinder("pt_wt", (0, 0, 0.85), 2.55, 0.14, mat_dark_walnut(), vertices=44, bevel=0.022)
+    pt_felt = create_cylinder("pt_fl", (0, 0, 0.922), 2.28, 0.018, mat_burgundy_rug(), vertices=44, bevel=0.004)
+    pt_brass_out = create_torus("pt_bo", (0, 0, 0.925), 2.55, 0.042, mat_gold(), major_segments=44, minor_segments=12)
+    pt_brass_in = create_torus("pt_bi", (0, 0, 0.932), 2.28, 0.018, mat_gold(), major_segments=44, minor_segments=10)
+    pt_parts.extend([pt_ped, pt_wood_top, pt_felt, pt_brass_out, pt_brass_in])
+    # Sculpted Fanned Card Deck on tabletop (Z = 0.931)
+    for ci in range(7):
+        ang = math.radians(-18 + ci * 6)
+        c_mat = mat_card_navy if ci == 6 else mat_card_face
+        pt_parts.append(create_box(f"pt_dk_{ci}", (-0.62, 0.16, 0.945 + ci * 0.014), (0.34, 0.48, 0.012),
+                                   c_mat, rotation=(0, 0, ang), bevel=0.004, segments=1))
+    # Brass Card Holder Tray + Tabletop Accent Lamp Pedestal
+    pt_parts.append(create_box("pt_tr", (-0.62, 0.16, 0.935), (0.40, 0.54, 0.014), mat_gold(), bevel=0.004, segments=1))
+    party_table = join_as_named_object(pt_parts, "Party_Table_Pro")
+    place_on_surface(party_table, 0.0, 0.0, 0.0)
+
+    # 5. AI_Judge_Pedestal (Brass & Obsidian Tabletop Hologram Emitter Base)
+    jp_parts = [
+        create_lathe_profile([
+            (0.26, 0.00, 'sharp'), (0.24, 0.03), (0.18, 0.07), (0.20, 0.10, 'sharp')
+        ], segments=24, name="jp_bs", material=mat_dark_steel(), location=(0, 0, 0.0)),
+        create_torus("jp_rg", (0, 0, 0.105), 0.19, 0.014, mat_gold(), major_segments=24, minor_segments=8),
+        create_cylinder("jp_em", (0, 0, 0.108), 0.14, 0.012, mat_qmark_glow, vertices=20, bevel=0.0),
+    ]
+    judge_ped = join_as_named_object(jp_parts, "AI_Judge_Pedestal")
+    place_on_surface(judge_ped, 0.45, 0.10, 0.93)
 
     export_glb(os.path.join(OUTPUT_HEDBANZ_DIR, "hedbanz_pack.glb"))
     print("HEDBANZ 3D PACK BUILT AND EXPORTED SUCCESSFULLY!")

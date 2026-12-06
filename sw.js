@@ -1,5 +1,5 @@
-// mastereng-pwa-v38 Service Worker Network-First with Auto-Cache Cleanup
-const CACHE_NAME = 'mastereng-pwa-v38-' + Date.now();
+// mastereng-pwa-v40 Service Worker Network-First with Auto-Cache Cleanup
+const CACHE_NAME = 'mastereng-pwa-v40-' + Date.now();
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -59,8 +59,10 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request)
       .then((netRes) => {
-        const clone = netRes.clone();
-        caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+        if (netRes && netRes.ok && (netRes.type === 'basic' || netRes.type === 'cors')) {
+          const clone = netRes.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+        }
         return netRes;
       })
       .catch(() => caches.match(e.request).then((cached) => cached || caches.match('./index.html')))

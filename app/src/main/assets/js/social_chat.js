@@ -369,26 +369,24 @@
       } catch (e) {}
     });
 
-    // Sincronizar en segundo plano con el backend (/api/users/register-code y /api/users)
-    if (typeof fetch === 'function' && user && (user.username || user.email)) {
+    // Sincronizar en segundo plano con el backend usando JWT (/api/users/register-code)
+    if (typeof fetch === 'function' && user && user.role !== 'guest' && user.token && (user.username || user.email)) {
+      const regCodeUrl = (global.BackendSync && typeof global.BackendSync.resolveUrl === 'function')
+        ? global.BackendSync.resolveUrl('/users/register-code')
+        : '/api/users/register-code';
+      const headers = (global.BackendSync && typeof global.BackendSync.getAuthHeaders === 'function')
+        ? global.BackendSync.getAuthHeaders()
+        : { 'Content-Type': 'application/json', Authorization: 'Bearer ' + user.token };
       const syncPayload = {
         userId: user.id || null,
         username: user.username || '',
-        email: user.email || '',
         gameId: existingCode,
-        friendCode: existingCode,
-        rank: user.rank || 'Bronce',
-        exp: Number(user.exp) || 0
+        friendCode: existingCode
       };
       try {
-        fetch('/api/users/register-code', {
+        fetch(regCodeUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(syncPayload)
-        }).catch(() => {});
-        fetch('/api/users', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify(syncPayload)
         }).catch(() => {});
       } catch (e) {}
@@ -681,28 +679,29 @@
       global.allAdminUsersList.forEach(addCandidate);
     }
 
-    // 3. Consultar endpoints reales del backend: GET /api/users y GET /api/admin/users
-    if (typeof fetch === 'function') {
-      const apiBase = (global.BackendSync && global.BackendSync.apiBaseUrl)
-        ? global.BackendSync.apiBaseUrl.replace(/\/$/, '')
-        : '/api';
-      const endpoints = [`${apiBase}/users`, `${apiBase}/admin/users`];
-
-      for (const ep of endpoints) {
-        try {
-          const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timer = controller ? setTimeout(() => controller.abort(), 2200) : null;
-          const res = await fetch(ep, controller ? { signal: controller.signal } : {});
-          if (timer) clearTimeout(timer);
-          if (res && res.ok) {
-            const data = await res.json();
-            const arr = Array.isArray(data)
-              ? data
-              : (Array.isArray(data.users) ? data.users : (Array.isArray(data.data) ? data.data : []));
-            arr.forEach(addCandidate);
-          }
-        } catch (e) {}
-      }
+    // 3. Consultar directorio público autenticado sin PII: GET /api/users/directory
+    if (typeof fetch === 'function' && myUser && myUser.role !== 'guest' && myUser.token) {
+      const dirUrl = (global.BackendSync && typeof global.BackendSync.resolveUrl === 'function')
+        ? global.BackendSync.resolveUrl('/users/directory')
+        : '/api/users/directory';
+      const headers = (global.BackendSync && typeof global.BackendSync.getAuthHeaders === 'function')
+        ? global.BackendSync.getAuthHeaders()
+        : { 'Content-Type': 'application/json', Authorization: 'Bearer ' + myUser.token };
+      try {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 3000) : null;
+        const fetchOpts = { headers };
+        if (controller) fetchOpts.signal = controller.signal;
+        const res = await fetch(dirUrl, fetchOpts);
+        if (timer) clearTimeout(timer);
+        if (res && res.ok) {
+          const data = await res.json();
+          const arr = Array.isArray(data)
+            ? data
+            : (Array.isArray(data.users) ? data.users : (Array.isArray(data.data) ? data.data : []));
+          arr.forEach(addCandidate);
+        }
+      } catch (e) {}
     }
 
     state.cachedDiscoveredUsers = discovered;

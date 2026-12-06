@@ -327,15 +327,89 @@
       return [];
     }
 
-    // Actualizar decaimiento biológico de las mascotas existentes según tiempo real
+    // Filtrar mascotas por propietario actual para no mezclar cuentas en dispositivo compartido
+    const curUser = getCurrentUserMeta();
+    const curName = curUser && curUser.username ? String(curUser.username).trim().toLowerCase() : '';
+    if (curName && curUser.role !== 'guest') {
+      pets = pets.filter(p => !p.username || p.username.toLowerCase() === curName || (p.coParentUsername && p.coParentUsername.toLowerCase() === curName));
+    }
+
+    // Actualizar decaimiento biológico en almacenamiento local sin re-enviar sync innecesario
     pets = pets.map(updatePetDecayAndVitals);
-    saveStoredPets(pets);
+    try {
+      localStorage.setItem(STORAGE_KEY_PETS, JSON.stringify(pets));
+    } catch (_) {}
     return pets;
+  }
+
+  let _petCloudSyncTimer = null;
+  function schedulePetCloudSync(pets) {
+    const curUser = getCurrentUserMeta();
+    if (!curUser || curUser.role === 'guest' || !curUser.token || typeof fetch !== 'function') return;
+    if (!Array.isArray(pets) || pets.length === 0) return;
+
+    if (_petCloudSyncTimer) clearTimeout(_petCloudSyncTimer);
+    _petCloudSyncTimer = setTimeout(() => {
+      const payload = { username: curUser.username, pets };
+      if (typeof global.saveToDatabase === 'function') {
+        global.saveToDatabase('/api/pets', payload);
+      } else {
+        const url = (global.BackendSync && typeof global.BackendSync.resolveUrl === 'function')
+          ? global.BackendSync.resolveUrl('/pets')
+          : '/api/pets';
+        const headers = (global.BackendSync && typeof global.BackendSync.getAuthHeaders === 'function')
+          ? global.BackendSync.getAuthHeaders()
+          : { 'Content-Type': 'application/json', Authorization: 'Bearer ' + curUser.token };
+        fetch(url, { method: 'POST', headers, body: JSON.stringify(payload) }).catch(() => {});
+      }
+    }, 600);
+  }
+
+  function syncPetsFromCloud() {
+    const curUser = getCurrentUserMeta();
+    if (!curUser || curUser.role === 'guest' || !curUser.token || typeof fetch !== 'function') return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+    const url = (global.BackendSync && typeof global.BackendSync.resolveUrl === 'function')
+      ? global.BackendSync.resolveUrl('/pets')
+      : '/api/pets';
+    const headers = (global.BackendSync && typeof global.BackendSync.getAuthHeaders === 'function')
+      ? global.BackendSync.getAuthHeaders()
+      : { 'Content-Type': 'application/json', Authorization: 'Bearer ' + curUser.token };
+
+    fetch(url, { headers, cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data || !data.success || !Array.isArray(data.pets)) return;
+        const localPets = loadStoredPets();
+        const byId = new Map();
+        data.pets.forEach(p => { if (p && p.id) byId.set(p.id, p); });
+        localPets.forEach(lp => {
+          if (!lp || !lp.id) return;
+          const sp = byId.get(lp.id);
+          if (!sp || (Number(lp.updatedAt || 0) > Number(sp.updatedAt || 0))) {
+            byId.set(lp.id, lp);
+          }
+        });
+        const merged = Array.from(byId.values());
+        localStorage.setItem(STORAGE_KEY_PETS, JSON.stringify(merged));
+        if (typeof renderSanctuaryView === 'function' && document.getElementById('masterpet-sanctuary-view') && !document.getElementById('masterpet-sanctuary-view').classList.contains('hidden')) {
+          renderSanctuaryView();
+        }
+      })
+      .catch(() => {});
   }
 
   function saveStoredPets(pets) {
     try {
-      localStorage.setItem(STORAGE_KEY_PETS, JSON.stringify(pets));
+      const curUser = getCurrentUserMeta();
+      const normalized = Array.isArray(pets) ? pets.map(p => ({
+        ...p,
+        username: p.username || (curUser && curUser.username) || '',
+        updatedAt: Date.now()
+      })) : [];
+      localStorage.setItem(STORAGE_KEY_PETS, JSON.stringify(normalized));
+      schedulePetCloudSync(normalized);
     } catch (_) {}
   }
 
@@ -901,6 +975,7 @@
   // ==========================================================================
   function openPetSanctuary(petId = null) {
     if (global.hideAllModules) global.hideAllModules();
+    syncPetsFromCloud();
 
     // 1. Verificación estricta de login
     if (!isUserLoggedIn()) {
@@ -2714,11 +2789,17 @@
 
     const user = getCurrentUserMeta();
 
-    // Sincronización con backend /api/pets/co-parent
+    // Sincronización autenticada con backend /api/pets/co-parent
     try {
-      fetch('/api/pets/co-parent', {
+      const joinUrl = (global.BackendSync && typeof global.BackendSync.resolveUrl === 'function')
+        ? global.BackendSync.resolveUrl('/pets/co-parent')
+        : '/api/pets/co-parent';
+      const joinHeaders = (global.BackendSync && typeof global.BackendSync.getAuthHeaders === 'function')
+        ? global.BackendSync.getAuthHeaders()
+        : { 'Content-Type': 'application/json', ...(user.token ? { Authorization: 'Bearer ' + user.token } : {}) };
+      fetch(joinUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: joinHeaders,
         body: JSON.stringify({
           action: 'join',
           code: code,

@@ -1,17 +1,21 @@
 /**
- * MasterENG - Social Profile & Pet Sanctuary Engine
- * Estilo Facebook / Discord Educativo con Insignias de Rango e Interacción de Mascotas en Vivo
- * 
+ * MasterENG - Social & Learning Profile Engine
+ * Handcrafted editorial profile UI focused exclusively on active learning worlds,
+ * CEFR progression, 3D exploration, community stats, and active achievements.
+ *
  * Exposes:
  *  - window.MasterENGSocialProfile
- *  - window.renderUserProfile (Hooks into core modal renderer)
+ *  - window.renderUserProfile
+ *  - window.renderProfileModalContent
  *  - window.openEditProfileModal
  *  - window.openAddHobbyModal
  *  - window.openEditSocialLinksModal
+ *  - window.openEditCoverModal
  *  - window.triggerAvatarUpload
+ *  - window.triggerCoverUpload
  *  - window.closeProfileModal
+ *  - window.closeSocialProfile
  *  - window.confirmProfileLogout
- *  - window.interactWithPet
  */
 (function (global) {
   'use strict';
@@ -31,64 +35,93 @@
   ensurePetProfileStylesheet();
 
   // ============================================================================
-  // 2. CONSTANTS & PRESETS (AVATARS, COVERS, HOBBIES)
+  // 2. CONSTANTS & CURATED EDITORIAL PRESETS
   // ============================================================================
   const STORAGE_KEY_SOCIAL = 'mastereng_profile_social_data';
-  const STORAGE_KEY_PETS = 'mastereng_pets';
-  const STORAGE_KEY_COOP = 'mastereng_coop_groups';
-  const MIGRATION_FLAG_V3 = 'mastereng_profile_clean_v3';
+  const MIGRATION_FLAG_V4 = 'mastereng_profile_clean_v4';
 
   const DEFAULT_AVATARS = [
-    { id: 'fox', emoji: '🦊', label: 'Papercraft Fox' },
-    { id: 'owl', emoji: '🦉', label: 'Craft Owl' },
-    { id: 'shiba', emoji: '🐕', label: 'Cardboard Shiba' },
-    { id: 'robot', emoji: '🤖', label: 'AI Tutor Bot' },
-    { id: 'astronaut', emoji: '👨‍🚀', label: 'Space Voyager' },
-    { id: 'cat', emoji: '🐱', label: 'Origami Cat' },
-    { id: 'dragon', emoji: '🐲', label: 'Mythic Dragon' },
-    { id: 'scholar', emoji: '🎓', label: 'Grammar Scholar' }
+    { id: 'scholar', emoji: '🎓', label: 'Académico' },
+    { id: 'fox', emoji: '🦊', label: 'Zorro' },
+    { id: 'owl', emoji: '🦉', label: 'Búho' },
+    { id: 'compass', emoji: '🧭', label: 'Explorador' },
+    { id: 'music', emoji: '🎧', label: 'Melómano' },
+    { id: 'book', emoji: '📖', label: 'Lector' },
+    { id: 'globe', emoji: '🌍', label: 'Políglota' },
+    { id: 'spark', emoji: '✦', label: 'Clásico' }
   ];
 
   const DEFAULT_COVERS = [
-    { id: 'cosmic', name: 'Cosmic Nebula', bg: 'linear-gradient(135deg, #090d16 0%, #311042 50%, #0369a1 100%)' },
-    { id: 'papercraft', name: 'Kraft Studio', bg: 'linear-gradient(135deg, #78350f 0%, #b45309 45%, #d97706 100%)' },
-    { id: 'cyberpunk', name: 'Neon Cyber', bg: 'linear-gradient(135deg, #0f172a 0%, #701a75 50%, #0284c7 100%)' },
-    { id: 'emerald', name: 'Runic Forest', bg: 'linear-gradient(135deg, #064e3b 0%, #047857 50%, #065f46 100%)' },
-    { id: 'sunset', name: 'Golden Sunset', bg: 'linear-gradient(135deg, #831843 0%, #c2410c 50%, #f59e0b 100%)' },
-    { id: 'royal', name: 'Royal Velvet', bg: 'linear-gradient(135deg, #1e1b4b 0%, #4338ca 50%, #6366f1 100%)' }
+    { id: 'obsidian', name: 'Obsidiana', bg: 'linear-gradient(135deg, #0B0D12 0%, #151B28 55%, #1E293B 100%)' },
+    { id: 'midnight', name: 'Índigo Nocturno', bg: 'linear-gradient(135deg, #0B0F1E 0%, #161B33 55%, #232B4D 100%)' },
+    { id: 'emerald', name: 'Bosque Profundo', bg: 'linear-gradient(135deg, #091512 0%, #0F2620 55%, #163A31 100%)' },
+    { id: 'espresso', name: 'Espresso Cálido', bg: 'linear-gradient(135deg, #16110E 0%, #261B14 55%, #3B281B 100%)' },
+    { id: 'amber', name: 'Ámbar Editorial', bg: 'linear-gradient(135deg, #14110E 0%, #2B1F11 55%, #463014 100%)' },
+    { id: 'graphite', name: 'Grafito', bg: 'linear-gradient(135deg, #0E1117 0%, #1C212E 55%, #2A3244 100%)' }
   ];
 
   const COMMON_HOBBIES = [
-    '🎮 Gaming', '🏋️ Gym & Fitness', '🎵 Music & Guitar', '💻 Coding',
-    '📚 Reading', '✈️ Travel', '☕ Coffee Enthusiast', '🎬 Cinema',
-    '🍕 Foodie', '🎨 Digital Art', '🗣️ Language Exchange', '🐾 Pet Lover',
-    '🌱 Gardening', '⚽ Football', '🧘 Yoga & Wellness'
+    'Conversación en inglés',
+    'Música y letras',
+    'Lectura clásica',
+    'Viajes y cultura',
+    'Tecnología y código',
+    'Cine en idioma original',
+    'Diseño y arte',
+    'Juegos de palabras',
+    'Podcasts',
+    'Café y charla'
   ];
 
+  const SVG_ICONS = {
+    camera: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    edit: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+    shield: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    logout: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+    mapPin: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    target: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+    calendar: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    copy: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    award: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
+    compass: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+    book: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    users: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    music: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    flame: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+    check: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    globe: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    instagram: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+    github: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>',
+    linkedin: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>',
+    link: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+  };
+
   // ============================================================================
-  // 3. MIGRATION V3 (LIMPIEZA DE MOCK DATA / VALORES POR DEFECTO HARDCODEADOS)
+  // 3. DATA CLEANUP MIGRATION (REMOVE LEGACY / LOCKED PLACEHOLDERS)
   // ============================================================================
-  function runProfileMigrationV3() {
+  function runProfileCleanupMigration() {
     try {
-      const cleaned = localStorage.getItem(MIGRATION_FLAG_V3);
-      if (cleaned === 'true') return;
+      if (localStorage.getItem(MIGRATION_FLAG_V4) === 'true') return;
 
       const raw = localStorage.getItem(STORAGE_KEY_SOCIAL);
       if (raw) {
-        let parsed = JSON.parse(raw);
+        const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
-          // Detectar y purgar datos de relleno demo
           if (parsed.location && parsed.location.includes('Ciudad de México')) {
             parsed.location = 'Sin especificar';
           }
-          if (parsed.relationship && parsed.relationship.includes('Criador Solitario')) {
-            parsed.relationship = 'Sin compañero de crianza';
+          if (parsed.relationship && (
+            parsed.relationship.includes('Criador Solitario') ||
+            parsed.relationship.includes('Sin compañero de crianza') ||
+            parsed.relationship.includes('Compañero de Crianza')
+          )) {
+            parsed.relationship = 'Aprendizaje activo';
           }
           if (parsed.bio && (
             parsed.bio.includes('Explorando MasterENG en modo invitado') ||
             parsed.bio.includes('Dominando el inglés con IA y cuidando de mis mascotas')
           )) {
-            parsed.bio = "Sin biografía aún. Haz clic en 'Editar Perfil' para presentarte.";
+            parsed.bio = '';
           }
           if (parsed.socialLinks && (
             parsed.socialLinks.instagram === 'mastereng_learner' ||
@@ -98,45 +131,23 @@
           )) {
             parsed.socialLinks = {};
           }
-          if (Array.isArray(parsed.hobbies) && (
-            parsed.hobbies.includes('☕ Coffee Enthusiast') &&
-            parsed.hobbies.includes('🎵 Music & Guitar') &&
-            parsed.hobbies.includes('💻 Coding')
-          )) {
-            parsed.hobbies = [];
+          if (Array.isArray(parsed.hobbies) && parsed.hobbies.includes('🐾 Pet Lover')) {
+            parsed.hobbies = parsed.hobbies.filter(h => !String(h).includes('Pet Lover'));
           }
-          // Eliminar mascota de relleno si no está en mastereng_pets
           delete parsed.pet;
           delete parsed.sharedPets;
-
           localStorage.setItem(STORAGE_KEY_SOCIAL, JSON.stringify(parsed));
         }
       }
-
-      // Limpiar también grupo Co-Op demo pre-cargado si era un placeholder
-      const rawCoop = localStorage.getItem(STORAGE_KEY_COOP);
-      if (rawCoop) {
-        try {
-          const parsedCoop = JSON.parse(rawCoop);
-          if (parsedCoop && parsedCoop.id === 'coop_master_group_1' && Array.isArray(parsedCoop.members)) {
-            if (parsedCoop.id === 'coop_master_group_1' || parsedCoop.isDemo) {
-              localStorage.removeItem(STORAGE_KEY_COOP);
-            }
-          }
-        } catch (_) {}
-      }
-
-      localStorage.setItem(MIGRATION_FLAG_V3, 'true');
+      localStorage.setItem(MIGRATION_FLAG_V4, 'true');
     } catch (err) {
-      console.warn('[ProfileSocial] Error in migration v3:', err);
+      console.warn('[ProfileSocial] Cleanup migration warning:', err);
     }
   }
-
-  // Ejecutar migración de forma inmediata
-  runProfileMigrationV3();
+  runProfileCleanupMigration();
 
   // ============================================================================
-  // 4. DATA PERSISTENCE & MERGE
+  // 4. DATA PERSISTENCE & CLOUD SYNC
   // ============================================================================
   function getStoredUser() {
     try {
@@ -144,7 +155,7 @@
       if (raw) {
         const u = JSON.parse(raw);
         if (u && typeof u === 'object') {
-          u.username = u.username || u.name || (u.email ? u.email.split('@')[0] : 'Master Learner');
+          u.username = u.username || u.name || (u.email ? u.email.split('@')[0] : 'Estudiante');
           return u;
         }
       }
@@ -155,41 +166,38 @@
   }
 
   function getSocialProfileData(user) {
-    runProfileMigrationV3();
+    runProfileCleanupMigration();
     let data = null;
     try {
       const raw = localStorage.getItem(STORAGE_KEY_SOCIAL);
       if (raw) data = JSON.parse(raw);
     } catch (_) {}
 
-    const isGuest = user.role === 'guest' || user.username === 'Invitado';
-
-    // Recuperar posible pareja/compañero real de citas 3D de world3d.js
-    const couplePartner = localStorage.getItem('mastereng_active_date_partner') ||
-                          localStorage.getItem('mastereng_couple_partner_name') ||
-                          null;
-
     const defaultState = {
       coverPhoto: DEFAULT_COVERS[0].bg,
-      coverId: 'cosmic',
+      coverId: 'obsidian',
       avatarType: 'emoji',
-      avatarEmoji: isGuest ? '👤' : '🦊',
+      avatarEmoji: '🎓',
       avatarCustomUrl: (user && user.avatar && user.avatar.startsWith('data:')) ? user.avatar : '',
-      bio: "Sin biografía aún. Haz clic en 'Editar Perfil' para presentarte.",
+      bio: '',
       location: 'Sin especificar',
-      relationship: couplePartner ? `Compañero de Crianza con @${couplePartner}` : 'Sin compañero de crianza',
+      relationship: 'Aprendizaje activo',
       hobbies: [],
       socialLinks: {}
     };
 
-    if (!data) {
-      data = Object.assign({}, defaultState);
+    if (!data || (data._ownerKey && user && user.username && data._ownerKey !== String(user.username).toLowerCase())) {
+      data = Object.assign({}, defaultState, { _ownerKey: user && user.username ? String(user.username).toLowerCase() : '' });
       saveSocialProfileData(data);
     } else {
-      // Garantizar campos sin mezclar con mocks
       data = Object.assign({}, defaultState, data);
+      if (user && user.username) data._ownerKey = String(user.username).toLowerCase();
       if (!Array.isArray(data.hobbies)) data.hobbies = [];
       if (!data.socialLinks || typeof data.socialLinks !== 'object') data.socialLinks = {};
+      if (data.bio && data.bio.includes("Haz clic en 'Editar Perfil'")) data.bio = '';
+      if (data.relationship && data.relationship.includes('compañero de crianza')) {
+        data.relationship = 'Aprendizaje activo';
+      }
     }
 
     return data;
@@ -199,37 +207,87 @@
     try {
       localStorage.setItem(STORAGE_KEY_SOCIAL, JSON.stringify(data));
     } catch (err) {
-      console.warn('[ProfileSocial] Error saving social profile:', err);
+      console.warn('[ProfileSocial] Error saving profile:', err);
     }
   }
 
-  // ============================================================================
-  // 5. RECUPERAR MASCOTAS REALES DEL USUARIO (localStorage: mastereng_pets)
-  // ============================================================================
-  function getUserPetsData() {
-    let pets = [];
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY_PETS);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) pets = parsed;
-      }
-    } catch (_) {}
-    const hasPet = pets.length > 0;
-    const activePet = hasPet ? (pets.find(p => p.active) || pets[0]) : null;
-    return { pets, hasPet, activePet };
-  }
+  function pushProfilePayloadToCloud(user, social, extra = {}) {
+    if (!user || user.role === 'guest' || !user.username) return;
+    const payload = Object.assign({
+      username: user.username,
+      bio: social.bio || '',
+      location: social.location || 'Sin especificar',
+      relationship: social.relationship || 'Aprendizaje activo',
+      coverPhoto: social.coverPhoto,
+      avatarType: social.avatarType,
+      avatarEmoji: social.avatarEmoji,
+      avatarCustomUrl: social.avatarCustomUrl,
+      hobbies: social.hobbies,
+      socialLinks: social.socialLinks
+    }, extra);
 
-  function saveUserPetsData(pets) {
-    try {
-      localStorage.setItem(STORAGE_KEY_PETS, JSON.stringify(pets));
-    } catch (err) {
-      console.warn('[ProfileSocial] Error saving pets:', err);
+    if (typeof window !== 'undefined' && typeof window.saveToDatabase === 'function') {
+      window.saveToDatabase('/api/profile/update', payload);
+    } else if (typeof fetch === 'function') {
+      const upUrl = (window.BackendSync && typeof window.BackendSync.resolveUrl === 'function')
+        ? window.BackendSync.resolveUrl('/profile/update')
+        : '/api/profile/update';
+      const upHeaders = (window.BackendSync && typeof window.BackendSync.getAuthHeaders === 'function')
+        ? window.BackendSync.getAuthHeaders()
+        : { 'Content-Type': 'application/json' };
+      fetch(upUrl, {
+        method: 'POST',
+        headers: upHeaders,
+        body: JSON.stringify(payload)
+      }).catch(() => {});
     }
   }
 
+  let _lastProfileCloudSyncUser = '';
+  function syncSocialProfileFromCloud(user) {
+    if (!user || user.role === 'guest' || !user.username || typeof fetch !== 'function') return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    const uname = String(user.username).trim();
+    if (!uname || _lastProfileCloudSyncUser === uname.toLowerCase()) return;
+    _lastProfileCloudSyncUser = uname.toLowerCase();
+
+    const url = (window.BackendSync && typeof window.BackendSync.resolveUrl === 'function')
+      ? window.BackendSync.resolveUrl(`/profile/${encodeURIComponent(uname)}`)
+      : `/api/profile/${encodeURIComponent(uname)}`;
+    const headers = (window.BackendSync && typeof window.BackendSync.getAuthHeaders === 'function')
+      ? window.BackendSync.getAuthHeaders()
+      : { 'Content-Type': 'application/json' };
+
+    fetch(url, { headers, cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(resData => {
+        if (!resData || !resData.success || !resData.profile) return;
+        const p = resData.profile;
+        const current = getSocialProfileData(user);
+        const merged = {
+          ...current,
+          _ownerKey: uname.toLowerCase(),
+          bio: p.bio !== undefined ? p.bio : current.bio,
+          location: p.location || current.location,
+          relationship: p.relationship || current.relationship,
+          coverPhoto: p.coverPhoto || current.coverPhoto,
+          avatarType: p.avatarType || current.avatarType,
+          avatarEmoji: p.avatarEmoji || current.avatarEmoji,
+          avatarCustomUrl: p.avatarCustomUrl || current.avatarCustomUrl,
+          hobbies: (Array.isArray(p.hobbies) && p.hobbies.length > 0) ? p.hobbies : current.hobbies,
+          socialLinks: (p.socialLinks && Object.keys(p.socialLinks).length > 0) ? p.socialLinks : current.socialLinks
+        };
+        saveSocialProfileData(merged);
+        const pm = document.getElementById('profileModal');
+        if (pm && !pm.classList.contains('hidden')) {
+          renderSocialProfileView();
+        }
+      })
+      .catch(() => {});
+  }
+
   // ============================================================================
-  // 6. RANK ALGORITHMS (ENGLISH CEFR + PET PARENT RANK)
+  // 5. ACTIVE WORLDS METRICS & CEFR RANK (ZERO LOCKED WORLDS)
   // ============================================================================
   function calculateEnglishRank(user) {
     let exp = parseInt(user.exp, 10);
@@ -242,68 +300,53 @@
     }
     exp = Math.max(0, exp);
 
-    let learnedCount = 0;
-    try {
-      const rawWords = localStorage.getItem('mastereng_world3d_learned_v2') || localStorage.getItem('mastereng_learned_words');
-      if (rawWords) {
-        const parsed = JSON.parse(rawWords);
-        learnedCount = Array.isArray(parsed) ? parsed.length : Object.keys(parsed).length;
-      }
-    } catch (_) {}
-
     let tierCode = 'A1';
-    let title = 'A1 Rookie';
-    let medal = '🥉';
+    let title = 'Inicial (A1)';
     let tierClass = 'tier-a1';
     let minExp = 0;
     let maxExp = 300;
-    let nextTitle = 'A2 Explorer';
+    let nextTitle = 'Explorador (A2)';
 
     if (exp >= 5000) {
       tierCode = 'C2';
-      title = 'C2 Native Master';
-      medal = '👑';
+      title = 'Maestría Nativa (C2)';
       tierClass = 'tier-c2';
       minExp = 5000;
       maxExp = 10000;
-      nextTitle = 'Cosmic Apex';
+      nextTitle = 'Nivel Máximo';
     } else if (exp >= 2500) {
       tierCode = 'C1';
-      title = 'C1 Advanced Master';
-      medal = '💎';
+      title = 'Dominio Avanzado (C1)';
       tierClass = 'tier-c1';
       minExp = 2500;
       maxExp = 5000;
-      nextTitle = 'C2 Native Master';
+      nextTitle = 'Maestría Nativa (C2)';
     } else if (exp >= 1300) {
       tierCode = 'B2';
-      title = 'B2 Fluent Scholar';
-      medal = '💠';
+      title = 'Fluidez Sólida (B2)';
       tierClass = 'tier-b2';
       minExp = 1300;
       maxExp = 2500;
-      nextTitle = 'C1 Advanced Master';
+      nextTitle = 'Dominio Avanzado (C1)';
     } else if (exp >= 700) {
       tierCode = 'B1';
-      title = 'B1 Challenger';
-      medal = '🥇';
+      title = 'Intermedio (B1)';
       tierClass = 'tier-b1';
       minExp = 700;
       maxExp = 1300;
-      nextTitle = 'B2 Fluent Scholar';
+      nextTitle = 'Fluidez Sólida (B2)';
     } else if (exp >= 300) {
       tierCode = 'A2';
-      title = 'A2 Explorer';
-      medal = '🥈';
+      title = 'Explorador (A2)';
       tierClass = 'tier-a2';
       minExp = 300;
       maxExp = 700;
-      nextTitle = 'B1 Challenger';
+      nextTitle = 'Intermedio (B1)';
     }
 
     const progressInRange = Math.max(0, exp - minExp);
     const rangeSpan = Math.max(1, maxExp - minExp);
-    const percent = Math.min(100, Math.round((progressInRange / rangeSpan) * 100));
+    const percent = exp >= 5000 ? 100 : Math.min(100, Math.round((progressInRange / rangeSpan) * 100));
 
     let streak = parseInt(user.streak_days || user.streak, 10);
     if (isNaN(streak)) {
@@ -317,138 +360,189 @@
     return {
       tierCode,
       title,
-      medal,
       tierClass,
       currentExp: exp,
+      level: Math.floor(exp / 100) + 1,
       minExp,
       maxExp,
-      neededForNext: Math.max(0, maxExp - exp),
+      neededForNext: exp >= 5000 ? 0 : Math.max(0, maxExp - exp),
       percent,
       nextTitle,
-      wordsMastered: learnedCount,
       streak: Math.max(0, streak)
     };
   }
 
-  function calculatePetParentRank(activePet, petCount) {
-    if (!activePet || petCount === 0) {
-      return {
-        title: 'Sin Mascotas (0 Adoptadas)',
-        badgeEmoji: '🥚',
-        rankTier: 'Sin Mascotas',
-        streak: 0
-      };
-    }
-
-    const lvl = activePet.level || 1;
-    let title = 'Cuidador Novato (Egg Watcher)';
-    let badgeEmoji = '🥚';
-    let rankTier = 'Novice';
-
-    if (lvl >= 20) {
-      title = 'Criador Legendario (Mythic Pet Master)';
-      badgeEmoji = '👑';
-      rankTier = 'Mythic';
-    } else if (lvl >= 10) {
-      title = 'Guardián del Santuario (Sanctuary Guardian)';
-      badgeEmoji = '🌿';
-      rankTier = 'Guardian';
-    } else if (lvl >= 4) {
-      title = 'Cuidador Dedicado (Dedicated Pet Parent)';
-      badgeEmoji = '🐾';
-      rankTier = 'Dedicated';
-    }
-
-    return {
-      title,
-      badgeEmoji,
-      rankTier,
-      streak: activePet.streakDays || activePet.streak || 1
-    };
-  }
-
-  function calculateSoccerRank() {
-    const DIVISIONS = [
-      { div: 10, minRP: 0, maxRP: 99, title: 'División 10 • Inicio', badge: '🥉 Bronce I', color: '#cd7f32', tierClass: 'tier-a1' },
-      { div: 9, minRP: 100, maxRP: 199, title: 'División 9 • Amateur', badge: '🥉 Bronce II', color: '#d97706', tierClass: 'tier-a1' },
-      { div: 8, minRP: 200, maxRP: 299, title: 'División 8 • Juvenil', badge: '🥉 Bronce III', color: '#f59e0b', tierClass: 'tier-a2' },
-      { div: 7, minRP: 300, maxRP: 419, title: 'División 7 • Semi-Pro', badge: '🥈 Plata I', color: '#94a3b8', tierClass: 'tier-a2' },
-      { div: 6, minRP: 420, maxRP: 549, title: 'División 6 • Profesional', badge: '🥈 Plata II', color: '#cbd5e1', tierClass: 'tier-b1' },
-      { div: 5, minRP: 550, maxRP: 699, title: 'División 5 • Primera Liga', badge: '🥇 Oro I', color: '#fbbf24', tierClass: 'tier-b1' },
-      { div: 4, minRP: 700, maxRP: 849, title: 'División 4 • Clase Mundial', badge: '🥇 Oro II', color: '#f59e0b', tierClass: 'tier-b2' },
-      { div: 3, minRP: 850, maxRP: 999, title: 'División 3 • Élite Continental', badge: '💎 Diamante I', color: '#38bdf8', tierClass: 'tier-b2' },
-      { div: 2, minRP: 1000, maxRP: 1299, title: 'División 2 • Champions', badge: '💎 Diamante Élite', color: '#818cf8', tierClass: 'tier-c1' },
-      { div: 1, minRP: 1300, maxRP: 99999, title: 'División 1 • Campeón Mundial', badge: '👑 Leyenda', color: '#f43f5e', tierClass: 'tier-c2' }
-    ];
-
-    let stats = {
-      rp: 0,
-      division: 10,
-      matchesPlayed: 0,
-      wins: 0,
-      draws: 0,
-      losses: 0,
-      goalsScored: 0,
-      questionsAnswered: 0,
-      questionsCorrect: 0,
-      currentStreak: 0
-    };
-
+  function calculateActiveWorldsStats(user, social) {
+    // 1. Entorno 3D (7 mundos activos)
+    let discoveredIds = [];
+    let learnedIds = [];
     try {
-      const raw = localStorage.getItem('mastergoal_stats_v2');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          stats = Object.assign(stats, parsed);
+      const rawDisc = localStorage.getItem('mastereng_world3d_discovered_v2');
+      if (rawDisc) {
+        const parsed = JSON.parse(rawDisc);
+        if (Array.isArray(parsed)) discoveredIds = parsed;
+      }
+    } catch (_) {}
+    try {
+      const rawLearn = localStorage.getItem('mastereng_world3d_learned_v2') || localStorage.getItem('mastereng_learned_words');
+      if (rawLearn) {
+        const parsed = JSON.parse(rawLearn);
+        learnedIds = Array.isArray(parsed) ? parsed : Object.keys(parsed || {});
+      }
+    } catch (_) {}
+
+    const activeScenarioPrefixes = ['house', 'supermarket', 'rest', 'hotel', 'dating', 'garden', 'space'];
+    const visitedWorlds = new Set();
+    discoveredIds.concat(learnedIds).forEach(id => {
+      const s = String(id || '').toLowerCase();
+      activeScenarioPrefixes.forEach(p => {
+        if (s.startsWith(p + '_') || s.includes(p)) visitedWorlds.add(p);
+      });
+    });
+
+    let total3DObjects = 350;
+    if (typeof window !== 'undefined' && window.WORLD_TOUR_SCENARIOS) {
+      let sum = 0;
+      Object.keys(window.WORLD_TOUR_SCENARIOS).forEach(k => {
+        const objs = window.WORLD_TOUR_SCENARIOS[k] && window.WORLD_TOUR_SCENARIOS[k].objects;
+        if (Array.isArray(objs)) sum += objs.length;
+      });
+      if (sum > 0) total3DObjects = sum;
+    }
+
+    // 2. Ruta de Aprendizaje (10 módulos activos)
+    let completedNodesCount = 0;
+    let activeModulesCount = 0;
+    try {
+      if (Array.isArray(user.modules)) {
+        activeModulesCount = user.modules.length;
+        user.modules.forEach(m => {
+          if (Array.isArray(m.completed_nodes)) completedNodesCount += m.completed_nodes.length;
+        });
+      }
+      const rawMod = localStorage.getItem('mastereng_completed_nodes') || localStorage.getItem('mastereng_module_progress');
+      if (rawMod && completedNodesCount === 0) {
+        const parsed = JSON.parse(rawMod);
+        if (Array.isArray(parsed)) completedNodesCount = parsed.length;
+        else if (parsed && typeof parsed === 'object') {
+          Object.values(parsed).forEach(v => {
+            if (Array.isArray(v)) completedNodesCount += v.length;
+            else if (v && Array.isArray(v.completed_nodes)) completedNodesCount += v.completed_nodes.length;
+          });
         }
       }
     } catch (_) {}
 
-    const safeRP = Math.max(0, Number(stats.rp) || 0);
-    let currentDivObj = DIVISIONS[0];
-    for (let i = DIVISIONS.length - 1; i >= 0; i--) {
-      if (safeRP >= DIVISIONS[i].minRP) {
-        currentDivObj = DIVISIONS[i];
-        break;
+    // 3. Comunidad (Contactos reales)
+    let friendsCount = 0;
+    try {
+      const rawContacts = localStorage.getItem('mastereng_social_contacts_v1');
+      if (rawContacts) {
+        const parsed = JSON.parse(rawContacts);
+        if (Array.isArray(parsed)) friendsCount = parsed.length;
       }
-    }
+    } catch (_) {}
 
-    const nextDivObj = DIVISIONS.find(d => d.div === currentDivObj.div - 1) || null;
-    let percent = 100;
-    let neededRP = 0;
-    let nextLabel = 'División 1 Máxima Alcanzada';
-    if (nextDivObj) {
-      const span = Math.max(1, nextDivObj.minRP - currentDivObj.minRP);
-      percent = Math.min(100, Math.max(0, Math.round(((safeRP - currentDivObj.minRP) / span) * 100)));
-      neededRP = Math.max(0, nextDivObj.minRP - safeRP);
-      nextLabel = `Ascenso a Div ${nextDivObj.div} (${nextDivObj.minRP} RP)`;
-    }
+    // 4. Estudio Musical (canciones practicadas / calibradas)
+    let songsPracticed = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        if (k.startsWith('k_offset_') || k.startsWith('karaoke_offset_')) {
+          songsPracticed++;
+        }
+      }
+    } catch (_) {}
 
-    const qAns = Math.max(0, Number(stats.questionsAnswered) || 0);
-    const qOk = Math.max(0, Number(stats.questionsCorrect) || 0);
-    const accuracy = qAns > 0 ? Math.min(100, Math.round((qOk / qAns) * 100)) : 0;
+    const exp = Math.max(0, parseInt(user.exp, 10) || parseInt(localStorage.getItem('mastereng_user_exp'), 10) || 0);
+    const streak = Math.max(0, parseInt(user.streak_days || user.streak, 10) || parseInt(localStorage.getItem('mastereng_streak_days'), 10) || 0);
+    const hasSocialCustomization = Boolean(
+      (social && social.bio && social.bio.trim().length > 0) ||
+      (social && Array.isArray(social.hobbies) && social.hobbies.length > 0) ||
+      (social && social.socialLinks && Object.keys(social.socialLinks).length > 0)
+    );
+
+    const achievements = [
+      {
+        id: 'first_steps',
+        title: 'Primeros Pasos',
+        desc: 'Alcanza 20 EXP en cualquier módulo activo',
+        world: 'Ruta de Aprendizaje',
+        unlocked: exp >= 20,
+        progress: `${Math.min(exp, 20)}/20 EXP`
+      },
+      {
+        id: 'world3d_explorer',
+        title: 'Explorador 3D',
+        desc: 'Descubre 10 objetos en los 7 mundos 3D',
+        world: 'Entorno 3D',
+        unlocked: discoveredIds.length >= 10,
+        progress: `${Math.min(discoveredIds.length, 10)}/10 objetos`
+      },
+      {
+        id: 'vocab_builder',
+        title: 'Léxico Activo',
+        desc: 'Domina 25 términos bilingües',
+        world: 'Entorno 3D & Academia',
+        unlocked: learnedIds.length >= 25,
+        progress: `${Math.min(learnedIds.length, 25)}/25 términos`
+      },
+      {
+        id: 'streak_keeper',
+        title: 'Constancia Diaria',
+        desc: 'Mantén una racha de 3 días de estudio',
+        world: 'Progreso Global',
+        unlocked: streak >= 3,
+        progress: `${Math.min(streak, 3)}/3 días`
+      },
+      {
+        id: 'cefr_b1',
+        title: 'Nivel Intermedio B1',
+        desc: 'Supera los 700 EXP en tu ruta CEFR',
+        world: 'Ruta de Aprendizaje',
+        unlocked: exp >= 700,
+        progress: `${Math.min(exp, 700)}/700 EXP`
+      },
+      {
+        id: 'community_member',
+        title: 'Identidad Activa',
+        desc: 'Personaliza tu perfil o conecta con un amigo',
+        world: 'Comunidad',
+        unlocked: friendsCount >= 1 || hasSocialCustomization,
+        progress: (friendsCount >= 1 || hasSocialCustomization) ? 'Completado' : 'Pendiente'
+      }
+    ];
 
     return {
-      rp: safeRP,
-      div: currentDivObj.div,
-      divCode: `DIV ${currentDivObj.div}`,
-      title: currentDivObj.title,
-      badge: currentDivObj.badge,
-      color: currentDivObj.color,
-      tierClass: currentDivObj.tierClass,
-      percent,
-      neededRP,
-      nextLabel,
-      matchesPlayed: Math.max(0, Number(stats.matchesPlayed) || 0),
-      wins: Math.max(0, Number(stats.wins) || 0),
-      goalsScored: Math.max(0, Number(stats.goalsScored) || 0),
-      accuracy,
-      streak: Math.max(0, Number(stats.currentStreak) || 0)
+      discoveredCount: discoveredIds.length,
+      learnedCount: learnedIds.length,
+      worldsExploredCount: visitedWorlds.size,
+      totalWorlds: 7,
+      total3DObjects,
+      completedNodesCount,
+      activeModulesCount,
+      friendsCount,
+      songsPracticed,
+      achievements,
+      unlockedCount: achievements.filter(a => a.unlocked).length
     };
   }
 
+  function formatMemberSince(user) {
+    const rawDate = user && (user.created_at || user.createdAt);
+    if (rawDate) {
+      try {
+        const d = new Date(rawDate);
+        if (!isNaN(d.getTime())) {
+          return d.toLocaleDateString('es-ES', { month: 'short', year: 'numeric' });
+        }
+      } catch (_) {}
+    }
+    return 'Miembro activo';
+  }
+
   // ============================================================================
-  // 7. GESTIÓN Y SUBIDA DE AVATAR (CANVAS COMPRESS 256x256 -> BASE64)
+  // 6. UPLOAD DE AVATAR (CANVAS 256x256)
   // ============================================================================
   function triggerAvatarUpload(e) {
     if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
@@ -462,8 +556,8 @@
       document.body.appendChild(fileInput);
     }
 
-    fileInput.onchange = function (e) {
-      const file = e.target.files && e.target.files[0];
+    fileInput.onchange = function (ev) {
+      const file = ev.target.files && ev.target.files[0];
       if (!file) return;
 
       const reader = new FileReader();
@@ -476,7 +570,6 @@
           const ctx = canvas.getContext('2d');
           if (!ctx) return;
 
-          // Recorte centrado proporcional (object-fit: cover en canvas)
           const size = Math.min(img.width, img.height);
           const sx = (img.width - size) / 2;
           const sy = (img.height - size) / 2;
@@ -495,24 +588,14 @@
             localStorage.setItem('mastereng_user', JSON.stringify(user));
           } catch (_) {}
 
-          // Notificar al backend si existe /api/profile/update
-          if (typeof fetch === 'function') {
-            fetch('/api/profile/update', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                avatar: compressedBase64,
-                username: user.username
-              })
-            }).catch(() => {});
-          }
+          pushProfilePayloadToCloud(user, social, {
+            avatarType: 'custom',
+            avatarCustomUrl: compressedBase64,
+            avatar: compressedBase64
+          });
 
           renderSocialProfileView();
-
-          const toast = (typeof showFloatingToast === 'function')
-            ? showFloatingToast
-            : (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function' ? window.showFloatingToast : console.log);
-          toast('📸 Foto de perfil actualizada con éxito.');
+          notifyToast('Foto de perfil actualizada.');
         };
         img.src = event.target.result;
       };
@@ -524,8 +607,18 @@
   }
   global.triggerAvatarUpload = triggerAvatarUpload;
 
+  function notifyToast(msg, icon = '') {
+    if (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function') {
+      window.showFloatingToast(msg, icon);
+    } else if (typeof showFloatingToast === 'function') {
+      showFloatingToast(msg, icon);
+    } else {
+      console.log(msg);
+    }
+  }
+
   // ============================================================================
-  // 8. RENDERER PRINCIPAL: PERFIL SOCIAL ESTILO FACEBOOK / DISCORD
+  // 7. RENDERER PRINCIPAL DEL PERFIL (ESTÉTICA EDITORIAL LIMPIA, SOLO MUNDOS ACTIVOS)
   // ============================================================================
   function renderSocialProfileView() {
     ensurePetProfileStylesheet();
@@ -534,13 +627,49 @@
     if (!container) return;
 
     const user = getStoredUser();
+    const isGuest = !user || user.role === 'guest' || user.username === 'Invitado';
+
+    if (isGuest) {
+      container.innerHTML = `
+        <div class="profile-social-container profile-guest-shell">
+          <div class="profile-guest-card">
+            <div class="profile-guest-header">
+              <div class="profile-guest-avatar">
+                <span>👤</span>
+              </div>
+              <div class="profile-guest-identity">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3>Invitado</h3>
+                  <span class="profile-guest-pill">Sesión temporal</span>
+                </div>
+                <p>Modo de exploración rápida sin sincronización en la nube</p>
+              </div>
+            </div>
+
+            <div class="profile-guest-notice">
+              <p>Estás explorando en modo de prueba. Tu progreso no se guardará de forma permanente ni aparecerá en tus logros activos.</p>
+            </div>
+
+            <div class="profile-guest-actions">
+              <button type="button" onclick="window.openLoginFromProfile('login')" class="btn-profile-primary flex-1 justify-center">
+                <span>Iniciar Sesión</span>
+              </button>
+              <button type="button" onclick="window.openLoginFromProfile('register')" class="btn-profile-secondary flex-1 justify-center">
+                <span>Crear Cuenta / Registrarse</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     const social = getSocialProfileData(user);
-    const { pets, hasPet, activePet } = getUserPetsData();
-    const coopGroup = getCoopGroupData(user);
+    syncSocialProfileFromCloud(user);
+
     const engRank = calculateEnglishRank(user);
-    const petRank = calculatePetParentRank(activePet, pets.length);
-    const soccerRank = calculateSoccerRank();
-    const isGuest = user.role === 'guest' || user.username === 'Invitado';
+    const activeStats = calculateActiveWorldsStats(user, social);
+
     const isAdmin = Boolean(
       user && (
         user.role === 'admin' ||
@@ -549,194 +678,152 @@
       )
     );
 
-    // Identificador de jugador
-    const gameId = user.gameId || (window.generateOrGetGameId ? window.generateOrGetGameId(user) : 'MENG-8842');
+    const gameId = user.gameId || user.game_id || (window.generateOrGetGameId ? window.generateOrGetGameId(user) : 'MENG-0001');
+    const memberSince = formatMemberSince(user);
 
-    // Avatar visual
-    let avatarHtml = `<span class="select-none">${social.avatarEmoji || '🦊'}</span>`;
+    let avatarHtml = `<span class="select-none">${escapeHtml(social.avatarEmoji || '🎓')}</span>`;
     if (social.avatarType === 'custom' && social.avatarCustomUrl) {
-      avatarHtml = `<img src="${social.avatarCustomUrl}" alt="Avatar" class="w-full h-full object-cover rounded-[20px]" />`;
+      avatarHtml = `<img src="${social.avatarCustomUrl}" alt="Avatar" class="w-full h-full object-cover rounded-[14px]" />`;
+    } else if (user.avatar && !social.avatarEmoji) {
+      avatarHtml = `<img src="${user.avatar}" alt="Avatar" class="w-full h-full object-cover rounded-[14px]" />`;
     }
 
-    // Cover visual
     const coverStyle = social.coverPhoto.startsWith('data:') || social.coverPhoto.startsWith('http')
       ? `background-image: url('${social.coverPhoto}');`
       : `background: ${social.coverPhoto};`;
 
-    // Redes sociales configuradas
     const socialLinks = social.socialLinks || {};
     const validSocialKeys = Object.keys(socialLinks).filter(k => Boolean(socialLinks[k] && String(socialLinks[k]).trim()));
     const hasAnySocial = validSocialKeys.length > 0;
-
-    // Hobbies
     const hobbies = Array.isArray(social.hobbies) ? social.hobbies : [];
 
-    // Renderizado HTML
     container.innerHTML = `
       <div class="profile-social-container">
-        
-        <!-- 1. FOTO DE PORTADA PERSONALIZABLE -->
+
+        <!-- 1. PORTADA SOBRIA -->
         <div class="profile-cover-wrapper" style="${coverStyle}">
           <div class="profile-cover-overlay"></div>
           <button type="button" onclick="event.stopPropagation(); window.openEditCoverModal(event)" class="cover-edit-btn" title="Personalizar portada">
-            <span>📷</span>
-            <span>Editar Portada</span>
+            ${SVG_ICONS.camera}
+            <span>Portada</span>
           </button>
         </div>
 
-        <!-- 2. CABECERA DE PERFIL: AVATAR, IDENTIDAD Y ACCIONES -->
+        <!-- 2. IDENTIDAD, ACCIONES Y METADATOS -->
         <div class="profile-header-main">
           <div class="profile-avatar-row">
             <div class="profile-avatar-wrapper ${engRank.tierClass}">
               <div class="profile-avatar-img">
                 ${avatarHtml}
               </div>
-              <div class="profile-avatar-badge" onclick="event.stopPropagation(); window.triggerAvatarUpload(event)" title="Subir foto de perfil desde tu dispositivo">
-                <span>📸</span>
-              </div>
+              <button type="button" class="profile-avatar-badge" onclick="event.stopPropagation(); window.triggerAvatarUpload(event)" title="Cambiar foto de perfil" aria-label="Cambiar foto de perfil">
+                ${SVG_ICONS.camera}
+              </button>
             </div>
 
             <div class="profile-action-buttons">
               <button type="button" onclick="event.stopPropagation(); window.openEditProfileModal('general', event)" class="btn-profile-primary">
-                <span>✏️</span>
-                <span>Editar Perfil</span>
+                ${SVG_ICONS.edit}
+                <span>Editar perfil</span>
               </button>
 
               ${isAdmin ? `
-                <button type="button" onclick="event.stopPropagation(); window.closeAllModals(); if(typeof window.openAdminDashboardModal==='function') window.openAdminDashboardModal(event);" class="btn-profile-secondary border-amber-500/40 text-amber-300">
-                  <span>🛠️</span>
+                <button type="button" onclick="event.stopPropagation(); window.closeAllModals(); if(typeof window.openAdminDashboardModal==='function') window.openAdminDashboardModal(event);" class="btn-profile-secondary">
+                  ${SVG_ICONS.shield}
                   <span>Panel Admin</span>
                 </button>
               ` : ''}
 
-              <!-- BOTÓN SALIR: Cierra el modal limpiamente sin cerrar sesión -->
-              <button type="button" onclick="event.stopPropagation(); window.closeProfileModal(event)" class="btn-profile-secondary border-slate-700 text-slate-300 hover:text-white" title="Cerrar perfil y regresar">
-                <span>🚪</span>
+              <button type="button" onclick="event.stopPropagation(); window.closeProfileModal(event)" class="btn-profile-secondary" title="Cerrar perfil">
                 <span>Salir</span>
               </button>
 
-              <!-- BOTÓN CERRAR SESIÓN SEPARADO CON CONFIRMACIÓN -->
-              <button type="button" onclick="event.stopPropagation(); window.confirmProfileLogout(event)" class="btn-profile-secondary border-rose-500/40 text-rose-300 hover:bg-rose-950/40" title="Cerrar sesión de la cuenta">
-                <span>🔒</span>
+              <button type="button" onclick="event.stopPropagation(); window.confirmProfileLogout(event)" class="btn-profile-danger" title="Cerrar sesión">
+                ${SVG_ICONS.logout}
                 <span>Cerrar Sesión</span>
               </button>
             </div>
           </div>
 
-          <!-- Nombres, Handle y Estado -->
           <div class="profile-names-group">
-            <h3>
-              <span>${escapeHtml(user.username || 'Master Learner')}</span>
-              <span class="profile-tag-badge">${gameId}</span>
-              ${isGuest ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold">Modo Invitado</span>' : ''}
-            </h3>
-            <p class="profile-bio-text">"${escapeHtml(social.bio)}"</p>
+            <div class="profile-title-line">
+              <h3>${escapeHtml(user.username || 'Estudiante')}</h3>
+              <button type="button" onclick="event.stopPropagation(); window.copyProfileGameId('${escapeHtml(gameId)}')" class="profile-tag-badge" title="Copiar ID de jugador">
+                <span>${escapeHtml(gameId)}</span>
+                ${SVG_ICONS.copy}
+              </button>
+              ${isAdmin ? '<span class="profile-role-badge">Administrador</span>' : ''}
+            </div>
+            ${user.email ? `<p class="profile-email-sub">${escapeHtml(user.email)}</p>` : ''}
+            ${social.bio
+              ? `<p class="profile-bio-text">${escapeHtml(social.bio)}</p>`
+              : `<p class="profile-bio-text profile-bio-empty">Agrega una breve presentación desde Editar perfil.</p>`
+            }
           </div>
 
-          <!-- Detalles de Origen, Relación / Compañero y Fecha -->
           <div class="profile-details-grid">
             <div class="profile-detail-item">
-              <span class="profile-detail-icon">📍</span>
-              <span>De: <strong>${escapeHtml(social.location)}</strong></span>
+              <span class="profile-detail-icon">${SVG_ICONS.mapPin}</span>
+              <span>Ubicación: <strong>${escapeHtml(social.location)}</strong></span>
             </div>
             <div class="profile-detail-item">
-              <span class="profile-detail-icon">💖</span>
-              <span><strong>${escapeHtml(social.relationship)}</strong></span>
+              <span class="profile-detail-icon">${SVG_ICONS.target}</span>
+              <span>Enfoque: <strong>${escapeHtml(social.relationship)}</strong></span>
             </div>
             <div class="profile-detail-item">
-              <span class="profile-detail-icon">📅</span>
-              <span>Miembro desde: <strong>Octubre 2026</strong></span>
+              <span class="profile-detail-icon">${SVG_ICONS.calendar}</span>
+              <span>Registro: <strong>${escapeHtml(memberSince)}</strong></span>
             </div>
           </div>
 
-          <!-- Hobbies e Intereses con botón de eliminar individual (×) -->
+          <!-- Intereses -->
           <div class="profile-hobbies-section">
-            <span class="text-[11px] font-bold text-slate-400 mr-1">Intereses:</span>
+            <span class="profile-section-micro-label">Intereses</span>
             ${hobbies.length > 0 ? hobbies.map(h => `
               <span class="hobby-pill">
                 <span>${escapeHtml(h)}</span>
-                <button type="button" onclick="event.stopPropagation(); window.removeSocialHobby('${escapeHtml(h).replace(/'/g, "\\'")}')" class="ml-1 text-slate-400 hover:text-rose-400 font-black cursor-pointer text-xs leading-none" title="Eliminar este interés">&times;</button>
+                <button type="button" onclick="event.stopPropagation(); window.removeSocialHobby('${escapeHtml(h).replace(/'/g, "\\'")}')" class="hobby-remove-btn" title="Eliminar interés">&times;</button>
               </span>
             `).join('') : `
-              <span class="text-xs text-slate-500 italic mr-2">Sin intereses agregados</span>
+              <span class="profile-muted-note">Sin intereses añadidos</span>
             `}
-            <button type="button" onclick="event.stopPropagation(); window.openAddHobbyModal(event)" class="hobby-pill border-dashed border-sky-400/40 text-sky-300 hover:border-sky-400 cursor-pointer">
-              <span>➕ Agregar</span>
+            <button type="button" onclick="event.stopPropagation(); window.openAddHobbyModal(event)" class="hobby-pill hobby-add-pill">
+              <span>+ Añadir</span>
             </button>
           </div>
         </div>
 
-        <!-- 3. ENLACES A REDES SOCIALES (CERO BOTONES FALSOS SI ESTÁ VACÍO) -->
+        <!-- 3. ENLACES SOCIALES -->
         <div class="profile-social-links-bar">
-          <span class="text-[11px] font-bold text-slate-400 mr-2 flex items-center gap-1.5">
-            <span>🌐</span>
-            <span>Social:</span>
+          <span class="profile-section-micro-label flex items-center gap-1.5">
+            ${SVG_ICONS.globe}
+            <span>Enlaces</span>
           </span>
 
-          ${hasAnySocial ? `
-            ${socialLinks.instagram ? `
-              <a href="${getSocialUrl(socialLinks.instagram, 'instagram')}" target="_blank" rel="noopener noreferrer" class="social-pill-link social-instagram" title="Abrir Instagram">
-                <span>📸</span>
-                <span>${escapeHtml(getSocialDisplay(socialLinks.instagram, 'instagram'))}</span>
-              </a>
-            ` : ''}
+          <div class="profile-social-links-list">
+            ${hasAnySocial ? `
+              ${socialLinks.instagram ? `<a href="${getSocialUrl(socialLinks.instagram, 'instagram')}" target="_blank" rel="noopener noreferrer" class="social-pill-link">${SVG_ICONS.instagram}<span>${escapeHtml(getSocialDisplay(socialLinks.instagram, 'instagram'))}</span></a>` : ''}
+              ${socialLinks.tiktok ? `<a href="${getSocialUrl(socialLinks.tiktok, 'tiktok')}" target="_blank" rel="noopener noreferrer" class="social-pill-link">${SVG_ICONS.music}<span>${escapeHtml(getSocialDisplay(socialLinks.tiktok, 'tiktok'))}</span></a>` : ''}
+              ${socialLinks.facebook ? `<a href="${getSocialUrl(socialLinks.facebook, 'facebook')}" target="_blank" rel="noopener noreferrer" class="social-pill-link">${SVG_ICONS.link}<span>${escapeHtml(getSocialDisplay(socialLinks.facebook, 'facebook'))}</span></a>` : ''}
+              ${socialLinks.twitter ? `<a href="${getSocialUrl(socialLinks.twitter, 'twitter')}" target="_blank" rel="noopener noreferrer" class="social-pill-link">${SVG_ICONS.link}<span>${escapeHtml(getSocialDisplay(socialLinks.twitter, 'twitter'))}</span></a>` : ''}
+              ${socialLinks.github ? `<a href="${getSocialUrl(socialLinks.github, 'github')}" target="_blank" rel="noopener noreferrer" class="social-pill-link">${SVG_ICONS.github}<span>${escapeHtml(getSocialDisplay(socialLinks.github, 'github'))}</span></a>` : ''}
+              ${socialLinks.linkedin ? `<a href="${getSocialUrl(socialLinks.linkedin, 'linkedin')}" target="_blank" rel="noopener noreferrer" class="social-pill-link">${SVG_ICONS.linkedin}<span>${escapeHtml(getSocialDisplay(socialLinks.linkedin, 'linkedin'))}</span></a>` : ''}
+            ` : `<span class="profile-muted-note">Sin redes vinculadas</span>`}
+          </div>
 
-            ${socialLinks.tiktok ? `
-              <a href="${getSocialUrl(socialLinks.tiktok, 'tiktok')}" target="_blank" rel="noopener noreferrer" class="social-pill-link social-tiktok" title="Abrir TikTok">
-                <span>🎵</span>
-                <span>${escapeHtml(getSocialDisplay(socialLinks.tiktok, 'tiktok'))}</span>
-              </a>
-            ` : ''}
-
-            ${socialLinks.facebook ? `
-              <a href="${getSocialUrl(socialLinks.facebook, 'facebook')}" target="_blank" rel="noopener noreferrer" class="social-pill-link social-facebook" title="Abrir Facebook">
-                <span>📘</span>
-                <span>${escapeHtml(getSocialDisplay(socialLinks.facebook, 'facebook'))}</span>
-              </a>
-            ` : ''}
-
-            ${socialLinks.twitter ? `
-              <a href="${getSocialUrl(socialLinks.twitter, 'twitter')}" target="_blank" rel="noopener noreferrer" class="social-pill-link social-twitter" title="Abrir X / Twitter">
-                <span>🐦</span>
-                <span>${escapeHtml(getSocialDisplay(socialLinks.twitter, 'twitter'))}</span>
-              </a>
-            ` : ''}
-
-            ${socialLinks.github ? `
-              <a href="${getSocialUrl(socialLinks.github, 'github')}" target="_blank" rel="noopener noreferrer" class="social-pill-link social-github" title="Abrir GitHub">
-                <span>💻</span>
-                <span>${escapeHtml(getSocialDisplay(socialLinks.github, 'github'))}</span>
-              </a>
-            ` : ''}
-
-            ${socialLinks.linkedin ? `
-              <a href="${getSocialUrl(socialLinks.linkedin, 'linkedin')}" target="_blank" rel="noopener noreferrer" class="social-pill-link social-linkedin" title="Abrir LinkedIn">
-                <span>💼</span>
-                <span>${escapeHtml(getSocialDisplay(socialLinks.linkedin, 'linkedin'))}</span>
-              </a>
-            ` : ''}
-          ` : `
-            <span class="text-xs text-slate-500 italic mr-2">Sin redes vinculadas</span>
-          `}
-
-          <button type="button" onclick="event.stopPropagation(); window.openEditSocialLinksModal(event)" class="ml-auto text-[11px] font-bold text-sky-400 hover:text-sky-300 transition cursor-pointer">
-            ⚙️ Editar Redes
+          <button type="button" onclick="event.stopPropagation(); window.openEditSocialLinksModal(event)" class="profile-inline-action">
+            Configurar enlaces
           </button>
         </div>
 
-        <!-- 4. INSIGNIAS OFICIALES: RANGO DE INGLÉS CEFR + SANTUARIO DE MASCOTAS -->
+        <!-- 4. RESUMEN DE MUNDOS ACTIVOS (SIN MUNDOS BLOQUEADOS) -->
         <div class="profile-badges-container">
-          
-          <!-- TARJETA 1: INSIGNIA METÁLICA DE RANGO DE INGLÉS (CEFR) CON EXP REAL -->
-          <div class="rank-card-metallic ${engRank.tierClass}">
-            <div class="rank-card-header">
-              <span class="rank-card-title">
-                <span>🏅</span>
-                <span>Rango Oficial de Inglés</span>
-              </span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-900/80 border border-sky-400/30 text-sky-300 font-mono text-[11px] font-extrabold">
-                ${engRank.currentExp} EXP
-              </span>
+
+          <!-- TARJETA A: DOMINIO CEFR & ACADEMIA -->
+          <div class="profile-panel-card ${engRank.tierClass}">
+            <div class="profile-panel-header">
+              <span class="profile-panel-eyebrow">Progreso CEFR</span>
+              <span class="profile-exp-chip">${engRank.currentExp} EXP</span>
             </div>
 
             <div class="rank-shield-display">
@@ -744,228 +831,108 @@
                 ${engRank.tierCode}
               </div>
               <div class="rank-info-text">
-                <h4>${engRank.medal} ${engRank.title}</h4>
-                <p>Nivel de fluidez auditiva, gramática y vocabulario</p>
+                <h4>${engRank.title}</h4>
+                <p>Nivel ${engRank.level} &bull; ${engRank.neededForNext > 0 ? `Faltan ${engRank.neededForNext} EXP para ${engRank.nextTitle}` : 'Nivel máximo alcanzado'}</p>
               </div>
             </div>
 
-            <!-- Barra de Progreso a siguiente nivel CEFR -->
             <div class="rank-progress-wrapper">
               <div class="rank-progress-labels">
-                <span>Progreso hacia ${engRank.nextTitle}</span>
-                <span class="text-sky-300 font-bold">${engRank.percent}%</span>
+                <span>${engRank.nextTitle}</span>
+                <span class="profile-pct-text">${engRank.percent}%</span>
               </div>
               <div class="rank-progress-bar-bg">
                 <div class="rank-progress-bar-fill" style="width: ${engRank.percent}%;"></div>
               </div>
-              <div class="flex justify-between text-[10px] text-slate-500 font-medium">
-                <span>${engRank.currentExp} EXP</span>
-                <span>Faltan ${engRank.neededForNext} EXP</span>
-              </div>
             </div>
 
-            <!-- Métricas de estudio reales -->
             <div class="rank-stats-pills">
               <div class="stat-metric-pill">
-                <span class="num">${engRank.wordsMastered}</span>
-                <span class="lbl">Palabras</span>
+                <span class="num">${activeStats.learnedCount}</span>
+                <span class="lbl">Términos</span>
               </div>
               <div class="stat-metric-pill">
-                <span class="num">🔥 ${engRank.streak}</span>
-                <span class="lbl">Días Racha</span>
+                <span class="num">${engRank.streak} d</span>
+                <span class="lbl">Racha</span>
               </div>
               <div class="stat-metric-pill">
-                <span class="num">${engRank.currentExp > 0 ? '98%' : '0%'}</span>
-                <span class="lbl">Precisión</span>
+                <span class="num">${activeStats.unlockedCount}/${activeStats.achievements.length}</span>
+                <span class="lbl">Logros</span>
               </div>
             </div>
           </div>
 
-          <!-- TARJETA 2: RANGO OFICIAL DE FÚTBOL (MASTERGOAL 3D DIVISION RIVALS) -->
-          <div class="rank-card-metallic ${soccerRank.tierClass}" id="profile-soccer-rank-card">
-            <div class="rank-card-header">
-              <span class="rank-card-title">
-                <span>⚽</span>
-                <span>Rango en Fútbol (MasterGoal 3D)</span>
-              </span>
-              <span class="px-2 py-0.5 rounded-md bg-emerald-950/90 border border-emerald-400/40 text-emerald-300 font-mono text-[11px] font-extrabold">
-                ${soccerRank.rp} RP
-              </span>
+          <!-- TARJETA B: ACTIVIDAD EN MUNDOS DISPONIBLES -->
+          <div class="profile-panel-card">
+            <div class="profile-panel-header">
+              <span class="profile-panel-eyebrow">Mundos Activos</span>
+              <span class="profile-subtle-chip">7 disponibles</span>
             </div>
 
-            <div class="rank-shield-display">
-              <div class="rank-shield-icon" style="font-size:15px;letter-spacing:0.04em;text-align:center;line-height:1.1;">
-                ${soccerRank.divCode}
+            <div class="profile-worlds-list">
+              <div class="profile-world-row">
+                <div class="profile-world-icon">${SVG_ICONS.compass}</div>
+                <div class="profile-world-meta">
+                  <span class="name">Entorno 3D Interactivo</span>
+                  <span class="detail">${activeStats.discoveredCount} objetos descubiertos &bull; ${activeStats.worldsExploredCount}/${activeStats.totalWorlds} escenarios</span>
+                </div>
+                <button type="button" onclick="event.stopPropagation(); window.closeProfileModal(event); if(typeof window.openWorld3DLobby==='function') window.openWorld3DLobby();" class="profile-world-cta">Explorar</button>
               </div>
-              <div class="rank-info-text">
-                <h4>${soccerRank.badge} • ${soccerRank.title}</h4>
-                <p>Liga Competitiva de Fútbol Táctico e Inglés</p>
+
+              <div class="profile-world-row">
+                <div class="profile-world-icon">${SVG_ICONS.book}</div>
+                <div class="profile-world-meta">
+                  <span class="name">Ruta de Aprendizaje</span>
+                  <span class="detail">${activeStats.completedNodesCount > 0 ? `${activeStats.completedNodesCount} lecciones completadas` : '10 módulos A1–C2 listos'}</span>
+                </div>
+                <button type="button" onclick="event.stopPropagation(); window.closeProfileModal(event); if(typeof window.openPortalModules==='function') window.openPortalModules('path');" class="profile-world-cta">Practicar</button>
+              </div>
+
+              <div class="profile-world-row">
+                <div class="profile-world-icon">${SVG_ICONS.music}</div>
+                <div class="profile-world-meta">
+                  <span class="name">Estudio Musical &amp; Cuentos</span>
+                  <span class="detail">${activeStats.songsPracticed > 0 ? `${activeStats.songsPracticed} canciones calibradas` : 'Sincronización de letras y lectura'}</span>
+                </div>
+                <button type="button" onclick="event.stopPropagation(); window.closeProfileModal(event); if(typeof window.openKaraokePortal==='function') window.openKaraokePortal();" class="profile-world-cta">Abrir</button>
+              </div>
+
+              <div class="profile-world-row">
+                <div class="profile-world-icon">${SVG_ICONS.users}</div>
+                <div class="profile-world-meta">
+                  <span class="name">Comunidad &amp; Headbanz</span>
+                  <span class="detail">${activeStats.friendsCount} ${activeStats.friendsCount === 1 ? 'contacto agregado' : 'contactos agregados'}</span>
+                </div>
+                <button type="button" onclick="event.stopPropagation(); window.closeProfileModal(event); if(typeof window.navigateTo==='function') window.navigateTo('social');" class="profile-world-cta">Chat</button>
               </div>
             </div>
-
-            <!-- Barra de Progreso de División -->
-            <div class="rank-progress-wrapper">
-              <div class="rank-progress-labels">
-                <span>${soccerRank.nextLabel}</span>
-                <span class="text-emerald-300 font-bold">${soccerRank.percent}%</span>
-              </div>
-              <div class="rank-progress-bar-bg">
-                <div class="rank-progress-bar-fill" style="width: ${soccerRank.percent}%; background: linear-gradient(90deg, #10b981, #38bdf8);"></div>
-              </div>
-              <div class="flex justify-between text-[10px] text-slate-500 font-medium">
-                <span>${soccerRank.rp} RP actuales</span>
-                <span>${soccerRank.neededRP > 0 ? `Faltan ${soccerRank.neededRP} RP` : 'Rango Máximo'}</span>
-              </div>
-            </div>
-
-            <!-- Métricas de Fútbol Reales -->
-            <div class="rank-stats-pills">
-              <div class="stat-metric-pill">
-                <span class="num">${soccerRank.matchesPlayed}</span>
-                <span class="lbl">Partidos</span>
-              </div>
-              <div class="stat-metric-pill">
-                <span class="num">${soccerRank.wins}</span>
-                <span class="lbl">Victorias</span>
-              </div>
-              <div class="stat-metric-pill">
-                <span class="num">⚽ ${soccerRank.goalsScored}</span>
-                <span class="lbl">Goles</span>
-              </div>
-              <div class="stat-metric-pill">
-                <span class="num">${soccerRank.accuracy}%</span>
-                <span class="lbl">Precisión</span>
-              </div>
-            </div>
-
-            <button type="button" onclick="event.stopPropagation(); window.closeProfileModal(event); if(typeof window.openSoccerTactics3DPortal==='function') window.openSoccerTactics3DPortal(); else if(typeof window.navigateTo==='function') window.navigateTo('soccer');" class="w-full mt-1 py-2 px-3 rounded-xl font-extrabold text-xs text-white flex items-center justify-center gap-2 shadow-md transition hover:brightness-110 cursor-pointer" style="background: linear-gradient(135deg, #059669, #0284c7); border: 1px solid rgba(52, 211, 153, 0.4);">
-              <span>⚽</span>
-              <span>Ir a MasterGoal 3D</span>
-            </button>
           </div>
 
-          <!-- TARJETA 3: SANTUARIO DE MASCOTAS (ESTÉTICA CARTÓN / PAPERCRAFT) -->
-          <div class="craft-sanctuary-card">
-            <div class="craft-stitch-border"></div>
-            <div class="craft-washi-tape"></div>
-
-            <div class="craft-card-header">
-              <span class="craft-tag-label">
-                <span>📦</span>
-                <span>Santuario de Mascotas</span>
+          <!-- SECCIÓN C: LOGROS DE MUNDOS ACTIVOS -->
+          <div class="profile-panel-card profile-achievements-panel">
+            <div class="profile-panel-header">
+              <span class="profile-panel-eyebrow flex items-center gap-1.5">
+                ${SVG_ICONS.award}
+                <span>Logros Activos</span>
               </span>
-              <span class="text-[10px] font-bold text-[#5c2e14] bg-amber-100/90 px-2 py-0.5 rounded-full border border-amber-300">
-                ${petRank.badgeEmoji} ${hasPet ? `Lv.${activePet.level || 1} • ${pets.length} ${pets.length === 1 ? 'Mascota' : 'Mascotas'}` : '0 Mascotas Adoptadas'}
-              </span>
+              <span class="profile-subtle-chip">${activeStats.unlockedCount} de ${activeStats.achievements.length} desbloqueados</span>
             </div>
 
-            ${hasPet && activePet ? `
-              <!-- Mascota Principal Real en Vivo -->
-              <div class="craft-pet-main-row">
-                <div class="craft-pet-avatar-cutout">
-                  <span>${activePet.icon || activePet.emoji || '🐾'}</span>
-                  <div class="craft-pet-level-badge">Lv.${activePet.level || 1}</div>
-                </div>
-                <div class="craft-pet-details">
-                  <h4>
-                    <span>${escapeHtml(activePet.name || 'Mi Mascota')}</span>
-                    <span class="text-xs">✨</span>
-                  </h4>
-                  <p>${escapeHtml(activePet.species || 'Casimerito')} • ${escapeHtml(activePet.stage || 'Bebé')}</p>
-                  <div class="craft-streak-indicator">
-                    <span>❤️ Racha de Cuidado:</span>
-                    <span>${activePet.streakDays || activePet.streak || 1} días</span>
+            <div class="profile-achievements-grid">
+              ${activeStats.achievements.map(ach => `
+                <div class="profile-achievement-item ${ach.unlocked ? 'is-unlocked' : 'is-locked'}">
+                  <div class="ach-status-dot">${ach.unlocked ? SVG_ICONS.check : ''}</div>
+                  <div class="ach-body">
+                    <div class="ach-top">
+                      <h5>${escapeHtml(ach.title)}</h5>
+                      <span class="ach-progress">${escapeHtml(ach.progress)}</span>
+                    </div>
+                    <p>${escapeHtml(ach.desc)}</p>
+                    <span class="ach-world">${escapeHtml(ach.world)}</span>
                   </div>
                 </div>
-              </div>
-
-              <!-- Barras de Estado en Vivo (Hambre, Felicidad, Energía) -->
-              <div class="craft-pet-meters-grid">
-                <div class="craft-meter-box">
-                  <span class="title">🍖 Hambre: ${activePet.hunger || 80}%</span>
-                  <div class="craft-meter-bar-track">
-                    <div class="craft-meter-bar-fill fill-hunger" style="width: ${activePet.hunger || 80}%;"></div>
-                  </div>
-                </div>
-                <div class="craft-meter-box">
-                  <span class="title">💖 Ánimo: ${activePet.happiness || 85}%</span>
-                  <div class="craft-meter-bar-track">
-                    <div class="craft-meter-bar-fill fill-happy" style="width: ${activePet.happiness || 85}%;"></div>
-                  </div>
-                </div>
-                <div class="craft-meter-box">
-                  <span class="title">⚡ Energía: ${activePet.energy || 75}%</span>
-                  <div class="craft-meter-bar-track">
-                    <div class="craft-meter-bar-fill fill-energy" style="width: ${activePet.energy || 75}%;"></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Botones Interactivos de Cuidado -->
-              <div class="craft-pet-actions-row">
-                <button type="button" onclick="event.stopPropagation(); window.interactWithPet('feed', event)" class="btn-craft-action" title="Alimentar con Vocabulario">
-                  <span>🍎</span>
-                  <span>Alimentar</span>
-                </button>
-                <button type="button" onclick="event.stopPropagation(); window.interactWithPet('pet', event)" class="btn-craft-action" title="Acariciar">
-                  <span>✋</span>
-                  <span>Acariciar</span>
-                </button>
-                <button type="button" onclick="event.stopPropagation(); window.interactWithPet('learn', event)" class="btn-craft-action" title="Enseñar Palabra en Inglés">
-                  <span>💡</span>
-                  <span>Enseñar (+IQ)</span>
-                </button>
-              </div>
-            ` : `
-              <!-- Estado Vacío Limpio: Cero Mascotas -->
-              <div class="p-4 my-2.5 bg-[#fffdfa] border-2 border-dashed border-amber-600/40 rounded-2xl text-center space-y-2">
-                <div class="text-3xl">📦✨</div>
-                <h4 class="text-xs font-black text-[#78350f] m-0">Sin mascotas activas en tu Santuario</h4>
-                <p class="text-[11px] text-amber-900/80 m-0 leading-relaxed max-w-xs mx-auto">
-                  Aún no has adoptado a tu primer Casimerito. ¡Explora el Santuario para incubar un huevo o adoptar tu primera mascota!
-                </p>
-                <button type="button" onclick="event.stopPropagation(); window.navigateToMasterPetSanctuary(event)" class="mt-1 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white text-xs font-black shadow-md border-b-2 border-amber-900 cursor-pointer transition active:scale-95 inline-flex items-center gap-1.5">
-                  <span>🐾</span>
-                  <span>Ir a MasterPet Sanctuary</span>
-                </button>
-              </div>
-            `}
-
-            <!-- Vitrina de Crianza Compartida (Co-Op) -->
-            <div class="craft-shared-showcase">
-              <div class="craft-shared-title flex items-center justify-between">
-                <span>🤝 Crianza Compartida (Co-Op):</span>
-                ${coopGroup ? `
-                  <span class="text-[10px] bg-amber-100 text-[#78350f] font-mono font-black px-1.5 py-0.5 rounded border border-amber-300">
-                    Código: ${coopGroup.code}
-                  </span>
-                ` : `
-                  <span class="text-[10px] text-amber-900/70 italic">Sin grupo activo</span>
-                `}
-              </div>
-
-              ${coopGroup ? `
-                <div class="craft-shared-grid">
-                  <div class="craft-mini-pet-pill">
-                    <span>🏡</span>
-                    <span><strong>${escapeHtml(coopGroup.name)}</strong> (${coopGroup.members ? coopGroup.members.length : 1} miembros)</span>
-                  </div>
-                </div>
-                <button type="button" onclick="event.stopPropagation(); window.openCoopGroupModal('manage', event)" class="w-full mt-2 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-black text-xs shadow-md border-2 border-amber-800 border-b-4 flex items-center justify-center gap-2 cursor-pointer transition active:translate-y-0.5">
-                  <span>👥</span>
-                  <span>Gestionar Grupo & Invitar Amigos</span>
-                </button>
-              ` : `
-                <p class="text-[11px] text-amber-900/80 my-1 leading-relaxed">
-                  Cría mascotas en vivo junto a tu pareja o amigos compartiendo un código de 6 caracteres.
-                </p>
-                <button type="button" onclick="event.stopPropagation(); window.openCoopGroupModal('create', event)" class="w-full mt-1.5 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white font-black text-xs shadow-md border-2 border-amber-800 border-b-4 flex items-center justify-center gap-2 cursor-pointer transition active:translate-y-0.5">
-                  <span>🤝</span>
-                  <span>Crear o Unirme a Grupo Co-Op</span>
-                </button>
-              `}
+              `).join('')}
             </div>
-
           </div>
 
         </div>
@@ -974,8 +941,13 @@
     `;
   }
 
+  window.copyProfileGameId = function (gameId) {
+    if (!gameId) return;
+    copyToClipboard(gameId, `ID copiado: ${gameId}`);
+  };
+
   // ============================================================================
-  // 9. NAVEGACIÓN Y CIERRE DE MODAL LIMPIO
+  // 8. NAVEGACIÓN Y CIERRE DE MODAL LIMPIO
   // ============================================================================
   function closeProfileModal(e) {
     if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
@@ -1021,68 +993,8 @@
   global.closeSocialProfile = closeSocialProfile;
   window.closeSocialProfile = closeSocialProfile;
 
-  function navigateToMasterPetSanctuary(e) {
-    if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
-    // Requerimiento 2: Cierra primero automáticamente el modal del Perfil de Usuario y luego abre openPetSanctuary
-    closeSocialProfile(e);
-    if (typeof window.openPetSanctuary === 'function') {
-      window.openPetSanctuary();
-    } else if (typeof window.navigateTo === 'function') {
-      window.navigateTo('pet_sanctuary');
-    }
-  }
-  global.navigateToMasterPetSanctuary = navigateToMasterPetSanctuary;
-  window.navigateToMasterPetSanctuary = navigateToMasterPetSanctuary;
-
   // ============================================================================
-  // 10. INTERACCIÓN CON MASCOTAS EN VIVO (ALIMENTAR, ACARICIAR, ENSEÑAR)
-  // ============================================================================
-  function interactWithPet(action, e) {
-    if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
-    const { pets, hasPet, activePet } = getUserPetsData();
-    const toast = (typeof showFloatingToast === 'function')
-      ? showFloatingToast
-      : (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function' ? window.showFloatingToast : console.log);
-
-    if (!hasPet || !activePet) {
-      toast('🐾 Aún no has adoptado una mascota. ¡Visita el Santuario para adoptar una!');
-      return;
-    }
-
-    const petName = activePet.name || 'Tu mascota';
-
-    if (action === 'feed') {
-      activePet.hunger = Math.min(100, (activePet.hunger || 80) + 15);
-      activePet.exp = (activePet.exp || 0) + 15;
-      const needed = (activePet.level || 1) * 100;
-      if (activePet.exp >= needed) {
-        activePet.level = (activePet.level || 1) + 1;
-        activePet.exp = 0;
-        toast(`🎉 ¡${petName} subió al Nivel ${activePet.level}!`);
-      } else {
-        toast(`🍎 Has alimentado a ${petName}. +15 Hambre, +15 EXP de Crianza`);
-      }
-    } else if (action === 'pet') {
-      activePet.happiness = Math.min(100, (activePet.happiness || 85) + 12);
-      activePet.streakDays = (activePet.streakDays || activePet.streak || 1) + 1;
-      toast(`💖 ¡${petName} ronronea feliz! Racha de cuidado: ${activePet.streakDays} días`);
-    } else if (action === 'learn') {
-      activePet.energy = Math.max(10, (activePet.energy || 75) - 8);
-      const user = getStoredUser();
-      user.exp = (parseInt(user.exp, 10) || 0) + 10;
-      try {
-        localStorage.setItem('mastereng_user', JSON.stringify(user));
-      } catch (_) {}
-      toast(`💡 ¡${petName} aprendió una palabra nueva! +10 EXP de inglés`);
-    }
-
-    saveUserPetsData(pets);
-    renderSocialProfileView();
-  }
-  global.interactWithPet = interactWithPet;
-
-  // ============================================================================
-  // 11. GESTIÓN DE INTERESES & HOBBIES (AGREGAR Y ELIMINAR CON ×)
+  // 9. GESTIÓN DE INTERESES & HOBBIES
   // ============================================================================
   function openAddHobbyModal(e) {
     if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
@@ -1091,6 +1003,7 @@
 
     const user = getStoredUser();
     const social = getSocialProfileData(user);
+    syncSocialProfileFromCloud(user);
     const currentHobbies = Array.isArray(social.hobbies) ? social.hobbies : [];
 
     const overlay = document.createElement('div');
@@ -1099,53 +1012,47 @@
 
     overlay.innerHTML = `
       <div class="profile-edit-card" onclick="event.stopPropagation();" style="max-width: 480px; position: relative !important; z-index: 25001 !important;">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-700">
-          <h3 class="text-base font-black text-white flex items-center gap-2">
-            <span>➕</span>
-            <span>Gestionar Intereses & Hobbies</span>
-          </h3>
-          <button type="button" onclick="document.getElementById('addHobbyModalOverlay').remove()" class="text-slate-400 hover:text-white text-xl font-bold p-1 cursor-pointer">&times;</button>
+        <div class="profile-edit-header">
+          <h3>Intereses de Aprendizaje</h3>
+          <button type="button" onclick="document.getElementById('addHobbyModalOverlay').remove()" class="profile-modal-close-x">&times;</button>
         </div>
 
-        <div class="space-y-4 py-3">
-          <!-- Input personalizado -->
+        <div class="space-y-4 py-2">
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5">Escribe un nuevo interés:</label>
+            <label class="edit-label">Añadir interés personalizado</label>
             <div class="flex items-center gap-2">
-              <input type="text" id="customHobbyInput" class="edit-input-field flex-1" placeholder="Ej: Fotografía, Ajedrez, Skate..." maxlength="30" />
+              <input type="text" id="customHobbyInput" class="edit-input-field flex-1" placeholder="Ej: Fotografía, Ajedrez, Literatura..." maxlength="30" />
               <button type="button" onclick="window.submitCustomHobby()" class="btn-profile-primary px-4 py-2 text-xs">
-                <span>➕ Agregar</span>
+                <span>Añadir</span>
               </button>
             </div>
           </div>
 
-          <!-- Sugerencias Populares -->
           <div>
-            <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Sugerencias (haz clic para agregar):</label>
+            <label class="edit-label">Sugerencias</label>
             <div class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto pr-1">
               ${COMMON_HOBBIES.map(ch => `
-                <button type="button" onclick="window.addSocialHobby('${escapeHtml(ch)}')" class="hobby-pill text-xs border border-slate-700 hover:border-sky-400 bg-slate-900/80 cursor-pointer transition">
-                  <span>${ch}</span>
+                <button type="button" onclick="window.addSocialHobby('${escapeHtml(ch)}')" class="hobby-pill cursor-pointer">
+                  <span>${escapeHtml(ch)}</span>
                 </button>
               `).join('')}
             </div>
           </div>
 
-          <!-- Intereses Actuales con botón × para eliminar -->
-          <div class="pt-2 border-t border-slate-800">
-            <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Tus intereses actuales (${currentHobbies.length}):</label>
-            <div id="modalCurrentHobbiesList" class="flex flex-wrap gap-1.5 min-h-[36px] p-2 bg-slate-900/60 rounded-xl border border-slate-800">
+          <div class="pt-3 border-t border-white/10">
+            <label class="edit-label">Seleccionados (${currentHobbies.length})</label>
+            <div id="modalCurrentHobbiesList" class="flex flex-wrap gap-1.5 min-h-[38px] p-2.5 bg-[#0D1017] rounded-xl border border-white/10">
               ${currentHobbies.length > 0 ? currentHobbies.map(h => `
                 <span class="hobby-pill">
                   <span>${escapeHtml(h)}</span>
-                  <button type="button" onclick="window.removeSocialHobby('${escapeHtml(h).replace(/'/g, "\\'")}', true)" class="ml-1 text-slate-400 hover:text-rose-400 font-black cursor-pointer text-xs">&times;</button>
+                  <button type="button" onclick="window.removeSocialHobby('${escapeHtml(h).replace(/'/g, "\\'")}', true)" class="hobby-remove-btn">&times;</button>
                 </span>
-              `).join('') : '<span class="text-xs text-slate-500 italic">Sin intereses agregados aún.</span>'}
+              `).join('') : '<span class="profile-muted-note">Sin intereses agregados aún.</span>'}
             </div>
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-700 flex justify-end">
+        <div class="pt-3 border-t border-white/10 flex justify-end">
           <button type="button" onclick="document.getElementById('addHobbyModalOverlay').remove()" class="btn-profile-primary px-5 py-2 text-xs">
             <span>Listo</span>
           </button>
@@ -1153,8 +1060,8 @@
       </div>
     `;
 
-    overlay.onclick = function (e) {
-      if (e.target === overlay) overlay.remove();
+    overlay.onclick = function (ev) {
+      if (ev.target === overlay) overlay.remove();
     };
 
     document.body.appendChild(overlay);
@@ -1183,16 +1090,13 @@
     if (!Array.isArray(social.hobbies)) social.hobbies = [];
 
     if (social.hobbies.includes(clean)) {
-      const toast = (typeof showFloatingToast === 'function')
-        ? showFloatingToast
-        : (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function' ? window.showFloatingToast : console.log);
-      toast('⚠️ Ese interés ya está en tu lista.');
+      notifyToast('Ese interés ya está en tu lista.');
       return;
     }
 
     social.hobbies.push(clean);
     saveSocialProfileData(social);
-
+    pushProfilePayloadToCloud(user, social);
     renderSocialProfileView();
 
     const listEl = document.getElementById('modalCurrentHobbiesList');
@@ -1200,15 +1104,11 @@
       listEl.innerHTML = social.hobbies.map(h => `
         <span class="hobby-pill">
           <span>${escapeHtml(h)}</span>
-          <button type="button" onclick="window.removeSocialHobby('${escapeHtml(h).replace(/'/g, "\\'")}', true)" class="ml-1 text-slate-400 hover:text-rose-400 font-black cursor-pointer text-xs">&times;</button>
+          <button type="button" onclick="window.removeSocialHobby('${escapeHtml(h).replace(/'/g, "\\'")}', true)" class="hobby-remove-btn">&times;</button>
         </span>
       `).join('');
     }
-
-    const toast = (typeof showFloatingToast === 'function')
-      ? showFloatingToast
-      : (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function' ? window.showFloatingToast : console.log);
-    toast(`✨ Interés agregado: ${clean}`);
+    notifyToast(`Interés agregado: ${clean}`);
   }
   global.addSocialHobby = addSocialHobby;
 
@@ -1235,7 +1135,7 @@
 
     social.hobbies = social.hobbies.filter(h => h !== clean);
     saveSocialProfileData(social);
-
+    pushProfilePayloadToCloud(user, social);
     renderSocialProfileView();
 
     if (keepModalOpen) {
@@ -1244,21 +1144,18 @@
         listEl.innerHTML = social.hobbies.length > 0 ? social.hobbies.map(h => `
           <span class="hobby-pill">
             <span>${escapeHtml(h)}</span>
-            <button type="button" onclick="window.removeSocialHobby('${escapeHtml(h).replace(/'/g, "\\'")}', true)" class="ml-1 text-slate-400 hover:text-rose-400 font-black cursor-pointer text-xs">&times;</button>
+            <button type="button" onclick="window.removeSocialHobby('${escapeHtml(h).replace(/'/g, "\\'")}', true)" class="hobby-remove-btn">&times;</button>
           </span>
-        `).join('') : '<span class="text-xs text-slate-500 italic">Sin intereses agregados aún.</span>';
+        `).join('') : '<span class="profile-muted-note">Sin intereses agregados aún.</span>';
       }
     }
 
-    const toast = (typeof showFloatingToast === 'function')
-      ? showFloatingToast
-      : (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function' ? window.showFloatingToast : console.log);
-    toast(`🗑️ Interés eliminado: ${clean}`);
+    notifyToast(`Interés eliminado: ${clean}`);
   }
   global.removeSocialHobby = removeSocialHobby;
 
   // ============================================================================
-  // 12. GESTIÓN DE REDES SOCIALES REALES (CONFIGURAR / BORRAR)
+  // 10. GESTIÓN DE REDES SOCIALES
   // ============================================================================
   function cleanSocialInput(raw) {
     if (!raw) return '';
@@ -1308,6 +1205,7 @@
 
     const user = getStoredUser();
     const social = getSocialProfileData(user);
+    syncSocialProfileFromCloud(user);
     const links = social.socialLinks || {};
 
     const overlay = document.createElement('div');
@@ -1315,59 +1213,56 @@
     overlay.className = 'profile-edit-modal-overlay';
 
     overlay.innerHTML = `
-      <div class="profile-edit-card" onclick="event.stopPropagation();" style="max-width: 520px; position: relative !important; z-index: 25001 !important;">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-700">
-          <h3 class="text-base font-black text-white flex items-center gap-2">
-            <span>🌐</span>
-            <span>Vincular Redes Sociales</span>
-          </h3>
-          <button type="button" onclick="document.getElementById('editSocialLinksModalOverlay').remove()" class="text-slate-400 hover:text-white text-xl font-bold p-1 cursor-pointer">&times;</button>
+      <div class="profile-edit-card" onclick="event.stopPropagation();" style="max-width: 500px; position: relative !important; z-index: 25001 !important;">
+        <div class="profile-edit-header">
+          <h3>Redes Sociales</h3>
+          <button type="button" onclick="document.getElementById('editSocialLinksModalOverlay').remove()" class="profile-modal-close-x">&times;</button>
         </div>
 
-        <p class="text-xs text-slate-400 pt-2 pb-1 leading-relaxed">
-          Pega tu nombre de usuario o enlace completo. Deja el campo vacío para eliminar o no mostrar esa red.
+        <p class="text-xs text-slate-400 leading-relaxed m-0">
+          Ingresa tu usuario o enlace completo. Deja el campo vacío para ocultar una red.
         </p>
 
-        <div class="space-y-3 py-2 text-xs">
+        <div class="space-y-3 py-1 text-xs">
           <div>
-            <label class="text-slate-300 font-bold block mb-1">📸 Instagram:</label>
-            <input type="text" id="linkInputInsta" class="edit-input-field py-1.5" value="${escapeHtml(links.instagram || '')}" placeholder="Ej: @tu_usuario o https://instagram.com/..." />
+            <label class="edit-label">Instagram</label>
+            <input type="text" id="linkInputInsta" class="edit-input-field py-2" value="${escapeHtml(links.instagram || '')}" placeholder="@usuario o https://instagram.com/..." />
           </div>
           <div>
-            <label class="text-slate-300 font-bold block mb-1">🎵 TikTok:</label>
-            <input type="text" id="linkInputTikTok" class="edit-input-field py-1.5" value="${escapeHtml(links.tiktok || '')}" placeholder="Ej: @tu_usuario o https://tiktok.com/@..." />
+            <label class="edit-label">TikTok</label>
+            <input type="text" id="linkInputTikTok" class="edit-input-field py-2" value="${escapeHtml(links.tiktok || '')}" placeholder="@usuario o https://tiktok.com/@..." />
           </div>
           <div>
-            <label class="text-slate-300 font-bold block mb-1">📘 Facebook:</label>
-            <input type="text" id="linkInputFacebook" class="edit-input-field py-1.5" value="${escapeHtml(links.facebook || '')}" placeholder="Ej: tu_usuario o https://facebook.com/..." />
+            <label class="edit-label">Facebook</label>
+            <input type="text" id="linkInputFacebook" class="edit-input-field py-2" value="${escapeHtml(links.facebook || '')}" placeholder="usuario o https://facebook.com/..." />
           </div>
           <div>
-            <label class="text-slate-300 font-bold block mb-1">🐦 X / Twitter:</label>
-            <input type="text" id="linkInputTwitter" class="edit-input-field py-1.5" value="${escapeHtml(links.twitter || '')}" placeholder="Ej: @tu_usuario o https://x.com/..." />
+            <label class="edit-label">X / Twitter</label>
+            <input type="text" id="linkInputTwitter" class="edit-input-field py-2" value="${escapeHtml(links.twitter || '')}" placeholder="@usuario o https://x.com/..." />
           </div>
           <div>
-            <label class="text-slate-300 font-bold block mb-1">💻 GitHub:</label>
-            <input type="text" id="linkInputGithub" class="edit-input-field py-1.5" value="${escapeHtml(links.github || '')}" placeholder="Ej: tu_usuario o https://github.com/..." />
+            <label class="edit-label">GitHub</label>
+            <input type="text" id="linkInputGithub" class="edit-input-field py-2" value="${escapeHtml(links.github || '')}" placeholder="usuario o https://github.com/..." />
           </div>
           <div>
-            <label class="text-slate-300 font-bold block mb-1">💼 LinkedIn:</label>
-            <input type="text" id="linkInputLinkedin" class="edit-input-field py-1.5" value="${escapeHtml(links.linkedin || '')}" placeholder="Ej: in/tu_usuario o https://linkedin.com/in/..." />
+            <label class="edit-label">LinkedIn</label>
+            <input type="text" id="linkInputLinkedin" class="edit-input-field py-2" value="${escapeHtml(links.linkedin || '')}" placeholder="in/usuario o https://linkedin.com/in/..." />
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-700 flex justify-end gap-3">
-          <button type="button" onclick="document.getElementById('editSocialLinksModalOverlay').remove()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs hover:bg-slate-700 cursor-pointer">
+        <div class="pt-3 border-t border-white/10 flex justify-end gap-2.5">
+          <button type="button" onclick="document.getElementById('editSocialLinksModalOverlay').remove()" class="btn-profile-secondary px-4 py-2 text-xs">
             Cancelar
           </button>
           <button type="button" onclick="window.saveSocialLinksEdits()" class="btn-profile-primary px-5 py-2 text-xs">
-            <span>💾 Guardar Redes</span>
+            <span>Guardar enlaces</span>
           </button>
         </div>
       </div>
     `;
 
-    overlay.onclick = function (e) {
-      if (e.target === overlay) overlay.remove();
+    overlay.onclick = function (ev) {
+      if (ev.target === overlay) overlay.remove();
     };
 
     document.body.appendChild(overlay);
@@ -1396,25 +1291,18 @@
 
     social.socialLinks = newLinks;
     saveSocialProfileData(social);
+    pushProfilePayloadToCloud(user, social);
 
     const modal = document.getElementById('editSocialLinksModalOverlay');
     if (modal) modal.remove();
 
     renderSocialProfileView();
-
-    const toast = (typeof showFloatingToast === 'function')
-      ? showFloatingToast
-      : (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function' ? window.showFloatingToast : console.log);
-    toast('🌐 Redes sociales guardadas correctamente.');
+    notifyToast('Redes sociales guardadas.');
   }
   global.saveSocialLinksEdits = saveSocialLinksEdits;
 
   // ============================================================================
-  // 13. MODAL DE EDICIÓN GENERAL DEL PERFIL (NOMBRE, BIO, CIUDAD, SITUACIÓN)
-  // ============================================================================
-  
-  // ============================================================================
-  // GESTIÓN DE PORTADA CON SUB-MODAL DEDICADO (Z-INDEX 25000)
+  // 11. EDICIÓN DE PORTADA Y PERFIL GENERAL
   // ============================================================================
   function openEditCoverModal(e) {
     if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
@@ -1423,44 +1311,42 @@
 
     const user = getStoredUser();
     const social = getSocialProfileData(user);
+    syncSocialProfileFromCloud(user);
 
     const overlay = document.createElement('div');
     overlay.id = 'editSocialCoverModalOverlay';
     overlay.className = 'profile-edit-modal-overlay profile-submodal-overlay';
-    overlay.style.cssText = 'position: fixed !important; inset: 0 !important; z-index: 25000 !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: 16px !important; background: rgba(4, 7, 13, 0.88) !important; backdrop-filter: blur(16px) !important; -webkit-backdrop-filter: blur(16px) !important;';
+    overlay.style.cssText = 'position: fixed !important; inset: 0 !important; z-index: 25000 !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: 16px !important; background: rgba(6, 8, 13, 0.86) !important; backdrop-filter: blur(12px) !important; -webkit-backdrop-filter: blur(12px) !important;';
 
     overlay.innerHTML = `
-      <div class="profile-edit-card" onclick="event.stopPropagation();" style="max-width: 520px; position: relative !important; z-index: 25001 !important;">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-700">
-          <h3 class="text-base font-black text-white flex items-center gap-2">
-            <span>🖼️</span>
-            <span>Editar Portada del Perfil</span>
-          </h3>
-          <button type="button" onclick="document.getElementById('editSocialCoverModalOverlay').remove()" class="text-slate-400 hover:text-white text-xl font-bold p-1 cursor-pointer">&times;</button>
+      <div class="profile-edit-card" onclick="event.stopPropagation();" style="max-width: 500px; position: relative !important; z-index: 25001 !important;">
+        <div class="profile-edit-header">
+          <h3>Portada del Perfil</h3>
+          <button type="button" onclick="document.getElementById('editSocialCoverModalOverlay').remove()" class="profile-modal-close-x">&times;</button>
         </div>
 
-        <div class="space-y-4 py-3 text-xs">
+        <div class="space-y-4 py-2 text-xs">
           <div>
-            <label class="text-slate-300 font-bold block mb-2">Selecciona un fondo temático:</label>
+            <label class="edit-label">Paletas sobrias</label>
             <div class="cover-presets-grid">
               ${DEFAULT_COVERS.map(c => `
-                <div onclick="window.selectSocialCoverPreset('${c.bg}', '${c.id}')" class="cover-preset-thumb ${social.coverId === c.id ? 'active' : ''}" style="background: ${c.bg}; cursor: pointer;" title="${c.name}">
-                  <span class="sr-only">${c.name}</span>
-                </div>
+                <button type="button" onclick="window.selectSocialCoverPreset('${c.bg}', '${c.id}')" class="cover-preset-thumb ${social.coverId === c.id ? 'active' : ''}" style="background: ${c.bg};" title="${c.name}" data-cover-id="${c.id}">
+                  <span class="cover-preset-name">${c.name}</span>
+                </button>
               `).join('')}
             </div>
           </div>
 
-          <div class="pt-2 border-t border-slate-800">
-            <label class="text-slate-300 font-bold block mb-1">O sube una imagen personalizada:</label>
-            <button type="button" onclick="window.triggerCoverUpload(event)" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition">
-              <span>📷</span>
-              <span>Seleccionar imagen de mi dispositivo</span>
+          <div class="pt-3 border-t border-white/10">
+            <label class="edit-label">Imagen personalizada</label>
+            <button type="button" onclick="window.triggerCoverUpload(event)" class="btn-profile-secondary w-full justify-center py-2.5">
+              ${SVG_ICONS.camera}
+              <span>Subir imagen desde el dispositivo</span>
             </button>
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-700 flex justify-end">
+        <div class="pt-3 border-t border-white/10 flex justify-end">
           <button type="button" onclick="document.getElementById('editSocialCoverModalOverlay').remove()" class="btn-profile-primary px-5 py-2 text-xs">
             <span>Listo</span>
           </button>
@@ -1526,16 +1412,14 @@
           social.coverPhoto = compressedBase64;
           social.coverId = 'custom';
           saveSocialProfileData(social);
+          pushProfilePayloadToCloud(user, social);
 
           renderSocialProfileView();
 
           const coverModal = document.getElementById('editSocialCoverModalOverlay');
           if (coverModal) coverModal.remove();
 
-          const toast = (typeof showFloatingToast === 'function')
-            ? showFloatingToast
-            : (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function' ? window.showFloatingToast : console.log);
-          toast('🖼️ Portada personalizada actualizada con éxito.');
+          notifyToast('Portada personalizada actualizada.');
         };
         img.src = event.target.result;
       };
@@ -1564,6 +1448,7 @@
 
     const user = getStoredUser();
     const social = getSocialProfileData(user);
+    syncSocialProfileFromCloud(user);
 
     const oldModal = document.getElementById('editSocialProfileModalOverlay');
     if (oldModal) oldModal.remove();
@@ -1574,80 +1459,74 @@
 
     overlay.innerHTML = `
       <div class="profile-edit-card" onclick="event.stopPropagation();" style="position: relative !important; z-index: 25001 !important;">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-700">
-          <h3 class="text-base font-black text-white flex items-center gap-2">
-            <span>✏️</span>
-            <span>Editar Perfil</span>
-          </h3>
-          <button type="button" onclick="document.getElementById('editSocialProfileModalOverlay').remove()" class="text-slate-400 hover:text-white text-xl font-bold p-1 cursor-pointer">&times;</button>
+        <div class="profile-edit-header">
+          <h3>Editar Perfil</h3>
+          <button type="button" onclick="document.getElementById('editSocialProfileModalOverlay').remove()" class="profile-modal-close-x">&times;</button>
         </div>
 
-        <div class="space-y-3.5 py-3 text-xs">
-          <!-- 1. Nombre de Usuario Real -->
+        <div class="space-y-3.5 py-2 text-xs">
           <div class="edit-input-group">
-            <label class="text-slate-300 font-bold block mb-1">Nombre de Usuario / Alias:</label>
-            <input type="text" id="editSocialUsername" class="edit-input-field" value="${escapeHtml(user.username || '')}" placeholder="Tu nombre o username" maxlength="30" />
+            <label class="edit-label">Nombre de usuario</label>
+            <input type="text" id="editSocialUsername" class="edit-input-field" value="${escapeHtml(user.username || '')}" placeholder="Tu nombre o alias" maxlength="30" />
           </div>
 
-          <!-- 2. Bio y Presentación -->
           <div class="edit-input-group">
-            <label class="text-slate-300 font-bold block mb-1">Bio / Frase de Presentación:</label>
-            <input type="text" id="editSocialBio" class="edit-input-field" value="${escapeHtml(social.bio === "Sin biografía aún. Haz clic en 'Editar Perfil' para presentarte." ? '' : social.bio)}" placeholder="Escribe una breve presentación sobre ti..." maxlength="120" />
+            <label class="edit-label">Presentación / Bio</label>
+            <input type="text" id="editSocialBio" class="edit-input-field" value="${escapeHtml(social.bio || '')}" placeholder="Cuéntale a la comunidad qué metas tienes en inglés..." maxlength="120" />
           </div>
 
-          <!-- 3. Ubicación y Situación de Crianza -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="edit-input-group">
-              <label class="text-slate-300 font-bold block mb-1">Ciudad / País de Origen (De:):</label>
-              <input type="text" id="editSocialLocation" class="edit-input-field" value="${escapeHtml(social.location === 'Sin especificar' ? '' : social.location)}" placeholder="Ej: Bogotá, Colombia" maxlength="50" />
+              <label class="edit-label">Ubicación</label>
+              <input type="text" id="editSocialLocation" class="edit-input-field" value="${escapeHtml(social.location === 'Sin especificar' ? '' : social.location)}" placeholder="Ej: Monterrey, MX" maxlength="50" />
             </div>
             <div class="edit-input-group">
-              <label class="text-slate-300 font-bold block mb-1">Situación / Compañero de Crianza:</label>
-              <input type="text" id="editSocialRelationship" class="edit-input-field" value="${escapeHtml(social.relationship === 'Sin compañero de crianza' ? '' : social.relationship)}" placeholder="Ej: Criando con @Starlight" maxlength="60" />
+              <label class="edit-label">Enfoque o meta de estudio</label>
+              <input type="text" id="editSocialRelationship" class="edit-input-field" value="${escapeHtml(social.relationship === 'Aprendizaje activo' ? '' : social.relationship)}" placeholder="Ej: Preparación TOEFL B2" maxlength="60" />
             </div>
           </div>
 
-          <!-- 4. Selector de Avatar o Subir Imagen -->
           <div class="edit-input-group pt-1">
-            <div class="flex items-center justify-between mb-1.5">
-              <label class="text-slate-300 font-bold">Avatar:</label>
-              <button type="button" onclick="window.triggerAvatarUpload()" class="text-xs text-sky-400 font-bold hover:underline cursor-pointer">
-                📷 Subir Foto Personalizada
+            <div class="flex items-center justify-between mb-1">
+              <label class="edit-label m-0">Avatar</label>
+              <button type="button" onclick="window.triggerAvatarUpload()" class="profile-inline-action">
+                Subir fotografía
               </button>
             </div>
             <div class="avatar-presets-grid">
               ${DEFAULT_AVATARS.map(a => `
-                <button type="button" onclick="window.selectSocialAvatarPreset('${a.emoji}')" class="avatar-preset-btn ${social.avatarEmoji === a.emoji && social.avatarType !== 'custom' ? 'active' : ''}">
+                <button type="button" onclick="window.selectSocialAvatarPreset('${a.emoji}')" class="avatar-preset-btn ${social.avatarEmoji === a.emoji && social.avatarType !== 'custom' ? 'active' : ''}" title="${a.label}">
                   <span>${a.emoji}</span>
                 </button>
               `).join('')}
             </div>
           </div>
 
-          <!-- 5. Selector de Portada (Cover) -->
           <div class="edit-input-group">
-            <label class="text-slate-300 font-bold block mb-1.5">Fondo de Portada:</label>
+            <label class="edit-label">Fondo de portada</label>
             <div class="cover-presets-grid">
               ${DEFAULT_COVERS.map(c => `
-                <div onclick="window.selectSocialCoverPreset('${c.bg}', '${c.id}')" class="cover-preset-thumb ${social.coverId === c.id ? 'active' : ''}" style="background: ${c.bg};" title="${c.name}"></div>
+                <button type="button" onclick="window.selectSocialCoverPreset('${c.bg}', '${c.id}')" class="cover-preset-thumb ${social.coverId === c.id ? 'active' : ''}" style="background: ${c.bg};" title="${c.name}" data-cover-id="${c.id}">
+                  <span class="cover-preset-name">${c.name}</span>
+                </button>
               `).join('')}
             </div>
           </div>
         </div>
 
-        <div class="pt-3 border-t border-slate-700 flex justify-end gap-3">
-          <button type="button" onclick="document.getElementById('editSocialProfileModalOverlay').remove()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs hover:bg-slate-700 cursor-pointer">
+        <div class="pt-3 border-t border-white/10 flex justify-end gap-2.5">
+          <button type="button" onclick="document.getElementById('editSocialProfileModalOverlay').remove()" class="btn-profile-secondary px-4 py-2 text-xs">
             Cancelar
           </button>
           <button type="button" onclick="window.saveSocialProfileEdits()" class="btn-profile-primary px-5 py-2 text-xs">
-            <span>💾 Guardar Cambios</span>
+            <span>Guardar cambios</span>
           </button>
         </div>
       </div>
     `;
 
-    overlay.onclick = function (e) {
-      if (e.target === overlay) overlay.remove();
+    overlay.onclick = function (ev) {
+      if (ev.target === overlay) overlay.remove();
     };
 
     document.body.appendChild(overlay);
@@ -1676,8 +1555,9 @@
     saveSocialProfileData(social);
 
     document.querySelectorAll('.cover-preset-thumb').forEach(t => {
-      t.classList.toggle('active', t.getAttribute('title') === id);
+      t.classList.toggle('active', t.getAttribute('data-cover-id') === id);
     });
+    renderSocialProfileView();
   }
   global.selectSocialCoverPreset = selectSocialCoverPreset;
 
@@ -1696,46 +1576,27 @@
 
     const bioInput = document.getElementById('editSocialBio');
     if (bioInput) {
-      const val = bioInput.value.trim();
-      social.bio = val || "Sin biografía aún. Haz clic en 'Editar Perfil' para presentarte.";
+      social.bio = bioInput.value.trim();
     }
 
     const locInput = document.getElementById('editSocialLocation');
     if (locInput) {
-      const val = locInput.value.trim();
-      social.location = val || 'Sin especificar';
+      social.location = locInput.value.trim() || 'Sin especificar';
     }
 
     const relInput = document.getElementById('editSocialRelationship');
     if (relInput) {
-      const val = relInput.value.trim();
-      social.relationship = val || 'Sin compañero de crianza';
+      social.relationship = relInput.value.trim() || 'Aprendizaje activo';
     }
 
     saveSocialProfileData(social);
-
-    if (typeof fetch === 'function') {
-      fetch('/api/profile/update', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: user.username,
-          bio: social.bio,
-          location: social.location,
-          relationship: social.relationship
-        })
-      }).catch(() => {});
-    }
+    pushProfilePayloadToCloud(user, social);
 
     const modal = document.getElementById('editSocialProfileModalOverlay');
     if (modal) modal.remove();
 
     renderSocialProfileView();
-
-    const toast = (typeof showFloatingToast === 'function')
-      ? showFloatingToast
-      : (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function' ? window.showFloatingToast : console.log);
-    toast('✅ Perfil actualizado correctamente.');
+    notifyToast('Perfil actualizado.');
   }
   global.saveSocialProfileEdits = saveSocialProfileEdits;
 
@@ -1748,61 +1609,17 @@
       .replace(/"/g, '&quot;');
   }
 
-  // ============================================================================
-  // 14. SISTEMA DE SALAS Y GRUPOS DE CRIANZA COMPARTIDA (CO-OP) REALES
-  // ============================================================================
-  let currentCoopTab = 'manage';
-  let selectedNewCoopType = 'squad';
-
-  function generateCoopInviteCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let code = '';
-    for (let i = 0; i < 6; i++) {
-      code += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return code;
-  }
-
-  function getCoopGroupData(user) {
-    let group = null;
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY_COOP);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        // Descartar si era el demo hardcodeado anterior
-        if (parsed && parsed.id !== 'coop_master_group_1' && Array.isArray(parsed.members) && parsed.members.length > 0) {
-          group = parsed;
-        }
-      }
-    } catch (_) {}
-    return group;
-  }
-
-  function saveCoopGroupData(group) {
-    try {
-      localStorage.setItem(STORAGE_KEY_COOP, JSON.stringify(group));
-    } catch (err) {
-      console.warn('[ProfileSocial] Error saving coop group:', err);
-    }
-  }
-
   function copyToClipboard(text, successMessage) {
-    const toast = (typeof showFloatingToast === 'function')
-      ? showFloatingToast
-      : (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function' ? window.showFloatingToast : console.log);
-
     if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
       navigator.clipboard.writeText(text).then(() => {
-        toast(successMessage || '📋 ¡Copiado al portapapeles!');
-      }).catch(() => {
-        fallbackCopy(text, successMessage, toast);
-      });
+        notifyToast(successMessage || 'Copiado al portapapeles.');
+      }).catch(() => fallbackCopy(text, successMessage));
     } else {
-      fallbackCopy(text, successMessage, toast);
+      fallbackCopy(text, successMessage);
     }
   }
 
-  function fallbackCopy(val, msg, toast) {
+  function fallbackCopy(val, msg) {
     try {
       const ta = document.createElement('textarea');
       ta.value = val;
@@ -1812,464 +1629,22 @@
       ta.select();
       document.execCommand('copy');
       ta.remove();
-      toast(msg || '📋 ¡Copiado al portapapeles!');
+      notifyToast(msg || 'Copiado al portapapeles.');
     } catch (_) {
-      toast('Código: ' + val);
-    }
-  }
-
-  function openCoopGroupModal(initialTab) {
-    ensurePetProfileStylesheet();
-    const user = getStoredUser();
-    const group = getCoopGroupData(user);
-    currentCoopTab = initialTab || (group ? 'manage' : 'create');
-
-    const oldModal = document.getElementById('coopGroupModalOverlay');
-    if (oldModal) oldModal.remove();
-
-    const overlay = document.createElement('div');
-    overlay.id = 'coopGroupModalOverlay';
-    overlay.className = 'coop-modal-overlay';
-
-    overlay.innerHTML = `
-      <div class="coop-modal-card" onclick="event.stopPropagation();" style="position: relative !important; z-index: 25001 !important;">
-        <div class="coop-modal-header">
-          <h3>
-            <span>🤝</span>
-            <span>Crianza Compartida (Co-Op)</span>
-          </h3>
-          <button type="button" onclick="window.closeCoopGroupModal()" class="text-amber-900 hover:text-amber-700 text-2xl font-black p-1 cursor-pointer leading-none" title="Cerrar">&times;</button>
-        </div>
-
-        <div class="coop-tabs-nav">
-          <button type="button" onclick="window.switchCoopModalTab('manage')" id="tabBtnManage" class="coop-tab-btn ${currentCoopTab === 'manage' ? 'active' : ''}">
-            <span>👥</span>
-            <span>Mi Grupo</span>
-          </button>
-          <button type="button" onclick="window.switchCoopModalTab('join')" id="tabBtnJoin" class="coop-tab-btn ${currentCoopTab === 'join' ? 'active' : ''}">
-            <span>🎟️</span>
-            <span>Unirse con Código</span>
-          </button>
-          <button type="button" onclick="window.switchCoopModalTab('create')" id="tabBtnCreate" class="coop-tab-btn ${currentCoopTab === 'create' ? 'active' : ''}">
-            <span>➕</span>
-            <span>Crear Sala</span>
-          </button>
-        </div>
-
-        <div id="coopModalTabBody">
-          ${renderCoopTabContent(currentCoopTab, group, user)}
-        </div>
-      </div>
-    `;
-
-    overlay.onclick = function (e) {
-      if (e.target === overlay) window.closeCoopGroupModal();
-    };
-
-    document.body.appendChild(overlay);
-  }
-  global.openCoopGroupModal = openCoopGroupModal;
-  global.openPetCoopModal = openCoopGroupModal;
-
-  function renderCoopTabContent(tab, group, user) {
-    if (tab === 'manage') {
-      if (!group) {
-        return `
-          <div class="p-6 text-center space-y-3 bg-[#fffdfa] border-2 border-dashed border-amber-600/40 rounded-xl my-2">
-            <div class="text-4xl">🏡✨</div>
-            <h4 class="text-sm font-black text-[#78350f] m-0">Aún no tienes un grupo de crianza activo</h4>
-            <p class="text-xs text-amber-900/80 max-w-sm mx-auto leading-relaxed">
-              Crea una sala para criar mascotas junto a tu pareja o amigos, o únete a una existente con su código de 6 caracteres.
-            </p>
-            <div class="flex justify-center gap-2 pt-1">
-              <button type="button" onclick="window.switchCoopModalTab('create')" class="btn-coop-primary text-xs py-2 px-4">
-                <span>➕ Crear Grupo</span>
-              </button>
-              <button type="button" onclick="window.switchCoopModalTab('join')" class="btn-coop-secondary text-xs py-2 px-4">
-                <span>🎟️ Unirse con Código</span>
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
-      const typeLabel = group.type === 'duo' ? '💕 En Pareja (2 max)' : '👨‍👩‍👧‍👦 Familia / Cuadrilla (4 max)';
-      const isFull = group.members.length >= group.maxMembers;
-      const shareUrl = (typeof window !== 'undefined' && window.location && window.location.origin ? window.location.origin : 'https://mastereng.app') + '/?join=' + group.code;
-
-      return `
-        <div class="flex flex-col gap-3 py-1">
-          <div class="flex items-center justify-between bg-[#fffdfa] border-2 border-amber-600/60 rounded-xl p-3 shadow-sm">
-            <div>
-              <h4 class="text-base font-black text-[#78350f] m-0 flex items-center gap-2">
-                <span>${escapeHtml(group.name)}</span>
-                <span class="text-xs">🏡</span>
-              </h4>
-              <p class="text-xs text-amber-900 m-0 mt-0.5">
-                Mascota: <strong>${escapeHtml(group.petName || 'Nuestra Mascota')}</strong> • Tipo: <span class="font-bold text-[#b45309]">${typeLabel}</span>
-              </p>
-            </div>
-            <div class="text-right">
-              <span class="text-xs font-black px-2.5 py-1 rounded-lg ${isFull ? 'bg-rose-100 text-rose-800 border border-rose-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-300'}">
-                ${group.members.length} / ${group.maxMembers} miembros
-              </span>
-            </div>
-          </div>
-
-          <div class="coop-invite-banner">
-            <span class="text-[11px] font-black text-[#78350f] uppercase tracking-wider">
-              🎟️ Código Único de Invitación (6 Caracteres)
-            </span>
-            <div class="coop-code-pill">
-              <span id="coopActiveCodeDisplay">${group.code}</span>
-            </div>
-            
-            <button type="button" onclick="window.copyCoopInviteCode()" class="btn-copy-code" title="Copiar código para enviar por chat">
-              <span>📋</span>
-              <span>Copiar Código de Invitación</span>
-            </button>
-
-            <div class="coop-link-input-group mt-1">
-              <input type="text" id="coopShareLinkInput" readonly value="${shareUrl}" />
-              <button type="button" onclick="window.copyCoopInviteLink()" class="btn-coop-secondary text-xs">
-                <span>🔗</span>
-                <span>Copiar Enlace</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between mt-1">
-            <span class="text-xs font-black text-[#78350f] flex items-center gap-1.5">
-              <span>🏆</span>
-              <span>Miembros del Grupo:</span>
-            </span>
-            <span class="text-[10px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300">
-              ${group.members.length} de ${group.maxMembers} plazas
-            </span>
-          </div>
-
-          <div class="coop-members-wrapper">
-            ${group.members.map(m => `
-              <div class="coop-member-row">
-                <div class="coop-member-info">
-                  <div class="coop-member-avatar">
-                    <span>${m.avatar || '🦊'}</span>
-                  </div>
-                  <div class="coop-member-details">
-                    <h6>${escapeHtml(m.username)} ${m.isOwner ? '👑' : ''}</h6>
-                    <span class="role">${escapeHtml(m.role || 'Criador')}</span>
-                  </div>
-                </div>
-                <div class="coop-member-exp">
-                  <span class="val">+${m.expContributed || 0} EXP</span>
-                  <span class="sub">🔥 Racha: ${m.streakDays || 1}d</span>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-
-          <div class="coop-pool-summary mt-1">
-            <div>
-              <span class="block text-xs font-black text-amber-950">⭐ Fondo de EXP Compartida:</span>
-              <span class="text-[10px] text-amber-800">
-                <strong>${group.totalExpPool || 0} EXP</strong> acumulados
-              </span>
-            </div>
-            <button type="button" onclick="window.handleContributeCoopExp()" class="btn-coop-primary text-xs py-2 px-3.5">
-              <span>🍕 Aportar +50 EXP</span>
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    if (tab === 'join') {
-      return `
-        <div class="flex flex-col gap-3 py-2">
-          <div class="bg-[#fffdfa] border-2 border-amber-500 rounded-xl p-4 shadow-sm">
-            <h4 class="text-sm font-black text-[#78350f] mb-1 flex items-center gap-2">
-              <span>🎟️</span>
-              <span>Vincularte a una Familia o Pareja Existente</span>
-            </h4>
-            <p class="text-xs text-amber-900 mb-3">
-              Ingresa el código único de 6 caracteres que te dio tu amigo o pareja.
-            </p>
-
-            <label class="block text-[11px] font-black text-[#78350f] uppercase mb-1">
-              Código de Invitación (6 letras/números):
-            </label>
-            <input type="text" id="coopJoinCodeInput" maxlength="6" placeholder="EJ: MENG01" class="coop-input-field text-center font-mono text-2xl tracking-[6px] uppercase font-black" autocomplete="off" />
-          </div>
-
-          <button type="button" onclick="window.handleJoinCoopGroupByCode()" class="btn-coop-primary w-full py-3 text-sm">
-            <span>🚀 Unirse al Grupo de Crianza</span>
-          </button>
-        </div>
-      `;
-    }
-
-    if (tab === 'create') {
-      return `
-        <div class="flex flex-col gap-3 py-1">
-          <div>
-            <label class="block text-xs font-black text-[#78350f] mb-1.5 uppercase">
-              1. Selecciona el Tipo de Crianza Compartida:
-            </label>
-            <div class="coop-type-grid">
-              <div onclick="window.selectCoopTypeOption('duo')" id="coopCardDuo" class="coop-type-card ${selectedNewCoopType === 'duo' ? 'active' : ''}">
-                <h5><span>💕</span><span>En Pareja (2 miembros)</span></h5>
-                <p>Crianza íntima de a 2. Vínculo directo con tu pareja o mejor amigo y racha compartida.</p>
-              </div>
-              <div onclick="window.selectCoopTypeOption('squad')" id="coopCardSquad" class="coop-type-card ${selectedNewCoopType === 'squad' ? 'active' : ''}">
-                <h5><span>👨‍👩‍👧‍👦</span><span>Familia / Amigos (hasta 4)</span></h5>
-                <p>Cuadrilla de hasta 4 miembros. Multiplica la EXP y desbloquea misiones colaborativas.</p>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-black text-[#78350f] mb-1 uppercase">
-              2. Nombre del Grupo o Familia:
-            </label>
-            <input type="text" id="newCoopGroupNameInput" value="Team English" placeholder="Ej: Team English" class="coop-input-field" maxlength="30" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-black text-[#78350f] mb-1 uppercase">
-              3. Nombre de la Mascota Compartida:
-            </label>
-            <input type="text" id="newCoopPetNameInput" value="Casimerito Co-Op" placeholder="Ej: Casimerito Co-Op" class="coop-input-field" maxlength="25" />
-          </div>
-
-          <button type="button" onclick="window.handleCreateNewCoopGroup()" class="btn-coop-primary w-full py-3 text-sm mt-1">
-            <span>✨ Crear Sala & Generar Código de 6 Caracteres</span>
-          </button>
-        </div>
-      `;
-    }
-
-    return '';
-  }
-
-  window.switchCoopModalTab = function (tab) {
-    currentCoopTab = tab;
-    const body = document.getElementById('coopModalTabBody');
-    const user = getStoredUser();
-    const group = getCoopGroupData(user);
-    if (body) {
-      body.innerHTML = renderCoopTabContent(tab, group, user);
-    }
-    document.querySelectorAll('.coop-tab-btn').forEach(b => b.classList.remove('active'));
-    const activeBtn = document.getElementById(tab === 'manage' ? 'tabBtnManage' : (tab === 'join' ? 'tabBtnJoin' : 'tabBtnCreate'));
-    if (activeBtn) activeBtn.classList.add('active');
-  };
-
-  window.selectCoopTypeOption = function (type) {
-    selectedNewCoopType = type;
-    const duoCard = document.getElementById('coopCardDuo');
-    const squadCard = document.getElementById('coopCardSquad');
-    if (duoCard) duoCard.classList.toggle('active', type === 'duo');
-    if (squadCard) squadCard.classList.toggle('active', type === 'squad');
-  };
-
-  window.copyCoopInviteCode = function () {
-    const user = getStoredUser();
-    const group = getCoopGroupData(user);
-    if (group && group.code) {
-      copyToClipboard(group.code, `📋 ¡Código de Invitación (${group.code}) copiado con éxito!`);
-    }
-  };
-
-  window.copyCoopInviteLink = function () {
-    const user = getStoredUser();
-    const group = getCoopGroupData(user);
-    if (group && group.code) {
-      const link = (typeof window !== 'undefined' && window.location && window.location.origin ? window.location.origin : 'https://mastereng.app') + '/?join=' + group.code;
-      copyToClipboard(link, `🔗 ¡Enlace de invitación (${group.code}) copiado al portapapeles!`);
-    }
-  };
-
-  window.handleCreateNewCoopGroup = function () {
-    const nameInput = document.getElementById('newCoopGroupNameInput');
-    const petInput = document.getElementById('newCoopPetNameInput');
-    const groupName = (nameInput && nameInput.value.trim()) || 'Team English';
-    const petName = (petInput && petInput.value.trim()) || 'Casimerito Co-Op';
-
-    const user = getStoredUser();
-    const social = getSocialProfileData(user);
-    const newCode = generateCoopInviteCode();
-    const maxMembers = selectedNewCoopType === 'duo' ? 2 : 4;
-
-    const newGroup = {
-      id: 'coop_group_' + Date.now(),
-      code: newCode,
-      name: groupName,
-      type: selectedNewCoopType,
-      maxMembers,
-      petName,
-      totalExpPool: 0,
-      createdAt: new Date().toISOString(),
-      members: [
-        {
-          id: 'mem_' + Date.now(),
-          username: user.username || 'Master Learner',
-          avatar: social.avatarEmoji || '🦊',
-          role: 'Líder de Crianza',
-          isOwner: true,
-          expContributed: 0,
-          streakDays: 1,
-          joinedAt: 'Hoy'
-        }
-      ]
-    };
-
-    saveCoopGroupData(newGroup);
-
-    const toast = (typeof showFloatingToast === 'function')
-      ? showFloatingToast
-      : (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function' ? window.showFloatingToast : console.log);
-    toast(`🎉 ¡Grupo "${groupName}" creado con éxito! Código: ${newCode}`);
-
-    window.switchCoopModalTab('manage');
-    renderSocialProfileView();
-  };
-
-  window.handleJoinCoopGroupByCode = function () {
-    const input = document.getElementById('coopJoinCodeInput');
-    const code = (input && input.value.trim().toUpperCase()) || '';
-
-    const toast = (typeof showFloatingToast === 'function')
-      ? showFloatingToast
-      : (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function' ? window.showFloatingToast : console.log);
-
-    if (!code || code.length !== 6) {
-      toast('⚠️ Por favor ingresa un código de 6 caracteres válido (ej: MENG01).');
-      return;
-    }
-
-    const user = getStoredUser();
-    const social = getSocialProfileData(user);
-    let group = getCoopGroupData(user);
-
-    if (!group) {
-      group = {
-        id: 'coop_group_' + Date.now(),
-        code: code,
-        name: 'Familia Co-Op ' + code,
-        type: 'squad',
-        maxMembers: 4,
-        petName: 'Casimerito Co-Op',
-        totalExpPool: 50,
-        createdAt: new Date().toISOString(),
-        members: []
-      };
-    }
-
-    const myUsername = user.username || 'Master Learner';
-    const alreadyMember = group.members.some(m => m.username === myUsername);
-
-    if (!alreadyMember) {
-      if (group.members.length >= group.maxMembers) {
-        toast(`⚠️ El grupo ${code} ya alcanzó su capacidad máxima de ${group.maxMembers} miembros.`);
-        return;
-      }
-
-      group.members.push({
-        id: 'mem_' + Date.now(),
-        username: myUsername,
-        avatar: social.avatarEmoji || '🦊',
-        role: group.type === 'duo' ? 'Co-Parent' : 'Guardián',
-        isOwner: false,
-        expContributed: 50,
-        streakDays: 1,
-        joinedAt: 'Hoy'
-      });
-      group.totalExpPool = (group.totalExpPool || 0) + 50;
-    }
-
-    saveCoopGroupData(group);
-    toast(`🎉 ¡Te has unido exitosamente al grupo de crianza [${code}]!`);
-
-    window.switchCoopModalTab('manage');
-    renderSocialProfileView();
-  };
-
-  window.handleContributeCoopExp = function () {
-    const user = getStoredUser();
-    let group = getCoopGroupData(user);
-    if (!group) return;
-
-    const myUsername = user.username || 'Master Learner';
-    let member = group.members.find(m => m.username === myUsername);
-    if (!member && group.members.length > 0) {
-      member = group.members[0];
-    }
-
-    if (member) {
-      member.expContributed = (member.expContributed || 0) + 50;
-    }
-    group.totalExpPool = (group.totalExpPool || 0) + 50;
-
-    saveCoopGroupData(group);
-
-    const toast = (typeof showFloatingToast === 'function')
-      ? showFloatingToast
-      : (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function' ? window.showFloatingToast : console.log);
-    toast('⭐ ¡Has aportado +50 EXP al fondo de crianza compartida!');
-
-    window.switchCoopModalTab('manage');
-    renderSocialProfileView();
-  };
-
-  window.closeCoopGroupModal = function (e) {
-    if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
-    const modal = document.getElementById('coopGroupModalOverlay');
-    if (modal) modal.remove();
-  };
-
-  // ============================================================================
-  // 15. OBSERVADOR DE VISIBILIDAD DE VISTAS DE MASCOTAS
-  // ============================================================================
-  function initPetViewWatcher() {
-    if (typeof window === 'undefined' || typeof document === 'undefined') return;
-
-    function checkPetVisibility() {
-      const sanctuary = document.getElementById('view-pet-sanctuary');
-      const habitat = document.getElementById('view-pet-game');
-      const isSanctuaryOpen = sanctuary && !sanctuary.classList.contains('hidden') && sanctuary.style.display !== 'none';
-      const isHabitatOpen = habitat && !habitat.classList.contains('hidden') && habitat.style.display !== 'none';
-      const shouldBeActive = Boolean(isSanctuaryOpen || isHabitatOpen);
-
-      if (document.body.classList.contains('pet-view-active') !== shouldBeActive) {
-        document.body.classList.toggle('pet-view-active', shouldBeActive);
-      }
-    }
-
-    const timer = setInterval(checkPetVisibility, 250);
-    if (timer && typeof timer.unref === 'function') {
-      timer.unref();
-    }
-
-    if (window.MutationObserver) {
-      try {
-        const observer = new MutationObserver(checkPetVisibility);
-        observer.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class', 'style'] });
-      } catch (_) {}
+      notifyToast(val);
     }
   }
 
   // ============================================================================
-  // 16. HOOK AND OVERRIDE ENGINE RENDERER (window.renderUserProfile)
+  // 12. HOOK RENDERER
   // ============================================================================
   function hookProfileRenderer() {
     if (!window.handleProfileLogout) {
       window.handleProfileLogout = function () {
         localStorage.removeItem('mastereng_user');
         localStorage.removeItem('english_app_user_session');
-        window.closeAllModals();
-        if (typeof window.showFloatingToast === 'function') {
-          window.showFloatingToast('👋 Sesión cerrada correctamente.');
-        }
+        if (typeof window.closeAllModals === 'function') window.closeAllModals();
+        notifyToast('Sesión cerrada.');
         if (typeof window.navigateTo === 'function') {
           window.navigateTo('login');
         } else {
@@ -2281,21 +1656,17 @@
     window.renderUserProfile = renderSocialProfileView;
     window.renderProfileModalContent = renderSocialProfileView;
     global.renderSocialProfileView = renderSocialProfileView;
-    window.openCoopGroupModal = openCoopGroupModal;
-    window.openPetCoopModal = openCoopGroupModal;
-    global.openPetCoopModal = openCoopGroupModal;
 
     window.MasterENGSocialProfile = {
       render: renderSocialProfileView,
       openEditModal: openEditProfileModal,
       openHobbyModal: openAddHobbyModal,
       openSocialModal: openEditSocialLinksModal,
+      openCoverModal: openEditCoverModal,
       triggerAvatarUpload: triggerAvatarUpload,
       close: closeProfileModal,
       getProfile: getSocialProfileData
     };
-
-    initPetViewWatcher();
   }
 
   hookProfileRenderer();
@@ -2307,6 +1678,6 @@
     }
   }
 
-  console.log('[MasterENG] Social Profile & Pet Sanctuary Engine loaded successfully (v3 Clean).');
+  console.log('[MasterENG] Editorial Social & Learning Profile loaded (Active Worlds Only).');
 
 })(typeof window !== 'undefined' ? window : globalThis);

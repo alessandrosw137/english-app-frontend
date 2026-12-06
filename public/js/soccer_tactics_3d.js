@@ -1026,12 +1026,17 @@
       this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       if (THREE.ACESFilmicToneMapping !== undefined) {
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1.15;
+        this.renderer.toneMappingExposure = 1.08;
       }
       if (THREE.SRGBColorSpace !== undefined) {
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+      } else if (THREE.sRGBEncoding !== undefined) {
+        this.renderer.outputEncoding = THREE.sRGBEncoding;
       }
-      this.renderer.shadowMap.enabled = false;
+      this.renderer.shadowMap.enabled = true;
+      if (THREE.PCFSoftShadowMap !== undefined) {
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      }
 
       mount.innerHTML = '';
       mount.appendChild(this.renderer.domElement);
@@ -1040,18 +1045,33 @@
       this.pointer = new THREE.Vector2();
       this.clock = new THREE.Clock();
 
-      const amb = new THREE.AmbientLight(0xffffff, 1.4);
+      const amb = new THREE.AmbientLight(0xdbeafe, 0.36);
       this.scene.add(amb);
-      const hemi = new THREE.HemisphereLight(0xffffff, 0x064e3b, 1.25);
+      const hemi = new THREE.HemisphereLight(0xf0f9ff, 0x064e3b, 0.68);
       this.scene.add(hemi);
+
+      const mainFlood = new THREE.DirectionalLight(0xfffbeb, 1.45);
+      mainFlood.position.set(32, 44, 28);
+      mainFlood.castShadow = true;
+      if (mainFlood.shadow) {
+        mainFlood.shadow.mapSize.width = 2048;
+        mainFlood.shadow.mapSize.height = 2048;
+        mainFlood.shadow.bias = -0.0005;
+        mainFlood.shadow.camera.left = -52;
+        mainFlood.shadow.camera.right = 52;
+        mainFlood.shadow.camera.top = 38;
+        mainFlood.shadow.camera.bottom = -38;
+        mainFlood.shadow.camera.near = 5;
+        mainFlood.shadow.camera.far = 140;
+      }
+      this.scene.add(mainFlood);
 
       [
         [-45, 38, -28],
         [45, 38, -28],
-        [-45, 38, 28],
-        [45, 38, 28]
+        [-45, 38, 28]
       ].forEach((pos) => {
-        const dir = new THREE.DirectionalLight(0xf8fafc, 0.55);
+        const dir = new THREE.DirectionalLight(0xdbeafe, 0.38);
         dir.position.set(pos[0], pos[1], pos[2]);
         this.scene.add(dir);
       });

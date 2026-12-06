@@ -45688,6 +45688,22 @@ if (typeof window !== 'undefined') {
 
   const NEW_USER_VOCAB = {
     phrasal_verbs: [
+      { term: "Give someone up for adoption", pron: "/ɡɪv ˈsʌm.wʌn ʌp fɔːr əˈdɑːp.ʃən/", category: "Phrasal Verb", meaning: "Dar en adopción a alguien (entregar legalmente a un menor para que otra familia lo críe)", example: "They had to give the baby up for adoption so he could have a stable home." },
+      { term: "Step back", pron: "/step bæk/", category: "Phrasal Verb", meaning: "Dar un paso atrás / Retroceder para tomar distancia y analizar con calma", example: "Take a moment to step back and look at the bigger picture." },
+      { term: "Hold back", pron: "/hoʊld bæk/", category: "Phrasal Verb", meaning: "Contenerse / Frenarse / Retener algo para no avanzar o expresarse", example: "Don't hold back your ideas during the meeting." },
+      { term: "Answer back", pron: "/ˈæn.sɚ bæk/", category: "Phrasal Verb", meaning: "Contestar / Replicar de forma desafiante o respondona", example: "Don't answer back when your coach is giving instructions." },
+      { term: "Pay back", pron: "/peɪ bæk/", category: "Phrasal Verb", meaning: "Pagar de vuelta / Devolver dinero prestado (o cobrarse un favor)", example: "I will pay back every dollar you lent me this Friday." },
+      { term: "Come back", pron: "/kʌm bæk/", category: "Phrasal Verb", meaning: "Volver / Regresar a un lugar, actividad o nivel anterior", example: "When are you going to come back from your trip?" },
+      { term: "Bounce back", pron: "/baʊns bæk/", category: "Phrasal Verb", meaning: "Recuperarse rápido de una caída, derrota, crisis o mal momento", example: "After a tough year, the company managed to bounce back stronger." },
+      { term: "Back up", pron: "/bæk ʌp/", category: "Phrasal Verb", meaning: "Apoyar, respaldar a alguien o hacer una copia de seguridad", example: "Don't worry, I'll back you up in front of the manager." },
+      { term: "Pull out", pron: "/pʊl aʊt/", category: "Phrasal Verb", meaning: "Salirse / Retirarse de un acuerdo o actividad (también sacar algo hacia afuera)", example: "The team decided to pull out of the tournament at the last minute." },
+      { term: "Cry out", pron: "/kraɪ aʊt/", category: "Phrasal Verb", meaning: "Gritar fuerte o pedir ayuda con desesperación", example: "He cried out for help." },
+      { term: "Clear up", pron: "/klɪr ʌp/", category: "Phrasal Verb", meaning: "Aclarar algo (dudas o malentendidos) / Despejarse el cielo", example: "Let's clear this up." },
+      { term: "Count on", pron: "/kaʊnt ɑːn/", category: "Phrasal Verb", meaning: "Contar con / Confiar plenamente en alguien o algo", example: "You can count on me." },
+      { term: "Cash out", pron: "/kæʃ aʊt/", category: "Phrasal Verb", meaning: "Retirar o cobrar dinero (ganancias, fichas o fondos)", example: "I need to cash out my winnings." },
+      { term: "Carry on", pron: "/ˈkær.i ɑːn/", category: "Phrasal Verb", meaning: "Seguir adelante / Continuar con lo que se estaba haciendo", example: "Carry on, don't stop." },
+      { term: "Call off", pron: "/kɑːl ɔːf/", category: "Phrasal Verb", meaning: "Cancelar un evento, plan o compromiso", example: "We called off the party." },
+      { term: "Cut off", pron: "/kʌt ɔːf/", category: "Phrasal Verb", meaning: "Cortar relación / Dejar de hablarle a alguien (también cortar un servicio o cerrarse al paso)", example: "She cut off her ex." },
       { term: "I worked up the courage to...", pron: "/aɪ wɜːrkt ʌp ðə ˈkɜːr.ɪdʒ tuː/", category: "Phrasal Verb", meaning: "Tomé valor para... (Reunir el coraje para afrontar una situación difícil)", example: "I worked up the courage to talk to her." },
       { term: "I mustered up the courage to...", pron: "/aɪ ˈmʌs.tɚd ʌp ðə ˈkɜːr.ɪdʒ tuː/", category: "Phrasal Verb", meaning: "Reuní el valor para... (Armarse de valor ante un gran reto)", example: "I mustered up the courage to ask for a promotion." },
       { term: "I plucked up the courage to...", pron: "/aɪ plʌkt ʌp ðə ˈkɜːr.ɪdʒ tuː/", category: "Phrasal Verb", meaning: "Junté valor para... (Vencer la timidez y dar el paso al frente)", example: "She plucked up the courage to speak in public." },
@@ -45695,12 +45711,10 @@ if (typeof window !== 'undefined') {
       { term: "Get past", pron: "/ɡet pæst/", category: "Phrasal Verb", meaning: "Dejar pasar, dejarlo atrás (Superar un tropiezo o bloqueo mental)", example: "You need to get past this disappointment and keep moving forward." },
       { term: "Split up", pron: "/splɪt ʌp/", category: "Phrasal Verb", meaning: "Separarse (Terminar una relación sentimental o dividirse un grupo)", example: "The couple decided to split up after years of growing apart." },
       { term: "Rip off", pron: "/rɪp ɔːf/", category: "Phrasal Verb", meaning: "Estafar / Cobro abusivo (Precio excesivo o robo descarado)", example: "Paying ten dollars for bottled water is an absolute rip off." },
-
       { term: "Get rid of", pron: "/ɡet rɪd əv/", category: "Phrasal Verb", meaning: "Deshacerse de / Quitarse de encima", example: "Even the rain doesn't get rid of this muggy heat." },
       { term: "Spit it out", pron: "/spɪt ɪt aʊt/", category: "Phrasal Verb", meaning: "Escúpelo / Dilo de una vez sin rodeos", example: "I know you have something to tell me, so spit it out!" },
       { term: "Swell up (Swelling up)", pron: "/ˈswel.ɪŋ ʌp/", category: "Phrasal Verb", meaning: "Hincharse / Inflamarse", example: "His ankle started swelling up right after the match." },
       { term: "Bum out (Bum me out)", pron: "/bʌm mi aʊt/", category: "Phrasal Verb", meaning: "Deprimir / Bajar el ánimo", example: "Rainy Mondays really bum me out." },
-      { term: "Pull out (Pull her out)", pron: "/pʊl hɝː aʊt/", category: "Phrasal Verb", meaning: "Sacar / Retirar hacia afuera", example: "The lifeguard jumped in to pull her out of the pool." },
       { term: "Fog up (Fogged up)", pron: "/fɔːɡd ʌp/", category: "Phrasal Verb", meaning: "Empañarse (vidrios o ventanas)", example: "The car window is completely fogged up." },
       { term: "Hack up", pron: "/hæk ʌp/", category: "Phrasal Verb", meaning: "Toser flema / Escupir / Cortar a hachazos", example: "He was hacking up phlegm all morning due to his cold." },
       { term: "Drag off", pron: "/dræɡ ɔːf/", category: "Phrasal Verb", meaning: "Arrastrar a la fuerza / Llevarse a rastras", example: "Security guards had to drag off the troublemaker." },
@@ -45712,9 +45726,12 @@ if (typeof window !== 'undefined') {
       { term: "Juice out of", pron: "/dʒuːs aʊt əv/", category: "Phrasal Verb", meaning: "Sacar jugo de / Exprimir", example: "Squeeze hard to get all the juice out of those oranges." }
     ],
     difficult_verbs: [
+      { term: "Owe", pron: "/oʊ/", category: "Verbo", meaning: "Deber (tener una deuda de dinero, un favor o gratitud hacia alguien)", example: "I still owe my brother fifty dollars for the concert tickets." },
+      { term: "Fetch", pron: "/fetʃ/", category: "Verbo", meaning: "Traer / Ir por algo y volver con ello (también ir por la pelota un perro)", example: "Could you fetch my jacket from the car, please?" },
+      { term: "Harm", pron: "/hɑːrm/", category: "Verbo", meaning: "Dañar / Perjudicar (causar daño físico, emocional o material)", example: "Too much sun exposure can seriously harm your skin." },
+      { term: "Worsen", pron: "/ˈwɜːr.sən/", category: "Verbo", meaning: "Empeorar / Agravarse (hacer que una situación, síntoma o problema se vuelva peor)", example: "Ignoring the water leak will only worsen the damage." },
       { term: "Overcome", pron: "/ˌoʊ.vɚˈkʌm/", category: "Verbo", meaning: "Superar (Vencer obstáculos, miedos o dificultades)", example: "She overcame every obstacle and achieved her diploma." },
       { term: "Longing / To long", pron: "/ˈlɑːŋ.ɪŋ / tuː lɑːŋ/", category: "Verbo", meaning: "Extrañar (a alguien) / Anhelar (Sentir un deseo profundo o añoranza)", example: "I long to return home; the longing grew stronger every day." },
-
       { term: "To grieve", pron: "/tuː ɡriːv/", category: "Verbo", meaning: "Estar de duelo / Lamentar", example: "It takes time to grieve after a loss." },
       { term: "Irk (Irk me)", pron: "/ɝːk/", category: "Verbo", meaning: "Irritar / Molestar", example: "It really irks me when people arrive late." },
       { term: "To taunt", pron: "/tuː tɔːnt/", category: "Verbo", meaning: "Provocar / Burlarse de alguien", example: "Don't let the rival players taunt you." },
@@ -45731,10 +45748,9 @@ if (typeof window !== 'undefined') {
       { term: "Burps / Belches", pron: "/bɝːps / ˈbel.tʃɪz/", category: "Verbo", meaning: "Eructos / Eructar", example: "Drinking soda too fast gives me burps." }
     ],
     power_adjectives: [
+      { term: "Far-fetched", pron: "/ˌfɑːrˈfetʃt/", category: "Adjetivo", meaning: "Difícil de creer / Descabellado / Rebuscado (poco probable o exagerado)", example: "His excuse about aliens taking his laptop sounds pretty far-fetched." },
       { term: "Hoarsely", pron: "/ˈhɔːrs.li/", category: "Adjetivo", meaning: "Con voz ronca (Hablar de manera áspera o quebrada por cansancio o emoción)", example: "'I can't talk right now,' he whispered hoarsely." },
-
       { term: "Wholesome", pron: "/ˈhoʊl.səm/", category: "Adjetivo", meaning: "Tierno / Íntegro (Saludable, puro y reconfortante para el espíritu)", example: "It was a wholesome family movie that left everyone smiling." },
-
       { term: "Rotten", pron: "/ˈrɑː.tən/", category: "Adjetivo", meaning: "Podrido / Echado a perder", example: "Those apples are completely rotten." },
       { term: "Pointless", pron: "/ˈpɔɪnt.ləs/", category: "Adjetivo", meaning: "Sin sentido / Inútil", example: "It is pointless to argue about the past." },
       { term: "Damp", pron: "/dæmp/", category: "Adjetivo", meaning: "Poco mojado / Húmedo", example: "The grass is still damp from the morning dew." },
@@ -45754,8 +45770,11 @@ if (typeof window !== 'undefined') {
       { term: "Nosy", pron: "/ˈnoʊ.zi/", category: "Adjetivo", meaning: "Chismoso / Metiche (To be nosy)", example: "Don't be so nosy about other people's lives." }
     ],
     native_idioms: [
+      { term: "Fly low", pron: "/flaɪ loʊ/", category: "Idiom", meaning: "Pasar desapercibido / Mantener un perfil bajo para no llamar la atención", example: "After the mistake at work, he decided to fly low for a few days." },
+      { term: "Get nuked", pron: "/ɡet nuːkt/", category: "Idiom", meaning: "Ser humillado, aplastado o destruido por completo (slang de gaming o debates)", example: "Our squad got nuked in the final round of the tournament." },
+      { term: "It's rigged", pron: "/ɪts rɪɡd/", category: "Idiom", meaning: "Está arreglado / Es trampa (cuando un juego, sorteo o sistema está manipulado)", example: "I lost ten times in a row—I swear this game, it's rigged!" },
+      { term: "Get bounced", pron: "/ɡet baʊnst/", category: "Idiom", meaning: "Que te saquen o te corran de un lugar (como un bar/evento, o que rebote un pago)", example: "He got bounced from the club for trying to skip the line." },
       { term: "Slow but steady wins the race", pron: "/sloʊ bʌt ˈsted.i wɪnz ðə reɪs/", category: "Idiom", meaning: "Lento pero seguro (La constancia y el esfuerzo continuo superan a la prisa)", example: "Keep practicing daily; slow but steady wins the race." },
-
       { term: "Pick-up line", pron: "/ˈpɪk.ʌp laɪn/", category: "Idiom", meaning: "Piropo / Frase para ligar", example: "That was the funniest pick-up line I've ever heard." },
       { term: "I'm so into you", pron: "/aɪm soʊ ˈɪn.tuː juː/", category: "Idiom", meaning: "Me encantas / Me gustas muchísimo", example: "I can't hide it anymore, I'm so into you." },
       { term: "Grab a bite", pron: "/ɡræb ə baɪt/", category: "Idiom", meaning: "Ir por comida / Comer algo rápido", example: "Let's grab a bite before the movie starts." },
@@ -45780,13 +45799,9 @@ if (typeof window !== 'undefined') {
     ],
     false_friends: [
       { term: "Bloodline", pron: "/ˈblʌd.laɪn/", category: "Sustantivo", meaning: "Descendencia / Linaje (Historia y sucesión familiar)", example: "He takes great pride in honoring his ancient family bloodline." },
-
       { term: "Lack", pron: "/læk/", category: "Sustantivo", meaning: "Falta (de algo) / Carencia o escasez de un recurso importante", example: "Her lack of experience was compensated by her determination." },
-
       { term: "Roadblock", pron: "/ˈroʊd.blɑːk/", category: "Sustantivo", meaning: "Obstáculo / Traba (Bloqueo o impedimento en el camino)", example: "We hit a legal roadblock during the contract negotiations." },
-
       { term: "Setback", pron: "/ˈset.bæk/", category: "Sustantivo", meaning: "Retroceso / Contratiempo / Tropezón (Dificultad o retraso inesperado)", example: "It was just a setback; keep your head up and try again." },
-
       { term: "Fifty-ish (-ish)", pron: "/ˈfɪf.ti.ɪʃ/", category: "Expresión", meaning: "50 y pico / Aproximadamente cincuenta", example: "He's fifty-ish, but he looks much younger." },
       { term: "Culprit", pron: "/ˈkʌl.prɪt/", category: "Sustantivo", meaning: "Culpable / Responsable de un fallo", example: "Police finally caught the culprit." },
       { term: "Mumbler", pron: "/ˈmʌm.blɚ/", category: "Sustantivo", meaning: "Murmurador / Que habla entre dientes", example: "It's hard to understand him because he's a mumbler." },
@@ -45797,8 +45812,9 @@ if (typeof window !== 'undefined') {
       { term: "Fondly", pron: "/ˈfɑːnd.li/", category: "Adverbio", meaning: "Con cariño / Con afecto", example: "I fondly remember our summer vacations." }
     ],
     collocations: [
+      { term: "Cheers", pron: "/tʃɪrz/", category: "Expresión", meaning: "¡Salud! (al brindar; en inglés británico también significa \"gracias\" o \"nos vemos\")", example: "Raise your glasses, everyone—cheers to a great year!" },
+      { term: "Enlighten me", pron: "/ɪnˈlaɪ.tən miː/", category: "Collocation", meaning: "Ilumíname / Explícame (cuéntame qué pasó o aclárame esto; a veces irónico)", example: "You seem to know everything about the plan—please enlighten me." },
       { term: "Weak link", pron: "/wiːk lɪŋk/", category: "Collocation", meaning: "El eslabón más débil / El punto débil (La parte más vulnerable del equipo)", example: "He's the weak link of the team, so we must support him to improve." },
-
       { term: "How can you tell?", pron: "/haʊ kæn juː tel/", category: "Collocation", meaning: "¿Cómo lo sabes? / ¿Cómo te das cuenta?", example: "How can you tell he's lying?" },
       { term: "Shall we?", pron: "/ʃæl wiː/", category: "Collocation", meaning: "¿Vamos? / ¿Empezamos?", example: "The table is ready—shall we?" },
       { term: "How dare you!", pron: "/haʊ der juː/", category: "Collocation", meaning: "¡Cómo te atreves!", example: "How dare you speak to my mother like that!" },
@@ -45810,23 +45826,40 @@ if (typeof window !== 'undefined') {
       { term: "Fat", pron: "/fæt/", category: "Sustantivo", meaning: "Grasa", example: "Trim the excess fat from the meat." }
     ],
     business_tech: [
+      { term: "Mortgage", pron: "/ˈmɔːr.ɡɪdʒ/", category: "Sustantivo", meaning: "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)", example: "They finally paid off the mortgage on their family home." },
+      { term: "Loan", pron: "/loʊn/", category: "Sustantivo", meaning: "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)", example: "She applied for a bank loan to open her own bakery." },
       { term: "Trucking", pron: "/ˈtrʌk.ɪŋ/", category: "Negocios & Tech", meaning: "Transporte en camión", example: "He works in the long-haul trucking business." },
       { term: "To badge", pron: "/tuː bædʒ/", category: "Negocios & Tech", meaning: "Poner insignia / Identificar con credencial", example: "Don't forget to badge in at the office entrance." },
       { term: "Juicing room", pron: "/ˈdʒuː.sɪŋ ruːm/", category: "Sustantivo", meaning: "Sala de exprimido", example: "The factory has a giant juicing room." },
       { term: "Chute", pron: "/ʃuːt/", category: "Sustantivo", meaning: "Tobogán / Conducto de caída", example: "The packages slide down the metal chute." }
     ],
     travel_survival: [
+      { term: "Bottom of the ocean", pron: "/ˈbɑː.t̬əm əv ði ˈoʊ.ʃən/", category: "Collocation", meaning: "Fondo del océano (también usado para algo perdido en lo más profundo o imposible de recuperar)", example: "The sunken ship rests at the bottom of the ocean." },
+      { term: "Cotton", pron: "/ˈkɑː.tən/", category: "Sustantivo", meaning: "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)", example: "This shirt is made of 100% soft organic cotton." },
       { term: "Take shelter", pron: "/teɪk ˈʃel.tɚ/", category: "Viajes & Supervivencia", meaning: "Tomar refugio / Resguardarse", example: "We had to take shelter from the sudden storm." },
       { term: "Mugginess / Humidity", pron: "/ˈmʌɡ.i.nəs/", category: "Sustantivo", meaning: "Bochorno / Calor húmedo", example: "Not even the rain breaks the mugginess." },
       { term: "Squirrel", pron: "/ˈskwɝː.əl/", category: "Sustantivo", meaning: "Ardilla", example: "Look at that squirrel holding an acorn!" },
       { term: "Fungi", pron: "/ˈfʌn.dʒaɪ/", category: "Sustantivo", meaning: "Hongos", example: "Wild fungi grow on damp forest logs." },
       { term: "Snowflakes", pron: "/ˈsnoʊ.fleɪks/", category: "Sustantivo", meaning: "Copos de nieve", example: "The children caught snowflakes on their mittens." },
       { term: "Tidal wave", pron: "/ˈtaɪ.dəl weɪv/", category: "Sustantivo", meaning: "Maremoto / Ola gigante", example: "A massive tidal wave hit the coast." }
+    ],
+    toefl_academic: [
+      { term: "Exacerbate", pron: "/ɪɡˈzæs.ɚ.beɪt/", category: "Verbo", meaning: "Exacerbar / Agravar (empeorar intensamente un problema, conflicto o síntoma existente)", example: "Rising fuel costs will only exacerbate the economic crisis." },
+      { term: "Ameliorate", pron: "/əˈmiːl.jə.reɪt/", category: "Verbo", meaning: "Mejorar / Aliviar (hacer más llevadera o favorable una situación difícil o injusta)", example: "New community programs helped ameliorate living conditions in the area." }
+    ],
+    nouns: [
+      { term: "Mortgage", pron: "/ˈmɔːr.ɡɪdʒ/", category: "Sustantivo", meaning: "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)", example: "They finally paid off the mortgage on their family home." },
+      { term: "Loan", pron: "/loʊn/", category: "Sustantivo", meaning: "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)", example: "She applied for a bank loan to open her own bakery." },
+      { term: "Cotton", pron: "/ˈkɑː.tən/", category: "Sustantivo", meaning: "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)", example: "This shirt is made of 100% soft organic cotton." },
+      { term: "Bloodline", pron: "/ˈblʌd.laɪn/", category: "Sustantivo", meaning: "Descendencia / Linaje (Historia y sucesión familiar)", example: "He takes great pride in honoring his ancient family bloodline." },
+      { term: "Lack", pron: "/læk/", category: "Sustantivo", meaning: "Falta (de algo) / Carencia o escasez de un recurso importante", example: "Her lack of experience was compensated by her determination." },
+      { term: "Roadblock", pron: "/ˈroʊd.blɑːk/", category: "Sustantivo", meaning: "Obstáculo / Traba (Bloqueo o impedimento en el camino)", example: "We hit a legal roadblock during the contract negotiations." },
+      { term: "Setback", pron: "/ˈset.bæk/", category: "Sustantivo", meaning: "Retroceso / Contratiempo / Tropezón (Dificultad o retraso inesperado)", example: "It was just a setback; keep your head up and try again." }
     ]
   };
 
   const RARE_WORDS = new Set([
-    'abide by', 'acquiesce', 'ameliorate', 'antediluvian', 'apocryphal',
+    'abide by', 'acquiesce', 'antediluvian', 'apocryphal',
     'beguile', 'circumlocution', 'contumacious', 'deleterious', 'ebullient',
     'enervate', 'ephemeral', 'equanimity', 'ersatz', 'erstwhile', 'fastidious',
     'garrulous', 'hegemony', 'heretofore', 'iconoclast', 'idiosyncrasy',
@@ -45858,10 +45891,15 @@ if (typeof window !== 'undefined') {
         grammar_path: 'difficult_verbs',
         social_dating: 'power_adjectives',
         internet_slang: 'native_idioms',
+        idioms_slang: 'native_idioms',
         connectors: 'connectors_linking',
         compound_words: 'false_friends',
+        common_confusions: 'false_friends',
         affixes_morphology: 'collocations',
-        professional_english: 'business_tech'
+        collocations_phrases: 'collocations',
+        professional_english: 'business_tech',
+        toefl_simulator: 'toefl_academic',
+        sustantivos: 'nouns'
       };
       const targetKey = aliasMap[key] || key;
       const additions = NEW_USER_VOCAB[targetKey] || [];
@@ -45907,6 +45945,37 @@ if (typeof window !== 'undefined') {
 
       mod.items = finalItems.slice(0, 100);
     });
+  }
+
+  // Sincronizar también todas las entradas de NEW_USER_VOCAB en window.MASTER_GLOBAL_GLOSSARY
+  if (Array.isArray(window.MASTER_GLOBAL_GLOSSARY)) {
+    const glossaryMap = new Map();
+    window.MASTER_GLOBAL_GLOSSARY.forEach(function(item) {
+      if (item && (item.term || item.word)) {
+        glossaryMap.set(String(item.term || item.word).trim().toLowerCase(), item);
+      }
+    });
+    Object.keys(NEW_USER_VOCAB).forEach(function(modKey) {
+      (NEW_USER_VOCAB[modKey] || []).forEach(function(item) {
+        const k = String(item.term || '').trim().toLowerCase();
+        if (!k) return;
+        const normalized = {
+          term: item.term,
+          word: item.term,
+          pron: item.pron,
+          ipa: item.pron,
+          category: item.category,
+          meaning: item.meaning,
+          translation: item.meaning,
+          example: item.example
+        };
+        glossaryMap.set(k, normalized);
+      });
+    });
+    window.MASTER_GLOBAL_GLOSSARY = Array.from(glossaryMap.values()).sort(function(a, b) {
+      return (a.term || a.word || '').localeCompare((b.term || b.word || ''), 'en', { sensitivity: 'base' });
+    });
+    window.MASTER_DICTIONARY_ALL = window.MASTER_GLOBAL_GLOSSARY;
   }
 
   if (typeof window !== 'undefined') {

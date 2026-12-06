@@ -4790,14 +4790,14 @@ body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-ac
 }
 
 .portal-card.portal-locked > .group {
-  filter: brightness(0.82) saturate(0.95) !important;
+  filter: grayscale(0.45) brightness(0.75) !important;
   pointer-events: none !important;
   user-select: none !important;
-  transition: filter 0.3s ease !important;
+  transition: filter 0.25s ease !important;
 }
 
 .portal-card.portal-locked:hover > .group {
-  filter: brightness(0.9) saturate(1.05) !important;
+  filter: grayscale(0.3) brightness(0.82) !important;
 }
 
 .portal-card.portal-locked .portal-locked-overlay {
@@ -4808,123 +4808,112 @@ body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-ac
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 8px !important;
-  background: radial-gradient(circle at 50% 48%, rgba(6, 10, 20, 0.18) 0%, rgba(6, 10, 20, 0.48) 65%, rgba(6, 10, 20, 0.72) 100%) !important;
-  backdrop-filter: blur(1px) !important;
-  -webkit-backdrop-filter: blur(1px) !important;
-  border-radius: 1.35rem !important;
+  gap: 6px !important;
+  background: rgba(11, 13, 18, 0.56) !important;
+  backdrop-filter: blur(2px) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+  border-radius: 1.25rem !important;
   pointer-events: auto !important;
   cursor: pointer !important;
-  transition: all 0.25s ease !important;
+  transition: background 0.2s ease !important;
 }
 
 .portal-card.portal-locked:hover .portal-locked-overlay {
-  background: radial-gradient(circle at 50% 48%, rgba(6, 10, 20, 0.25) 0%, rgba(6, 10, 20, 0.56) 65%, rgba(6, 10, 20, 0.78) 100%) !important;
-}
-
-.portal-card.portal-locked .portal-locked-icon {
-  font-size: 2.75rem !important;
-  line-height: 1 !important;
-  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.95)) !important;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
-}
-
-.portal-card.portal-locked:hover .portal-locked-icon {
-  transform: scale(1.14) rotate(-4deg) !important;
+  background: rgba(11, 13, 18, 0.64) !important;
 }
 
 .portal-card.portal-locked .portal-locked-badge {
-  padding: 5px 14px !important;
-  border-radius: 9999px !important;
-  background: rgba(15, 23, 42, 0.92) !important;
-  border: 1px solid rgba(245, 158, 11, 0.65) !important;
-  color: #fde047 !important;
-  font-size: 10.5px !important;
-  font-weight: 900 !important;
-  letter-spacing: 0.07em !important;
+  padding: 5px 12px !important;
+  border-radius: 8px !important;
+  background: rgba(19, 22, 31, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #e2e8f0 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6) !important;
 }
 
 /* ==========================================================================
-   DIRECCIÓN DE ARTE INDIVIDUALIZADA POR PORTAL (PALETAS Y MICRO-INTERACCIONES)
+   DIRECCIÓN DE ARTE EDITORIAL POR PORTAL (OBSISIAN COHESIVO + ACENTO SUTIL)
    ========================================================================== */
 
-/* 0. Ruta de Aprendizaje — Esmeralda Académico & Dorado Editorial */
+/* 0. Ruta de Aprendizaje — Obsidian & Esmeralda Sutil */
 .portal-card-0 {
-  --card-bg: linear-gradient(155deg, #07291e 0%, #051b14 55%, #09131c 100%);
-  --card-border: rgba(52, 211, 153, 0.35);
-  --card-border-hover: rgba(251, 191, 36, 0.65);
-  --portal-glow: rgba(16, 185, 129, 0.42);
+  --card-bg: linear-gradient(160deg, #151b24 0%, #11151d 55%, #0c1017 100%);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card-border-hover: rgba(16, 185, 129, 0.45);
+  --portal-glow: rgba(16, 185, 129, 0.18);
 }
 
-/* 1. Entorno 3D — Arquitectura Isométrica & Blueprint Espacial */
+/* 1. Entorno 3D — Obsidian & Índigo Sutil */
 .portal-card-1 {
-  --card-bg: linear-gradient(155deg, #0b2239 0%, #071628 55%, #09101d 100%);
-  --card-border: rgba(56, 189, 248, 0.36);
-  --card-border-hover: rgba(103, 232, 249, 0.7);
-  --portal-glow: rgba(14, 165, 233, 0.45);
+  --card-bg: linear-gradient(160deg, #161a28 0%, #11151f 55%, #0c1018 100%);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card-border-hover: rgba(99, 102, 241, 0.45);
+  --portal-glow: rgba(99, 102, 241, 0.18);
 }
 
-/* 2. Estudio Musical — Estudio Acústico & Vinilo Neón-Magenta */
+/* 2. Estudio Musical — Obsidian & Rosa Studio Sutil */
 .portal-card-2 {
-  --card-bg: linear-gradient(155deg, #270e36 0%, #190924 55%, #11091c 100%);
-  --card-border: rgba(232, 121, 249, 0.36);
-  --card-border-hover: rgba(244, 114, 182, 0.72);
-  --portal-glow: rgba(217, 70, 239, 0.46);
+  --card-bg: linear-gradient(160deg, #1b1624 0%, #13131d 55%, #0d0f17 100%);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card-border-hover: rgba(236, 72, 153, 0.45);
+  --portal-glow: rgba(236, 72, 153, 0.18);
 }
 
-/* 3. Tutor Conversacional — Inteligencia de Voz Índigo & Cian */
+/* 3. Tutor Conversacional — Obsidian & Azul Sutil */
 .portal-card-3 {
-  --card-bg: linear-gradient(155deg, #131638 0%, #0c0e26 55%, #080b1a 100%);
-  --card-border: rgba(129, 140, 248, 0.38);
-  --card-border-hover: rgba(34, 211, 238, 0.7);
-  --portal-glow: rgba(99, 102, 241, 0.46);
+  --card-bg: linear-gradient(160deg, #151926 0%, #11141e 55%, #0c0f17 100%);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card-border-hover: rgba(59, 130, 246, 0.45);
+  --portal-glow: rgba(59, 130, 246, 0.18);
 }
 
-/* 4. Cuentos y Lecturas — Libro Pop-Up Literario Bosque & Oro */
+/* 4. Cuentos y Lecturas — Obsidian & Teal Literario Sutil */
 .portal-card-4 {
-  --card-bg: linear-gradient(155deg, #082726 0%, #061b1c 55%, #0b131e 100%);
-  --card-border: rgba(45, 212, 191, 0.36);
-  --card-border-hover: rgba(251, 191, 36, 0.68);
-  --portal-glow: rgba(20, 184, 166, 0.44);
+  --card-bg: linear-gradient(160deg, #141c21 0%, #10151b 55%, #0c1016 100%);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card-border-hover: rgba(20, 184, 166, 0.45);
+  --portal-glow: rgba(20, 184, 166, 0.18);
 }
 
-/* 5. Jest / Jarz Headbanz IA — Salón de Juegos de Terciopelo Carmesí */
+/* 5. Jest / Jarz Headbanz IA — Obsidian & Carmesí Sobrio */
 .portal-card-5 {
-  --card-bg: linear-gradient(155deg, #310916 0%, #1f060e 55%, #14060c 100%);
-  --card-border: rgba(251, 113, 133, 0.38);
-  --card-border-hover: rgba(251, 191, 36, 0.72);
-  --portal-glow: rgba(244, 63, 94, 0.46);
+  --card-bg: linear-gradient(160deg, #1d151b 0%, #141218 55%, #0d0e14 100%);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card-border-hover: rgba(244, 63, 94, 0.45);
+  --portal-glow: rgba(244, 63, 94, 0.18);
 }
 
-/* 6. Portal Social & Couples Hub — Cafetería Cálida Terracota & Ámbar */
+/* 6. Portal Social & Couples Hub — Obsidian & Terracota Sutil */
 .portal-card-6 {
-  --card-bg: linear-gradient(155deg, #2d1219 0%, #1e0c12 55%, #14090e 100%);
-  --card-border: rgba(251, 146, 60, 0.38);
-  --card-border-hover: rgba(244, 114, 182, 0.7);
-  --portal-glow: rgba(249, 115, 22, 0.45);
+  --card-bg: linear-gradient(160deg, #1e1718 0%, #141217 55%, #0d0f14 100%);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --card-border-hover: rgba(249, 115, 22, 0.45);
+  --portal-glow: rgba(249, 115, 22, 0.18);
 }
 
-/* 7. Mascotas (Bloqueado) — Parque Natural & Madera Cálida */
+/* 7. Mascotas (Bloqueado) — Slate Neutral */
 .portal-card-7 {
-  --card-bg: linear-gradient(155deg, #07291e 0%, #051c15 60%, #0a141d 100%);
-  --card-border: rgba(52, 211, 153, 0.35);
-  --card-border-hover: rgba(251, 191, 36, 0.55);
+  --card-bg: linear-gradient(160deg, #151820 0%, #10131a 60%, #0c0e14 100%);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-border-hover: rgba(255, 255, 255, 0.16);
 }
 
-/* 8. MasterGoal 3D Fútbol (Bloqueado) — Estadio Nocturno & Pizarra Táctica */
+/* 8. MasterGoal 3D Fútbol (Bloqueado) — Slate Neutral */
 .portal-card-8 {
-  --card-bg: linear-gradient(155deg, #06281c 0%, #041912 60%, #07111e 100%);
-  --card-border: rgba(16, 185, 129, 0.38);
-  --card-border-hover: rgba(56, 189, 248, 0.55);
+  --card-bg: linear-gradient(160deg, #151820 0%, #10131a 60%, #0c0e14 100%);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-border-hover: rgba(255, 255, 255, 0.16);
 }
 
-/* 9. MasterChef Culinary Studio (Bloqueado) — Terracota, Cobre y Madera */
+/* 9. MasterChef Culinary Studio (Bloqueado) — Slate Neutral */
 .portal-card-9 {
-  --card-bg: linear-gradient(155deg, #321307 0%, #210c04 60%, #140a08 100%);
-  --card-border: rgba(245, 158, 11, 0.38);
-  --card-border-hover: rgba(251, 146, 60, 0.6);
+  --card-bg: linear-gradient(160deg, #151820 0%, #10131a 60%, #0c0e14 100%);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-border-hover: rgba(255, 255, 255, 0.16);
 }
 
 /* Escenario Ilustrado Interior y Parallax Suave */
@@ -5194,4 +5183,80 @@ body:not(.view-worldtour-active):not(.hedbanz-3d-active):not(.culinary-studio-ac
     min-height: 160px !important;
   }
 }
+
+/* ==========================================================================
+   SISTEMA EDITORIAL GLOBAL Y REFINAMIENTO DE TARJETAS / BOTONES
+   ========================================================================== */
+body {
+  font-family: var(--font-sans, 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  background-color: #0B0D12;
+  color: #F8FAFC;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+#learning-modules-grid .module-card {
+  background: #13161F !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 16px !important;
+  padding: 1.35rem !important;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.65) !important;
+  transition: border-color 180ms ease, transform 180ms ease, background-color 180ms ease !important;
+}
+
+#learning-modules-grid .module-card:hover {
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  background: #161B26 !important;
+  transform: translateY(-2px);
+}
+
+#learning-modules-grid .module-card h3 {
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em !important;
+  color: #F8FAFC !important;
+}
+
+#learning-modules-grid .module-card .btn-mission {
+  flex: 1;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  background: #F59E0B;
+  color: #0B0D12;
+  font-weight: 700;
+  font-size: 0.78rem;
+  border: none;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 120ms ease;
+}
+
+#learning-modules-grid .module-card .btn-mission:hover {
+  background: #FBBF24;
+}
+
+#learning-modules-grid .module-card .btn-glossary {
+  flex: 1;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #E2E8F0;
+  font-weight: 600;
+  font-size: 0.78rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+#learning-modules-grid .module-card .btn-glossary:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.coverflow-portal-card {
+  box-shadow: 0 22px 46px -14px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+
 

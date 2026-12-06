@@ -100,9 +100,11 @@ def build_soccer():
     reset_scene()
     print("Building MasterGoal 3D: Tactical Stadium & Sculpted Athletes Pack...")
 
-    # Harmonious Studio Stadium Materials (zero harsh neon)
-    mat_grass_dark = get_material("Pitch_Turf_Emerald", base_color=(0.11, 0.40, 0.14, 1.0), roughness=0.84)
-    mat_grass_light = get_material("Pitch_Turf_Mowed", base_color=(0.16, 0.49, 0.19, 1.0), roughness=0.84)
+    # Harmonious Studio Stadium Materials with Stylized Turf Texture
+    mat_grass_dark = get_material("Pitch_Turf_Emerald", base_color=(0.11, 0.38, 0.13, 1.0), roughness=0.84,
+                                  texture_kind='turf_stadium', uv_scale=(1.4, 1.4), normal_strength=0.32)
+    mat_grass_light = get_material("Pitch_Turf_Mowed", base_color=(0.16, 0.48, 0.18, 1.0), roughness=0.84,
+                                   texture_kind='turf_stadium', uv_scale=(1.4, 1.4), normal_strength=0.28)
     mat_surround = get_material("Stadium_Track_Slate", base_color=(0.17, 0.19, 0.22, 1.0), roughness=0.65)
     mat_line = get_material("Pitch_Chalk_White", base_color=(0.96, 0.96, 0.95, 1.0), roughness=0.46)
     mat_post = get_material("Goalpost_Powder_White", base_color=(0.96, 0.97, 0.98, 1.0), metallic=0.30, roughness=0.20)

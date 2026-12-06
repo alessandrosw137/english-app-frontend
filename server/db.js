@@ -94,6 +94,7 @@ async function initializeDatabase() {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS provider VARCHAR(50) DEFAULT 'local';
       ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id VARCHAR(255);
       ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
 
       -- Garantizar que password y password_hash permitan nulos para OAuth o hashes
       ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
@@ -103,9 +104,9 @@ async function initializeDatabase() {
       UPDATE users SET game_id = 'MENG-' || LPAD(id::text, 4, '0') WHERE game_id IS NULL OR game_id = '';
       CREATE UNIQUE INDEX IF NOT EXISTS idx_users_game_id ON users(game_id);
 
-      -- Sincronizar contraseñas entre password y password_hash
-      UPDATE users SET password = password_hash WHERE password IS NULL AND password_hash IS NOT NULL;
-      UPDATE users SET password_hash = password WHERE password_hash IS NULL AND password IS NOT NULL;
+      -- Sincronizar contraseñas únicamente cuando exista un hash bcrypt válido (sin propagar texto plano)
+      UPDATE users SET password = password_hash WHERE password_hash LIKE '$2%' AND (password IS NULL OR password NOT LIKE '$2%');
+      UPDATE users SET password_hash = password WHERE password LIKE '$2%' AND (password_hash IS NULL OR password_hash NOT LIKE '$2%');
 
       -- 2. Tabla de Estadísticas de Usuario (Retrocompatibilidad)
       CREATE TABLE IF NOT EXISTS user_stats (
@@ -119,13 +120,19 @@ async function initializeDatabase() {
       ALTER TABLE user_stats ADD COLUMN IF NOT EXISTS level INT DEFAULT 1;
       ALTER TABLE user_stats ADD COLUMN IF NOT EXISTS last_login TIMESTAMP DEFAULT NOW();
 
-      -- Sincronizar stats en tabla users
+      -- Sincronizar stats conservando siempre el mayor EXP real entre users y user_stats
       UPDATE users u
-      SET exp = COALESCE(s.exp, u.exp, 0),
-          rank = COALESCE(s.rank, u.rank, 'Bronce'),
-          streak_days = COALESCE(s.streak_days, u.streak_days, 1)
+      SET exp = GREATEST(COALESCE(u.exp, 0), COALESCE(s.exp, 0)),
+          rank = CASE WHEN COALESCE(s.exp, 0) > COALESCE(u.exp, 0) THEN COALESCE(s.rank, u.rank, 'Bronce') ELSE COALESCE(u.rank, s.rank, 'Bronce') END,
+          streak_days = GREATEST(COALESCE(u.streak_days, 1), COALESCE(s.streak_days, 1))
       FROM user_stats s
       WHERE u.id = s.user_id;
+
+      UPDATE user_stats s
+      SET exp = GREATEST(COALESCE(s.exp, 0), COALESCE(u.exp, 0)),
+          streak_days = GREATEST(COALESCE(u.streak_days, 1), COALESCE(s.streak_days, 1))
+      FROM users u
+      WHERE u.id = s.user_id AND (COALESCE(u.exp, 0) > COALESCE(s.exp, 0) OR COALESCE(u.streak_days, 1) > COALESCE(s.streak_days, 1));
 
       -- 3. Tabla de Progreso por Módulos
       CREATE TABLE IF NOT EXISTS module_progress (
@@ -167,6 +174,7 @@ async function initializeDatabase() {
           updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
       CREATE INDEX IF NOT EXISTS idx_user_pets_username ON user_pets(username);
+      CREATE INDEX IF NOT EXISTS idx_user_pets_user_id ON user_pets(user_id);
       CREATE INDEX IF NOT EXISTS idx_user_pets_coparent ON user_pets(co_parent_username);
 
       -- 7. Tabla de Perfiles Sociales
@@ -186,6 +194,57 @@ async function initializeDatabase() {
           updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
       CREATE INDEX IF NOT EXISTS idx_user_social_profiles_username ON user_social_profiles(username);
+
+      -- 8. Tabla Persistente de Grupos Co-Op (Crianza Compartida entre Dispositivos)
+      CREATE TABLE IF NOT EXISTS coop_groups (
+          id VARCHAR(64) PRIMARY KEY,
+          code VARCHAR(32) UNIQUE NOT NULL,
+          name VARCHAR(150) NOT NULL,
+          type VARCHAR(20) DEFAULT 'squad',
+          max_members INT DEFAULT 4,
+          owner_user_id INT REFERENCES users(id) ON DELETE CASCADE,
+          owner_username VARCHAR(100) NOT NULL,
+          pet_name VARCHAR(100) DEFAULT 'Mascota',
+          pet_species VARCHAR(50) DEFAULT 'fox',
+          total_exp_pool INT DEFAULT 0,
+          members JSONB NOT NULL DEFAULT '[]'::jsonb,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+          updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE INDEX IF NOT EXISTS idx_coop_groups_code ON coop_groups(code);
+      CREATE INDEX IF NOT EXISTS idx_coop_groups_owner ON coop_groups(owner_user_id);
+
+      -- 9. Tabla de Reportes de Fallos / Crashes
+      CREATE TABLE IF NOT EXISTS bug_reports (
+          id VARCHAR(64) PRIMARY KEY,
+          user_id INT REFERENCES users(id) ON DELETE SET NULL,
+          email VARCHAR(255),
+          module VARCHAR(100) DEFAULT 'General',
+          description TEXT NOT NULL,
+          user_agent TEXT DEFAULT '',
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE INDEX IF NOT EXISTS idx_bug_reports_created ON bug_reports(created_at DESC);
+
+      -- 10. Tabla de Salas Multijugador Jest 3D
+      CREATE TABLE IF NOT EXISTS jest_rooms (
+          room_code VARCHAR(32) PRIMARY KEY,
+          host_user_id INT REFERENCES users(id) ON DELETE SET NULL,
+          topic VARCHAR(100),
+          friend_id VARCHAR(64),
+          friend_name VARCHAR(100),
+          state JSONB NOT NULL DEFAULT '{}'::jsonb,
+          updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      );
+
+      -- 11. Registro de Idempotencia para Eventos de Sincronización Offline/Online
+      CREATE TABLE IF NOT EXISTS processed_sync_events (
+          sync_id VARCHAR(96) PRIMARY KEY,
+          user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+      );
+      CREATE INDEX IF NOT EXISTS idx_processed_sync_user ON processed_sync_events(user_id, created_at DESC);
+      DELETE FROM processed_sync_events WHERE created_at < NOW() - INTERVAL '30 days';
 
       CREATE TABLE IF NOT EXISTS feedbacks (
           id SERIAL PRIMARY KEY,

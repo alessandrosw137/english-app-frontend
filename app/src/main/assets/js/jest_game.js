@@ -1328,24 +1328,56 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     if (renderer.shadowMap) {
       renderer.shadowMap.enabled = true;
+      if (THREE.PCFSoftShadowMap !== undefined) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
+    if (THREE.ACESFilmicToneMapping !== undefined) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+    }
+    if (THREE.SRGBColorSpace !== undefined) {
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+    } else if (THREE.sRGBEncoding !== undefined) {
+      renderer.outputEncoding = THREE.sRGBEncoding;
     }
     stageEl.appendChild(renderer.domElement);
 
-    // Iluminación dramática de salón de duelo
-    const ambientLight = new THREE.AmbientLight(0x475569, 1.25);
+    // Iluminación dramática y cálida de salón de duelo (3 puntos + PMREM)
+    const ambientLight = new THREE.AmbientLight(0xffe8cc, 0.32);
     scene.add(ambientLight);
+    const hemiLight = new THREE.HemisphereLight(0xc8e0ff, 0x2b1610, 0.62);
+    scene.add(hemiLight);
 
-    const spotTable = new THREE.SpotLight(0xfef08a, 2.4, 18, Math.PI / 3, 0.45);
-    spotTable.position.set(0, 6.2, 0.5);
+    const spotTable = new THREE.SpotLight(0xffe4a8, 2.2, 18, Math.PI / 2.8, 0.55);
+    spotTable.position.set(0.8, 6.2, 1.4);
+    spotTable.castShadow = true;
+    if (spotTable.shadow && spotTable.shadow.mapSize) {
+      spotTable.shadow.mapSize.width = 1024;
+      spotTable.shadow.mapSize.height = 1024;
+    }
     scene.add(spotTable);
 
-    const rimCyan = new THREE.PointLight(0x38bdf8, 1.6, 12);
+    const rimCyan = new THREE.PointLight(0x38bdf8, 1.35, 12);
     rimCyan.position.set(-3.2, 3.0, -1.8);
     scene.add(rimCyan);
 
-    const rimAmber = new THREE.PointLight(0xf59e0b, 1.4, 12);
+    const rimAmber = new THREE.PointLight(0xf59e0b, 1.25, 12);
     rimAmber.position.set(3.2, 3.0, 1.5);
     scene.add(rimAmber);
+
+    if (typeof THREE.PMREMGenerator === 'function') {
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const sEnv = new THREE.Scene();
+        sEnv.background = new THREE.Color(0x161224);
+        const p1 = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshBasicMaterial({ color: 0xffdf9e }));
+        p1.position.set(8, 10, 6); p1.lookAt(0, 0, 0); sEnv.add(p1);
+        const p2 = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshBasicMaterial({ color: 0x7dd3fc }));
+        p2.position.set(-8, 6, -6); p2.lookAt(0, 0, 0); sEnv.add(p2);
+        const rt = pmrem.fromScene(sEnv, 0.04);
+        if (rt && rt.texture) scene.environment = rt.texture;
+        pmrem.dispose();
+      } catch (_) {}
+    }
 
     // Mesa de madera 3D
     const tableGroup = new THREE.Group();
@@ -1471,6 +1503,47 @@
     if (typeof window !== 'undefined' && typeof window.applyNormalMapToObjectHierarchy === 'function') {
       try { window.applyNormalMapToObjectHierarchy(scene, 'jest'); } catch (_) {}
     }
+
+    // Integrar paquete 3D PBR de Blender (hedbanz_pack.glb: Mesa artesanal, Reloj de Arena, Pedestal IA y Diadema)
+    try {
+      const LoaderClass = (typeof THREE !== 'undefined' && THREE.GLTFLoader) || (typeof window !== 'undefined' && window.GLTFLoader);
+      if (LoaderClass) {
+        const loader = new LoaderClass();
+        loader.load('assets/models/hedbanz/hedbanz_pack.glb', (gltf) => {
+          if (!gltf || !gltf.scene) return;
+          if (typeof window !== 'undefined' && typeof window.sanitizeGlbScene === 'function') {
+            window.sanitizeGlbScene(gltf.scene);
+          }
+          const partyTable = gltf.scene.getObjectByName('Party_Table_Pro');
+          if (partyTable) {
+            tableGroup.visible = false;
+            const ptClone = partyTable.clone(true);
+            ptClone.position.set(0, 0, 0);
+            scene.add(ptClone);
+          }
+          const hourglass = gltf.scene.getObjectByName('Game_Timer_Hourglass');
+          if (hourglass) {
+            const hgClone = hourglass.clone(true);
+            hgClone.position.set(0.96, 0.93, -0.18);
+            scene.add(hgClone);
+          }
+          const judgePed = gltf.scene.getObjectByName('AI_Judge_Pedestal');
+          if (judgePed) {
+            const jpClone = judgePed.clone(true);
+            jpClone.position.set(0.45, 0.93, 0.10);
+            scene.add(jpClone);
+          }
+          const headband = gltf.scene.getObjectByName('Avatar_Headband_Pro');
+          if (headband && rivalGroup) {
+            bandMesh.visible = false;
+            const hbClone = headband.clone(true);
+            hbClone.scale.set(1.52, 1.52, 1.52);
+            hbClone.position.set(0, 1.44, 0.0);
+            rivalGroup.add(hbClone);
+          }
+        }, undefined, () => {});
+      }
+    } catch (_) {}
 
     const clock = new THREE.Clock();
     jestState.three = {
@@ -2058,9 +2131,15 @@
     } catch (_) {}
 
     if (typeof fetch === 'function') {
-      fetch('/api/jest/room', {
+      const jestUrl = (global.BackendSync && typeof global.BackendSync.resolveUrl === 'function')
+        ? global.BackendSync.resolveUrl('/jest/room')
+        : '/api/jest/room';
+      const jestHeaders = (global.BackendSync && typeof global.BackendSync.getAuthHeaders === 'function')
+        ? global.BackendSync.getAuthHeaders()
+        : { 'Content-Type': 'application/json' };
+      fetch(jestUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: jestHeaders,
         body: JSON.stringify(roomPayload)
       }).catch(() => {});
     }

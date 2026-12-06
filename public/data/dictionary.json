@@ -1,8 +1,38 @@
 {
   "version": "2.5.0",
-  "lastUpdated": "2026-11-08T21:40:04.025Z",
+  "lastUpdated": "2026-12-06T05:08:10.882Z",
   "categories": {
     "phrasal_verbs": [
+      {
+        "term": "Give someone up for adoption",
+        "word": "Give someone up for adoption",
+        "pron": "/ɡɪv ˈsʌm.wʌn ʌp fɔːr əˈdɑːp.ʃən/",
+        "ipa": "/ɡɪv ˈsʌm.wʌn ʌp fɔːr əˈdɑːp.ʃən/",
+        "meaning": "Dar en adopción a alguien (entregar legalmente a un menor para que otra familia lo críe)",
+        "translation": "Dar en adopción a alguien (entregar legalmente a un menor para que otra familia lo críe)",
+        "example": "They had to give the baby up for adoption so he could have a stable home.",
+        "category": "Phrasal Verb"
+      },
+      {
+        "term": "Cry out",
+        "word": "Cry out",
+        "pron": "/kraɪ aʊt/",
+        "ipa": "/kraɪ aʊt/",
+        "meaning": "Gritar fuerte o pedir ayuda con desesperación",
+        "translation": "Gritar fuerte o pedir ayuda con desesperación",
+        "example": "He cried out for help.",
+        "category": "Phrasal Verb"
+      },
+      {
+        "term": "Cash out",
+        "word": "Cash out",
+        "pron": "/kæʃ aʊt/",
+        "ipa": "/kæʃ aʊt/",
+        "meaning": "Retirar o cobrar dinero (ganancias, fichas o fondos)",
+        "translation": "Retirar o cobrar dinero (ganancias, fichas o fondos)",
+        "example": "I need to cash out my winnings.",
+        "category": "Phrasal Verb"
+      },
       {
         "term": "Hoarsely",
         "word": "Hoarsely",
@@ -186,9 +216,12 @@
       {
         "term": "Answer back",
         "pron": "/ˈæn.sɚ bæk/",
-        "meaning": "Contestarle feo a alguien o ser respondón",
-        "example": "No le vayas a answer back a tu jefa porque te va peor.",
-        "category": "Phrasal Verb"
+        "meaning": "Contestar / Replicar de forma desafiante o respondona",
+        "example": "Don't answer back when your coach is giving instructions.",
+        "category": "Phrasal Verb",
+        "word": "Answer back",
+        "ipa": "/ˈæn.sɚ bæk/",
+        "translation": "Contestar / Replicar de forma desafiante o respondona"
       },
       {
         "term": "Answer for",
@@ -291,9 +324,12 @@
       {
         "term": "Back up",
         "pron": "/bæk ʌp/",
-        "meaning": "Hacer un respaldo de datos o tirar paro (apoyar a un compa)",
-        "example": "Haz un back up de tu tesis y yo te back up si te preguntan.",
-        "category": "Phrasal Verb"
+        "meaning": "Apoyar, respaldar a alguien o hacer una copia de seguridad",
+        "example": "Don't worry, I'll back you up in front of the manager.",
+        "category": "Phrasal Verb",
+        "word": "Back up",
+        "ipa": "/bæk ʌp/",
+        "translation": "Apoyar, respaldar a alguien o hacer una copia de seguridad"
       },
       {
         "term": "Bail out",
@@ -473,9 +509,12 @@
       {
         "term": "Bounce back",
         "pron": "/baʊns bæk/",
-        "meaning": "Recuperarse de volada de una caída, quiebra o enfermedad",
-        "example": "Ese negocio quebró pero el dueño supo bounce back con todo.",
-        "category": "Phrasal Verb"
+        "meaning": "Recuperarse rápido de una caída, derrota, crisis o mal momento",
+        "example": "After a tough year, the company managed to bounce back stronger.",
+        "category": "Phrasal Verb",
+        "word": "Bounce back",
+        "ipa": "/baʊns bæk/",
+        "translation": "Recuperarse rápido de una caída, derrota, crisis o mal momento"
       },
       {
         "term": "Branch out",
@@ -634,9 +673,12 @@
       {
         "term": "Call off",
         "pron": "/kɑːl ɔːf/",
-        "meaning": "Cancelar un evento o compromiso",
-        "example": "Tuvieron que call off la cascarita de fútbol por el tormentón.",
-        "category": "Phrasal Verb"
+        "meaning": "Cancelar un evento, plan o compromiso",
+        "example": "We called off the party.",
+        "category": "Phrasal Verb",
+        "word": "Call off",
+        "ipa": "/kɑːl ɔːf/",
+        "translation": "Cancelar un evento, plan o compromiso"
       },
       {
         "term": "Call on",
@@ -662,9 +704,12 @@
       {
         "term": "Carry on",
         "pron": "/ˈkær.i ɑːn/",
-        "meaning": "Seguir adelante a pesar de las broncas",
-        "example": "Aunque la cosa esté difícil, hay que carry on sin rajarse.",
-        "category": "Phrasal Verb"
+        "meaning": "Seguir adelante / Continuar con lo que se estaba haciendo",
+        "example": "Carry on, don't stop.",
+        "category": "Phrasal Verb",
+        "word": "Carry on",
+        "ipa": "/ˈkær.i ɑːn/",
+        "translation": "Seguir adelante / Continuar con lo que se estaba haciendo"
       },
       {
         "term": "Carry out",
@@ -781,9 +826,12 @@
       {
         "term": "Clear up",
         "pron": "/klɪr ʌp/",
-        "meaning": "Aclarar un malentendido o despejarse el cielo",
-        "example": "Tenemos que sentarnos a platicar para clear up este enredo.",
-        "category": "Phrasal Verb"
+        "meaning": "Aclarar algo (dudas o malentendidos) / Despejarse el cielo",
+        "example": "Let's clear this up.",
+        "category": "Phrasal Verb",
+        "word": "Clear up",
+        "ipa": "/klɪr ʌp/",
+        "translation": "Aclarar algo (dudas o malentendidos) / Despejarse el cielo"
       },
       {
         "term": "Cling to",
@@ -823,9 +871,12 @@
       {
         "term": "Come back",
         "pron": "/kʌm bæk/",
-        "meaning": "Regresar al barrio o volver a estar en la jugada",
-        "example": "Ese boxeador veterano wants to come back al ring este año.",
-        "category": "Phrasal Verb"
+        "meaning": "Volver / Regresar a un lugar, actividad o nivel anterior",
+        "example": "When are you going to come back from your trip?",
+        "category": "Phrasal Verb",
+        "word": "Come back",
+        "ipa": "/kʌm bæk/",
+        "translation": "Volver / Regresar a un lugar, actividad o nivel anterior"
       },
       {
         "term": "Come down with",
@@ -865,9 +916,12 @@
       {
         "term": "Count on",
         "pron": "/kaʊnt ɑːn/",
-        "meaning": "Contar con el apoyo incondicional de alguien",
-        "example": "Sabes que puedes count on mí para las que sean.",
-        "category": "Phrasal Verb"
+        "meaning": "Contar con / Confiar plenamente en alguien o algo",
+        "example": "You can count on me.",
+        "category": "Phrasal Verb",
+        "word": "Count on",
+        "ipa": "/kaʊnt ɑːn/",
+        "translation": "Contar con / Confiar plenamente en alguien o algo"
       },
       {
         "term": "Crack down on",
@@ -928,9 +982,12 @@
       {
         "term": "Cut off",
         "pron": "/kʌt ɔːf/",
-        "meaning": "Cortarle el servicio a alguien o cerrársele a un carro",
-        "example": "Un taxi me cut off bien feo en la glorieta.",
-        "category": "Phrasal Verb"
+        "meaning": "Cortar relación / Dejar de hablarle a alguien (también cortar un servicio o cerrarse al paso)",
+        "example": "She cut off her ex.",
+        "category": "Phrasal Verb",
+        "word": "Cut off",
+        "ipa": "/kʌt ɔːf/",
+        "translation": "Cortar relación / Dejar de hablarle a alguien (también cortar un servicio o cerrarse al paso)"
       },
       {
         "term": "Cut out",
@@ -1768,9 +1825,12 @@
       {
         "term": "Hold back",
         "pron": "/hoʊld bæk/",
-        "meaning": "Contenerse las lágrimas o guardarse una opinión",
-        "example": "Quiso hold back el llanto pero la emoción le ganó.",
-        "category": "Phrasal Verb"
+        "meaning": "Contenerse / Frenarse / Retener algo para no avanzar o expresarse",
+        "example": "Don't hold back your ideas during the meeting.",
+        "category": "Phrasal Verb",
+        "word": "Hold back",
+        "ipa": "/hoʊld bæk/",
+        "translation": "Contenerse / Frenarse / Retener algo para no avanzar o expresarse"
       },
       {
         "term": "Hold off",
@@ -2608,9 +2668,12 @@
       {
         "term": "Pay back",
         "pron": "/peɪ bæk/",
-        "meaning": "Devolver el dinero prestado o cobrarse una factura",
-        "example": "Te juro que te pay back cada centavo el día de pago.",
-        "category": "Phrasal Verb"
+        "meaning": "Pagar de vuelta / Devolver dinero prestado (o cobrarse un favor)",
+        "example": "I will pay back every dollar you lent me this Friday.",
+        "category": "Phrasal Verb",
+        "word": "Pay back",
+        "ipa": "/peɪ bæk/",
+        "translation": "Pagar de vuelta / Devolver dinero prestado (o cobrarse un favor)"
       },
       {
         "term": "Pay down",
@@ -2860,9 +2923,12 @@
       {
         "term": "Pull out",
         "pron": "/pʊl aʊt/",
-        "meaning": "Sacar algo del bolsillo / retirarse de una inversión",
-        "example": "Decidió pull out su dinero antes de que cayera la bolsa.",
-        "category": "Phrasal Verb"
+        "meaning": "Salirse / Retirarse de un acuerdo o actividad (también sacar algo hacia afuera)",
+        "example": "The team decided to pull out of the tournament at the last minute.",
+        "category": "Phrasal Verb",
+        "word": "Pull out",
+        "ipa": "/pʊl aʊt/",
+        "translation": "Salirse / Retirarse de un acuerdo o actividad (también sacar algo hacia afuera)"
       },
       {
         "term": "Pull over",
@@ -3741,9 +3807,12 @@
       {
         "term": "Step back",
         "pron": "/step bæk/",
-        "meaning": "Dar un paso atrás para ver el panorama completo",
-        "example": "Hay que step back y analizar la situación con la cabeza fría.",
-        "category": "Phrasal Verb"
+        "meaning": "Dar un paso atrás / Retroceder para tomar distancia y analizar con calma",
+        "example": "Take a moment to step back and look at the bigger picture.",
+        "category": "Phrasal Verb",
+        "word": "Step back",
+        "ipa": "/step bæk/",
+        "translation": "Dar un paso atrás / Retroceder para tomar distancia y analizar con calma"
       },
       {
         "term": "Step down",
@@ -4664,6 +4733,36 @@
       }
     ],
     "nouns": [
+      {
+        "term": "Mortgage",
+        "word": "Mortgage",
+        "pron": "/ˈmɔːr.ɡɪdʒ/",
+        "ipa": "/ˈmɔːr.ɡɪdʒ/",
+        "meaning": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+        "translation": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+        "example": "They finally paid off the mortgage on their family home.",
+        "category": "Sustantivo"
+      },
+      {
+        "term": "Loan",
+        "word": "Loan",
+        "pron": "/loʊn/",
+        "ipa": "/loʊn/",
+        "meaning": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+        "translation": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+        "example": "She applied for a bank loan to open her own bakery.",
+        "category": "Sustantivo"
+      },
+      {
+        "term": "Cotton",
+        "word": "Cotton",
+        "pron": "/ˈkɑː.tən/",
+        "ipa": "/ˈkɑː.tən/",
+        "meaning": "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)",
+        "translation": "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)",
+        "example": "This shirt is made of 100% soft organic cotton.",
+        "category": "Sustantivo"
+      },
       {
         "term": "Bloodline",
         "word": "Bloodline",
@@ -7087,6 +7186,66 @@
     ],
     "verbs": [
       {
+        "term": "Owe",
+        "word": "Owe",
+        "pron": "/oʊ/",
+        "ipa": "/oʊ/",
+        "meaning": "Deber (tener una deuda de dinero, un favor o gratitud hacia alguien)",
+        "translation": "Deber (tener una deuda de dinero, un favor o gratitud hacia alguien)",
+        "example": "I still owe my brother fifty dollars for the concert tickets.",
+        "category": "Verbo"
+      },
+      {
+        "term": "Fetch",
+        "word": "Fetch",
+        "pron": "/fetʃ/",
+        "ipa": "/fetʃ/",
+        "meaning": "Traer / Ir por algo y volver con ello (también ir por la pelota un perro)",
+        "translation": "Traer / Ir por algo y volver con ello (también ir por la pelota un perro)",
+        "example": "Could you fetch my jacket from the car, please?",
+        "category": "Verbo"
+      },
+      {
+        "term": "Exacerbate",
+        "word": "Exacerbate",
+        "pron": "/ɪɡˈzæs.ɚ.beɪt/",
+        "ipa": "/ɪɡˈzæs.ɚ.beɪt/",
+        "meaning": "Exacerbar / Agravar (empeorar intensamente un problema, conflicto o síntoma existente)",
+        "translation": "Exacerbar / Agravar (empeorar intensamente un problema, conflicto o síntoma existente)",
+        "example": "Rising fuel costs will only exacerbate the economic crisis.",
+        "category": "Verbo"
+      },
+      {
+        "term": "Ameliorate",
+        "word": "Ameliorate",
+        "pron": "/əˈmiːl.jə.reɪt/",
+        "ipa": "/əˈmiːl.jə.reɪt/",
+        "meaning": "Mejorar / Aliviar (hacer más llevadera o favorable una situación difícil o injusta)",
+        "translation": "Mejorar / Aliviar (hacer más llevadera o favorable una situación difícil o injusta)",
+        "example": "New community programs helped ameliorate living conditions in the area.",
+        "category": "Verbo"
+      },
+      {
+        "term": "Harm",
+        "word": "Harm",
+        "pron": "/hɑːrm/",
+        "ipa": "/hɑːrm/",
+        "meaning": "Dañar / Perjudicar (causar daño físico, emocional o material)",
+        "translation": "Dañar / Perjudicar (causar daño físico, emocional o material)",
+        "example": "Too much sun exposure can seriously harm your skin.",
+        "category": "Verbo"
+      },
+      {
+        "term": "Worsen",
+        "word": "Worsen",
+        "pron": "/ˈwɜːr.sən/",
+        "ipa": "/ˈwɜːr.sən/",
+        "meaning": "Empeorar / Agravarse (hacer que una situación, síntoma o problema se vuelva peor)",
+        "translation": "Empeorar / Agravarse (hacer que una situación, síntoma o problema se vuelva peor)",
+        "example": "Ignoring the water leak will only worsen the damage.",
+        "category": "Verbo"
+      },
+      {
         "term": "Absorb",
         "pron": "/əbˈzɔːrb/",
         "meaning": "Absorber líquidos o asimilar conocimientos",
@@ -9147,6 +9306,16 @@
     ],
     "adjectives": [
       {
+        "term": "Far-fetched",
+        "word": "Far-fetched",
+        "pron": "/ˌfɑːrˈfetʃt/",
+        "ipa": "/ˌfɑːrˈfetʃt/",
+        "meaning": "Difícil de creer / Descabellado / Rebuscado (poco probable o exagerado)",
+        "translation": "Difícil de creer / Descabellado / Rebuscado (poco probable o exagerado)",
+        "example": "His excuse about aliens taking his laptop sounds pretty far-fetched.",
+        "category": "Adjetivo"
+      },
+      {
         "term": "Abrupt",
         "pron": "/əˈbrʌpt/",
         "meaning": "Repentino, cortante, seco o sin previo aviso en el trato",
@@ -10507,6 +10676,76 @@
     ],
     "idioms": [
       {
+        "term": "Fly low",
+        "word": "Fly low",
+        "pron": "/flaɪ loʊ/",
+        "ipa": "/flaɪ loʊ/",
+        "meaning": "Pasar desapercibido / Mantener un perfil bajo para no llamar la atención",
+        "translation": "Pasar desapercibido / Mantener un perfil bajo para no llamar la atención",
+        "example": "After the mistake at work, he decided to fly low for a few days.",
+        "category": "Idiom"
+      },
+      {
+        "term": "Cheers",
+        "word": "Cheers",
+        "pron": "/tʃɪrz/",
+        "ipa": "/tʃɪrz/",
+        "meaning": "¡Salud! (al brindar; en inglés británico también significa \"gracias\" o \"nos vemos\")",
+        "translation": "¡Salud! (al brindar; en inglés británico también significa \"gracias\" o \"nos vemos\")",
+        "example": "Raise your glasses, everyone—cheers to a great year!",
+        "category": "Expresión"
+      },
+      {
+        "term": "Enlighten me",
+        "word": "Enlighten me",
+        "pron": "/ɪnˈlaɪ.tən miː/",
+        "ipa": "/ɪnˈlaɪ.tən miː/",
+        "meaning": "Ilumíname / Explícame (cuéntame qué pasó o aclárame esto; a veces irónico)",
+        "translation": "Ilumíname / Explícame (cuéntame qué pasó o aclárame esto; a veces irónico)",
+        "example": "You seem to know everything about the plan—please enlighten me.",
+        "category": "Collocation"
+      },
+      {
+        "term": "Get nuked",
+        "word": "Get nuked",
+        "pron": "/ɡet nuːkt/",
+        "ipa": "/ɡet nuːkt/",
+        "meaning": "Ser humillado, aplastado o destruido por completo (slang de gaming o debates)",
+        "translation": "Ser humillado, aplastado o destruido por completo (slang de gaming o debates)",
+        "example": "Our squad got nuked in the final round of the tournament.",
+        "category": "Idiom"
+      },
+      {
+        "term": "It's rigged",
+        "word": "It's rigged",
+        "pron": "/ɪts rɪɡd/",
+        "ipa": "/ɪts rɪɡd/",
+        "meaning": "Está arreglado / Es trampa (cuando un juego, sorteo o sistema está manipulado)",
+        "translation": "Está arreglado / Es trampa (cuando un juego, sorteo o sistema está manipulado)",
+        "example": "I lost ten times in a row—I swear this game, it's rigged!",
+        "category": "Idiom"
+      },
+      {
+        "term": "Bottom of the ocean",
+        "word": "Bottom of the ocean",
+        "pron": "/ˈbɑː.t̬əm əv ði ˈoʊ.ʃən/",
+        "ipa": "/ˈbɑː.t̬əm əv ði ˈoʊ.ʃən/",
+        "meaning": "Fondo del océano (también usado para algo perdido en lo más profundo o imposible de recuperar)",
+        "translation": "Fondo del océano (también usado para algo perdido en lo más profundo o imposible de recuperar)",
+        "example": "The sunken ship rests at the bottom of the ocean.",
+        "category": "Collocation"
+      },
+      {
+        "term": "Get bounced",
+        "word": "Get bounced",
+        "pron": "/ɡet baʊnst/",
+        "ipa": "/ɡet baʊnst/",
+        "meaning": "Que te saquen o te corran de un lugar (como un bar/evento, o que rebote un pago)",
+        "translation": "Que te saquen o te corran de un lugar (como un bar/evento, o que rebote un pago)",
+        "example": "He got bounced from the club for trying to skip the line.",
+        "category": "Idiom"
+      },
+      {
         "term": "A gander (Take a gander)",
         "pron": "/ə ˈɡæn.dɚ/",
         "meaning": "Un vistazo / Echar un ojo",
@@ -11567,6 +11806,206 @@
   },
   "all": [
     {
+      "term": "Fly low",
+      "word": "Fly low",
+      "pron": "/flaɪ loʊ/",
+      "ipa": "/flaɪ loʊ/",
+      "meaning": "Pasar desapercibido / Mantener un perfil bajo para no llamar la atención",
+      "translation": "Pasar desapercibido / Mantener un perfil bajo para no llamar la atención",
+      "example": "After the mistake at work, he decided to fly low for a few days.",
+      "category": "Idiom"
+    },
+    {
+      "term": "Cheers",
+      "word": "Cheers",
+      "pron": "/tʃɪrz/",
+      "ipa": "/tʃɪrz/",
+      "meaning": "¡Salud! (al brindar; en inglés británico también significa \"gracias\" o \"nos vemos\")",
+      "translation": "¡Salud! (al brindar; en inglés británico también significa \"gracias\" o \"nos vemos\")",
+      "example": "Raise your glasses, everyone—cheers to a great year!",
+      "category": "Expresión"
+    },
+    {
+      "term": "Enlighten me",
+      "word": "Enlighten me",
+      "pron": "/ɪnˈlaɪ.tən miː/",
+      "ipa": "/ɪnˈlaɪ.tən miː/",
+      "meaning": "Ilumíname / Explícame (cuéntame qué pasó o aclárame esto; a veces irónico)",
+      "translation": "Ilumíname / Explícame (cuéntame qué pasó o aclárame esto; a veces irónico)",
+      "example": "You seem to know everything about the plan—please enlighten me.",
+      "category": "Collocation"
+    },
+    {
+      "term": "Get nuked",
+      "word": "Get nuked",
+      "pron": "/ɡet nuːkt/",
+      "ipa": "/ɡet nuːkt/",
+      "meaning": "Ser humillado, aplastado o destruido por completo (slang de gaming o debates)",
+      "translation": "Ser humillado, aplastado o destruido por completo (slang de gaming o debates)",
+      "example": "Our squad got nuked in the final round of the tournament.",
+      "category": "Idiom"
+    },
+    {
+      "term": "It's rigged",
+      "word": "It's rigged",
+      "pron": "/ɪts rɪɡd/",
+      "ipa": "/ɪts rɪɡd/",
+      "meaning": "Está arreglado / Es trampa (cuando un juego, sorteo o sistema está manipulado)",
+      "translation": "Está arreglado / Es trampa (cuando un juego, sorteo o sistema está manipulado)",
+      "example": "I lost ten times in a row—I swear this game, it's rigged!",
+      "category": "Idiom"
+    },
+    {
+      "term": "Bottom of the ocean",
+      "word": "Bottom of the ocean",
+      "pron": "/ˈbɑː.t̬əm əv ði ˈoʊ.ʃən/",
+      "ipa": "/ˈbɑː.t̬əm əv ði ˈoʊ.ʃən/",
+      "meaning": "Fondo del océano (también usado para algo perdido en lo más profundo o imposible de recuperar)",
+      "translation": "Fondo del océano (también usado para algo perdido en lo más profundo o imposible de recuperar)",
+      "example": "The sunken ship rests at the bottom of the ocean.",
+      "category": "Collocation"
+    },
+    {
+      "term": "Get bounced",
+      "word": "Get bounced",
+      "pron": "/ɡet baʊnst/",
+      "ipa": "/ɡet baʊnst/",
+      "meaning": "Que te saquen o te corran de un lugar (como un bar/evento, o que rebote un pago)",
+      "translation": "Que te saquen o te corran de un lugar (como un bar/evento, o que rebote un pago)",
+      "example": "He got bounced from the club for trying to skip the line.",
+      "category": "Idiom"
+    },
+    {
+      "term": "Mortgage",
+      "word": "Mortgage",
+      "pron": "/ˈmɔːr.ɡɪdʒ/",
+      "ipa": "/ˈmɔːr.ɡɪdʒ/",
+      "meaning": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+      "translation": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+      "example": "They finally paid off the mortgage on their family home.",
+      "category": "Sustantivo"
+    },
+    {
+      "term": "Loan",
+      "word": "Loan",
+      "pron": "/loʊn/",
+      "ipa": "/loʊn/",
+      "meaning": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+      "translation": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+      "example": "She applied for a bank loan to open her own bakery.",
+      "category": "Sustantivo"
+    },
+    {
+      "term": "Cotton",
+      "word": "Cotton",
+      "pron": "/ˈkɑː.tən/",
+      "ipa": "/ˈkɑː.tən/",
+      "meaning": "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)",
+      "translation": "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)",
+      "example": "This shirt is made of 100% soft organic cotton.",
+      "category": "Sustantivo"
+    },
+    {
+      "term": "Far-fetched",
+      "word": "Far-fetched",
+      "pron": "/ˌfɑːrˈfetʃt/",
+      "ipa": "/ˌfɑːrˈfetʃt/",
+      "meaning": "Difícil de creer / Descabellado / Rebuscado (poco probable o exagerado)",
+      "translation": "Difícil de creer / Descabellado / Rebuscado (poco probable o exagerado)",
+      "example": "His excuse about aliens taking his laptop sounds pretty far-fetched.",
+      "category": "Adjetivo"
+    },
+    {
+      "term": "Owe",
+      "word": "Owe",
+      "pron": "/oʊ/",
+      "ipa": "/oʊ/",
+      "meaning": "Deber (tener una deuda de dinero, un favor o gratitud hacia alguien)",
+      "translation": "Deber (tener una deuda de dinero, un favor o gratitud hacia alguien)",
+      "example": "I still owe my brother fifty dollars for the concert tickets.",
+      "category": "Verbo"
+    },
+    {
+      "term": "Fetch",
+      "word": "Fetch",
+      "pron": "/fetʃ/",
+      "ipa": "/fetʃ/",
+      "meaning": "Traer / Ir por algo y volver con ello (también ir por la pelota un perro)",
+      "translation": "Traer / Ir por algo y volver con ello (también ir por la pelota un perro)",
+      "example": "Could you fetch my jacket from the car, please?",
+      "category": "Verbo"
+    },
+    {
+      "term": "Exacerbate",
+      "word": "Exacerbate",
+      "pron": "/ɪɡˈzæs.ɚ.beɪt/",
+      "ipa": "/ɪɡˈzæs.ɚ.beɪt/",
+      "meaning": "Exacerbar / Agravar (empeorar intensamente un problema, conflicto o síntoma existente)",
+      "translation": "Exacerbar / Agravar (empeorar intensamente un problema, conflicto o síntoma existente)",
+      "example": "Rising fuel costs will only exacerbate the economic crisis.",
+      "category": "Verbo"
+    },
+    {
+      "term": "Ameliorate",
+      "word": "Ameliorate",
+      "pron": "/əˈmiːl.jə.reɪt/",
+      "ipa": "/əˈmiːl.jə.reɪt/",
+      "meaning": "Mejorar / Aliviar (hacer más llevadera o favorable una situación difícil o injusta)",
+      "translation": "Mejorar / Aliviar (hacer más llevadera o favorable una situación difícil o injusta)",
+      "example": "New community programs helped ameliorate living conditions in the area.",
+      "category": "Verbo"
+    },
+    {
+      "term": "Harm",
+      "word": "Harm",
+      "pron": "/hɑːrm/",
+      "ipa": "/hɑːrm/",
+      "meaning": "Dañar / Perjudicar (causar daño físico, emocional o material)",
+      "translation": "Dañar / Perjudicar (causar daño físico, emocional o material)",
+      "example": "Too much sun exposure can seriously harm your skin.",
+      "category": "Verbo"
+    },
+    {
+      "term": "Worsen",
+      "word": "Worsen",
+      "pron": "/ˈwɜːr.sən/",
+      "ipa": "/ˈwɜːr.sən/",
+      "meaning": "Empeorar / Agravarse (hacer que una situación, síntoma o problema se vuelva peor)",
+      "translation": "Empeorar / Agravarse (hacer que una situación, síntoma o problema se vuelva peor)",
+      "example": "Ignoring the water leak will only worsen the damage.",
+      "category": "Verbo"
+    },
+    {
+      "term": "Give someone up for adoption",
+      "word": "Give someone up for adoption",
+      "pron": "/ɡɪv ˈsʌm.wʌn ʌp fɔːr əˈdɑːp.ʃən/",
+      "ipa": "/ɡɪv ˈsʌm.wʌn ʌp fɔːr əˈdɑːp.ʃən/",
+      "meaning": "Dar en adopción a alguien (entregar legalmente a un menor para que otra familia lo críe)",
+      "translation": "Dar en adopción a alguien (entregar legalmente a un menor para que otra familia lo críe)",
+      "example": "They had to give the baby up for adoption so he could have a stable home.",
+      "category": "Phrasal Verb"
+    },
+    {
+      "term": "Cry out",
+      "word": "Cry out",
+      "pron": "/kraɪ aʊt/",
+      "ipa": "/kraɪ aʊt/",
+      "meaning": "Gritar fuerte o pedir ayuda con desesperación",
+      "translation": "Gritar fuerte o pedir ayuda con desesperación",
+      "example": "He cried out for help.",
+      "category": "Phrasal Verb"
+    },
+    {
+      "term": "Cash out",
+      "word": "Cash out",
+      "pron": "/kæʃ aʊt/",
+      "ipa": "/kæʃ aʊt/",
+      "meaning": "Retirar o cobrar dinero (ganancias, fichas o fondos)",
+      "translation": "Retirar o cobrar dinero (ganancias, fichas o fondos)",
+      "example": "I need to cash out my winnings.",
+      "category": "Phrasal Verb"
+    },
+    {
       "term": "Hoarsely",
       "word": "Hoarsely",
       "pron": "/ˈhɔːrs.li/",
@@ -12069,9 +12508,12 @@
     {
       "term": "Answer back",
       "pron": "/ˈæn.sɚ bæk/",
-      "meaning": "Contestarle feo a alguien o ser respondón",
-      "example": "No le vayas a answer back a tu jefa porque te va peor.",
-      "category": "Phrasal Verb"
+      "meaning": "Contestar / Replicar de forma desafiante o respondona",
+      "example": "Don't answer back when your coach is giving instructions.",
+      "category": "Phrasal Verb",
+      "word": "Answer back",
+      "ipa": "/ˈæn.sɚ bæk/",
+      "translation": "Contestar / Replicar de forma desafiante o respondona"
     },
     {
       "term": "Answer for",
@@ -12384,9 +12826,12 @@
     {
       "term": "Back up",
       "pron": "/bæk ʌp/",
-      "meaning": "Hacer un respaldo de datos o tirar paro (apoyar a un compa)",
-      "example": "Haz un back up de tu tesis y yo te back up si te preguntan.",
-      "category": "Phrasal Verb"
+      "meaning": "Apoyar, respaldar a alguien o hacer una copia de seguridad",
+      "example": "Don't worry, I'll back you up in front of the manager.",
+      "category": "Phrasal Verb",
+      "word": "Back up",
+      "ipa": "/bæk ʌp/",
+      "translation": "Apoyar, respaldar a alguien o hacer una copia de seguridad"
     },
     {
       "term": "Backend",
@@ -13007,9 +13452,12 @@
     {
       "term": "Bounce back",
       "pron": "/baʊns bæk/",
-      "meaning": "Recuperarse de volada de una caída, quiebra o enfermedad",
-      "example": "Ese negocio quebró pero el dueño supo bounce back con todo.",
-      "category": "Phrasal Verb"
+      "meaning": "Recuperarse rápido de una caída, derrota, crisis o mal momento",
+      "example": "After a tough year, the company managed to bounce back stronger.",
+      "category": "Phrasal Verb",
+      "word": "Bounce back",
+      "ipa": "/baʊns bæk/",
+      "translation": "Recuperarse rápido de una caída, derrota, crisis o mal momento"
     },
     {
       "term": "Bowl",
@@ -13392,9 +13840,12 @@
     {
       "term": "Call off",
       "pron": "/kɑːl ɔːf/",
-      "meaning": "Cancelar un evento o compromiso",
-      "example": "Tuvieron que call off la cascarita de fútbol por el tormentón.",
-      "category": "Phrasal Verb"
+      "meaning": "Cancelar un evento, plan o compromiso",
+      "example": "We called off the party.",
+      "category": "Phrasal Verb",
+      "word": "Call off",
+      "ipa": "/kɑːl ɔːf/",
+      "translation": "Cancelar un evento, plan o compromiso"
     },
     {
       "term": "Call on",
@@ -13497,9 +13948,12 @@
     {
       "term": "Carry on",
       "pron": "/ˈkær.i ɑːn/",
-      "meaning": "Seguir adelante a pesar de las broncas",
-      "example": "Aunque la cosa esté difícil, hay que carry on sin rajarse.",
-      "category": "Phrasal Verb"
+      "meaning": "Seguir adelante / Continuar con lo que se estaba haciendo",
+      "example": "Carry on, don't stop.",
+      "category": "Phrasal Verb",
+      "word": "Carry on",
+      "ipa": "/ˈkær.i ɑːn/",
+      "translation": "Seguir adelante / Continuar con lo que se estaba haciendo"
     },
     {
       "term": "Carry out",
@@ -13763,9 +14217,12 @@
     {
       "term": "Clear up",
       "pron": "/klɪr ʌp/",
-      "meaning": "Aclarar un malentendido o despejarse el cielo",
-      "example": "Tenemos que sentarnos a platicar para clear up este enredo.",
-      "category": "Phrasal Verb"
+      "meaning": "Aclarar algo (dudas o malentendidos) / Despejarse el cielo",
+      "example": "Let's clear this up.",
+      "category": "Phrasal Verb",
+      "word": "Clear up",
+      "ipa": "/klɪr ʌp/",
+      "translation": "Aclarar algo (dudas o malentendidos) / Despejarse el cielo"
     },
     {
       "term": "Clench fists",
@@ -13910,9 +14367,12 @@
     {
       "term": "Come back",
       "pron": "/kʌm bæk/",
-      "meaning": "Regresar al barrio o volver a estar en la jugada",
-      "example": "Ese boxeador veterano wants to come back al ring este año.",
-      "category": "Phrasal Verb"
+      "meaning": "Volver / Regresar a un lugar, actividad o nivel anterior",
+      "example": "When are you going to come back from your trip?",
+      "category": "Phrasal Verb",
+      "word": "Come back",
+      "ipa": "/kʌm bæk/",
+      "translation": "Volver / Regresar a un lugar, actividad o nivel anterior"
     },
     {
       "term": "Come down with",
@@ -14288,9 +14748,12 @@
     {
       "term": "Count on",
       "pron": "/kaʊnt ɑːn/",
-      "meaning": "Contar con el apoyo incondicional de alguien",
-      "example": "Sabes que puedes count on mí para las que sean.",
-      "category": "Phrasal Verb"
+      "meaning": "Contar con / Confiar plenamente en alguien o algo",
+      "example": "You can count on me.",
+      "category": "Phrasal Verb",
+      "word": "Count on",
+      "ipa": "/kaʊnt ɑːn/",
+      "translation": "Contar con / Confiar plenamente en alguien o algo"
     },
     {
       "term": "Counter",
@@ -14491,9 +14954,12 @@
     {
       "term": "Cut off",
       "pron": "/kʌt ɔːf/",
-      "meaning": "Cortarle el servicio a alguien o cerrársele a un carro",
-      "example": "Un taxi me cut off bien feo en la glorieta.",
-      "category": "Phrasal Verb"
+      "meaning": "Cortar relación / Dejar de hablarle a alguien (también cortar un servicio o cerrarse al paso)",
+      "example": "She cut off her ex.",
+      "category": "Phrasal Verb",
+      "word": "Cut off",
+      "ipa": "/kʌt ɔːf/",
+      "translation": "Cortar relación / Dejar de hablarle a alguien (también cortar un servicio o cerrarse al paso)"
     },
     {
       "term": "Cut out",
@@ -16857,9 +17323,12 @@
     {
       "term": "Hold back",
       "pron": "/hoʊld bæk/",
-      "meaning": "Contenerse las lágrimas o guardarse una opinión",
-      "example": "Quiso hold back el llanto pero la emoción le ganó.",
-      "category": "Phrasal Verb"
+      "meaning": "Contenerse / Frenarse / Retener algo para no avanzar o expresarse",
+      "example": "Don't hold back your ideas during the meeting.",
+      "category": "Phrasal Verb",
+      "word": "Hold back",
+      "ipa": "/hoʊld bæk/",
+      "translation": "Contenerse / Frenarse / Retener algo para no avanzar o expresarse"
     },
     {
       "term": "Hold off",
@@ -18768,9 +19237,12 @@
     {
       "term": "Pay back",
       "pron": "/peɪ bæk/",
-      "meaning": "Devolver el dinero prestado o cobrarse una factura",
-      "example": "Te juro que te pay back cada centavo el día de pago.",
-      "category": "Phrasal Verb"
+      "meaning": "Pagar de vuelta / Devolver dinero prestado (o cobrarse un favor)",
+      "example": "I will pay back every dollar you lent me this Friday.",
+      "category": "Phrasal Verb",
+      "word": "Pay back",
+      "ipa": "/peɪ bæk/",
+      "translation": "Pagar de vuelta / Devolver dinero prestado (o cobrarse un favor)"
     },
     {
       "term": "Pay down",
@@ -19391,9 +19863,12 @@
     {
       "term": "Pull out",
       "pron": "/pʊl aʊt/",
-      "meaning": "Sacar algo del bolsillo / retirarse de una inversión",
-      "example": "Decidió pull out su dinero antes de que cayera la bolsa.",
-      "category": "Phrasal Verb"
+      "meaning": "Salirse / Retirarse de un acuerdo o actividad (también sacar algo hacia afuera)",
+      "example": "The team decided to pull out of the tournament at the last minute.",
+      "category": "Phrasal Verb",
+      "word": "Pull out",
+      "ipa": "/pʊl aʊt/",
+      "translation": "Salirse / Retirarse de un acuerdo o actividad (también sacar algo hacia afuera)"
     },
     {
       "term": "Pull over",
@@ -21196,9 +21671,12 @@
     {
       "term": "Step back",
       "pron": "/step bæk/",
-      "meaning": "Dar un paso atrás para ver el panorama completo",
-      "example": "Hay que step back y analizar la situación con la cabeza fría.",
-      "category": "Phrasal Verb"
+      "meaning": "Dar un paso atrás / Retroceder para tomar distancia y analizar con calma",
+      "example": "Take a moment to step back and look at the bigger picture.",
+      "category": "Phrasal Verb",
+      "word": "Step back",
+      "ipa": "/step bæk/",
+      "translation": "Dar un paso atrás / Retroceder para tomar distancia y analizar con calma"
     },
     {
       "term": "Step down",
@@ -23125,8 +23603,38 @@
       "level": "A1-B2",
       "category": "Phrasal Verb",
       "badge": "Phrasal Verb",
-      "total": 660,
+      "total": 663,
       "items": [
+        {
+          "term": "Give someone up for adoption",
+          "word": "Give someone up for adoption",
+          "pron": "/ɡɪv ˈsʌm.wʌn ʌp fɔːr əˈdɑːp.ʃən/",
+          "ipa": "/ɡɪv ˈsʌm.wʌn ʌp fɔːr əˈdɑːp.ʃən/",
+          "meaning": "Dar en adopción a alguien (entregar legalmente a un menor para que otra familia lo críe)",
+          "translation": "Dar en adopción a alguien (entregar legalmente a un menor para que otra familia lo críe)",
+          "example": "They had to give the baby up for adoption so he could have a stable home.",
+          "category": "Phrasal Verb"
+        },
+        {
+          "term": "Cry out",
+          "word": "Cry out",
+          "pron": "/kraɪ aʊt/",
+          "ipa": "/kraɪ aʊt/",
+          "meaning": "Gritar fuerte o pedir ayuda con desesperación",
+          "translation": "Gritar fuerte o pedir ayuda con desesperación",
+          "example": "He cried out for help.",
+          "category": "Phrasal Verb"
+        },
+        {
+          "term": "Cash out",
+          "word": "Cash out",
+          "pron": "/kæʃ aʊt/",
+          "ipa": "/kæʃ aʊt/",
+          "meaning": "Retirar o cobrar dinero (ganancias, fichas o fondos)",
+          "translation": "Retirar o cobrar dinero (ganancias, fichas o fondos)",
+          "example": "I need to cash out my winnings.",
+          "category": "Phrasal Verb"
+        },
         {
           "term": "Hoarsely",
           "word": "Hoarsely",
@@ -23310,9 +23818,12 @@
         {
           "term": "Answer back",
           "pron": "/ˈæn.sɚ bæk/",
-          "meaning": "Contestarle feo a alguien o ser respondón",
-          "example": "No le vayas a answer back a tu jefa porque te va peor.",
-          "category": "Phrasal Verb"
+          "meaning": "Contestar / Replicar de forma desafiante o respondona",
+          "example": "Don't answer back when your coach is giving instructions.",
+          "category": "Phrasal Verb",
+          "word": "Answer back",
+          "ipa": "/ˈæn.sɚ bæk/",
+          "translation": "Contestar / Replicar de forma desafiante o respondona"
         },
         {
           "term": "Answer for",
@@ -23415,9 +23926,12 @@
         {
           "term": "Back up",
           "pron": "/bæk ʌp/",
-          "meaning": "Hacer un respaldo de datos o tirar paro (apoyar a un compa)",
-          "example": "Haz un back up de tu tesis y yo te back up si te preguntan.",
-          "category": "Phrasal Verb"
+          "meaning": "Apoyar, respaldar a alguien o hacer una copia de seguridad",
+          "example": "Don't worry, I'll back you up in front of the manager.",
+          "category": "Phrasal Verb",
+          "word": "Back up",
+          "ipa": "/bæk ʌp/",
+          "translation": "Apoyar, respaldar a alguien o hacer una copia de seguridad"
         },
         {
           "term": "Bail out",
@@ -23597,9 +24111,12 @@
         {
           "term": "Bounce back",
           "pron": "/baʊns bæk/",
-          "meaning": "Recuperarse de volada de una caída, quiebra o enfermedad",
-          "example": "Ese negocio quebró pero el dueño supo bounce back con todo.",
-          "category": "Phrasal Verb"
+          "meaning": "Recuperarse rápido de una caída, derrota, crisis o mal momento",
+          "example": "After a tough year, the company managed to bounce back stronger.",
+          "category": "Phrasal Verb",
+          "word": "Bounce back",
+          "ipa": "/baʊns bæk/",
+          "translation": "Recuperarse rápido de una caída, derrota, crisis o mal momento"
         },
         {
           "term": "Branch out",
@@ -23758,9 +24275,12 @@
         {
           "term": "Call off",
           "pron": "/kɑːl ɔːf/",
-          "meaning": "Cancelar un evento o compromiso",
-          "example": "Tuvieron que call off la cascarita de fútbol por el tormentón.",
-          "category": "Phrasal Verb"
+          "meaning": "Cancelar un evento, plan o compromiso",
+          "example": "We called off the party.",
+          "category": "Phrasal Verb",
+          "word": "Call off",
+          "ipa": "/kɑːl ɔːf/",
+          "translation": "Cancelar un evento, plan o compromiso"
         },
         {
           "term": "Call on",
@@ -23786,9 +24306,12 @@
         {
           "term": "Carry on",
           "pron": "/ˈkær.i ɑːn/",
-          "meaning": "Seguir adelante a pesar de las broncas",
-          "example": "Aunque la cosa esté difícil, hay que carry on sin rajarse.",
-          "category": "Phrasal Verb"
+          "meaning": "Seguir adelante / Continuar con lo que se estaba haciendo",
+          "example": "Carry on, don't stop.",
+          "category": "Phrasal Verb",
+          "word": "Carry on",
+          "ipa": "/ˈkær.i ɑːn/",
+          "translation": "Seguir adelante / Continuar con lo que se estaba haciendo"
         },
         {
           "term": "Carry out",
@@ -23905,9 +24428,12 @@
         {
           "term": "Clear up",
           "pron": "/klɪr ʌp/",
-          "meaning": "Aclarar un malentendido o despejarse el cielo",
-          "example": "Tenemos que sentarnos a platicar para clear up este enredo.",
-          "category": "Phrasal Verb"
+          "meaning": "Aclarar algo (dudas o malentendidos) / Despejarse el cielo",
+          "example": "Let's clear this up.",
+          "category": "Phrasal Verb",
+          "word": "Clear up",
+          "ipa": "/klɪr ʌp/",
+          "translation": "Aclarar algo (dudas o malentendidos) / Despejarse el cielo"
         },
         {
           "term": "Cling to",
@@ -23947,9 +24473,12 @@
         {
           "term": "Come back",
           "pron": "/kʌm bæk/",
-          "meaning": "Regresar al barrio o volver a estar en la jugada",
-          "example": "Ese boxeador veterano wants to come back al ring este año.",
-          "category": "Phrasal Verb"
+          "meaning": "Volver / Regresar a un lugar, actividad o nivel anterior",
+          "example": "When are you going to come back from your trip?",
+          "category": "Phrasal Verb",
+          "word": "Come back",
+          "ipa": "/kʌm bæk/",
+          "translation": "Volver / Regresar a un lugar, actividad o nivel anterior"
         },
         {
           "term": "Come down with",
@@ -23989,9 +24518,12 @@
         {
           "term": "Count on",
           "pron": "/kaʊnt ɑːn/",
-          "meaning": "Contar con el apoyo incondicional de alguien",
-          "example": "Sabes que puedes count on mí para las que sean.",
-          "category": "Phrasal Verb"
+          "meaning": "Contar con / Confiar plenamente en alguien o algo",
+          "example": "You can count on me.",
+          "category": "Phrasal Verb",
+          "word": "Count on",
+          "ipa": "/kaʊnt ɑːn/",
+          "translation": "Contar con / Confiar plenamente en alguien o algo"
         },
         {
           "term": "Crack down on",
@@ -24052,9 +24584,12 @@
         {
           "term": "Cut off",
           "pron": "/kʌt ɔːf/",
-          "meaning": "Cortarle el servicio a alguien o cerrársele a un carro",
-          "example": "Un taxi me cut off bien feo en la glorieta.",
-          "category": "Phrasal Verb"
+          "meaning": "Cortar relación / Dejar de hablarle a alguien (también cortar un servicio o cerrarse al paso)",
+          "example": "She cut off her ex.",
+          "category": "Phrasal Verb",
+          "word": "Cut off",
+          "ipa": "/kʌt ɔːf/",
+          "translation": "Cortar relación / Dejar de hablarle a alguien (también cortar un servicio o cerrarse al paso)"
         },
         {
           "term": "Cut out",
@@ -24892,9 +25427,12 @@
         {
           "term": "Hold back",
           "pron": "/hoʊld bæk/",
-          "meaning": "Contenerse las lágrimas o guardarse una opinión",
-          "example": "Quiso hold back el llanto pero la emoción le ganó.",
-          "category": "Phrasal Verb"
+          "meaning": "Contenerse / Frenarse / Retener algo para no avanzar o expresarse",
+          "example": "Don't hold back your ideas during the meeting.",
+          "category": "Phrasal Verb",
+          "word": "Hold back",
+          "ipa": "/hoʊld bæk/",
+          "translation": "Contenerse / Frenarse / Retener algo para no avanzar o expresarse"
         },
         {
           "term": "Hold off",
@@ -25732,9 +26270,12 @@
         {
           "term": "Pay back",
           "pron": "/peɪ bæk/",
-          "meaning": "Devolver el dinero prestado o cobrarse una factura",
-          "example": "Te juro que te pay back cada centavo el día de pago.",
-          "category": "Phrasal Verb"
+          "meaning": "Pagar de vuelta / Devolver dinero prestado (o cobrarse un favor)",
+          "example": "I will pay back every dollar you lent me this Friday.",
+          "category": "Phrasal Verb",
+          "word": "Pay back",
+          "ipa": "/peɪ bæk/",
+          "translation": "Pagar de vuelta / Devolver dinero prestado (o cobrarse un favor)"
         },
         {
           "term": "Pay down",
@@ -25984,9 +26525,12 @@
         {
           "term": "Pull out",
           "pron": "/pʊl aʊt/",
-          "meaning": "Sacar algo del bolsillo / retirarse de una inversión",
-          "example": "Decidió pull out su dinero antes de que cayera la bolsa.",
-          "category": "Phrasal Verb"
+          "meaning": "Salirse / Retirarse de un acuerdo o actividad (también sacar algo hacia afuera)",
+          "example": "The team decided to pull out of the tournament at the last minute.",
+          "category": "Phrasal Verb",
+          "word": "Pull out",
+          "ipa": "/pʊl aʊt/",
+          "translation": "Salirse / Retirarse de un acuerdo o actividad (también sacar algo hacia afuera)"
         },
         {
           "term": "Pull over",
@@ -26865,9 +27409,12 @@
         {
           "term": "Step back",
           "pron": "/step bæk/",
-          "meaning": "Dar un paso atrás para ver el panorama completo",
-          "example": "Hay que step back y analizar la situación con la cabeza fría.",
-          "category": "Phrasal Verb"
+          "meaning": "Dar un paso atrás / Retroceder para tomar distancia y analizar con calma",
+          "example": "Take a moment to step back and look at the bigger picture.",
+          "category": "Phrasal Verb",
+          "word": "Step back",
+          "ipa": "/step bæk/",
+          "translation": "Dar un paso atrás / Retroceder para tomar distancia y analizar con calma"
         },
         {
           "term": "Step down",
@@ -27793,8 +28340,48 @@
       "level": "A2-B1",
       "category": "Verbo",
       "badge": "Verbo",
-      "total": 294,
+      "total": 298,
       "items": [
+        {
+          "term": "Owe",
+          "word": "Owe",
+          "pron": "/oʊ/",
+          "ipa": "/oʊ/",
+          "meaning": "Deber (tener una deuda de dinero, un favor o gratitud hacia alguien)",
+          "translation": "Deber (tener una deuda de dinero, un favor o gratitud hacia alguien)",
+          "example": "I still owe my brother fifty dollars for the concert tickets.",
+          "category": "Verbo"
+        },
+        {
+          "term": "Fetch",
+          "word": "Fetch",
+          "pron": "/fetʃ/",
+          "ipa": "/fetʃ/",
+          "meaning": "Traer / Ir por algo y volver con ello (también ir por la pelota un perro)",
+          "translation": "Traer / Ir por algo y volver con ello (también ir por la pelota un perro)",
+          "example": "Could you fetch my jacket from the car, please?",
+          "category": "Verbo"
+        },
+        {
+          "term": "Harm",
+          "word": "Harm",
+          "pron": "/hɑːrm/",
+          "ipa": "/hɑːrm/",
+          "meaning": "Dañar / Perjudicar (causar daño físico, emocional o material)",
+          "translation": "Dañar / Perjudicar (causar daño físico, emocional o material)",
+          "example": "Too much sun exposure can seriously harm your skin.",
+          "category": "Verbo"
+        },
+        {
+          "term": "Worsen",
+          "word": "Worsen",
+          "pron": "/ˈwɜːr.sən/",
+          "ipa": "/ˈwɜːr.sən/",
+          "meaning": "Empeorar / Agravarse (hacer que una situación, síntoma o problema se vuelva peor)",
+          "translation": "Empeorar / Agravarse (hacer que una situación, síntoma o problema se vuelva peor)",
+          "example": "Ignoring the water leak will only worsen the damage.",
+          "category": "Verbo"
+        },
         {
           "term": "Absorb",
           "pron": "/əbˈzɔːrb/",
@@ -29860,8 +30447,18 @@
       "level": "B1-B2",
       "category": "Adjetivo",
       "badge": "Adjetivo",
-      "total": 194,
+      "total": 195,
       "items": [
+        {
+          "term": "Far-fetched",
+          "word": "Far-fetched",
+          "pron": "/ˌfɑːrˈfetʃt/",
+          "ipa": "/ˌfɑːrˈfetʃt/",
+          "meaning": "Difícil de creer / Descabellado / Rebuscado (poco probable o exagerado)",
+          "translation": "Difícil de creer / Descabellado / Rebuscado (poco probable o exagerado)",
+          "example": "His excuse about aliens taking his laptop sounds pretty far-fetched.",
+          "category": "Adjetivo"
+        },
         {
           "term": "Abrupt",
           "pron": "/əˈbrʌpt/",
@@ -31227,8 +31824,48 @@
       "level": "B2",
       "category": "Idiom",
       "badge": "Idiom",
-      "total": 151,
+      "total": 155,
       "items": [
+        {
+          "term": "Fly low",
+          "word": "Fly low",
+          "pron": "/flaɪ loʊ/",
+          "ipa": "/flaɪ loʊ/",
+          "meaning": "Pasar desapercibido / Mantener un perfil bajo para no llamar la atención",
+          "translation": "Pasar desapercibido / Mantener un perfil bajo para no llamar la atención",
+          "example": "After the mistake at work, he decided to fly low for a few days.",
+          "category": "Idiom"
+        },
+        {
+          "term": "Get nuked",
+          "word": "Get nuked",
+          "pron": "/ɡet nuːkt/",
+          "ipa": "/ɡet nuːkt/",
+          "meaning": "Ser humillado, aplastado o destruido por completo (slang de gaming o debates)",
+          "translation": "Ser humillado, aplastado o destruido por completo (slang de gaming o debates)",
+          "example": "Our squad got nuked in the final round of the tournament.",
+          "category": "Idiom"
+        },
+        {
+          "term": "It's rigged",
+          "word": "It's rigged",
+          "pron": "/ɪts rɪɡd/",
+          "ipa": "/ɪts rɪɡd/",
+          "meaning": "Está arreglado / Es trampa (cuando un juego, sorteo o sistema está manipulado)",
+          "translation": "Está arreglado / Es trampa (cuando un juego, sorteo o sistema está manipulado)",
+          "example": "I lost ten times in a row—I swear this game, it's rigged!",
+          "category": "Idiom"
+        },
+        {
+          "term": "Get bounced",
+          "word": "Get bounced",
+          "pron": "/ɡet baʊnst/",
+          "ipa": "/ɡet baʊnst/",
+          "meaning": "Que te saquen o te corran de un lugar (como un bar/evento, o que rebote un pago)",
+          "translation": "Que te saquen o te corran de un lugar (como un bar/evento, o que rebote un pago)",
+          "example": "He got bounced from the club for trying to skip the line.",
+          "category": "Idiom"
+        },
         {
           "term": "A gander (Take a gander)",
           "pron": "/ə ˈɡæn.dɚ/",
@@ -33750,8 +34387,28 @@
       "level": "B2-C1",
       "category": "Collocation",
       "badge": "Collocation",
-      "total": 100,
+      "total": 102,
       "items": [
+        {
+          "term": "Cheers",
+          "word": "Cheers",
+          "pron": "/tʃɪrz/",
+          "ipa": "/tʃɪrz/",
+          "meaning": "¡Salud! (al brindar; en inglés británico también significa \"gracias\" o \"nos vemos\")",
+          "translation": "¡Salud! (al brindar; en inglés británico también significa \"gracias\" o \"nos vemos\")",
+          "example": "Raise your glasses, everyone—cheers to a great year!",
+          "category": "Expresión"
+        },
+        {
+          "term": "Enlighten me",
+          "word": "Enlighten me",
+          "pron": "/ɪnˈlaɪ.tən miː/",
+          "ipa": "/ɪnˈlaɪ.tən miː/",
+          "meaning": "Ilumíname / Explícame (cuéntame qué pasó o aclárame esto; a veces irónico)",
+          "translation": "Ilumíname / Explícame (cuéntame qué pasó o aclárame esto; a veces irónico)",
+          "example": "You seem to know everything about the plan—please enlighten me.",
+          "category": "Collocation"
+        },
         {
           "term": "How can you tell?",
           "word": "How can you tell?",
@@ -34486,8 +35143,28 @@
       "level": "C1",
       "category": "Negocios & Tech",
       "badge": "Negocios & Tech",
-      "total": 100,
+      "total": 102,
       "items": [
+        {
+          "term": "Mortgage",
+          "word": "Mortgage",
+          "pron": "/ˈmɔːr.ɡɪdʒ/",
+          "ipa": "/ˈmɔːr.ɡɪdʒ/",
+          "meaning": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+          "translation": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+          "example": "They finally paid off the mortgage on their family home.",
+          "category": "Sustantivo"
+        },
+        {
+          "term": "Loan",
+          "word": "Loan",
+          "pron": "/loʊn/",
+          "ipa": "/loʊn/",
+          "meaning": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+          "translation": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+          "example": "She applied for a bank loan to open her own bakery.",
+          "category": "Sustantivo"
+        },
         {
           "term": "Trucking",
           "word": "Trucking",
@@ -35207,8 +35884,28 @@
       "level": "A2-B1",
       "category": "Viajes & Supervivencia",
       "badge": "Viajes & Supervivencia",
-      "total": 100,
+      "total": 102,
       "items": [
+        {
+          "term": "Bottom of the ocean",
+          "word": "Bottom of the ocean",
+          "pron": "/ˈbɑː.t̬əm əv ði ˈoʊ.ʃən/",
+          "ipa": "/ˈbɑː.t̬əm əv ði ˈoʊ.ʃən/",
+          "meaning": "Fondo del océano (también usado para algo perdido en lo más profundo o imposible de recuperar)",
+          "translation": "Fondo del océano (también usado para algo perdido en lo más profundo o imposible de recuperar)",
+          "example": "The sunken ship rests at the bottom of the ocean.",
+          "category": "Collocation"
+        },
+        {
+          "term": "Cotton",
+          "word": "Cotton",
+          "pron": "/ˈkɑː.tən/",
+          "ipa": "/ˈkɑː.tən/",
+          "meaning": "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)",
+          "translation": "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)",
+          "example": "This shirt is made of 100% soft organic cotton.",
+          "category": "Sustantivo"
+        },
         {
           "term": "Take shelter",
           "word": "Take shelter",
@@ -35934,8 +36631,28 @@
       "level": "C1-C2",
       "category": "Académico TOEFL",
       "badge": "Académico TOEFL",
-      "total": 100,
+      "total": 102,
       "items": [
+        {
+          "term": "Exacerbate",
+          "word": "Exacerbate",
+          "pron": "/ɪɡˈzæs.ɚ.beɪt/",
+          "ipa": "/ɪɡˈzæs.ɚ.beɪt/",
+          "meaning": "Exacerbar / Agravar (empeorar intensamente un problema, conflicto o síntoma existente)",
+          "translation": "Exacerbar / Agravar (empeorar intensamente un problema, conflicto o síntoma existente)",
+          "example": "Rising fuel costs will only exacerbate the economic crisis.",
+          "category": "Verbo"
+        },
+        {
+          "term": "Ameliorate",
+          "word": "Ameliorate",
+          "pron": "/əˈmiːl.jə.reɪt/",
+          "ipa": "/əˈmiːl.jə.reɪt/",
+          "meaning": "Mejorar / Aliviar (hacer más llevadera o favorable una situación difícil o injusta)",
+          "translation": "Mejorar / Aliviar (hacer más llevadera o favorable una situación difícil o injusta)",
+          "example": "New community programs helped ameliorate living conditions in the area.",
+          "category": "Verbo"
+        },
         {
           "term": "Ambiguous",
           "pron": "/æmˈbɪɡ.ju.əs/",
@@ -36643,8 +37360,38 @@
       "level": "A1-B2",
       "category": "Phrasal Verb",
       "badge": "Phrasal Verb",
-      "total": 649,
+      "total": 652,
       "items": [
+        {
+          "term": "Give someone up for adoption",
+          "word": "Give someone up for adoption",
+          "pron": "/ɡɪv ˈsʌm.wʌn ʌp fɔːr əˈdɑːp.ʃən/",
+          "ipa": "/ɡɪv ˈsʌm.wʌn ʌp fɔːr əˈdɑːp.ʃən/",
+          "meaning": "Dar en adopción a alguien (entregar legalmente a un menor para que otra familia lo críe)",
+          "translation": "Dar en adopción a alguien (entregar legalmente a un menor para que otra familia lo críe)",
+          "example": "They had to give the baby up for adoption so he could have a stable home.",
+          "category": "Phrasal Verb"
+        },
+        {
+          "term": "Cry out",
+          "word": "Cry out",
+          "pron": "/kraɪ aʊt/",
+          "ipa": "/kraɪ aʊt/",
+          "meaning": "Gritar fuerte o pedir ayuda con desesperación",
+          "translation": "Gritar fuerte o pedir ayuda con desesperación",
+          "example": "He cried out for help.",
+          "category": "Phrasal Verb"
+        },
+        {
+          "term": "Cash out",
+          "word": "Cash out",
+          "pron": "/kæʃ aʊt/",
+          "ipa": "/kæʃ aʊt/",
+          "meaning": "Retirar o cobrar dinero (ganancias, fichas o fondos)",
+          "translation": "Retirar o cobrar dinero (ganancias, fichas o fondos)",
+          "example": "I need to cash out my winnings.",
+          "category": "Phrasal Verb"
+        },
         {
           "term": "Abide by",
           "pron": "/əˈbaɪd baɪ/",
@@ -36718,9 +37465,12 @@
         {
           "term": "Answer back",
           "pron": "/ˈæn.sɚ bæk/",
-          "meaning": "Contestarle feo a alguien o ser respondón",
-          "example": "No le vayas a answer back a tu jefa porque te va peor.",
-          "category": "Phrasal Verb"
+          "meaning": "Contestar / Replicar de forma desafiante o respondona",
+          "example": "Don't answer back when your coach is giving instructions.",
+          "category": "Phrasal Verb",
+          "word": "Answer back",
+          "ipa": "/ˈæn.sɚ bæk/",
+          "translation": "Contestar / Replicar de forma desafiante o respondona"
         },
         {
           "term": "Answer for",
@@ -36823,9 +37573,12 @@
         {
           "term": "Back up",
           "pron": "/bæk ʌp/",
-          "meaning": "Hacer un respaldo de datos o tirar paro (apoyar a un compa)",
-          "example": "Haz un back up de tu tesis y yo te back up si te preguntan.",
-          "category": "Phrasal Verb"
+          "meaning": "Apoyar, respaldar a alguien o hacer una copia de seguridad",
+          "example": "Don't worry, I'll back you up in front of the manager.",
+          "category": "Phrasal Verb",
+          "word": "Back up",
+          "ipa": "/bæk ʌp/",
+          "translation": "Apoyar, respaldar a alguien o hacer una copia de seguridad"
         },
         {
           "term": "Bail out",
@@ -37005,9 +37758,12 @@
         {
           "term": "Bounce back",
           "pron": "/baʊns bæk/",
-          "meaning": "Recuperarse de volada de una caída, quiebra o enfermedad",
-          "example": "Ese negocio quebró pero el dueño supo bounce back con todo.",
-          "category": "Phrasal Verb"
+          "meaning": "Recuperarse rápido de una caída, derrota, crisis o mal momento",
+          "example": "After a tough year, the company managed to bounce back stronger.",
+          "category": "Phrasal Verb",
+          "word": "Bounce back",
+          "ipa": "/baʊns bæk/",
+          "translation": "Recuperarse rápido de una caída, derrota, crisis o mal momento"
         },
         {
           "term": "Branch out",
@@ -37166,9 +37922,12 @@
         {
           "term": "Call off",
           "pron": "/kɑːl ɔːf/",
-          "meaning": "Cancelar un evento o compromiso",
-          "example": "Tuvieron que call off la cascarita de fútbol por el tormentón.",
-          "category": "Phrasal Verb"
+          "meaning": "Cancelar un evento, plan o compromiso",
+          "example": "We called off the party.",
+          "category": "Phrasal Verb",
+          "word": "Call off",
+          "ipa": "/kɑːl ɔːf/",
+          "translation": "Cancelar un evento, plan o compromiso"
         },
         {
           "term": "Call on",
@@ -37194,9 +37953,12 @@
         {
           "term": "Carry on",
           "pron": "/ˈkær.i ɑːn/",
-          "meaning": "Seguir adelante a pesar de las broncas",
-          "example": "Aunque la cosa esté difícil, hay que carry on sin rajarse.",
-          "category": "Phrasal Verb"
+          "meaning": "Seguir adelante / Continuar con lo que se estaba haciendo",
+          "example": "Carry on, don't stop.",
+          "category": "Phrasal Verb",
+          "word": "Carry on",
+          "ipa": "/ˈkær.i ɑːn/",
+          "translation": "Seguir adelante / Continuar con lo que se estaba haciendo"
         },
         {
           "term": "Carry out",
@@ -37313,9 +38075,12 @@
         {
           "term": "Clear up",
           "pron": "/klɪr ʌp/",
-          "meaning": "Aclarar un malentendido o despejarse el cielo",
-          "example": "Tenemos que sentarnos a platicar para clear up este enredo.",
-          "category": "Phrasal Verb"
+          "meaning": "Aclarar algo (dudas o malentendidos) / Despejarse el cielo",
+          "example": "Let's clear this up.",
+          "category": "Phrasal Verb",
+          "word": "Clear up",
+          "ipa": "/klɪr ʌp/",
+          "translation": "Aclarar algo (dudas o malentendidos) / Despejarse el cielo"
         },
         {
           "term": "Cling to",
@@ -37355,9 +38120,12 @@
         {
           "term": "Come back",
           "pron": "/kʌm bæk/",
-          "meaning": "Regresar al barrio o volver a estar en la jugada",
-          "example": "Ese boxeador veterano wants to come back al ring este año.",
-          "category": "Phrasal Verb"
+          "meaning": "Volver / Regresar a un lugar, actividad o nivel anterior",
+          "example": "When are you going to come back from your trip?",
+          "category": "Phrasal Verb",
+          "word": "Come back",
+          "ipa": "/kʌm bæk/",
+          "translation": "Volver / Regresar a un lugar, actividad o nivel anterior"
         },
         {
           "term": "Come down with",
@@ -37397,9 +38165,12 @@
         {
           "term": "Count on",
           "pron": "/kaʊnt ɑːn/",
-          "meaning": "Contar con el apoyo incondicional de alguien",
-          "example": "Sabes que puedes count on mí para las que sean.",
-          "category": "Phrasal Verb"
+          "meaning": "Contar con / Confiar plenamente en alguien o algo",
+          "example": "You can count on me.",
+          "category": "Phrasal Verb",
+          "word": "Count on",
+          "ipa": "/kaʊnt ɑːn/",
+          "translation": "Contar con / Confiar plenamente en alguien o algo"
         },
         {
           "term": "Crack down on",
@@ -37460,9 +38231,12 @@
         {
           "term": "Cut off",
           "pron": "/kʌt ɔːf/",
-          "meaning": "Cortarle el servicio a alguien o cerrársele a un carro",
-          "example": "Un taxi me cut off bien feo en la glorieta.",
-          "category": "Phrasal Verb"
+          "meaning": "Cortar relación / Dejar de hablarle a alguien (también cortar un servicio o cerrarse al paso)",
+          "example": "She cut off her ex.",
+          "category": "Phrasal Verb",
+          "word": "Cut off",
+          "ipa": "/kʌt ɔːf/",
+          "translation": "Cortar relación / Dejar de hablarle a alguien (también cortar un servicio o cerrarse al paso)"
         },
         {
           "term": "Cut out",
@@ -38300,9 +39074,12 @@
         {
           "term": "Hold back",
           "pron": "/hoʊld bæk/",
-          "meaning": "Contenerse las lágrimas o guardarse una opinión",
-          "example": "Quiso hold back el llanto pero la emoción le ganó.",
-          "category": "Phrasal Verb"
+          "meaning": "Contenerse / Frenarse / Retener algo para no avanzar o expresarse",
+          "example": "Don't hold back your ideas during the meeting.",
+          "category": "Phrasal Verb",
+          "word": "Hold back",
+          "ipa": "/hoʊld bæk/",
+          "translation": "Contenerse / Frenarse / Retener algo para no avanzar o expresarse"
         },
         {
           "term": "Hold off",
@@ -39140,9 +39917,12 @@
         {
           "term": "Pay back",
           "pron": "/peɪ bæk/",
-          "meaning": "Devolver el dinero prestado o cobrarse una factura",
-          "example": "Te juro que te pay back cada centavo el día de pago.",
-          "category": "Phrasal Verb"
+          "meaning": "Pagar de vuelta / Devolver dinero prestado (o cobrarse un favor)",
+          "example": "I will pay back every dollar you lent me this Friday.",
+          "category": "Phrasal Verb",
+          "word": "Pay back",
+          "ipa": "/peɪ bæk/",
+          "translation": "Pagar de vuelta / Devolver dinero prestado (o cobrarse un favor)"
         },
         {
           "term": "Pay down",
@@ -39392,9 +40172,12 @@
         {
           "term": "Pull out",
           "pron": "/pʊl aʊt/",
-          "meaning": "Sacar algo del bolsillo / retirarse de una inversión",
-          "example": "Decidió pull out su dinero antes de que cayera la bolsa.",
-          "category": "Phrasal Verb"
+          "meaning": "Salirse / Retirarse de un acuerdo o actividad (también sacar algo hacia afuera)",
+          "example": "The team decided to pull out of the tournament at the last minute.",
+          "category": "Phrasal Verb",
+          "word": "Pull out",
+          "ipa": "/pʊl aʊt/",
+          "translation": "Salirse / Retirarse de un acuerdo o actividad (también sacar algo hacia afuera)"
         },
         {
           "term": "Pull over",
@@ -40267,9 +41050,12 @@
         {
           "term": "Step back",
           "pron": "/step bæk/",
-          "meaning": "Dar un paso atrás para ver el panorama completo",
-          "example": "Hay que step back y analizar la situación con la cabeza fría.",
-          "category": "Phrasal Verb"
+          "meaning": "Dar un paso atrás / Retroceder para tomar distancia y analizar con calma",
+          "example": "Take a moment to step back and look at the bigger picture.",
+          "category": "Phrasal Verb",
+          "word": "Step back",
+          "ipa": "/step bæk/",
+          "translation": "Dar un paso atrás / Retroceder para tomar distancia y analizar con calma"
         },
         {
           "term": "Step down",
@@ -41919,8 +42705,18 @@
       "level": "B1-B2",
       "category": "Adjetivo",
       "badge": "Adjetivo",
-      "total": 194,
+      "total": 195,
       "items": [
+        {
+          "term": "Far-fetched",
+          "word": "Far-fetched",
+          "pron": "/ˌfɑːrˈfetʃt/",
+          "ipa": "/ˌfɑːrˈfetʃt/",
+          "meaning": "Difícil de creer / Descabellado / Rebuscado (poco probable o exagerado)",
+          "translation": "Difícil de creer / Descabellado / Rebuscado (poco probable o exagerado)",
+          "example": "His excuse about aliens taking his laptop sounds pretty far-fetched.",
+          "category": "Adjetivo"
+        },
         {
           "term": "Abrupt",
           "pron": "/əˈbrʌpt/",
@@ -43286,8 +44082,28 @@
       "level": "C1",
       "category": "Negocios & Tech",
       "badge": "Negocios & Tech",
-      "total": 100,
+      "total": 102,
       "items": [
+        {
+          "term": "Mortgage",
+          "word": "Mortgage",
+          "pron": "/ˈmɔːr.ɡɪdʒ/",
+          "ipa": "/ˈmɔːr.ɡɪdʒ/",
+          "meaning": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+          "translation": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+          "example": "They finally paid off the mortgage on their family home.",
+          "category": "Sustantivo"
+        },
+        {
+          "term": "Loan",
+          "word": "Loan",
+          "pron": "/loʊn/",
+          "ipa": "/loʊn/",
+          "meaning": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+          "translation": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+          "example": "She applied for a bank loan to open her own bakery.",
+          "category": "Sustantivo"
+        },
         {
           "term": "Trucking",
           "word": "Trucking",
@@ -44007,8 +44823,48 @@
       "level": "B2",
       "category": "Idiom",
       "badge": "Idiom",
-      "total": 151,
+      "total": 155,
       "items": [
+        {
+          "term": "Fly low",
+          "word": "Fly low",
+          "pron": "/flaɪ loʊ/",
+          "ipa": "/flaɪ loʊ/",
+          "meaning": "Pasar desapercibido / Mantener un perfil bajo para no llamar la atención",
+          "translation": "Pasar desapercibido / Mantener un perfil bajo para no llamar la atención",
+          "example": "After the mistake at work, he decided to fly low for a few days.",
+          "category": "Idiom"
+        },
+        {
+          "term": "Get nuked",
+          "word": "Get nuked",
+          "pron": "/ɡet nuːkt/",
+          "ipa": "/ɡet nuːkt/",
+          "meaning": "Ser humillado, aplastado o destruido por completo (slang de gaming o debates)",
+          "translation": "Ser humillado, aplastado o destruido por completo (slang de gaming o debates)",
+          "example": "Our squad got nuked in the final round of the tournament.",
+          "category": "Idiom"
+        },
+        {
+          "term": "It's rigged",
+          "word": "It's rigged",
+          "pron": "/ɪts rɪɡd/",
+          "ipa": "/ɪts rɪɡd/",
+          "meaning": "Está arreglado / Es trampa (cuando un juego, sorteo o sistema está manipulado)",
+          "translation": "Está arreglado / Es trampa (cuando un juego, sorteo o sistema está manipulado)",
+          "example": "I lost ten times in a row—I swear this game, it's rigged!",
+          "category": "Idiom"
+        },
+        {
+          "term": "Get bounced",
+          "word": "Get bounced",
+          "pron": "/ɡet baʊnst/",
+          "ipa": "/ɡet baʊnst/",
+          "meaning": "Que te saquen o te corran de un lugar (como un bar/evento, o que rebote un pago)",
+          "translation": "Que te saquen o te corran de un lugar (como un bar/evento, o que rebote un pago)",
+          "example": "He got bounced from the club for trying to skip the line.",
+          "category": "Idiom"
+        },
         {
           "term": "A gander (Take a gander)",
           "pron": "/ə ˈɡæn.dɚ/",
@@ -45806,8 +46662,28 @@
       "level": "B2-C1",
       "category": "Collocation",
       "badge": "Collocation",
-      "total": 100,
+      "total": 102,
       "items": [
+        {
+          "term": "Cheers",
+          "word": "Cheers",
+          "pron": "/tʃɪrz/",
+          "ipa": "/tʃɪrz/",
+          "meaning": "¡Salud! (al brindar; en inglés británico también significa \"gracias\" o \"nos vemos\")",
+          "translation": "¡Salud! (al brindar; en inglés británico también significa \"gracias\" o \"nos vemos\")",
+          "example": "Raise your glasses, everyone—cheers to a great year!",
+          "category": "Expresión"
+        },
+        {
+          "term": "Enlighten me",
+          "word": "Enlighten me",
+          "pron": "/ɪnˈlaɪ.tən miː/",
+          "ipa": "/ɪnˈlaɪ.tən miː/",
+          "meaning": "Ilumíname / Explícame (cuéntame qué pasó o aclárame esto; a veces irónico)",
+          "translation": "Ilumíname / Explícame (cuéntame qué pasó o aclárame esto; a veces irónico)",
+          "example": "You seem to know everything about the plan—please enlighten me.",
+          "category": "Collocation"
+        },
         {
           "term": "How can you tell?",
           "word": "How can you tell?",
@@ -46542,8 +47418,48 @@
       "level": "A2-B1",
       "category": "Verbo",
       "badge": "Verbo",
-      "total": 294,
+      "total": 298,
       "items": [
+        {
+          "term": "Owe",
+          "word": "Owe",
+          "pron": "/oʊ/",
+          "ipa": "/oʊ/",
+          "meaning": "Deber (tener una deuda de dinero, un favor o gratitud hacia alguien)",
+          "translation": "Deber (tener una deuda de dinero, un favor o gratitud hacia alguien)",
+          "example": "I still owe my brother fifty dollars for the concert tickets.",
+          "category": "Verbo"
+        },
+        {
+          "term": "Fetch",
+          "word": "Fetch",
+          "pron": "/fetʃ/",
+          "ipa": "/fetʃ/",
+          "meaning": "Traer / Ir por algo y volver con ello (también ir por la pelota un perro)",
+          "translation": "Traer / Ir por algo y volver con ello (también ir por la pelota un perro)",
+          "example": "Could you fetch my jacket from the car, please?",
+          "category": "Verbo"
+        },
+        {
+          "term": "Harm",
+          "word": "Harm",
+          "pron": "/hɑːrm/",
+          "ipa": "/hɑːrm/",
+          "meaning": "Dañar / Perjudicar (causar daño físico, emocional o material)",
+          "translation": "Dañar / Perjudicar (causar daño físico, emocional o material)",
+          "example": "Too much sun exposure can seriously harm your skin.",
+          "category": "Verbo"
+        },
+        {
+          "term": "Worsen",
+          "word": "Worsen",
+          "pron": "/ˈwɜːr.sən/",
+          "ipa": "/ˈwɜːr.sən/",
+          "meaning": "Empeorar / Agravarse (hacer que una situación, síntoma o problema se vuelva peor)",
+          "translation": "Empeorar / Agravarse (hacer que una situación, síntoma o problema se vuelva peor)",
+          "example": "Ignoring the water leak will only worsen the damage.",
+          "category": "Verbo"
+        },
         {
           "term": "Absorb",
           "pron": "/əbˈzɔːrb/",
@@ -48609,8 +49525,28 @@
       "level": "C1-C2",
       "category": "Académico TOEFL",
       "badge": "Académico TOEFL",
-      "total": 100,
+      "total": 102,
       "items": [
+        {
+          "term": "Exacerbate",
+          "word": "Exacerbate",
+          "pron": "/ɪɡˈzæs.ɚ.beɪt/",
+          "ipa": "/ɪɡˈzæs.ɚ.beɪt/",
+          "meaning": "Exacerbar / Agravar (empeorar intensamente un problema, conflicto o síntoma existente)",
+          "translation": "Exacerbar / Agravar (empeorar intensamente un problema, conflicto o síntoma existente)",
+          "example": "Rising fuel costs will only exacerbate the economic crisis.",
+          "category": "Verbo"
+        },
+        {
+          "term": "Ameliorate",
+          "word": "Ameliorate",
+          "pron": "/əˈmiːl.jə.reɪt/",
+          "ipa": "/əˈmiːl.jə.reɪt/",
+          "meaning": "Mejorar / Aliviar (hacer más llevadera o favorable una situación difícil o injusta)",
+          "translation": "Mejorar / Aliviar (hacer más llevadera o favorable una situación difícil o injusta)",
+          "example": "New community programs helped ameliorate living conditions in the area.",
+          "category": "Verbo"
+        },
         {
           "term": "Ambiguous",
           "pron": "/æmˈbɪɡ.ju.əs/",
@@ -49318,8 +50254,48 @@
       "level": "B2",
       "category": "Idiom",
       "badge": "Idiom",
-      "total": 151,
+      "total": 155,
       "items": [
+        {
+          "term": "Fly low",
+          "word": "Fly low",
+          "pron": "/flaɪ loʊ/",
+          "ipa": "/flaɪ loʊ/",
+          "meaning": "Pasar desapercibido / Mantener un perfil bajo para no llamar la atención",
+          "translation": "Pasar desapercibido / Mantener un perfil bajo para no llamar la atención",
+          "example": "After the mistake at work, he decided to fly low for a few days.",
+          "category": "Idiom"
+        },
+        {
+          "term": "Get nuked",
+          "word": "Get nuked",
+          "pron": "/ɡet nuːkt/",
+          "ipa": "/ɡet nuːkt/",
+          "meaning": "Ser humillado, aplastado o destruido por completo (slang de gaming o debates)",
+          "translation": "Ser humillado, aplastado o destruido por completo (slang de gaming o debates)",
+          "example": "Our squad got nuked in the final round of the tournament.",
+          "category": "Idiom"
+        },
+        {
+          "term": "It's rigged",
+          "word": "It's rigged",
+          "pron": "/ɪts rɪɡd/",
+          "ipa": "/ɪts rɪɡd/",
+          "meaning": "Está arreglado / Es trampa (cuando un juego, sorteo o sistema está manipulado)",
+          "translation": "Está arreglado / Es trampa (cuando un juego, sorteo o sistema está manipulado)",
+          "example": "I lost ten times in a row—I swear this game, it's rigged!",
+          "category": "Idiom"
+        },
+        {
+          "term": "Get bounced",
+          "word": "Get bounced",
+          "pron": "/ɡet baʊnst/",
+          "ipa": "/ɡet baʊnst/",
+          "meaning": "Que te saquen o te corran de un lugar (como un bar/evento, o que rebote un pago)",
+          "translation": "Que te saquen o te corran de un lugar (como un bar/evento, o que rebote un pago)",
+          "example": "He got bounced from the club for trying to skip the line.",
+          "category": "Idiom"
+        },
         {
           "term": "A gander (Take a gander)",
           "pron": "/ə ˈɡæn.dɚ/",
@@ -50384,8 +51360,38 @@
       "level": "A1-B2",
       "category": "Sustantivo",
       "badge": "Sustantivo",
-      "total": 344,
+      "total": 347,
       "items": [
+        {
+          "term": "Mortgage",
+          "word": "Mortgage",
+          "pron": "/ˈmɔːr.ɡɪdʒ/",
+          "ipa": "/ˈmɔːr.ɡɪdʒ/",
+          "meaning": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+          "translation": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+          "example": "They finally paid off the mortgage on their family home.",
+          "category": "Sustantivo"
+        },
+        {
+          "term": "Loan",
+          "word": "Loan",
+          "pron": "/loʊn/",
+          "ipa": "/loʊn/",
+          "meaning": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+          "translation": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+          "example": "She applied for a bank loan to open her own bakery.",
+          "category": "Sustantivo"
+        },
+        {
+          "term": "Cotton",
+          "word": "Cotton",
+          "pron": "/ˈkɑː.tən/",
+          "ipa": "/ˈkɑː.tən/",
+          "meaning": "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)",
+          "translation": "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)",
+          "example": "This shirt is made of 100% soft organic cotton.",
+          "category": "Sustantivo"
+        },
         {
           "term": "Bloodline",
           "word": "Bloodline",
@@ -52813,8 +53819,38 @@
       "level": "A1-B2",
       "category": "Sustantivo",
       "badge": "Sustantivo",
-      "total": 340,
+      "total": 343,
       "items": [
+        {
+          "term": "Mortgage",
+          "word": "Mortgage",
+          "pron": "/ˈmɔːr.ɡɪdʒ/",
+          "ipa": "/ˈmɔːr.ɡɪdʒ/",
+          "meaning": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+          "translation": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+          "example": "They finally paid off the mortgage on their family home.",
+          "category": "Sustantivo"
+        },
+        {
+          "term": "Loan",
+          "word": "Loan",
+          "pron": "/loʊn/",
+          "ipa": "/loʊn/",
+          "meaning": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+          "translation": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+          "example": "She applied for a bank loan to open her own bakery.",
+          "category": "Sustantivo"
+        },
+        {
+          "term": "Cotton",
+          "word": "Cotton",
+          "pron": "/ˈkɑː.tən/",
+          "ipa": "/ˈkɑː.tən/",
+          "meaning": "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)",
+          "translation": "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)",
+          "example": "This shirt is made of 100% soft organic cotton.",
+          "category": "Sustantivo"
+        },
         {
           "term": "Airport",
           "pron": "/ˈer.pɔːrt/",

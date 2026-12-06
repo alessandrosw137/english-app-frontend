@@ -32,9 +32,10 @@
         return res.json();
       })
       .then(function(data) {
-        dictionaryCache = data;
-        syncWithMasterData(data);
-        return data;
+        const normalized = normalizeDictionaryData(data);
+        dictionaryCache = normalized;
+        syncWithMasterData(normalized);
+        return normalized;
       })
       .catch(function(err) {
         console.warn('[PDF-GENERATOR] No se pudo cargar data/dictionary.json vía fetch, usando MASTER_MODULES_DATA:', err);
@@ -97,22 +98,101 @@
     return dict;
   }
 
+  function normalizeDictionaryData(rawData) {
+    if (!rawData || !rawData.modules) {
+      return buildDictionaryFallback();
+    }
+    if (Array.isArray(rawData.modules)) {
+      return rawData;
+    }
+    const canonicalDefs = [
+      { id: 1, key: 'phrasal_verbs', title: 'PHRASAL VERBS / VERBOS COMPUESTOS', level: 'A1-B2', category: 'Phrasal Verb' },
+      { id: 2, key: 'difficult_verbs', title: 'VERBOS / VERBS', level: 'A2-B1', category: 'Verbo' },
+      { id: 3, key: 'power_adjectives', title: 'ADJETIVOS / ADJECTIVES', level: 'B1-B2', category: 'Adjetivo' },
+      { id: 4, key: 'native_idioms', title: 'MODISMOS Y SLANG / IDIOMS & SLANG', level: 'B2', category: 'Idiom' },
+      { id: 5, key: 'connectors_linking', title: 'CONECTORES / CONNECTORS', level: 'B2-C1', category: 'Conector' },
+      { id: 6, key: 'false_friends', title: 'CONFUSOS Y EXPRESIONES / CONFUSING WORDS', level: 'B2', category: 'Falso Amigo' },
+      { id: 7, key: 'collocations', title: 'FRASES COTIDIANAS / EVERYDAY PHRASES', level: 'B2-C1', category: 'Collocation' },
+      { id: 8, key: 'business_tech', title: 'TRABAJO Y TECNOLOGÍA / WORK & TECH', level: 'C1', category: 'Negocios & Tech' },
+      { id: 9, key: 'travel_survival', title: 'CLIMA, NATURALEZA Y VIAJES / WEATHER & TRAVEL', level: 'A2-B1', category: 'Viajes & Supervivencia' },
+      { id: 10, key: 'toefl_academic', title: 'VOCABULARIO AVANZADO / ADVANCED VOCAB', level: 'C1-C2', category: 'Académico TOEFL' }
+    ];
+
+    const modules = canonicalDefs.map(function(def) {
+      const jsonMod = rawData.modules[def.key] || {};
+      const masterMod = (window.MASTER_MODULES_DATA && window.MASTER_MODULES_DATA[def.key]) || {};
+      const masterItems = Array.isArray(masterMod.items) ? masterMod.items : [];
+      const jsonItems = Array.isArray(jsonMod.items) ? jsonMod.items : (Array.isArray(jsonMod.words) ? jsonMod.words : []);
+      const sourceItems = masterItems.length > 0 ? masterItems : jsonItems;
+      const words = sourceItems.map(function(item, i) {
+        return {
+          id: i + 1,
+          word: item.word || item.term || '',
+          term: item.term || item.word || '',
+          ipa: item.ipa || item.pron || '',
+          pron: item.pron || item.ipa || '',
+          category: item.category || def.category || 'Vocab',
+          translation: item.translation || item.meaning || '',
+          meaning: item.meaning || item.translation || '',
+          example: item.example || ''
+        };
+      });
+      return {
+        id: def.id,
+        key: def.key,
+        title: masterMod.title || jsonMod.title || def.title,
+        level: masterMod.level || jsonMod.level || def.level,
+        category: def.category,
+        total: words.length,
+        words: words
+      };
+    });
+
+    const normalized = {
+      metadata: {
+        title: 'MasterENG • Diccionario Oficial de Inmersión y Certificación TOEFL',
+        total_modules: modules.length,
+        total_terms: modules.reduce(function(acc, m) { return acc + m.total; }, 0)
+      },
+      modules: modules
+    };
+    modules.forEach(function(m) {
+      normalized[m.key] = m.words;
+      normalized[String(m.id)] = m.words;
+    });
+    return normalized;
+  }
+
   function syncWithMasterData(dictData) {
     if (!dictData || !dictData.modules) return;
     if (!window.MASTER_MODULES_DATA) window.MASTER_MODULES_DATA = {};
+    const list = Array.isArray(dictData.modules)
+      ? dictData.modules
+      : Object.keys(dictData.modules).map(function(k, idx) {
+          const m = dictData.modules[k];
+          return Object.assign({ id: idx + 1, key: k, words: m.words || m.items || [] }, m);
+        });
 
-    dictData.modules.forEach(function(m) {
-      const formattedItems = m.words.map(function(w) {
+    list.forEach(function(m) {
+      const existingMaster = window.MASTER_MODULES_DATA[m.key];
+      if (existingMaster && Array.isArray(existingMaster.items) && existingMaster.items.length > 0) {
+        return;
+      }
+      const rawWords = Array.isArray(m.words) ? m.words : (Array.isArray(m.items) ? m.items : []);
+      const formattedItems = rawWords.map(function(w, i) {
+        const termVal = w.word || w.term || '';
+        const ipaVal = w.ipa || w.pron || '';
+        const transVal = w.translation || w.meaning || '';
         return {
-          id: w.id,
-          word: w.word,
-          term: w.word,
-          ipa: w.ipa,
-          pron: w.ipa,
-          category: w.category,
-          translation: w.translation,
-          meaning: w.translation,
-          example: w.example
+          id: w.id || (i + 1),
+          word: termVal,
+          term: termVal,
+          ipa: ipaVal,
+          pron: ipaVal,
+          category: w.category || m.category || 'Vocab',
+          translation: transVal,
+          meaning: transVal,
+          example: w.example || ''
         };
       });
 

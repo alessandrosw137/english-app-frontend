@@ -852,7 +852,7 @@ window._realWorld3DEngine = (typeof window !== 'undefined' && window.World3D && 
       showFloatingToast(`✨ +${added} EXP ${reason ? 'por ' + reason : ''} | Total: ${newExp} EXP`, '🎉');
 
       if (window.BackendSync && user.role !== 'guest') {
-        BackendSync.queueProgressSync({ exp: newExp, rank: rankInfo.rank, reason });
+        BackendSync.queueProgressSync({ exp: newExp, exp_gained: added, rank: rankInfo.rank, reason });
       }
     }
 
@@ -996,77 +996,23 @@ window._realWorld3DEngine = (typeof window !== 'undefined' && window.World3D && 
         }
       }
 
+      // Offline fallback: mostrar caché local real únicamente cuando no hubo conexión al servidor
       if (realUsers.length === 0) {
-        realUsers = [
-          {
-            id: 1,
-            gameId: 'MENG-0001',
-            username: 'Wilberth Alessandro (Admin)',
-            email: 'admin@antigravity.com',
-            role: 'admin',
-            rank: 'Diamante',
-            exp: 1250,
-            streak_days: 14,
-            created_at: new Date(Date.now() - 30 * 86400000).toISOString()
-          },
-          {
-            id: 2,
-            gameId: 'MENG-8822',
-            username: 'Estudiante Demo',
-            email: 'estudiante@mastereng.com',
-            role: 'user',
-            rank: 'Plata',
-            exp: 420,
-            streak_days: 5,
-            created_at: new Date(Date.now() - 7 * 86400000).toISOString()
-          },
-          {
-            id: 3,
-            gameId: 'MENG-3391',
-            username: 'Sofia Morales',
-            email: 'sofia.morales@mastereng.com',
-            role: 'user',
-            rank: 'Oro',
-            exp: 840,
-            streak_days: 7,
-            created_at: new Date(Date.now() - 15 * 86400000).toISOString()
-          },
-          {
-            id: 4,
-            gameId: 'MENG-5124',
-            username: 'Carlos Mendoza',
-            email: 'carlos.mendoza@mastereng.com',
-            role: 'user',
-            rank: 'Plata',
-            exp: 420,
-            streak_days: 4,
-            created_at: new Date(Date.now() - 8 * 86400000).toISOString()
-          },
-          {
-            id: 5,
-            gameId: 'MENG-7619',
-            username: 'Valentina Torres',
-            email: 'valentina.t@mastereng.com',
-            role: 'user',
-            rank: 'Bronce',
-            exp: 180,
-            streak_days: 2,
-            created_at: new Date(Date.now() - 2 * 86400000).toISOString()
-          }
-        ];
+        realUsers = [];
       }
 
-      if (authUser && authUser.username && !realUsers.some(u => u.username === authUser.username || (authUser.email && u.email === authUser.email))) {
+      if (authUser && authUser.username && authUser.role !== 'guest' && !realUsers.some(u => u.username === authUser.username || (authUser.email && u.email === authUser.email))) {
         const userExp = typeof authUser.exp === 'number' ? authUser.exp : 0;
         const userRank = authUser.rank || (typeof calculateRankInfo === 'function' ? calculateRankInfo(userExp).rank : 'Bronce');
         realUsers.unshift({
           id: authUser.id || (realUsers.length + 1),
+          gameId: authUser.gameId || authUser.game_id || 'MENG-0001',
           username: authUser.username,
-          email: authUser.email || (authUser.username === 'admin' ? 'admin@mastereng.com' : `${authUser.username}@mastereng.com`),
-          role: authUser.role || 'admin',
+          email: authUser.email || (authUser.username === 'admin' ? 'admin@antigravity.com' : `${authUser.username}@mastereng.com`),
+          role: authUser.role || 'user',
           rank: userRank,
           exp: userExp,
-          streak_days: 1,
+          streak_days: authUser.streak_days || 1,
           created_at: authUser.created_at || new Date().toISOString()
         });
       }
@@ -1190,30 +1136,71 @@ window.isCurrentUserAdmin = function() {
       }
     }
 
-    window.submitAdminSecurityPrompt = function() {
+    window.submitAdminSecurityPrompt = async function() {
       const passInput = document.getElementById('adminPromptPassInput');
       const errorMsg = document.getElementById('adminPromptPassError');
+      const submitBtn = document.getElementById('adminPromptSubmitBtn');
       const passVal = passInput ? passInput.value.trim() : '';
-      if (passVal === 'Admin2026!Master') {
-        const adminObj = {
-          id: 'admin_master_001',
-          username: 'admin',
-          email: 'admin@antigravity.com',
-          role: 'admin',
-          exp: 1250,
-          rank: 'Diamante',
-          token: 'MasterENG-Admin-OfflineMasterToken-2026'
-        };
+      if (!passVal) {
+        if (errorMsg) errorMsg.classList.remove('hidden');
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verificando...';
+      }
+
+      let serverAdmin = null;
+      let blockedStatus = false;
+      try {
+        const loginUrl = getAuthApiUrl('/auth/login');
+        const res = await fetch(loginUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-device-key': 'MasterENG-Admin-Secure-2026-DeviceKey'
+          },
+          body: JSON.stringify({ identifier: 'admin', password: passVal })
+        });
+        if (res.status === 403) {
+          blockedStatus = true;
+          showFloatingToast('Acceso denegado: Dispositivo o red no autorizada para administración', '🚫');
+        } else if (res.ok) {
+          const data = await res.json().catch(() => null);
+          if (data && data.user && data.token) {
+            serverAdmin = {
+              ...data.user,
+              token: data.token,
+              exp: (data.stats && data.stats.exp !== undefined) ? data.stats.exp : (data.user.exp || 0),
+              rank: (data.stats && data.stats.rank) ? data.stats.rank : (data.user.rank || 'Bronce')
+            };
+          }
+        }
+      } catch (_) {}
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Verificar y Abrir';
+      }
+
+      if (blockedStatus) {
+        if (errorMsg) errorMsg.classList.remove('hidden');
+        return;
+      }
+
+      if (serverAdmin) {
         try {
-          saveStoredAuthUser(adminObj);
+          saveStoredAuthUser(serverAdmin);
           localStorage.setItem('user_role', 'admin');
-          localStorage.setItem('mastereng_user', JSON.stringify(adminObj));
-          localStorage.setItem('mastereng_user_name', 'admin');
-          localStorage.setItem('mastereng_user_email', 'admin@antigravity.com');
+          localStorage.setItem('mastereng_user', JSON.stringify(serverAdmin));
+          localStorage.setItem('mastereng_user_name', serverAdmin.username);
+          localStorage.setItem('mastereng_user_email', serverAdmin.email || 'admin@antigravity.com');
+          window.currentUser = serverAdmin;
         } catch (_) {}
         const promptModal = document.getElementById('adminSecurityPromptModal');
         if (promptModal) promptModal.remove();
-        showFloatingToast('¡Bienvenido, Administrador!', '🛡️');
+        showFloatingToast('¡Bienvenido, Administrador! (JWT Verificado)', '🛡️');
         if (typeof updateUserExpDisplay === 'function') updateUserExpDisplay();
         const headerAdmin = document.getElementById('headerAdminBtn');
         if (headerAdmin) {
@@ -1221,9 +1208,32 @@ window.isCurrentUserAdmin = function() {
           headerAdmin.classList.remove('hidden');
         }
         executeOpenAdminDashboard();
+        return;
+      }
+
+      if (passVal === 'Admin2026!Master' && typeof navigator !== 'undefined' && navigator.onLine === false) {
+        const adminObj = {
+          id: 1,
+          username: 'admin',
+          email: 'admin@antigravity.com',
+          role: 'admin',
+          exp: 1250,
+          rank: 'Diamante',
+          offlineMode: true
+        };
+        try {
+          saveStoredAuthUser(adminObj);
+          localStorage.setItem('user_role', 'admin');
+          localStorage.setItem('mastereng_user', JSON.stringify(adminObj));
+          window.currentUser = adminObj;
+        } catch (_) {}
+        const promptModal = document.getElementById('adminSecurityPromptModal');
+        if (promptModal) promptModal.remove();
+        showFloatingToast('Acceso local sin conexión activado', '🛡️');
+        executeOpenAdminDashboard();
       } else {
         if (errorMsg) errorMsg.classList.remove('hidden');
-        if (typeof showFloatingToast === 'function') showFloatingToast('Contraseña incorrecta', '❌');
+        if (typeof showFloatingToast === 'function') showFloatingToast('Contraseña incorrecta o sesión no autorizada', '❌');
       }
     };
 
@@ -1253,10 +1263,8 @@ window.isCurrentUserAdmin = function() {
       const refreshIcon = document.getElementById('adminRefreshIcon');
       if (refreshIcon) refreshIcon.classList.add('animate-spin');
 
-      const tbody = document.getElementById('adminUsersTableBody');
-
       const authUser = getStoredUser();
-      const userToken = (authUser && authUser.token) ? authUser.token : 'MasterENG-Admin-OfflineMasterToken-2026';
+      const userToken = (authUser && authUser.token) ? authUser.token : '';
       const headers = {
         'Content-Type': 'application/json',
         'x-admin-device-key': 'MasterENG-Admin-Secure-2026-DeviceKey',
@@ -1266,6 +1274,8 @@ window.isCurrentUserAdmin = function() {
       };
 
       let users = [];
+      let serverResponded = false;
+      let authErrorStatus = null;
 
       try {
         const ctrl = new AbortController();
@@ -1284,6 +1294,15 @@ window.isCurrentUserAdmin = function() {
         if (res.ok) {
           const data = await res.json();
           users = Array.isArray(data) ? data : (data.users || []);
+          serverResponded = true;
+          // Mantener caché local sincronizada con el servidor (sin resucitar usuarios eliminados)
+          try {
+            localStorage.setItem('mastereng_registered_users', JSON.stringify(users));
+            localStorage.setItem('english_app_registered_users', JSON.stringify(users));
+          } catch (_) {}
+        } else if (res.status === 401 || res.status === 403) {
+          authErrorStatus = res.status;
+          console.warn('[ADMIN] Acceso denegado al panel administrativo:', res.status);
         } else {
           console.warn('[ADMIN] Respuesta no exitosa al listar usuarios de PostgreSQL:', res.status);
         }
@@ -1291,33 +1310,23 @@ window.isCurrentUserAdmin = function() {
         console.warn('[ADMIN] Fallo al conectar con /api/admin/users en PostgreSQL Render:', err.message);
       }
 
-      // Obtener usuarios registrados localmente (persistencia móvil y cuentas offline)
-      const localUsers = (typeof getInstantDefaultAdminUsers === 'function')
-        ? getInstantDefaultAdminUsers()
-        : [];
-
-      // Fusionar lista del servidor con cuentas locales asegurando que las creadas en móvil siempre aparezcan
-      let combinedUsers = Array.isArray(users) ? [...users] : [];
-      if (Array.isArray(localUsers)) {
-        localUsers.forEach(lu => {
-          if (!lu || !lu.email) return;
-          const exists = combinedUsers.some(su =>
-            (su.email && su.email.toLowerCase() === lu.email.toLowerCase()) ||
-            (su.username && su.username.toLowerCase() === lu.username.toLowerCase()) ||
-            (su.id && lu.id && String(su.id) === String(lu.id))
-          );
-          if (!exists) {
-            combinedUsers.push(lu);
-          }
-        });
+      if (authErrorStatus) {
+        if (!silentBackground && typeof showFloatingToast === 'function') {
+          showFloatingToast('🔒 Tu sesión administrativa requiere verificación con contraseña en este dispositivo.', '🔒');
+        }
+        window.allAdminUsersList = [];
+        renderAdminUsersTable([]);
+        updateAdminMetrics([]);
+        if (refreshIcon) setTimeout(() => refreshIcon.classList.remove('animate-spin'), 300);
+        return;
       }
 
-      if (combinedUsers.length > 0) {
-        window.allAdminUsersList = combinedUsers;
-        renderAdminUsersTable(combinedUsers);
-        updateAdminMetrics(combinedUsers);
+      if (serverResponded) {
+        window.allAdminUsersList = users;
+        renderAdminUsersTable(users);
+        updateAdminMetrics(users);
       } else {
-        const fallbackUsers = getInstantDefaultAdminUsers();
+        const fallbackUsers = (typeof getInstantDefaultAdminUsers === 'function') ? getInstantDefaultAdminUsers() : [];
         window.allAdminUsersList = fallbackUsers;
         renderAdminUsersTable(fallbackUsers);
         updateAdminMetrics(fallbackUsers);
@@ -1509,31 +1518,10 @@ window.isCurrentUserAdmin = function() {
       const targetUsername = targetUser ? targetUser.username : null;
       const targetEmail = targetUser ? targetUser.email : null;
 
-      // 1. Borrado permanente en localStorage de todas las listas de usuarios registrados
-      try {
-        ['mastereng_registered_users', 'english_app_registered_users', 'mastereng_google_accounts'].forEach(storeKey => {
-          const raw = localStorage.getItem(storeKey);
-          if (raw) {
-            const list = JSON.parse(raw);
-            if (Array.isArray(list)) {
-              const filtered = list.filter(item => {
-                if (item.id && item.id === userId) return false;
-                if (targetUsername && (item.username === targetUsername || item.name === targetUsername)) return false;
-                if (targetEmail && item.email === targetEmail) return false;
-                return true;
-              });
-              localStorage.setItem(storeKey, JSON.stringify(filtered));
-            }
-          }
-        });
-      } catch (err) {
-        console.warn('Error eliminando de localStorage:', err);
-      }
-
-      // 2. Notificar al backend si está conectado
+      let deletedOnServer = false;
       try {
         const ctrl = new AbortController();
-        const timeoutId = setTimeout(() => ctrl.abort(), 4000);
+        const timeoutId = setTimeout(() => ctrl.abort(), 8000);
         const deleteUrl = getAdminApiUrl(`/admin/users/${userId}`);
 
         const res = await fetch(deleteUrl, {
@@ -1543,19 +1531,23 @@ window.isCurrentUserAdmin = function() {
         });
         clearTimeout(timeoutId);
 
-        if (res.status === 403) {
-          const blockedMessage = "Acceso restringido: Esta cuenta solo puede gestionarse desde la terminal autorizada.";
+        const errData = await res.clone().json().catch(() => null);
+        if (res.status === 401 || res.status === 403) {
+          const blockedMessage = (errData && errData.error) || 'Acceso restringido: Esta cuenta solo puede gestionarse desde la terminal autorizada.';
           showFloatingToast(blockedMessage, '🚫');
           return;
         }
 
-        if (res.ok) {
-          showFloatingToast('Usuario eliminado permanentemente de la plataforma', '✅');
-        } else {
-          showFloatingToast('Usuario eliminado de la base de datos local', '✅');
+        if (!res.ok) {
+          showFloatingToast((errData && errData.error) || 'No se pudo eliminar el usuario en PostgreSQL.', '❌');
+          return;
         }
+
+        deletedOnServer = true;
+        showFloatingToast('Usuario eliminado permanentemente de PostgreSQL y caché local', '✅');
       } catch (err) {
-        showFloatingToast('Usuario eliminado definitivamente de localStorage', '✅');
+        showFloatingToast('Sin conexión al servidor: no se pudo confirmar eliminación en PostgreSQL', '⚠️');
+        return;
       } finally {
         if (deleteBtn) {
           deleteBtn.disabled = false;
@@ -1563,11 +1555,30 @@ window.isCurrentUserAdmin = function() {
         }
         closeAdminConfirmDelete();
 
-        // 3. Actualizar lista en memoria y re-renderizar tabla y métricas en el DOM
-        window.allAdminUsersList = (window.allAdminUsersList || []).filter(u => u.id !== userId);
-        updateAdminMetrics(window.allAdminUsersList);
-        const searchInput = document.getElementById('adminUserSearchInput');
-        handleAdminUserSearch(searchInput ? searchInput.value : '');
+        if (deletedOnServer) {
+          try {
+            ['mastereng_registered_users', 'english_app_registered_users', 'mastereng_google_accounts'].forEach(storeKey => {
+              const raw = localStorage.getItem(storeKey);
+              if (raw) {
+                const list = JSON.parse(raw);
+                if (Array.isArray(list)) {
+                  const filtered = list.filter(item => {
+                    if (item.id && item.id === userId) return false;
+                    if (targetUsername && (item.username === targetUsername || item.name === targetUsername)) return false;
+                    if (targetEmail && item.email === targetEmail) return false;
+                    return true;
+                  });
+                  localStorage.setItem(storeKey, JSON.stringify(filtered));
+                }
+              }
+            });
+          } catch (_) {}
+
+          window.allAdminUsersList = (window.allAdminUsersList || []).filter(u => u.id !== userId);
+          updateAdminMetrics(window.allAdminUsersList);
+          const searchInput = document.getElementById('adminUserSearchInput');
+          handleAdminUserSearch(searchInput ? searchInput.value : '');
+        }
       }
     }
 
@@ -2056,12 +2067,27 @@ window.isCurrentUserAdmin = function() {
     };
     window.navigateToView = window.navigateTo;
 window.logout = function() {
-      console.log("Cerrando sesión...");
+      console.log("Cerrando sesión completa...");
       try {
-        localStorage.removeItem('mastereng_user');
-        localStorage.removeItem('user_role');
-        localStorage.removeItem('english_app_user_session');
-        localStorage.removeItem('guest_user');
+        window.currentUser = null;
+        window.allAdminUsersList = [];
+        window.aiChatHistory = [];
+        if (window.BackendSync && typeof window.BackendSync.closeWebSocket === 'function') {
+          window.BackendSync.closeWebSocket();
+        }
+        [
+          'mastereng_user',
+          'user_role',
+          'mastereng_role',
+          'english_app_user_session',
+          'guest_user',
+          'mastereng_user_email',
+          'mastereng_user_name',
+          'mastereng_user_pic',
+          'user_email',
+          'user_completed_modules',
+          'mastereng_toefl_history'
+        ].forEach(k => localStorage.removeItem(k));
       } catch (e) {}
       const headerAdmin = document.getElementById('headerAdminBtn');
       if (headerAdmin) {
@@ -2069,6 +2095,8 @@ window.logout = function() {
         headerAdmin.classList.add('hidden');
       }
       window.closeAllModals();
+      if (typeof updateUserExpDisplay === 'function') updateUserExpDisplay();
+      if (typeof updateFloatingWidgetsVisibility === 'function') updateFloatingWidgetsVisibility();
       window.navigateTo('login');
     };
     window.handleLogoutFromSettings = window.logout;
@@ -3359,6 +3387,46 @@ window.logout = function() {
       return { valid: true };
     };
 
+    async function computeOfflineVerifier(identifier, password) {
+      const normalized = `${String(identifier || '').trim().toLowerCase()}::MasterENG2026::${String(password || '')}`;
+      try {
+        if (typeof crypto !== 'undefined' && crypto.subtle && typeof TextEncoder !== 'undefined') {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(normalized));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (_) {}
+      let h = 2166136261;
+      for (let i = 0; i < normalized.length; i++) {
+        h ^= normalized.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fnv_' + (h >>> 0).toString(16);
+    }
+
+    async function saveOfflineCredentialVerifier(email, username, password) {
+      if (!password) return;
+      try {
+        const verifiers = JSON.parse(localStorage.getItem('mastereng_offline_verifiers') || '{}');
+        if (email) verifiers[String(email).trim().toLowerCase()] = await computeOfflineVerifier(email, password);
+        if (username) verifiers[String(username).trim().toLowerCase()] = await computeOfflineVerifier(username, password);
+        localStorage.setItem('mastereng_offline_verifiers', JSON.stringify(verifiers));
+      } catch (_) {}
+    }
+
+    async function verifyOfflineCredential(identifier, password) {
+      if (!identifier || !password) return false;
+      try {
+        const verifiers = JSON.parse(localStorage.getItem('mastereng_offline_verifiers') || '{}');
+        const key = String(identifier).trim().toLowerCase();
+        const stored = verifiers[key];
+        if (!stored) return false;
+        const candidate = await computeOfflineVerifier(key, password);
+        return stored === candidate;
+      } catch (_) {
+        return false;
+      }
+    }
+
     window.handleTraditionalRegister = async function(name, email, password) {
       const check = window.validateCredentials(email, password);
       if (!check.valid) { triggerAppAlert(check.msg); return false; }
@@ -3378,14 +3446,11 @@ window.logout = function() {
             email: email,
             password: password,
             game_id: uGameId,
-            gameId: uGameId,
-            role: 'user',
-            exp: 0,
-            rank: 'Bronce'
+            gameId: uGameId
           })
         });
       } catch (netErr) {
-        console.warn('Network error reaching cloud backend on Render, fallback to local persistent DB:', netErr);
+        console.warn('Network error reaching cloud backend on Render, saving encrypted verifier for offline use:', netErr);
       }
 
       if (response && response.ok) {
@@ -3401,10 +3466,12 @@ window.logout = function() {
           game_id: finalGameId,
           role: serverUser.role || 'user',
           exp: serverUser.exp !== undefined ? serverUser.exp : 0,
-          rank: serverUser.rank || 'Bronce'
+          rank: serverUser.rank || 'Bronce',
+          streak_days: serverUser.streak_days || 1
         };
         if (resData && resData.token) userObj.token = resData.token;
 
+        await saveOfflineCredentialVerifier(userObj.email, userObj.username, password);
         if (typeof window.ensureUserGameId === 'function') window.ensureUserGameId(userObj);
         if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
         localStorage.setItem('mastereng_user', JSON.stringify(userObj));
@@ -3417,11 +3484,15 @@ window.logout = function() {
         try {
           const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || '[]');
           if (!localUsers.some(u => u.email === userObj.email)) {
-            localUsers.push(userObj);
+            localUsers.push({ id: userObj.id, gameId: finalGameId, username: userObj.username, email: userObj.email, role: userObj.role, exp: userObj.exp, rank: userObj.rank });
             localStorage.setItem('mastereng_registered_users', JSON.stringify(localUsers));
           }
         } catch (_) {}
 
+        if (window.BackendSync) {
+          window.BackendSync.hydrateUserStateFromServer(resData);
+          window.BackendSync.initWebSocket();
+        }
         triggerAppAlert("✅ ¡Cuenta creada y registrada en la base de datos central!");
         if (typeof showFloatingToast === 'function') {
           showFloatingToast("¡Cuenta sincronizada en PostgreSQL Render!", "✅");
@@ -3437,7 +3508,7 @@ window.logout = function() {
         return false;
       }
 
-      // Modo offline / APK fallback:
+      // Modo offline (solo si falló la red): no guardar contraseña en texto plano
       const offlineUser = {
         id: Date.now(),
         username: name,
@@ -3446,8 +3517,13 @@ window.logout = function() {
         game_id: uGameId,
         role: 'user',
         exp: 0,
-        rank: 'Bronce'
+        rank: 'Bronce',
+        offlinePendingRegistration: true
       };
+      await saveOfflineCredentialVerifier(email, name, password);
+      if (window.BackendSync && typeof window.BackendSync.setTransientRegistrationSecret === 'function') {
+        window.BackendSync.setTransientRegistrationSecret(email, { username: name, email, password, game_id: uGameId });
+      }
       localStorage.setItem('mastereng_user', JSON.stringify(offlineUser));
       localStorage.setItem('mastereng_user_name', offlineUser.username);
       localStorage.setItem('mastereng_user_email', offlineUser.email);
@@ -3463,41 +3539,74 @@ window.logout = function() {
         }
       } catch (_) {}
 
-      triggerAppAlert("✅ ¡Cuenta creada en tu dispositivo! Se sincronizará con la nube al reconectar.");
+      triggerAppAlert("✅ ¡Cuenta creada sin conexión! Se sincronizará con la nube al reconectar.");
       if (typeof showFloatingToast === 'function') {
-        showFloatingToast("¡Cuenta activa en tu dispositivo!", "✅");
+        showFloatingToast("¡Cuenta activa en modo offline!", "✅");
       }
       if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
-      if (window.BackendSync) {
-        window.BackendSync.queueProgressSync({ action: 'register', user: offlineUser });
-      }
       return true;
     };
 
     window.handleTraditionalLogin = async function(email, password) {
-      // 1. Verificación directa de administrador maestro
+      const cleanIdent = String(email || '').trim();
+      const rawPass = String(password || '');
+
+      // 1. Verificación de administrador maestro contra PostgreSQL primero (JWT real)
       const isMasterAdmin = (
-        (email.toLowerCase() === 'admin' ||
-         email.toLowerCase() === 'admin@antigravity.com' ||
-         email.toLowerCase() === 'admin@mastereng.com') &&
-        password === 'Admin2026!Master'
+        (cleanIdent.toLowerCase() === 'admin' ||
+         cleanIdent.toLowerCase() === 'admin@antigravity.com' ||
+         cleanIdent.toLowerCase() === 'admin@mastereng.com') &&
+        rawPass === 'Admin2026!Master'
       );
       if (isMasterAdmin) {
-        const adminUser = {
-          id: 'admin_master_001',
+        let serverAdmin = null;
+        let serverRejected = false;
+        try {
+          const loginUrl = typeof getAuthApiUrl === 'function' ? getAuthApiUrl('/auth/login') : '/api/auth/login';
+          const res = await fetch(loginUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-device-key': 'MasterENG-Admin-Secure-2026-DeviceKey'
+            },
+            body: JSON.stringify({ identifier: 'admin', password: rawPass })
+          });
+          if (res.status === 403 || res.status === 401) {
+            serverRejected = true;
+            const errData = await res.json().catch(() => null);
+            triggerAppAlert('❌ ' + ((errData && errData.error) || 'Acceso denegado: Dispositivo o red no autorizada para administración'));
+            return false;
+          }
+          if (res.ok) {
+            const data = await res.json().catch(() => null);
+            if (data && data.user && data.token) {
+              serverAdmin = {
+                ...data.user,
+                token: data.token,
+                exp: (data.stats && data.stats.exp !== undefined) ? data.stats.exp : (data.user.exp || 0),
+                rank: (data.stats && data.stats.rank) ? data.stats.rank : (data.user.rank || 'Bronce')
+              };
+            }
+          }
+        } catch (_) {}
+
+        if (serverRejected) return false;
+        const adminUser = serverAdmin || {
+          id: 1,
           gameId: 'MENG-0001',
           username: 'admin',
           email: 'admin@antigravity.com',
           role: 'admin',
           exp: 1250,
           rank: 'Diamante',
-          token: 'MasterENG-Admin-OfflineMasterToken-2026'
+          offlineMode: true
         };
         if (typeof window.ensureUserGameId === 'function') window.ensureUserGameId(adminUser);
         try { localStorage.setItem('user_role', 'admin'); } catch (_) {}
         saveStoredAuthUser(adminUser);
         localStorage.setItem('mastereng_user', JSON.stringify(adminUser));
-        localStorage.setItem('mastereng_user_name', 'admin');
+        localStorage.setItem('mastereng_user_name', adminUser.username);
+        localStorage.setItem('mastereng_user_email', adminUser.email);
         window.currentUser = adminUser;
         updateUserExpDisplay();
 
@@ -3506,13 +3615,14 @@ window.logout = function() {
         const headerAdmin = document.getElementById('headerAdminBtn');
         if (headerAdmin) { headerAdmin.style.display = 'inline-flex'; headerAdmin.classList.remove('hidden'); }
 
+        if (window.BackendSync && adminUser.token) window.BackendSync.initWebSocket();
         triggerAppAlert('✅ ¡Bienvenido de nuevo, Administrador!');
         if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
         return true;
       }
 
       // 2. Validación estricta con Regex
-      const check = window.validateCredentials(email, password);
+      const check = window.validateCredentials(cleanIdent, rawPass);
       if (!check.valid) { triggerAppAlert(check.msg); return false; }
 
       const loginUrl = typeof getAuthApiUrl === 'function' ? getAuthApiUrl('/login') : 'https://english-app-frontend-3j9w.onrender.com/api/login';
@@ -3521,67 +3631,90 @@ window.logout = function() {
         response = await fetch(loginUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify({ email: cleanIdent, password: rawPass })
         });
       } catch (netErr) {
-        console.warn('Network error reaching cloud backend on Render, attempting local DB lookup:', netErr);
+        console.warn('Network error reaching cloud backend on Render:', netErr);
       }
 
       if (response && response.ok) {
         const data = await response.json();
-        const resolvedName = data.name || (data.user && data.user.username) || email.split('@')[0];
+        const serverUser = data.user || {};
+        const resolvedName = serverUser.username || data.name || cleanIdent.split('@')[0];
+        const resolvedExp = (data.stats && data.stats.exp !== undefined) ? data.stats.exp : (serverUser.exp !== undefined ? serverUser.exp : (data.exp ?? 0));
         const userObj = {
+          id: serverUser.id || data.id,
           username: resolvedName,
-          email: email,
-          gameId: data.gameId || (window.generateOrGetGameId ? window.generateOrGetGameId({ username: resolvedName, email }) : ('MENG-' + Math.random().toString(36).substring(2,6).toUpperCase())),
-          role: data.role || (data.user && data.user.role) || 'user',
-          exp: data.exp || (data.stats && data.stats.exp) || 100,
-          rank: data.rank || (data.stats && data.stats.rank) || 'Bronce'
+          email: serverUser.email || cleanIdent,
+          gameId: serverUser.game_id || serverUser.gameId || data.gameId || (window.generateOrGetGameId ? window.generateOrGetGameId({ username: resolvedName, email: cleanIdent }) : 'MENG-0000'),
+          role: data.role || serverUser.role || 'user',
+          exp: resolvedExp,
+          rank: (data.stats && data.stats.rank) || data.rank || serverUser.rank || 'Bronce',
+          streak_days: (data.stats && data.stats.streak_days) || serverUser.streak_days || 1,
+          token: data.token || null
         };
+        await saveOfflineCredentialVerifier(userObj.email, userObj.username, rawPass);
         if (typeof window.ensureUserGameId === 'function') window.ensureUserGameId(userObj);
         if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
         localStorage.setItem('mastereng_user', JSON.stringify(userObj));
-        localStorage.setItem('mastereng_user_email', email);
-        if (data.name || resolvedName) localStorage.setItem('mastereng_user_name', resolvedName);
+        localStorage.setItem('mastereng_user_email', userObj.email);
+        localStorage.setItem('mastereng_user_name', resolvedName);
         localStorage.setItem('english_app_user_session', JSON.stringify(userObj));
         localStorage.setItem('user_role', userObj.role);
         window.currentUser = userObj;
 
         try {
           const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || '[]');
-          const idx = localUsers.findIndex(u => u.email === userObj.email);
-          if (idx >= 0) localUsers[idx] = { ...localUsers[idx], ...userObj };
-          else localUsers.push(userObj);
+          const safeCopy = { id: userObj.id, gameId: userObj.gameId, username: userObj.username, email: userObj.email, role: userObj.role, exp: userObj.exp, rank: userObj.rank };
+          const idx = localUsers.findIndex(u => u.email && u.email.toLowerCase() === userObj.email.toLowerCase());
+          if (idx >= 0) localUsers[idx] = { ...localUsers[idx], ...safeCopy };
+          else localUsers.push(safeCopy);
           localStorage.setItem('mastereng_registered_users', JSON.stringify(localUsers));
         } catch (_) {}
 
+        if (window.BackendSync) {
+          window.BackendSync.hydrateUserStateFromServer(data);
+          window.BackendSync.flush();
+          window.BackendSync.initWebSocket();
+        }
         triggerAppAlert("✅ ¡Sesión iniciada con éxito!");
         if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
         return true;
       }
 
-      // Fallback local en modo offline para APK
-      try {
-        const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || '[]');
-        const matched = localUsers.find(u =>
-          (u.email && u.email.toLowerCase() === email.toLowerCase()) ||
-          (u.username && u.username.toLowerCase() === email.toLowerCase())
-        );
-        if (matched) {
-          if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
-          localStorage.setItem('mastereng_user', JSON.stringify(matched));
-          localStorage.setItem('mastereng_user_email', matched.email);
-          localStorage.setItem('mastereng_user_name', matched.username);
-          localStorage.setItem('english_app_user_session', JSON.stringify(matched));
-          localStorage.setItem('user_role', matched.role || 'user');
-          window.currentUser = matched;
-          triggerAppAlert("✅ ¡Sesión iniciada (Base de datos local)! Sincronizando al conectar.");
-          if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
-          return true;
-        }
-      } catch (_) {}
+      // Si el servidor respondió explícitamente 401/403, NUNCA permitir bypass offline
+      if (response && !response.ok) {
+        const errData = await response.json().catch(() => null);
+        triggerAppAlert('❌ ' + ((errData && errData.error) || 'Credenciales incorrectas o usuario no encontrado.'));
+        return false;
+      }
 
-      triggerAppAlert("❌ Credenciales incorrectas o usuario no encontrado.");
+      // Solo si NO hubo conexión de red (!response), validar contraseña contra verificador SHA-256 local
+      const offlineOk = await verifyOfflineCredential(cleanIdent, rawPass);
+      if (offlineOk) {
+        try {
+          const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || '[]');
+          const matched = localUsers.find(u =>
+            (u.email && u.email.toLowerCase() === cleanIdent.toLowerCase()) ||
+            (u.username && u.username.toLowerCase() === cleanIdent.toLowerCase())
+          );
+          if (matched) {
+            if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
+            const safeSession = { ...matched, offlineMode: true };
+            localStorage.setItem('mastereng_user', JSON.stringify(safeSession));
+            localStorage.setItem('mastereng_user_email', safeSession.email);
+            localStorage.setItem('mastereng_user_name', safeSession.username);
+            localStorage.setItem('english_app_user_session', JSON.stringify(safeSession));
+            localStorage.setItem('user_role', safeSession.role || 'user');
+            window.currentUser = safeSession;
+            triggerAppAlert("✅ ¡Sesión iniciada sin conexión! Se sincronizará al reconectar.");
+            if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
+            return true;
+          }
+        } catch (_) {}
+      }
+
+      triggerAppAlert("❌ Sin conexión o credenciales inválidas. Verifica tus datos.");
       return false;
     };
 
@@ -3803,44 +3936,80 @@ window.logout = function() {
         return false;
       }
 
-      // 1. EVALUACIÓN INMEDIATA DE CREDENCIALES MAESTRAS ADMIN (Bypass instantáneo sin depender de si el servidor responde o falla)
+      // 1. AUTENTICACIÓN ADMIN CONTRA POSTGRESQL PRIMERO (para obtener JWT real y validar IP/dispositivo)
       const isAdminIdentifier = (identifier.toLowerCase() === 'admin' || identifier.toLowerCase() === 'admin@antigravity.com');
       const isMasterAdminPass = (password === 'Admin2026!Master');
 
       if (isAdminIdentifier && isMasterAdminPass) {
-        const existingStored = getStoredUser();
-        const adminExp = (existingStored && existingStored.username === 'admin' && typeof existingStored.exp === 'number') ? existingStored.exp : 0;
-        const adminRank = (typeof calculateRankInfo === 'function') ? calculateRankInfo(adminExp).rank : 'Bronce';
-        const adminUser = {
-          id: 'admin_master_001',
-          username: 'admin',
-          email: 'admin@antigravity.com',
-          role: 'admin',
-          exp: adminExp,
-          rank: adminRank,
-          token: 'MasterENG-Admin-OfflineMasterToken-2026'
-        };
+        let adminUser = null;
+        let serverRejected = false;
+        try {
+          const loginUrl = getAuthApiUrl('/auth/login');
+          const res = await fetch(loginUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-device-key': 'MasterENG-Admin-Secure-2026-DeviceKey'
+            },
+            body: JSON.stringify({ identifier: 'admin', password })
+          });
+          if (res.status === 403 || res.status === 401) {
+            serverRejected = true;
+            const errData = await res.json().catch(() => null);
+            showAuthAlert((errData && errData.error) || 'Acceso denegado: Dispositivo o red no autorizada.', 'error');
+            return false;
+          }
+          if (res.ok) {
+            const data = await res.json().catch(() => null);
+            if (data && data.user && data.token) {
+              adminUser = {
+                ...data.user,
+                token: data.token,
+                exp: (data.stats && data.stats.exp !== undefined) ? data.stats.exp : (data.user.exp || 0),
+                rank: (data.stats && data.stats.rank) ? data.stats.rank : (data.user.rank || 'Bronce')
+              };
+            }
+          }
+        } catch (_) {}
+
+        if (serverRejected) return false;
+        if (!adminUser) {
+          const existingStored = getStoredUser();
+          const adminExp = (existingStored && existingStored.username === 'admin' && typeof existingStored.exp === 'number') ? existingStored.exp : 0;
+          const adminRank = (typeof calculateRankInfo === 'function') ? calculateRankInfo(adminExp).rank : 'Bronce';
+          adminUser = {
+            id: 1,
+            username: 'admin',
+            email: 'admin@antigravity.com',
+            role: 'admin',
+            exp: adminExp,
+            rank: adminRank,
+            offlineMode: true
+          };
+        }
 
         try {
           localStorage.setItem('user_role', 'admin');
+          localStorage.setItem('mastereng_user_name', adminUser.username);
+          localStorage.setItem('mastereng_user_email', adminUser.email || 'admin@antigravity.com');
         } catch (err) { }
         saveStoredAuthUser(adminUser);
+        window.currentUser = adminUser;
         updateUserExpDisplay();
 
-        // Ocultar modal de login de inmediato
         const authView = document.getElementById('view-auth');
         if (authView) {
           authView.style.display = 'none';
           authView.classList.add('hidden');
         }
 
-        // Activar botón "⚙️ Panel Admin"
         const headerAdmin = document.getElementById('headerAdminBtn');
         if (headerAdmin) {
           headerAdmin.style.display = 'inline-flex';
           headerAdmin.classList.remove('hidden');
         }
 
+        if (window.BackendSync && adminUser.token) window.BackendSync.initWebSocket();
         showFloatingToast('¡Bienvenido de nuevo, Administrador!', '✅');
         if (typeof window.navigateTo === 'function') window.navigateTo('hub');
         goToHomePortals();
@@ -3856,20 +4025,18 @@ window.logout = function() {
       }
 
       let authenticatedUser = null;
+      let loginResponseData = null;
       let loginSuccess = false;
-      let isBlockedAdmin = false;
+      let serverExplicitReject = false;
 
-      const authUser = getStoredUser();
-      const userToken = (authUser && authUser.token) ? authUser.token : '';
       const headers = {
         'Content-Type': 'application/json',
-        'x-admin-device-key': 'MasterENG-Admin-Secure-2026-DeviceKey',
-        'Authorization': `Bearer ${userToken}`
+        'x-admin-device-key': 'MasterENG-Admin-Secure-2026-DeviceKey'
       };
 
       try {
         const ctrl = new AbortController();
-        const timeoutId = setTimeout(() => ctrl.abort(), 4000);
+        const timeoutId = setTimeout(() => ctrl.abort(), 8000);
         const loginUrl = getAuthApiUrl('/auth/login');
 
         const res = await fetch(loginUrl, {
@@ -3881,22 +4048,28 @@ window.logout = function() {
         clearTimeout(timeoutId);
 
         if (res.status === 403) {
-          isBlockedAdmin = true;
-          const blockedMessage = "Acceso restringido: Esta cuenta solo puede gestionarse desde la terminal autorizada.";
+          serverExplicitReject = true;
+          const blockedMessage = 'Acceso restringido: Esta cuenta solo puede gestionarse desde la terminal autorizada.';
           showAuthAlert(blockedMessage, 'error');
           showFloatingToast(blockedMessage, '🚫');
-          return;
+          return false;
+        }
+
+        if (res.status === 401) {
+          serverExplicitReject = true;
         }
 
         if (res.ok) {
           const data = await res.json().catch(() => null);
           if (data && data.success && data.user) {
             loginSuccess = true;
+            loginResponseData = data;
             authenticatedUser = {
               ...data.user,
               token: data.token || null,
               exp: (data.stats && data.stats.exp !== undefined) ? data.stats.exp : (data.user.exp || 0),
-              rank: (data.stats && data.stats.rank) ? data.stats.rank : (data.user.rank || 'Bronce')
+              rank: (data.stats && data.stats.rank) ? data.stats.rank : (data.user.rank || 'Bronce'),
+              streak_days: (data.stats && data.stats.streak_days) ? data.stats.streak_days : (data.user.streak_days || 1)
             };
           }
         }
@@ -3911,13 +4084,19 @@ window.logout = function() {
 
       // Si el login fue exitoso desde el backend
       if (loginSuccess && authenticatedUser) {
-        if (identifier.toLowerCase() === 'admin' || identifier.toLowerCase() === 'admin@antigravity.com' || authenticatedUser.username.toLowerCase() === 'admin') {
-          authenticatedUser.role = 'admin';
-          try {
-            localStorage.setItem('user_role', 'admin');
-          } catch (e) { }
-        }
+        await saveOfflineCredentialVerifier(authenticatedUser.email, authenticatedUser.username, password);
+        if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
         saveStoredAuthUser(authenticatedUser);
+        localStorage.setItem('mastereng_user_email', authenticatedUser.email || '');
+        localStorage.setItem('mastereng_user_name', authenticatedUser.username || '');
+        localStorage.setItem('user_role', authenticatedUser.role || 'user');
+        window.currentUser = authenticatedUser;
+
+        if (window.BackendSync && loginResponseData) {
+          window.BackendSync.hydrateUserStateFromServer(loginResponseData);
+          window.BackendSync.flush();
+          window.BackendSync.initWebSocket();
+        }
         updateUserExpDisplay();
 
         const authView = document.getElementById('view-auth');
@@ -3926,9 +4105,8 @@ window.logout = function() {
           authView.classList.add('hidden');
         }
 
-        // Activación inmediata del botón "⚙️ Panel Admin"
         const headerAdmin = document.getElementById('headerAdminBtn');
-        if (headerAdmin && (authenticatedUser.role === 'admin' || localStorage.getItem('user_role') === 'admin')) {
+        if (headerAdmin && authenticatedUser.role === 'admin') {
           headerAdmin.style.display = 'inline-flex';
           headerAdmin.classList.remove('hidden');
         }
@@ -3937,6 +4115,36 @@ window.logout = function() {
         goToHomePortals();
         updateFloatingWidgetsVisibility();
         return false;
+      }
+
+      // Si hubo error de red puro (no rechazo 401/403), permitir login offline SOLO si pasa verificador SHA-256 local
+      if (!serverExplicitReject) {
+        const offlineVerified = await verifyOfflineCredential(identifier, password);
+        if (offlineVerified) {
+          try {
+            const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || '[]');
+            const matched = localUsers.find(u =>
+              (u.email && u.email.toLowerCase() === identifier.toLowerCase()) ||
+              (u.username && u.username.toLowerCase() === identifier.toLowerCase())
+            );
+            if (matched) {
+              if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
+              const safeSession = { ...matched, offlineMode: true };
+              saveStoredAuthUser(safeSession);
+              localStorage.setItem('mastereng_user_email', safeSession.email || '');
+              localStorage.setItem('mastereng_user_name', safeSession.username || '');
+              localStorage.setItem('user_role', safeSession.role || 'user');
+              window.currentUser = safeSession;
+              updateUserExpDisplay();
+              const authView = document.getElementById('view-auth');
+              if (authView) { authView.style.display = 'none'; authView.classList.add('hidden'); }
+              showFloatingToast(`¡Bienvenido (Modo Offline), ${safeSession.username}!`, '✅');
+              goToHomePortals();
+              updateFloatingWidgetsVisibility();
+              return false;
+            }
+          } catch (_) {}
+        }
       }
 
       // Si las credenciales no son válidas: mostrar alerta visual en pantalla y bloquear avance
@@ -3976,8 +4184,8 @@ window.logout = function() {
         return;
       }
 
-      if (!password || password.length < 4) {
-        showAuthAlert('La contraseña debe tener al menos 4 caracteres.', 'error');
+      if (!password || password.length < 6) {
+        showAuthAlert('La contraseña debe tener al menos 6 caracteres.', 'error');
         if (passwordInput && typeof passwordInput.focus === 'function') passwordInput.focus();
         return;
       }
@@ -3989,8 +4197,7 @@ window.logout = function() {
         regBtn.innerHTML = '<span class="inline-block animate-spin mr-2">⏳</span> Registrando cuenta...';
       }
 
-      let registerSuccess = false;
-      let errorMessage = null;
+      let serverExplicitError = null;
       const uGameId = window.generateOrGetGameId ? window.generateOrGetGameId({ username, email }) : ('MENG-' + Math.floor(1000 + Math.random() * 9000));
 
       try {
@@ -4007,10 +4214,7 @@ window.logout = function() {
             email,
             password,
             game_id: uGameId,
-            gameId: uGameId,
-            role: 'user',
-            exp: 0,
-            rank: 'Bronce'
+            gameId: uGameId
           }),
           signal: ctrl.signal
         });
@@ -4020,7 +4224,6 @@ window.logout = function() {
         try { data = await res.json(); } catch (err) {}
 
         if (res.ok || res.status === 201) {
-          registerSuccess = true;
           const serverUser = (data && data.user) ? data.user : {};
           const finalGameId = serverUser.game_id || serverUser.gameId || uGameId;
           const userObj = {
@@ -4028,8 +4231,8 @@ window.logout = function() {
             uid: serverUser.id || serverUser.uid || ('usr_' + Date.now()),
             gameId: finalGameId,
             game_id: finalGameId,
-            username,
-            email,
+            username: serverUser.username || username,
+            email: serverUser.email || email,
             role: serverUser.role || 'user',
             exp: serverUser.exp !== undefined ? serverUser.exp : 0,
             rank: serverUser.rank || 'Bronce',
@@ -4038,9 +4241,10 @@ window.logout = function() {
           };
           if (data && data.token) userObj.token = data.token;
 
+          await saveOfflineCredentialVerifier(userObj.email, userObj.username, password);
           try {
             const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || localStorage.getItem('english_app_registered_users') || '[]');
-            const idx = localUsers.findIndex(u => u.email === email);
+            const idx = localUsers.findIndex(u => u.email && u.email.toLowerCase() === email.toLowerCase());
             if (idx >= 0) localUsers[idx] = { ...localUsers[idx], ...userObj };
             else localUsers.push(userObj);
             localStorage.setItem('mastereng_registered_users', JSON.stringify(localUsers));
@@ -4055,15 +4259,18 @@ window.logout = function() {
           localStorage.setItem('user_role', userObj.role);
           window.currentUser = userObj;
 
+          if (window.BackendSync) {
+            window.BackendSync.hydrateUserStateFromServer(data);
+            window.BackendSync.initWebSocket();
+          }
           showFloatingToast("✅ ¡Cuenta creada y sincronizada con éxito!", "✅");
           if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
           return;
         } else {
-          errorMessage = (data && data.error) ? data.error : 'Error al conectar con la base de datos central en Render.';
+          serverExplicitError = (data && data.error) ? data.error : `Error al registrar (${res.status}).`;
         }
       } catch (fetchErr) {
-        console.warn('[AUTH] Error de red o timeout conectando con backend en Render, usando persistencia móvil/local:', fetchErr);
-        errorMessage = 'Red ocupada o conexión lenta.';
+        console.warn('[AUTH] Error de red o timeout conectando con backend en Render, usando persistencia offline:', fetchErr);
       } finally {
         if (regBtn) {
           regBtn.disabled = false;
@@ -4071,7 +4278,13 @@ window.logout = function() {
         }
       }
 
-      // Fallback para dispositivos móviles / modo offline: Garantizar creación persistente
+      if (serverExplicitError) {
+        showAuthAlert(`❌ ${serverExplicitError}`, 'error');
+        showFloatingToast(`❌ ${serverExplicitError}`, '❌');
+        return;
+      }
+
+      // Fallback ÚNICAMENTE si hubo falla de red (offline): NO guardar contraseña en texto plano
       const offlineUser = {
         id: Date.now(),
         uid: 'usr_' + Date.now(),
@@ -4079,17 +4292,21 @@ window.logout = function() {
         game_id: uGameId,
         username,
         email,
-        password,
         role: 'user',
         exp: 0,
         rank: 'Bronce',
         streak_days: 1,
+        offlinePendingRegistration: true,
         created_at: new Date().toISOString()
       };
+      await saveOfflineCredentialVerifier(email, username, password);
+      if (window.BackendSync && typeof window.BackendSync.setTransientRegistrationSecret === 'function') {
+        window.BackendSync.setTransientRegistrationSecret(email, { username, email, password, game_id: uGameId });
+      }
 
       try {
         const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || localStorage.getItem('english_app_registered_users') || '[]');
-        const idx = localUsers.findIndex(u => u.email === email);
+        const idx = localUsers.findIndex(u => u.email && u.email.toLowerCase() === email.toLowerCase());
         if (idx >= 0) localUsers[idx] = { ...localUsers[idx], ...offlineUser };
         else localUsers.push(offlineUser);
         localStorage.setItem('mastereng_registered_users', JSON.stringify(localUsers));
@@ -4104,14 +4321,8 @@ window.logout = function() {
       localStorage.setItem('user_role', offlineUser.role);
       window.currentUser = offlineUser;
 
-      if (window.BackendSync && typeof window.BackendSync.queueProgressSync === 'function') {
-        window.BackendSync.queueProgressSync({ action: 'register', user: offlineUser });
-      }
-
-      showFloatingToast("✅ ¡Cuenta creada en tu dispositivo! Sincronizando con la nube.", "✅");
+      showFloatingToast("✅ ¡Cuenta creada en modo offline! Se sincronizará al reconectar.", "✅");
       if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
-
-      showAuthAlert('¡Cuenta creada exitosamente! Ahora inicia sesión con tus datos.', 'success');
     }
 
     function handleGuestAccess(e) {
@@ -4403,36 +4614,11 @@ window.logout = function() {
     window.openLoginFromProfile = openLoginFromProfile;
 
     function handleProfileLogout() {
-      try {
-        localStorage.removeItem('mastereng_user');
-        localStorage.removeItem('english_app_user_session');
-        localStorage.removeItem('user_role');
-        localStorage.setItem('mastereng_user', JSON.stringify({ role: 'guest', username: 'Invitado' }));
-      } catch (e) {}
-      window.closeAllModals();
-      if (typeof showView === 'function') {
-        showView('view-auth');
+      if (typeof window.logout === 'function') {
+        window.logout();
       }
       if (typeof switchAuthTab === 'function') {
         switchAuthTab('login');
-      }
-      if (typeof updateUserExpDisplay === 'function') {
-        updateUserExpDisplay();
-      }
-      if (typeof updateFloatingWidgetsVisibility === 'function') {
-        updateFloatingWidgetsVisibility();
-      }
-      const activeUser = (typeof getStoredUser === 'function') ? getStoredUser() : null;
-      const headerAdmin = document.getElementById('headerAdminBtn');
-      if (headerAdmin) {
-        const isActAdmin = Boolean(activeUser && (activeUser.role === 'admin' || (activeUser.username && ['admin'].includes(String(activeUser.username).toLowerCase()))));
-        if (isActAdmin) {
-          headerAdmin.style.display = 'inline-flex';
-          headerAdmin.classList.remove('hidden');
-        } else {
-          headerAdmin.style.display = 'none';
-          headerAdmin.classList.add('hidden');
-        }
       }
       if (typeof showFloatingToast === 'function') {
         showFloatingToast('Sesión cerrada correctamente', '👋');
@@ -4623,12 +4809,10 @@ window.logout = function() {
     function handleLogout() {
       closeProfileModal();
       closeSettingsModal();
-      localStorage.removeItem(AUTH_STORAGE_KEY);
-      localStorage.removeItem('user_role');
+      if (typeof window.logout === 'function') {
+        window.logout();
+      }
       showFloatingToast('Sesión cerrada correctamente', '👋');
-      showView('view-auth');
-      updateUserExpDisplay();
-      updateFloatingWidgetsVisibility();
     }
 
     // ========================================================
@@ -4841,8 +5025,20 @@ window.logout = function() {
     function markModuleLevelCompleted(modKey, level = 1) {
       try {
         const completed = JSON.parse(localStorage.getItem('user_completed_modules') || '{}');
-        completed[`${modKey}_lvl${level}`] = true;
+        const nodeKey = `${modKey}_lvl${level}`;
+        completed[nodeKey] = true;
         localStorage.setItem('user_completed_modules', JSON.stringify(completed));
+
+        const user = (typeof getStoredUser === 'function') ? getStoredUser() : null;
+        if (window.BackendSync && user && user.role !== 'guest') {
+          const completedNodes = Object.keys(completed).filter(k => k.startsWith(`${modKey}_`) && completed[k]);
+          window.BackendSync.queueProgressSync({
+            module_id: modKey,
+            current_level: level,
+            completed_nodes: completedNodes,
+            reason: 'module_complete'
+          });
+        }
       } catch (e) {}
     }
 
@@ -8926,29 +9122,340 @@ window.logout = function() {
     }
 
     window.BackendSync = {
+      STORAGE_QUEUE_KEY: 'mastereng_sync_queue_v2',
       apiBaseUrl: (typeof window !== 'undefined' && window.location && window.location.protocol && window.location.protocol.startsWith('http') && !window.location.origin.includes('file://'))
         ? `${window.location.origin}/api`
         : 'https://english-app-frontend-3j9w.onrender.com/api',
       queue: [],
-      async queueProgressSync(payload) {
-        const user = getStoredUser();
-        if (!user || user.role === 'guest') return;
-        payload.username = user.username;
-        this.queue.push(payload);
-        this.flush();
+      _isFlushing: false,
+      _retryTimer: null,
+      _ws: null,
+      _wsReconnectTimer: null,
+      _wsAttempts: 0,
+      _transientRegSecrets: {},
+
+      resolveUrl(endpoint) {
+        const ep = String(endpoint || '');
+        if (/^https?:\/\//i.test(ep)) return ep;
+        const base = String(this.apiBaseUrl || '/api').replace(/\/$/, '');
+        if (ep.startsWith('/api/')) {
+          return `${base}${ep.slice(4)}`;
+        }
+        return `${base}${ep.startsWith('/') ? ep : '/' + ep}`;
       },
-      async flush() {
-        if (this.queue.length === 0) return;
-        const item = this.queue.shift();
+
+      getAuthHeaders(extra = {}) {
+        const user = (typeof getStoredUser === 'function') ? getStoredUser() : null;
+        const headers = { 'Content-Type': 'application/json', ...extra };
+        if (user && user.token && user.token !== 'MasterENG-Admin-OfflineMasterToken-2026') {
+          headers['Authorization'] = `Bearer ${user.token}`;
+        }
+        return headers;
+      },
+
+      getUserOwnerKey(user) {
+        if (!user) return '';
+        return String(user.email || user.username || '').trim().toLowerCase();
+      },
+
+      setTransientRegistrationSecret(email, regPayload) {
+        if (!email || !regPayload) return;
+        this._transientRegSecrets[String(email).trim().toLowerCase()] = regPayload;
+      },
+
+      _loadPersistentQueue() {
         try {
-          await fetch(`${this.apiBaseUrl}/progress/sync`, {
+          const raw = localStorage.getItem(this.STORAGE_QUEUE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      },
+
+      _savePersistentQueue(items) {
+        try {
+          if (!items || items.length === 0) {
+            localStorage.removeItem(this.STORAGE_QUEUE_KEY);
+          } else {
+            localStorage.setItem(this.STORAGE_QUEUE_KEY, JSON.stringify(items.slice(-200)));
+          }
+        } catch (_) {}
+      },
+
+      hydrateUserStateFromServer(data) {
+        if (!data || typeof data !== 'object') return;
+        const activeUser = (typeof getStoredUser === 'function') ? getStoredUser() : null;
+        if (!activeUser || activeUser.role === 'guest') return;
+
+        let changed = false;
+        const serverStats = data.stats || {};
+        const serverUser = data.user || {};
+        const serverExp = serverStats.exp !== undefined ? Number(serverStats.exp) : (serverUser.exp !== undefined ? Number(serverUser.exp) : null);
+
+        if (serverExp !== null && !isNaN(serverExp)) {
+          const currentLocalExp = Number(activeUser.exp) || 0;
+          const mergedExp = Math.max(currentLocalExp, serverExp);
+          if (mergedExp !== currentLocalExp || serverExp > 0) {
+            activeUser.exp = mergedExp;
+            activeUser.rank = (typeof calculateRankInfo === 'function') ? calculateRankInfo(mergedExp).rank : (serverStats.rank || activeUser.rank || 'Bronce');
+            changed = true;
+          }
+        }
+
+        if (serverStats.streak_days !== undefined) {
+          activeUser.streak_days = Math.max(Number(activeUser.streak_days) || 1, Number(serverStats.streak_days) || 1);
+          changed = true;
+        }
+        if (serverUser.game_id && !activeUser.gameId) {
+          activeUser.gameId = serverUser.game_id;
+          activeUser.game_id = serverUser.game_id;
+          changed = true;
+        }
+
+        if (Array.isArray(data.modules)) {
+          try {
+            const localCompleted = JSON.parse(localStorage.getItem('user_completed_modules') || '{}');
+            data.modules.forEach(mod => {
+              if (!mod || !mod.module_id) return;
+              const lvl = parseInt(mod.current_level, 10) || 1;
+              for (let i = 1; i <= lvl; i++) {
+                // Solo marcar nodos explícitos para no desbloquear falsamente niveles futuros si solo se inicializó en 1
+              }
+              if (Array.isArray(mod.completed_nodes)) {
+                mod.completed_nodes.forEach(nodeId => {
+                  if (nodeId) localCompleted[String(nodeId)] = true;
+                });
+              }
+            });
+            localStorage.setItem('user_completed_modules', JSON.stringify(localCompleted));
+            if (typeof renderLearningModules === 'function') renderLearningModules();
+          } catch (_) {}
+        }
+
+        if (Array.isArray(data.toeflHistory || data.toefl)) {
+          try {
+            localStorage.setItem('mastereng_toefl_history', JSON.stringify(data.toeflHistory || data.toefl));
+          } catch (_) {}
+        }
+
+        if (changed && typeof saveStoredAuthUser === 'function') {
+          saveStoredAuthUser(activeUser);
+          window.currentUser = activeUser;
+          if (typeof updateUserExpDisplay === 'function') updateUserExpDisplay();
+        }
+      },
+
+      async pullLatestProgress() {
+        const user = (typeof getStoredUser === 'function') ? getStoredUser() : null;
+        if (!user || user.role === 'guest' || !user.token || user.token === 'MasterENG-Admin-OfflineMasterToken-2026') return null;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return null;
+
+        try {
+          const res = await fetch(`${this.apiBaseUrl}/progress`, {
+            method: 'GET',
+            headers: this.getAuthHeaders(),
+            cache: 'no-store'
+          });
+          if (res.ok) {
+            const data = await res.json();
+            this.hydrateUserStateFromServer(data);
+            return data;
+          }
+        } catch (err) {
+          console.warn('[SYNC] No se pudo consultar /api/progress:', err.message);
+        }
+        return null;
+      },
+
+      async queueProgressSync(payload) {
+        const user = (typeof getStoredUser === 'function') ? getStoredUser() : null;
+        if (!user || user.role === 'guest') return;
+
+        const ownerKey = this.getUserOwnerKey(user);
+        const item = {
+          ...payload,
+          username: user.username,
+          ownerKey,
+          sync_id: payload.sync_id || (`sync_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`),
+          attempts: 0,
+          createdAt: Date.now()
+        };
+
+        const persisted = this._loadPersistentQueue();
+        persisted.push(item);
+        this._savePersistentQueue(persisted);
+        this.queue = persisted;
+        return this.flush();
+      },
+
+      async _tryCompletePendingOfflineRegistration(user) {
+        if (!user || !user.offlinePendingRegistration) return true;
+        const key = this.getUserOwnerKey(user);
+        const secret = this._transientRegSecrets[key];
+        if (!secret) return false;
+
+        try {
+          const res = await fetch(`${this.apiBaseUrl}/auth/register`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(item)
+            body: JSON.stringify(secret)
           });
-        } catch (e) {
-          // Si está offline en la APK, re-encolar para el siguiente intento
-          this.queue.unshift(item);
+          if (res.ok || res.status === 201) {
+            const data = await res.json().catch(() => null);
+            if (data && data.token) {
+              user.token = data.token;
+              user.id = (data.user && data.user.id) || user.id;
+              user.gameId = (data.user && data.user.game_id) || user.gameId;
+              delete user.offlinePendingRegistration;
+              delete this._transientRegSecrets[key];
+              if (typeof saveStoredAuthUser === 'function') saveStoredAuthUser(user);
+              window.currentUser = user;
+              return true;
+            }
+          }
+        } catch (_) {}
+        return false;
+      },
+
+      async flush() {
+        if (this._isFlushing) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+        const user = (typeof getStoredUser === 'function') ? getStoredUser() : null;
+        if (!user || user.role === 'guest') return;
+        const currentOwner = this.getUserOwnerKey(user);
+
+        this._isFlushing = true;
+        if (this._retryTimer) {
+          clearTimeout(this._retryTimer);
+          this._retryTimer = null;
+        }
+
+        try {
+          if (user.offlinePendingRegistration) {
+            const regOk = await this._tryCompletePendingOfflineRegistration(user);
+            if (!regOk) return;
+          }
+
+          if (!user.token || user.token === 'MasterENG-Admin-OfflineMasterToken-2026') {
+            return;
+          }
+
+          let queue = this._loadPersistentQueue();
+          while (queue.length > 0) {
+            const item = queue[0];
+            // Nunca enviar elementos pertenecientes a otra cuenta distinta
+            if (item.ownerKey && currentOwner && item.ownerKey !== currentOwner) {
+              queue.shift();
+              this._savePersistentQueue(queue);
+              continue;
+            }
+
+            if (item.action === 'register') {
+              queue.shift();
+              this._savePersistentQueue(queue);
+              continue;
+            }
+
+            const res = await fetch(`${this.apiBaseUrl}/progress/sync`, {
+              method: 'POST',
+              headers: this.getAuthHeaders(),
+              body: JSON.stringify(item)
+            });
+
+            if (res.ok) {
+              const resData = await res.json().catch(() => null);
+              if (resData) this.hydrateUserStateFromServer(resData);
+              queue.shift();
+              this._savePersistentQueue(queue);
+            } else if (res.status === 401) {
+              console.warn('[SYNC] Token expirado o inválido durante flush (401). Esperando re-autenticación.');
+              break;
+            } else if (res.status === 400 || res.status === 403 || res.status === 404) {
+              console.warn(`[SYNC] Evento descartado por validación (${res.status}):`, item.sync_id);
+              queue.shift();
+              this._savePersistentQueue(queue);
+            } else {
+              throw new Error(`HTTP ${res.status}`);
+            }
+          }
+          this.queue = queue;
+        } catch (err) {
+          const queue = this._loadPersistentQueue();
+          if (queue.length > 0) {
+            queue[0].attempts = (queue[0].attempts || 0) + 1;
+            this._savePersistentQueue(queue);
+            const delay = Math.min(60000, 2000 * Math.pow(2, Math.min(5, queue[0].attempts - 1)));
+            this._retryTimer = setTimeout(() => {
+              this.flush();
+            }, delay);
+          }
+        } finally {
+          this._isFlushing = false;
+        }
+      },
+
+      initWebSocket() {
+        if (typeof WebSocket === 'undefined') return;
+        const user = (typeof getStoredUser === 'function') ? getStoredUser() : null;
+        if (!user || user.role === 'guest' || !user.token || user.token === 'MasterENG-Admin-OfflineMasterToken-2026') return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        if (this._ws && (this._ws.readyState === WebSocket.OPEN || this._ws.readyState === WebSocket.CONNECTING)) return;
+
+        try {
+          const httpBase = this.apiBaseUrl.replace(/\/api\/?$/, '');
+          const wsBase = httpBase.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
+          const ws = new WebSocket(`${wsBase}?token=${encodeURIComponent(user.token)}`);
+          this._ws = ws;
+
+          ws.onopen = () => {
+            this._wsAttempts = 0;
+          };
+
+          ws.onmessage = (evt) => {
+            try {
+              const msg = JSON.parse(evt.data);
+              const active = (typeof getStoredUser === 'function') ? getStoredUser() : null;
+              if (!msg || !active) return;
+
+              if ((msg.type === 'progress_synced' || msg.type === 'user_exp_updated' || msg.type === 'user_level_up') &&
+                  msg.username && active.username && msg.username.toLowerCase() === active.username.toLowerCase()) {
+                this.pullLatestProgress();
+              }
+
+              if ((msg.type === 'user_registered' || msg.type === 'admin_user_registered' || msg.type === 'user_deleted' || msg.type === 'user_role_updated') &&
+                  active.role === 'admin') {
+                const adminModal = document.getElementById('adminDashboardModal');
+                if (adminModal && !adminModal.classList.contains('hidden') && typeof loadAdminUsersData === 'function') {
+                  loadAdminUsersData(true);
+                }
+              }
+            } catch (_) {}
+          };
+
+          ws.onclose = () => {
+            if (this._ws === ws) this._ws = null;
+            const current = (typeof getStoredUser === 'function') ? getStoredUser() : null;
+            if (current && current.role !== 'guest' && current.token && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+              const delay = Math.min(30000, 3000 * Math.pow(2, Math.min(4, this._wsAttempts++)));
+              if (this._wsReconnectTimer) clearTimeout(this._wsReconnectTimer);
+              this._wsReconnectTimer = setTimeout(() => this.initWebSocket(), delay);
+            }
+          };
+
+          ws.onerror = () => {};
+        } catch (_) {}
+      },
+
+      closeWebSocket() {
+        if (this._wsReconnectTimer) {
+          clearTimeout(this._wsReconnectTimer);
+          this._wsReconnectTimer = null;
+        }
+        if (this._ws) {
+          try { this._ws.close(); } catch (_) {}
+          this._ws = null;
         }
       }
     };
@@ -9039,6 +9546,12 @@ window.logout = function() {
           updateUserExpDisplay();
           goToHomePortals();
         }
+        if (window.BackendSync) {
+          Promise.resolve(window.BackendSync.flush()).then(() => {
+            window.BackendSync.pullLatestProgress();
+            window.BackendSync.initWebSocket();
+          });
+        }
       } else {
         window.navigateTo('login');
       }
@@ -9121,74 +9634,7 @@ window.logout = function() {
         ''
       ).trim();
 
-            const isMasterAdmin = (
-        (userInput.toLowerCase() === 'admin' ||
-         userInput.toLowerCase() === 'admin@antigravity.com' ||
-         userInput.toLowerCase() === 'admin@mastereng.com') &&
-        passInput === 'Admin2026!Master'
-      );
-      if (isMasterAdmin) {
-        const existingStored = getStoredUser();
-        const adminExp = (existingStored && existingStored.username === 'admin' && typeof existingStored.exp === 'number') ? existingStored.exp : 0; // Progreso 100% real desde 0 (reemplaza exp: 1250 previo)
-        const adminRank = calculateRankInfo(adminExp).rank;
-        const adminData = { username: 'admin', role: 'admin', exp: adminExp, rank: adminRank, token: 'MasterENG-Admin-OfflineMasterToken-2026' };
-        try {
-          const adminObj = { username: 'admin', role: 'admin', exp: adminExp, rank: adminRank };
-          saveStoredAuthUser(adminObj);
-          localStorage.setItem('mastereng_user', JSON.stringify(adminObj));
-          localStorage.setItem('user_role', 'admin');
-          localStorage.setItem('english_app_user_session', JSON.stringify(adminData));
-        } catch (err) { }
-
-        showFloatingToast('¡Acceso concedido como Administrador!', '🛡️');
-
-        const loginModal = document.getElementById('login-modal') || document.querySelector('.login-container');
-        if (loginModal) {
-          loginModal.style.display = 'none';
-          loginModal.style.pointerEvents = 'none';
-          loginModal.style.visibility = 'hidden';
-        }
-        const viewAuthEl = document.getElementById('view-auth');
-        if (viewAuthEl) {
-          viewAuthEl.style.display = 'none';
-          viewAuthEl.style.pointerEvents = 'none';
-          viewAuthEl.style.visibility = 'hidden';
-          viewAuthEl.style.zIndex = '-1';
-          viewAuthEl.classList.add('hidden');
-        }
-        document.querySelectorAll('.modal-backdrop, .modal-overlay').forEach(el => {
-          el.style.display = 'none';
-          el.style.pointerEvents = 'none';
-          el.style.visibility = 'hidden';
-        });
-
-        const mainApp = document.getElementById('app-main') || document.getElementById('main-content') || document.getElementById('view-home');
-        if (mainApp) {
-          mainApp.style.display = 'flex';
-          mainApp.classList.remove('hidden');
-        }
-
-        const adminBtn = document.getElementById('admin-panel-btn') || document.getElementById('headerAdminBtn');
-        if (adminBtn) {
-          adminBtn.style.display = 'inline-flex';
-          adminBtn.classList.remove('hidden');
-        }
-
-        const floatingWidgets = document.querySelectorAll('.floating-widget, .robot-mascot, .roulette-btn, #ai-tutor, #roulette-container, #tutorRouletteDock, #draggableRobotWidget, #draggableRouletteWidget');
-        floatingWidgets.forEach(el => {
-          el.style.display = 'flex';
-          el.classList.remove('hidden');
-        });
-
-        if (typeof updateUserExpDisplay === 'function') updateUserExpDisplay();
-        if (typeof updateCoverFlowVisuals === 'function') updateCoverFlowVisuals();
-        if (typeof window.applyAuthGuardsUI === 'function') window.applyAuthGuardsUI();
-        if (typeof showFloatingToast === 'function') showFloatingToast('¡Bienvenido de nuevo, Administrador!', '✅');
-        if (typeof goToHomePortals === 'function') goToHomePortals();
-        return false;
-      }
-
-      // Delegar a la autenticación estricta tradicional en base de datos
+      // Delegar unificadamente a la autenticación estricta con JWT en base de datos
       return window.handleTraditionalLogin(userInput, passInput);
     };
 
@@ -9320,37 +9766,88 @@ window.logout = function() {
       window.completeGoogleAccountSignIn(finalName, finalEmail, 'user');
     };
 
-    window.completeGoogleAccountSignIn = function(nameOrEmail, emailOrName, role = 'user') {
+    window.completeGoogleAccountSignIn = async function(nameOrEmail, emailOrName, role = 'user') {
       const isFirstEmail = String(nameOrEmail || '').includes('@') && !String(emailOrName || '').includes('@');
-      const finalEmail = isFirstEmail ? String(nameOrEmail) : String(emailOrName || '');
-      const finalName = isFirstEmail ? String(emailOrName || finalEmail.split('@')[0]) : String(nameOrEmail || finalEmail.split('@')[0]);
-      
+      const finalEmail = (isFirstEmail ? String(nameOrEmail) : String(emailOrName || '')).trim().toLowerCase();
+      const finalName = (isFirstEmail ? String(emailOrName || finalEmail.split('@')[0]) : String(nameOrEmail || finalEmail.split('@')[0])).trim();
+
       const existingStored = typeof getStoredUser === 'function' ? getStoredUser() : null;
       const realExp = (existingStored && existingStored.email === finalEmail && typeof existingStored.exp === 'number') ? existingStored.exp : 0;
-      const rankInfo = typeof calculateRankInfo === 'function' ? calculateRankInfo(realExp) : { rank: 'Bronce' };
+      const uGameId = window.generateOrGetGameId ? window.generateOrGetGameId({ username: finalName, email: finalEmail }) : ('MENG-' + Math.random().toString(36).substring(2, 6).toUpperCase());
+      const pictureUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(finalName)}&background=0284c7&color=fff&bold=true`;
+
+      let serverUser = null;
+      let serverData = null;
+      let authToken = null;
+      let serverError = null;
+      try {
+        const googleApiUrl = typeof getAuthApiUrl === 'function' ? getAuthApiUrl('/google-login') : '/api/google-login';
+        const res = await fetch(googleApiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: finalEmail, name: finalName, picture: pictureUrl, game_id: uGameId })
+        });
+        const gData = await res.json().catch(() => null);
+        if (!res.ok) {
+          serverError = (gData && gData.error) || 'No se pudo autenticar con Google.';
+        } else if (gData) {
+          serverData = gData;
+          serverUser = gData.user || null;
+          authToken = gData.token || null;
+        }
+      } catch (_) {}
+
+      if (serverError) {
+        const errEl = document.getElementById('googlePickerErrorMsg');
+        if (errEl) {
+          errEl.textContent = serverError;
+          errEl.classList.remove('hidden');
+        }
+        if (typeof showFloatingToast === 'function') showFloatingToast('❌ ' + serverError, '❌');
+        return false;
+      }
+
+      const finalExp = (serverData && serverData.stats && serverData.stats.exp !== undefined)
+        ? serverData.stats.exp
+        : ((serverUser && serverUser.exp !== undefined) ? serverUser.exp : realExp);
+      const rankInfo = typeof calculateRankInfo === 'function' ? calculateRankInfo(finalExp) : { rank: 'Bronce' };
+      const finalGameId = (serverUser && (serverUser.game_id || serverUser.gameId)) || uGameId;
 
       const googleUser = {
-        username: finalName,
+        id: (serverUser && serverUser.id) || Date.now(),
+        username: (serverUser && serverUser.username) || finalName,
         email: finalEmail,
-        gameId: window.generateOrGetGameId ? window.generateOrGetGameId({ username: finalName, email: finalEmail }) : ('MENG-' + Math.random().toString(36).substring(2,6).toUpperCase()),
-        picture: `https://ui-avatars.com/api/?name=${encodeURIComponent(finalName)}&background=0284c7&color=fff&bold=true`,
-        role: 'user',
+        gameId: finalGameId,
+        game_id: finalGameId,
+        picture: pictureUrl,
+        role: (serverUser && serverUser.role === 'user') ? 'user' : 'user',
         provider: 'google',
-        exp: realExp,
-        rank: rankInfo.rank
+        exp: finalExp,
+        rank: (serverData && serverData.stats && serverData.stats.rank) || rankInfo.rank
       };
+      if (authToken) googleUser.token = authToken;
       if (typeof window.ensureUserGameId === 'function') window.ensureUserGameId(googleUser);
+      if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
 
       try {
         saveStoredAuthUser(googleUser);
         localStorage.setItem('user_role', 'user');
+        localStorage.setItem('mastereng_user_email', googleUser.email);
+        localStorage.setItem('mastereng_user_name', googleUser.username);
+        window.currentUser = googleUser;
         const regList = JSON.parse(localStorage.getItem('mastereng_registered_users') || localStorage.getItem('english_app_registered_users') || '[]');
-        if (!regList.some(u => u.email === finalEmail)) {
-          regList.push(googleUser);
-          localStorage.setItem('mastereng_registered_users', JSON.stringify(regList));
-          localStorage.setItem('english_app_registered_users', JSON.stringify(regList));
-        }
+        const idx = regList.findIndex(u => u.email && u.email.toLowerCase() === finalEmail);
+        if (idx >= 0) regList[idx] = { ...regList[idx], ...googleUser };
+        else regList.push(googleUser);
+        localStorage.setItem('mastereng_registered_users', JSON.stringify(regList));
+        localStorage.setItem('english_app_registered_users', JSON.stringify(regList));
       } catch (e) {}
+
+      if (window.BackendSync && serverData) {
+        window.BackendSync.hydrateUserStateFromServer(serverData);
+        window.BackendSync.flush();
+        window.BackendSync.initWebSocket();
+      }
 
       const headerAdmin = document.getElementById('headerAdminBtn');
       if (headerAdmin) {
@@ -9377,13 +9874,6 @@ window.logout = function() {
       }
 
       updateUserExpDisplay();
-      try {
-        fetch('/api/google-login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: finalEmail, name: finalName, picture: googleUser.picture })
-        }).catch(() => {});
-      } catch (_) {}
 
       if (typeof window.updateUIForLoggedInUser === 'function') {
         window.updateUIForLoggedInUser();
@@ -14345,15 +14835,29 @@ window.logout = function() {
     }
   };
 
-  // Cola de sincronización offline
+  // Cola de sincronización offline resiliente y autenticada
   window.saveToDatabase = function(endpoint, data) {
     const isOnline = (typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean') ? navigator.onLine : true;
+    const url = (window.BackendSync && typeof window.BackendSync.resolveUrl === 'function')
+      ? window.BackendSync.resolveUrl(endpoint)
+      : endpoint;
+    const headers = (window.BackendSync && typeof window.BackendSync.getAuthHeaders === 'function')
+      ? window.BackendSync.getAuthHeaders()
+      : { 'Content-Type': 'application/json' };
+
     if (isOnline) {
-      fetch(endpoint, {
+      return fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(data)
-      }).catch(e => queueForSync(endpoint, data));
+      })
+      .then(res => {
+        if (!res.ok && (res.status >= 500 || res.status === 408 || res.status === 429 || res.status === 401)) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        return res;
+      })
+      .catch(() => queueForSync(endpoint, data));
     } else {
       queueForSync(endpoint, data);
     }
@@ -14362,11 +14866,56 @@ window.logout = function() {
   function queueForSync(endpoint, data) {
     try {
       const queue = JSON.parse(localStorage.getItem('offlineQueue') || '[]');
-      queue.push({ endpoint, data, timestamp: Date.now() });
-      localStorage.setItem('offlineQueue', JSON.stringify(queue));
+      const user = (typeof getStoredUser === 'function') ? getStoredUser() : null;
+      const ownerKey = user ? String(user.email || user.username || '').toLowerCase() : '';
+      queue.push({ endpoint, data, ownerKey, timestamp: Date.now() });
+      localStorage.setItem('offlineQueue', JSON.stringify(queue.slice(-100)));
     } catch (_) {}
   }
   window.queueForSync = queueForSync;
+
+  async function flushOfflineQueue() {
+    try {
+      const queue = JSON.parse(localStorage.getItem('offlineQueue') || '[]');
+      if (!Array.isArray(queue) || queue.length === 0) return;
+
+      const user = (typeof getStoredUser === 'function') ? getStoredUser() : null;
+      const currentOwner = user ? String(user.email || user.username || '').toLowerCase() : '';
+      const remaining = [];
+
+      for (const item of queue) {
+        if (!item || !item.endpoint) continue;
+        if (item.ownerKey && currentOwner && item.ownerKey !== currentOwner) {
+          remaining.push(item);
+          continue;
+        }
+        const url = (window.BackendSync && typeof window.BackendSync.resolveUrl === 'function')
+          ? window.BackendSync.resolveUrl(item.endpoint)
+          : item.endpoint;
+        const headers = (window.BackendSync && typeof window.BackendSync.getAuthHeaders === 'function')
+          ? window.BackendSync.getAuthHeaders()
+          : { 'Content-Type': 'application/json' };
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(item.data)
+          });
+          if (!res.ok && (res.status >= 500 || res.status === 408 || res.status === 429 || res.status === 401)) {
+            remaining.push(item);
+          }
+        } catch (err) {
+          remaining.push(item);
+        }
+      }
+
+      if (remaining.length === 0) {
+        localStorage.removeItem('offlineQueue');
+      } else {
+        localStorage.setItem('offlineQueue', JSON.stringify(remaining));
+      }
+    } catch (_) {}
+  }
 
   // Sincronizar automáticamente al recuperar conexión
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
@@ -14374,19 +14923,14 @@ window.logout = function() {
       if (typeof window.updateNetworkStatus === 'function') {
         window.updateNetworkStatus();
       }
-      try {
-        const queue = JSON.parse(localStorage.getItem('offlineQueue') || '[]');
-        if (queue.length > 0) {
-          queue.forEach(item => {
-            fetch(item.endpoint, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(item.data)
-            }).catch(err => console.warn('Offline sync retry error:', err));
+      flushOfflineQueue().then(() => {
+        if (window.BackendSync) {
+          Promise.resolve(window.BackendSync.flush()).then(() => {
+            window.BackendSync.pullLatestProgress();
+            window.BackendSync.initWebSocket();
           });
-          localStorage.removeItem('offlineQueue');
         }
-      } catch (_) {}
+      });
     });
 
     window.addEventListener('offline', () => {
@@ -16605,10 +17149,16 @@ window.openBugReportModal = function(defaultModule = 'General') {
 window.renderAdminBugReportsCard = function() {
   const bugReports = JSON.parse(localStorage.getItem('mastereng_bug_reports') || '[]');
   if (typeof fetch === 'function') {
-    fetch('/api/reports')
-      .then(res => res.json())
+    const reportsUrl = (window.BackendSync && typeof window.BackendSync.resolveUrl === 'function')
+      ? window.BackendSync.resolveUrl('/reports')
+      : '/api/reports';
+    const headers = (window.BackendSync && typeof window.BackendSync.getAuthHeaders === 'function')
+      ? window.BackendSync.getAuthHeaders({ 'x-admin-device-key': 'MasterENG-Admin-Secure-2026-DeviceKey' })
+      : { 'Content-Type': 'application/json', 'x-admin-device-key': 'MasterENG-Admin-Secure-2026-DeviceKey' };
+    fetch(reportsUrl, { headers })
+      .then(res => res.ok ? res.json() : null)
       .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           localStorage.setItem('mastereng_bug_reports', JSON.stringify(data));
           window.updateAdminBugReportsCardUI(data);
         }

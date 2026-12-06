@@ -3067,25 +3067,121 @@ ensureOrbitControls();
     });
   }
 
-  // Paleta de colores oscuros y elegantes por escenario (PROHIBIDO fondos blancos/lavados)
+  // Paleta atmosférica y perfiles de iluminación cinematográfica por escenario
   const SCENARIO_SKY_COLORS = {
-    house: 0x1e293b,
-    supermarket: 0x1e293b,
-    restaurant: 0x1e1b2e,
-    hotel: 0x1e293b,
-    dating: 0x0f172a,
-    garden: 0x0f1f1a,
-    space: 0x020617
+    house: 0x131d2e,
+    supermarket: 0x162030,
+    restaurant: 0x1a121c,
+    hotel: 0x121622,
+    dating: 0x0b1022,
+    garden: 0x0f2422,
+    space: 0x030712
   };
   global.SCENARIO_SKY_COLORS = SCENARIO_SKY_COLORS;
+
+  const SCENARIO_LIGHT_PROFILES = {
+    house: {
+      skyTop: '#0f1b2e', skyMid: '#1f324d', skyBot: '#2f2720',
+      ambient: [0xfff5e6, 0.12],
+      hemi: [0xe0f2fe, 0x3b2414, 0.36],
+      dir: [0xfff0cf, 1.15, [13, 19, 11]],
+      point: [0xffd08a, 0.45, 22, [-2.5, 4.2, 2.2]],
+      pmrem: [0x141b28, 0xffe8c2, 0x9ec5f0, 0xf5d49c],
+      camPos: [9.8, 9.6, 12.8], camTarget: [-0.2, 1.15, -0.2]
+    },
+    supermarket: {
+      skyTop: '#101c2d', skyMid: '#1e3048', skyBot: '#182433',
+      ambient: [0xf8fafc, 0.15],
+      hemi: [0xf1f5f9, 0x2a3646, 0.44],
+      dir: [0xfffcf5, 1.18, [11, 20, 12]],
+      point: [0xfff8dc, 0.38, 26, [0, 5.2, 1.5]],
+      pmrem: [0x182230, 0xf5f5f5, 0xc7ddf5, 0xf5e8c0],
+      camPos: [9.8, 9.8, 12.8], camTarget: [-0.2, 1.1, -0.2]
+    },
+    restaurant: {
+      skyTop: '#120b14', skyMid: '#241520', skyBot: '#2c1814',
+      ambient: [0xffe4c2, 0.10],
+      hemi: [0xbcd4f0, 0x2e120e, 0.30],
+      dir: [0xffd89e, 1.05, [12, 18, 10]],
+      point: [0xffad42, 0.92, 22, [0, 3.8, 1.2]],
+      pmrem: [0x160e14, 0xffcb80, 0x7aa4d6, 0xf2a65a],
+      camPos: [9.6, 9.4, 12.6], camTarget: [0.0, 1.05, 0.1]
+    },
+    hotel: {
+      skyTop: '#0d111d', skyMid: '#1a2033', skyBot: '#241c15',
+      ambient: [0xfff0d9, 0.12],
+      hemi: [0xdbe4f0, 0x241a12, 0.34],
+      dir: [0xffebc0, 1.18, [13, 19, 11]],
+      point: [0xffc46b, 0.72, 24, [-2.2, 4.0, 0.6]],
+      pmrem: [0x121622, 0xffe4b0, 0xa5b4d4, 0xf5c87a],
+      camPos: [9.8, 9.6, 12.8], camTarget: [-0.2, 1.15, -0.1]
+    },
+    dating: {
+      skyTop: '#060916', skyMid: '#131632', skyBot: '#2d1724',
+      ambient: [0xd8c8e8, 0.08],
+      hemi: [0x6b8cc7, 0x2b150e, 0.28],
+      dir: [0x9ec5ff, 0.62, [-11, 16, 12]],
+      point: [0xff942e, 1.28, 18, [0.0, 2.2, 0.4]],
+      pmrem: [0x0b0e1e, 0xffa654, 0x6c8ec7, 0xe8c870],
+      camPos: [7.6, 7.6, 10.8], camTarget: [0.0, 1.05, 0.2]
+    },
+    garden: {
+      skyTop: '#0b2233', skyMid: '#194554', skyBot: '#1d3627',
+      ambient: [0xfefce8, 0.10],
+      hemi: [0x9fd8f5, 0x153b22, 0.36],
+      dir: [0xfff0be, 1.18, [13, 19, 11]],
+      point: [0xffc864, 0.38, 18, [3.4, 2.6, -1.2]],
+      pmrem: [0x12262e, 0xffeeb8, 0x8bc9e8, 0x7cc9a0],
+      camPos: [9.8, 9.8, 12.8], camTarget: [-0.2, 1.1, -0.2]
+    },
+    space: {
+      skyTop: '#020510', skyMid: '#071024', skyBot: '#0d1832',
+      ambient: [0xb4c4f0, 0.10],
+      hemi: [0x7ab4f5, 0x0b1220, 0.30],
+      dir: [0xd6ecff, 1.15, [14, 17, 12]],
+      point: [0x2eb8f5, 0.82, 22, [0.0, 2.6, 1.8]],
+      pmrem: [0x070c1a, 0x7cb8f5, 0x2bb0ed, 0xe5a93c],
+      camPos: [9.6, 9.4, 12.6], camTarget: [-0.2, 1.15, -0.1]
+    }
+  };
+  global.SCENARIO_LIGHT_PROFILES = SCENARIO_LIGHT_PROFILES;
+
+  function buildAtmosphericSkyDome(topHex, midHex, botHex) {
+    if (typeof document === 'undefined' || typeof THREE === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = 32;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, topHex);
+    grad.addColorStop(0.55, midHex);
+    grad.addColorStop(1.0, botHex);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 32, 256);
+    const tex = new THREE.CanvasTexture(canvas);
+    if (THREE.sRGBEncoding !== undefined) tex.encoding = THREE.sRGBEncoding;
+    const geo = new THREE.SphereGeometry(72, 24, 16);
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false
+    });
+    const dome = new THREE.Mesh(geo, mat);
+    dome.name = 'ScenarioSkyDome';
+    dome.renderOrder = -10;
+    dome.raycast = () => {};
+    return dome;
+  }
 
   function setupScenarioAtmosphereAndLighting(activeScene, scenarioKey) {
     if (!activeScene || typeof THREE === 'undefined') return;
     const key = String(scenarioKey || 'house').toLowerCase();
-    const skyHex = SCENARIO_SKY_COLORS[key] !== undefined ? SCENARIO_SKY_COLORS[key] : 0x1e293b;
+    const profile = SCENARIO_LIGHT_PROFILES[key] || SCENARIO_LIGHT_PROFILES.house;
+    const skyHex = SCENARIO_SKY_COLORS[key] !== undefined ? SCENARIO_SKY_COLORS[key] : 0x131d2e;
 
-    // Configuración luminosa del cielo y clear color del renderer
     activeScene.background = new THREE.Color(skyHex);
+    activeScene.fog = null;
     if (renderer && typeof renderer.setClearColor === 'function') {
       renderer.setClearColor(skyHex, 1.0);
     }
@@ -3093,6 +3189,19 @@ ensureOrbitControls();
     if (rGlobal && typeof rGlobal.setClearColor === 'function') {
       rGlobal.setClearColor(skyHex, 1.0);
     }
+
+    // Domo de cielo atmosférico con gradiente curado por escenario
+    const oldDome = activeScene.getObjectByName('ScenarioSkyDome');
+    if (oldDome) {
+      activeScene.remove(oldDome);
+      if (oldDome.geometry) oldDome.geometry.dispose();
+      if (oldDome.material) {
+        if (oldDome.material.map) oldDome.material.map.dispose();
+        oldDome.material.dispose();
+      }
+    }
+    const skyDome = buildAtmosphericSkyDome(profile.skyTop, profile.skyMid, profile.skyBot);
+    if (skyDome) activeScene.add(skyDome);
 
     let lightsGroup = activeScene.getObjectByName('ScenarioLightsGroup');
     if (!lightsGroup) {
@@ -3107,43 +3216,53 @@ ensureOrbitControls();
         if (c.material && c.material.dispose) c.material.dispose();
       }
     }
+    // Eliminar cualquier luz heredada fuera de ScenarioLightsGroup para evitar sobreexposición
+    activeScene.children.slice().forEach(child => {
+      if (child && child !== lightsGroup && child.isLight) {
+        activeScene.remove(child);
+      }
+    });
 
-    // ILUMINACIÓN DIRECTA POTENTE Y SOMBRAS DIRECCIONALES DURAS
-    // 1. Luz ambiental equilibrada para sombras contrastadas (0.85)
-    const amb = new THREE.AmbientLight(0xffffff, 0.85);
+    // 1. Luz ambiental sutil calibrada para preservar contraste real y oclusión
+    const amb = new THREE.AmbientLight(profile.ambient[0], profile.ambient[1]);
     amb.name = 'ScenarioAmbientLight';
     lightsGroup.add(amb);
     globalAmbientLight = amb;
 
-    // 2. HemisphereLight con gradiente cielo blanco / suelo cálido azul profundo (0.65)
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 0.65);
+    // 2. HemisphereLight cielo/suelo con rebote de color armónico por escenario
+    const hemi = new THREE.HemisphereLight(profile.hemi[0], profile.hemi[1], profile.hemi[2]);
     hemi.position.set(0, 25, 0);
     hemi.name = 'ScenarioHemiLight';
     lightsGroup.add(hemi);
     globalHemiLight = hemi;
 
-    // 3. DirectionalLight principal en (15, 25, 15) con 1.35 y sombras nítidas (2048x2048)
-    const mainDir = new THREE.DirectionalLight(0xfffbeb, 1.35);
-    mainDir.position.set(15, 25, 15);
+    // 3. DirectionalLight principal con frustum ajustado al diorama (±12.5m) para sombras 2x más nítidas
+    const mainDir = new THREE.DirectionalLight(profile.dir[0], profile.dir[1]);
+    mainDir.position.set(profile.dir[2][0], profile.dir[2][1], profile.dir[2][2]);
     mainDir.castShadow = true;
     mainDir.shadow.mapSize.width = 2048;
     mainDir.shadow.mapSize.height = 2048;
-    mainDir.shadow.bias = -0.0005;
-    mainDir.shadow.camera.near = 0.5;
-    mainDir.shadow.camera.far = 120;
-    mainDir.shadow.camera.left = -25;
-    mainDir.shadow.camera.right = 25;
-    mainDir.shadow.camera.top = 25;
-    mainDir.shadow.camera.bottom = -25;
+    mainDir.shadow.bias = -0.0004;
+    if (typeof mainDir.shadow.normalBias === 'number') {
+      mainDir.shadow.normalBias = 0.025;
+    }
+    mainDir.shadow.camera.near = 1.0;
+    mainDir.shadow.camera.far = 55;
+    mainDir.shadow.camera.left = -12.5;
+    mainDir.shadow.camera.right = 12.5;
+    mainDir.shadow.camera.top = 12.5;
+    mainDir.shadow.camera.bottom = -12.5;
     mainDir.name = 'ScenarioMainDirLight';
     lightsGroup.add(mainDir);
     globalDirLight = mainDir;
 
-    // 4. PointLight cenital de alta difusión en (0, 7, 5) con radio 50
-    const pointLight = new THREE.PointLight(0xffffff, 1.4, 50);
-    pointLight.position.set(0, 7, 5);
+    // 4. PointLight práctica temática (candelabro, vela romántica, iluminación interior o holo-ring)
+    const pointLight = new THREE.PointLight(profile.point[0], profile.point[1], profile.point[2], 1.6);
+    pointLight.position.set(profile.point[3][0], profile.point[3][1], profile.point[3][2]);
+    pointLight.castShadow = false;
     pointLight.name = 'ScenarioPointLight';
     lightsGroup.add(pointLight);
+    if (key === 'dating') candleFlameLight = pointLight;
 
     let existingStars = activeScene.getObjectByName('SpaceStarfield');
     if (existingStars) {
@@ -3151,31 +3270,36 @@ ensureOrbitControls();
       if (existingStars.geometry) existingStars.geometry.dispose();
       if (existingStars.material) existingStars.material.dispose();
     }
-    if (key === 'space') {
-      const starCount = 500;
+    if (key === 'space' || key === 'dating') {
+      const starCount = key === 'space' ? 650 : 280;
       const starPositions = new Float32Array(starCount * 3);
       for (let s = 0; s < starCount; s++) {
-        const r = 25 + Math.random() * 35;
+        const r = 28 + Math.random() * 34;
         const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
+        const phi = key === 'dating' ? Math.acos(0.15 + Math.random() * 0.85) : Math.acos(2 * Math.random() - 1);
         starPositions[s * 3] = r * Math.sin(phi) * Math.cos(theta);
         starPositions[s * 3 + 1] = r * Math.cos(phi);
         starPositions[s * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
       }
       const starGeo = new THREE.BufferGeometry();
       starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-      const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.22, transparent: true, opacity: 0.88 });
+      const starMat = new THREE.PointsMaterial({
+        color: key === 'dating' ? 0xfef3c7 : 0xffffff,
+        size: key === 'dating' ? 0.18 : 0.24,
+        transparent: true,
+        opacity: key === 'dating' ? 0.72 : 0.90
+      });
       const starPoints = new THREE.Points(starGeo, starMat);
       starPoints.name = 'SpaceStarfield';
       activeScene.add(starPoints);
     }
     if (renderer) {
-      setupPMREMStudioLighting(renderer, activeScene);
+      setupPMREMStudioLighting(renderer, activeScene, key);
     }
     if (camera && controls) {
-      camera.position.set(0, 9.5, 13.5);
-      controls.target.set(0, 1.0, 0);
-      camera.lookAt(0, 1.0, 0);
+      camera.position.set(profile.camPos[0], profile.camPos[1], profile.camPos[2]);
+      controls.target.set(profile.camTarget[0], profile.camTarget[1], profile.camTarget[2]);
+      camera.lookAt(profile.camTarget[0], profile.camTarget[1], profile.camTarget[2]);
       if (typeof controls.syncSphericalFromObject === 'function') {
         controls.syncSphericalFromObject();
       }
@@ -4523,17 +4647,13 @@ ensureOrbitControls();
       }
     });
 
-    // 1. Permitir un máximo de 1 AmbientLight / HemisphereLight
-    if (ambientHemiLights.length > 1) {
-      const keptLight = ambientHemiLights.find(l => l.isHemisphereLight) || ambientHemiLights[0];
-      ambientHemiLights.forEach(light => {
-        if (light !== keptLight && light.parent) {
-          light.parent.remove(light);
-        }
-      });
-    }
+    // 1. Permitir 1 AmbientLight + 1 HemisphereLight (par equilibrado de relleno y rebote)
+    const ambOnly = ambientHemiLights.filter(l => l.isAmbientLight);
+    const hemiOnly = ambientHemiLights.filter(l => l.isHemisphereLight);
+    ambOnly.slice(1).forEach(l => { if (l.parent) l.parent.remove(l); });
+    hemiOnly.slice(1).forEach(l => { if (l.parent) l.parent.remove(l); });
 
-    // 2. Máximo 1 DirectionalLight principal con sombras nítidas (2048x2048)
+    // 2. Máximo 1 DirectionalLight principal con sombras nítidas ajustadas al diorama (2048x2048)
     if (dirLights.length > 0) {
       const mainDir = dirLights[0];
       mainDir.castShadow = true;
@@ -4542,14 +4662,17 @@ ensureOrbitControls();
           mainDir.shadow.mapSize.width = 2048;
           mainDir.shadow.mapSize.height = 2048;
         }
-        mainDir.shadow.bias = -0.0005;
+        mainDir.shadow.bias = -0.0004;
+        if (typeof mainDir.shadow.normalBias === 'number') {
+          mainDir.shadow.normalBias = 0.025;
+        }
         if (mainDir.shadow.camera) {
-          mainDir.shadow.camera.near = 0.5;
-          mainDir.shadow.camera.far = 120;
-          mainDir.shadow.camera.left = -25;
-          mainDir.shadow.camera.right = 25;
-          mainDir.shadow.camera.top = 25;
-          mainDir.shadow.camera.bottom = -25;
+          mainDir.shadow.camera.near = 1.0;
+          mainDir.shadow.camera.far = 55;
+          mainDir.shadow.camera.left = -12.5;
+          mainDir.shadow.camera.right = 12.5;
+          mainDir.shadow.camera.top = 12.5;
+          mainDir.shadow.camera.bottom = -12.5;
         }
       }
       for (let i = 1; i < dirLights.length; i++) {
@@ -4599,54 +4722,62 @@ ensureOrbitControls();
   World3D.optimizeSceneFor60FPS = optimizeSceneFor60FPS;
   global.optimizeSceneFor60FPS = optimizeSceneFor60FPS;
 
-  // 6.5. ILUMINACIÓN DE ESTUDIO PMREM PARA REFLEXIONES METÁLICAS Y TRANSMISIÓN PBR
-  function setupPMREMStudioLighting(targetRenderer, targetScene) {
+  // 6.5. ILUMINACIÓN DE ESTUDIO PMREM PARA REFLEXIONES METÁLICAS Y PBR POR ESCENARIO
+  function setupPMREMStudioLighting(targetRenderer, targetScene, scenarioKey) {
     if (!targetRenderer || !targetScene || typeof THREE === 'undefined' || !THREE.PMREMGenerator) return;
     try {
+      const key = String(scenarioKey || currentScenarioKey || 'house').toLowerCase();
+      const prof = SCENARIO_LIGHT_PROFILES[key] || SCENARIO_LIGHT_PROFILES.house;
+      const [domeHex, keyHex, fillHex, rimHex] = prof.pmrem || [0x1c2536, 0xfff3dc, 0xc8e2ff, 0xffe4b8];
+
       const pmremGenerator = new THREE.PMREMGenerator(targetRenderer);
       if (typeof pmremGenerator.compileEquirectangularShader === 'function') {
         pmremGenerator.compileEquirectangularShader();
       }
       const studioScene = new THREE.Scene();
-      studioScene.background = new THREE.Color(0x181c24);
+      studioScene.background = new THREE.Color(domeHex);
 
-      // Cúpula suave envolvente
+      // Cúpula envolvente de estudio
       const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(20, 16, 16),
-        new THREE.MeshBasicMaterial({ color: 0x222836, side: THREE.BackSide })
+        new THREE.SphereGeometry(22, 16, 16),
+        new THREE.MeshBasicMaterial({ color: domeHex, side: THREE.BackSide })
       );
       studioScene.add(dome);
 
-      // Panel 1: Key light cálida principal
-      const keyLight = new THREE.Mesh(
-        new THREE.PlaneGeometry(10, 10),
-        new THREE.MeshBasicMaterial({ color: 0xfff5ea })
+      // Panel 1: Softbox principal cálida/direccional
+      const keyPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(14, 12),
+        new THREE.MeshBasicMaterial({ color: keyHex })
       );
-      keyLight.position.set(12, 14, 12);
-      keyLight.lookAt(0, 0, 0);
-      studioScene.add(keyLight);
+      keyPanel.position.set(14, 14, 12);
+      keyPanel.lookAt(0, 0, 0);
+      studioScene.add(keyPanel);
 
-      // Panel 2: Fill light fría de relleno
-      const fillLight = new THREE.Mesh(
-        new THREE.PlaneGeometry(10, 10),
-        new THREE.MeshBasicMaterial({ color: 0xc8e0ff })
+      // Panel 2: Softbox fría de relleno y separación lateral
+      const fillPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(12, 10),
+        new THREE.MeshBasicMaterial({ color: fillHex })
       );
-      fillLight.position.set(-12, 10, -8);
-      fillLight.lookAt(0, 0, 0);
-      studioScene.add(fillLight);
+      fillPanel.position.set(-14, 10, -8);
+      fillPanel.lookAt(0, 0, 0);
+      studioScene.add(fillPanel);
 
-      // Panel 3: Rim / kicker light cenital suave
-      const rimLight = new THREE.Mesh(
-        new THREE.PlaneGeometry(8, 8),
-        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      // Panel 3: Rim / kicker light cenital
+      const rimPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(10, 10),
+        new THREE.MeshBasicMaterial({ color: rimHex })
       );
-      rimLight.position.set(0, 16, -10);
-      rimLight.lookAt(0, 0, 0);
-      studioScene.add(rimLight);
+      rimPanel.position.set(0, 17, -12);
+      rimPanel.lookAt(0, 0, 0);
+      studioScene.add(rimPanel);
 
       if (typeof pmremGenerator.fromScene === 'function') {
-        const renderTarget = pmremGenerator.fromScene(studioScene);
+        const renderTarget = pmremGenerator.fromScene(studioScene, 0.035);
         if (renderTarget && renderTarget.texture) {
+          if (targetScene._pmremRT && typeof targetScene._pmremRT.dispose === 'function') {
+            targetScene._pmremRT.dispose();
+          }
+          targetScene._pmremRT = renderTarget;
           targetScene.environment = renderTarget.texture;
         }
       }
@@ -7320,36 +7451,71 @@ ensureOrbitControls();
 
   function sanitizeGlbScene(gltfScene) {
     if (!gltfScene || typeof THREE === 'undefined') return;
+    const maxAniso = (renderer && renderer.capabilities && typeof renderer.capabilities.getMaxAnisotropy === 'function')
+      ? Math.min(8, renderer.capabilities.getMaxAnisotropy())
+      : 4;
+
     gltfScene.traverse((child) => {
       if (child.isMesh) {
         child.visible = true;
         child.frustumCulled = false;
-        child.castShadow = true;
+        const srcMats = Array.isArray(child.material) ? child.material : [child.material];
+        let anyTranslucent = false;
+
+        const safeMats = srcMats.map((m) => {
+          const matName = ((m && m.name) || child.name || '').toLowerCase();
+          const isTranslucent = /glass|water|quartz_win|lantern_amber/i.test(matName) || (m && m.transparent && typeof m.opacity === 'number' && m.opacity < 0.92);
+          if (isTranslucent) anyTranslucent = true;
+
+          const hasSrcEmissive = Boolean(m && m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.08 && (m.emissiveIntensity === undefined || m.emissiveIntensity > 0.05));
+          const isEmissiveSource = hasSrcEmissive || /lamp|light|sun|screen|neon|flame|candle|fire|emission|glow|led|bulb|fairy|holo|reactor|backlight|star_pin|atmosphere|panel/i.test(matName);
+
+          const col = (m && m.color) ? m.color.clone() : new THREE.Color(0xffffff);
+          const emCol = (hasSrcEmissive && m.emissive) ? m.emissive.clone() : col.clone();
+          const roughness = (m && typeof m.roughness === 'number') ? Math.max(0.06, Math.min(0.95, m.roughness)) : 0.48;
+          const metalness = (m && typeof m.metalness === 'number') ? Math.max(0.0, Math.min(0.94, m.metalness)) : 0.08;
+
+          // Preservar TODAS las texturas PBR (Albedo, Normal, Roughness, Metalness, AO, Emissive) con filtrado anisotrópico
+          const mapsToTune = [m && m.map, m && m.normalMap, m && m.roughnessMap, m && m.metalnessMap, m && m.aoMap, m && m.emissiveMap];
+          mapsToTune.forEach((tex) => {
+            if (tex) {
+              tex.anisotropy = maxAniso;
+              tex.needsUpdate = true;
+            }
+          });
+          if (m && m.map && THREE.sRGBEncoding !== undefined) {
+            m.map.encoding = THREE.sRGBEncoding;
+          }
+
+          const stdMat = new THREE.MeshStandardMaterial({
+            name: (m && m.name) || child.name || '',
+            color: col,
+            map: (m && m.map) ? m.map : null,
+            normalMap: (m && m.normalMap) ? m.normalMap : null,
+            normalScale: (m && m.normalScale) ? m.normalScale.clone() : new THREE.Vector2(0.55, 0.55),
+            roughnessMap: (m && m.roughnessMap) ? m.roughnessMap : null,
+            metalnessMap: (m && m.metalnessMap) ? m.metalnessMap : null,
+            aoMap: (m && m.aoMap) ? m.aoMap : null,
+            emissiveMap: (m && m.emissiveMap) ? m.emissiveMap : null,
+            roughness: roughness,
+            metalness: metalness,
+            envMapIntensity: metalness > 0.5 ? 1.05 : (isTranslucent ? 1.10 : 0.34),
+            emissive: isEmissiveSource ? emCol : new THREE.Color(0x000000),
+            emissiveIntensity: isEmissiveSource ? Math.min(1.6, Math.max(0.75, (m && m.emissiveIntensity) || 1.1)) : 0.0,
+            transparent: isTranslucent,
+            opacity: isTranslucent ? Math.max(0.24, Math.min(0.84, (m && typeof m.opacity === 'number' && m.opacity < 0.99) ? m.opacity : 0.42)) : 1.0,
+            depthWrite: !isTranslucent,
+            depthTest: true,
+            side: isTranslucent ? THREE.DoubleSide : THREE.FrontSide
+          });
+          return stdMat;
+        });
+
+        child.castShadow = !anyTranslucent;
         child.receiveShadow = true;
         if (child.geometry && !child.geometry.attributes.normal) {
           try { child.geometry.computeVertexNormals(); } catch (_) {}
         }
-        const srcMats = Array.isArray(child.material) ? child.material : [child.material];
-        const safeMats = srcMats.map((m) => {
-          const matName = ((m && m.name) || child.name || '').toLowerCase();
-          const isTranslucent = /glass|water/i.test(matName);
-          const isEmissiveSource = /lamp|light|sun|screen|neon|flame|candle|fire|emission|glow/i.test(matName) || /lamp|light|sun|screen|neon|flame|candle|fire/i.test(child.name || '');
-          const col = (m && m.color) ? m.color.clone() : new THREE.Color(0xffffff);
-          return new THREE.MeshStandardMaterial({
-            name: (m && m.name) || child.name || '',
-            color: col,
-            map: (m && m.map) ? m.map : null,
-            roughness: (m && typeof m.roughness === 'number') ? Math.max(0.15, Math.min(0.9, m.roughness)) : 0.5,
-            metalness: (m && typeof m.metalness === 'number') ? Math.min(0.85, m.metalness) : 0.15,
-            emissive: isEmissiveSource ? col.clone() : new THREE.Color(0x000000),
-            emissiveIntensity: isEmissiveSource ? 0.8 : 0.0,
-            transparent: isTranslucent,
-            opacity: isTranslucent ? Math.max(0.3, Math.min(0.85, (m && m.opacity) || 0.5)) : 1.0,
-            depthWrite: !isTranslucent,
-            depthTest: true,
-            side: THREE.DoubleSide
-          });
-        });
         child.material = safeMats.length === 1 ? safeMats[0] : safeMats;
       }
     });
@@ -7492,20 +7658,22 @@ ensureOrbitControls();
 
     // 3. THREE.WebGLRenderer con antialias, powerPreference: "high-performance", stencil: false y shadowMap desactivado
     renderer = new THREE.WebGLRenderer({
-      antialias: ((typeof window !== 'undefined' ? window.devicePixelRatio : 1) <= 1.5),
+      antialias: true,
       powerPreference: 'high-performance',
       stencil: false,
       depth: true
     });
     renderer.setClearColor(initialSky, 1.0);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 1.5));
+    renderer.setPixelRatio(Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
-    if (THREE.SRGBColorSpace) {
+    renderer.toneMappingExposure = 0.80;
+    if (THREE.SRGBColorSpace !== undefined) {
       renderer.outputColorSpace = THREE.SRGBColorSpace;
+    } else if (THREE.sRGBEncoding !== undefined) {
+      renderer.outputEncoding = THREE.sRGBEncoding;
     }
 
     renderer.domElement.id = 'world3d-canvas';
@@ -8830,16 +8998,20 @@ ensureOrbitControls();
         glbScene.position.y = -box.min.y;
         glbScene.updateMatrixWorld(true);
 
-        // Colocar la cámara en (0, Math.max(8, size.y * 1.6), Math.max(12, size.z * 1.4)) mirando a (0, size.y * 0.35, 0)
-        const camY = Math.max(8, size.y * 1.6);
-        const camZ = Math.max(12, size.z * 1.4);
-        const lookY = size.y * 0.35;
+        // Encuadre cinematográfico isométrico 3/4 calibrado por escenario
+        const prof = SCENARIO_LIGHT_PROFILES[String(scenarioKey || 'house').toLowerCase()];
+        const camX = prof ? prof.camPos[0] : Math.max(7.5, size.x * 0.58);
+        const camY = prof ? prof.camPos[1] : Math.max(8.5, size.y * 2.1);
+        const camZ = prof ? prof.camPos[2] : Math.max(11.5, size.z * 0.88);
+        const lookX = prof ? prof.camTarget[0] : 0;
+        const lookY = prof ? prof.camTarget[1] : size.y * 0.30;
+        const lookZ = prof ? prof.camTarget[2] : 0;
         if (camera) {
-          camera.position.set(0, camY, camZ);
-          camera.lookAt(0, lookY, 0);
+          camera.position.set(camX, camY, camZ);
+          camera.lookAt(lookX, lookY, lookZ);
         }
         if (controls) {
-          controls.target.set(0, lookY, 0);
+          controls.target.set(lookX, lookY, lookZ);
           if (typeof controls.syncSphericalFromObject === 'function') {
             controls.syncSphericalFromObject();
           }

@@ -228,78 +228,80 @@ button, [role="button"], .cursor-pointer { touch-action: manipulation; }
 </head>
 <body class="bg-[#0E1015] text-[#F8FAFC] min-h-screen flex flex-col font-sans">
 <div id="offline-badge">⚠️ Estás usando la app sin conexión. Algunas funciones están limitadas.</div>
-<header id="mainHeader" class="main-header navbar top-bar fixed top-0 left-0 right-0 z-50 bg-[#111318] border-b border-white/[0.08] h-14 flex items-center justify-between px-2.5 sm:px-6 flex-nowrap overflow-hidden">
+<header id="mainHeader" class="main-header navbar top-bar fixed top-0 left-0 right-0 z-50 bg-[#0B0D12]/92 backdrop-blur-md border-b border-white/[0.08] h-14 flex items-center justify-between px-2.5 sm:px-6 flex-nowrap overflow-hidden">
 <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-<button id="headerGlobalBackBtn" type="button" onclick="window.showMainMenu()" class="btn-back hidden flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition shadow-sm border border-white/20 cursor-pointer flex-shrink-0" title="Volver a Portales">
+<button id="headerGlobalBackBtn" type="button" onclick="window.showMainMenu()" class="btn-back hidden flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#1A1E29] hover:bg-[#232838] text-slate-100 text-xs font-semibold transition border border-white/10 cursor-pointer flex-shrink-0" title="Volver a Portales">
 <span class="inline sm:hidden text-xs">← Salir</span>
 <span class="hidden sm:inline">← Portales</span>
 </button>
 <div id="headerLogoWrapper" onclick="handleLogoClick()" class="flex items-center gap-2 sm:gap-2.5 cursor-pointer group flex-shrink-0">
-<div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden border border-sky-400/60 shadow-lg shadow-sky-500/30 group-hover:scale-105 transition bg-slate-900 flex-shrink-0">
+<div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg overflow-hidden border border-white/15 group-hover:border-amber-400/50 transition bg-[#13161F] flex-shrink-0">
 <img src="images/app_hero_logo.jpg" alt="English App Logo" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=window.FALLBACK_LOGO || 'images/app_hero_logo.svg';">
 </div>
 <div>
-<h1 class="text-xs sm:text-sm font-extrabold tracking-wider bg-gradient-to-r from-sky-400 to-indigo-300 bg-clip-text text-transparent">MasterENG</h1>
+<h1 class="text-xs sm:text-sm font-bold tracking-tight text-[#F8FAFC] flex items-center gap-1.5"><span>MasterENG</span><span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span></h1>
 <p class="text-[9px] text-slate-400 hidden sm:block">Por: Wilberth Alessandro Molina Cutz</p>
 </div>
 </div>
 </div>
-<div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-<div id="headerConnStatus" class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-800/80 border border-slate-700/60 text-[10px] text-slate-300 font-mono">
-<span id="headerConnDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+<div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
+<div id="headerConnStatus" class="flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#13161F] border border-white/[0.08] text-[10px] text-slate-400 font-mono">
+<span id="headerConnDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
 <span id="headerConnText" class="hidden sm:inline">Online</span>
 </div>
-<div id="headerUserProgressPill" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-full bg-slate-800/90 border border-amber-500/30 text-xs font-bold text-amber-300 shadow-sm flex-shrink-0">
+<div id="headerUserProgressPill" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-md bg-[#13161F] border border-white/[0.08] text-xs font-semibold text-slate-200 flex-shrink-0 tabular-nums">
 <span id="userRankMedal" class="hidden sm:inline">🥉</span>
-<span id="headerUserRank" class="hidden sm:inline">Bronce</span>
-<span id="headerUserRankSep" class="text-slate-500 font-normal hidden sm:inline">|</span>
-<span id="headerUserExp" class="text-amber-400">0 EXP</span>
+<span id="headerUserRank" class="hidden sm:inline text-slate-300">Bronce</span>
+<span id="headerUserRankSep" class="text-slate-600 font-normal hidden sm:inline">|</span>
+<span id="headerUserExp" class="text-amber-400 font-mono font-bold">0 EXP</span>
 </div>
-<button id="headerChatRachasBtn" type="button" onclick="window.navigateTo('social')" class="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs transition shadow-md shadow-emerald-600/30 cursor-pointer active:scale-95 flex-shrink-0" title="Chat, Amigos & Rachas">
-<svg class="w-4 h-4 text-white flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<button id="headerChatRachasBtn" type="button" onclick="window.navigateTo('social')" class="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#1A1E29] hover:bg-[#232838] text-slate-200 hover:text-white font-medium text-xs transition border border-white/[0.09] cursor-pointer active:scale-95 flex-shrink-0" title="Chat, Amigos & Rachas">
+<svg class="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
 </svg>
-<span class="hidden sm:inline">Chat & Rachas</span>
+<span class="hidden sm:inline">Chat &amp; Rachas</span>
 </button>
-<button id="headerInboxBtn" type="button" onclick="if(typeof window.openInboxInvitesModal==='function') window.openInboxInvitesModal();" class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-rose-500/40 text-rose-300 font-bold text-xs transition shadow-md cursor-pointer active:scale-95" title="Bandeja de Invitaciones">
-  <span>📬 Bandeja</span>
-  <span id="headerInboxBadge" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-black text-[10px] hidden">0</span>
+<button id="headerInboxBtn" type="button" onclick="if(typeof window.openInboxInvitesModal==='function') window.openInboxInvitesModal();" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1A1E29] hover:bg-[#232838] border border-white/[0.09] text-slate-200 hover:text-white font-medium text-xs transition cursor-pointer active:scale-95" title="Bandeja de Invitaciones">
+  <svg class="w-3.5 h-3.5 text-slate-300 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+  <span>Bandeja</span>
+  <span id="headerInboxBadge" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-bold text-[10px] hidden">0</span>
 </button>
-<button id="headerAdminBtn" onclick="openAdminDashboardModal()" style="display: none;" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 via-purple-600 to-indigo-600 hover:from-amber-400 hover:via-purple-500 hover:to-indigo-500 text-white font-bold text-xs transition shadow-lg shadow-purple-600/40 cursor-pointer active:scale-95 border border-amber-300/50 hidden" data-action="open-admin">
-<span>⚙️ Panel Admin</span>
+<button id="headerAdminBtn" onclick="openAdminDashboardModal()" style="display: none;" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1A1E29] hover:bg-[#232838] text-amber-300 font-semibold text-xs transition cursor-pointer active:scale-95 border border-amber-500/30 hidden" data-action="open-admin">
+<svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+<span>Panel Admin</span>
 </button>
-<button id="headerProfileBtn" data-action="open-profile" onclick="window.renderUserProfile(); toggleModal('profile-modal');" class="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-semibold text-xs transition shadow-md shadow-sky-600/30 cursor-pointer active:scale-95 flex-shrink-0" data-action="openProfileModal" title="Mi Perfil Social">
-<span id="headerAvatarText" class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px] font-bold">👤</span>
-<span class="hidden sm:inline">Mi Perfil Social</span>
+<button id="headerProfileBtn" data-action="open-profile" onclick="window.renderUserProfile(); toggleModal('profile-modal');" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#1A1E29] hover:bg-[#232838] text-slate-100 font-semibold text-xs transition border border-white/[0.1] cursor-pointer active:scale-95 flex-shrink-0" data-action="openProfileModal" title="Mi Perfil">
+<span id="headerAvatarText" class="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center text-[10px] font-bold text-amber-300">👤</span>
+<span class="hidden sm:inline">Perfil</span>
 </button>
-<button id="headerSettingsBtn" data-action="open-settings" type="button" onclick="toggleHeaderMobileMenu(event);" class="flex items-center justify-center w-8 h-8 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-slate-200 hover:text-white font-bold text-sm transition shadow-md cursor-pointer active:scale-95 flex-shrink-0" title="Menú y Configuración">
+<button id="headerSettingsBtn" data-action="open-settings" type="button" onclick="toggleHeaderMobileMenu(event);" class="flex items-center justify-center w-8 h-8 rounded-lg bg-[#1A1E29] hover:bg-[#232838] border border-white/[0.09] text-slate-300 hover:text-white font-semibold text-sm transition cursor-pointer active:scale-95 flex-shrink-0" title="Menú y Configuración">
 <span class="inline sm:hidden text-sm">☰</span>
-<span class="hidden sm:inline text-sm">⚙️</span>
+<svg class="hidden sm:inline w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
 </button>
 </div>
 </header>
 <!-- Menú Desplegable Móvil: Agrupa opciones secundarias (Instalar App, Modo Online, Bandeja, Ajustes) -->
-<div id="headerMobileDropdown" class="hidden fixed top-[54px] right-2 sm:right-6 w-64 bg-[#141824] border border-white/10 rounded-2xl shadow-2xl p-2 z-[25000] backdrop-blur-xl flex flex-col gap-1 text-xs" style="display: none;">
-  <button type="button" onclick="closeHeaderMobileDropdown(); var b=document.getElementById('btn-install-share-app'); if(b) b.click(); else if(typeof window.initInstallShareButton==='function') { window.initInstallShareButton(); var b2=document.getElementById('btn-install-share-app'); if(b2) b2.click(); }" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-white/10 text-sky-400 font-semibold transition text-left cursor-pointer">
-    <span class="text-base">📲</span>
+<div id="headerMobileDropdown" class="hidden fixed top-[54px] right-2 sm:right-6 w-64 bg-[#13161F] border border-white/[0.09] rounded-xl shadow-2xl p-2 z-[25000] backdrop-blur-xl flex flex-col gap-1 text-xs" style="display: none;">
+  <button type="button" onclick="closeHeaderMobileDropdown(); var b=document.getElementById('btn-install-share-app'); if(b) b.click(); else if(typeof window.initInstallShareButton==='function') { window.initInstallShareButton(); var b2=document.getElementById('btn-install-share-app'); if(b2) b2.click(); }" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg hover:bg-white/[0.06] text-slate-200 font-semibold transition text-left cursor-pointer">
+    <svg class="w-4 h-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
     <div class="flex flex-col">
-      <span class="font-bold text-white">Instalar App / Compartir</span>
+      <span class="font-semibold text-white">Instalar App / Compartir</span>
       <span class="text-[10px] text-slate-400">Acceso rápido y PWA</span>
     </div>
   </button>
-  <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.05]">
+  <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.05]">
     <div class="flex items-center gap-2">
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
       <span class="text-slate-300 font-medium">Modo Online</span>
     </div>
     <span id="headerDropdownConnState" class="text-[10px] font-mono text-emerald-400 font-bold">Conectado</span>
   </div>
-  <button type="button" onclick="closeHeaderMobileDropdown(); if(typeof window.openInboxInvitesModal==='function') window.openInboxInvitesModal();" class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/10 text-rose-300 font-semibold transition text-left cursor-pointer">
+  <button type="button" onclick="closeHeaderMobileDropdown(); if(typeof window.openInboxInvitesModal==='function') window.openInboxInvitesModal();" class="flex items-center justify-between px-3 py-2.5 rounded-lg hover:bg-white/[0.06] text-slate-200 font-semibold transition text-left cursor-pointer">
     <div class="flex items-center gap-2.5">
-      <span class="text-base">📬</span>
+      <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
       <span class="text-slate-200 font-medium">Bandeja de Invitaciones</span>
     </div>
-    <span id="headerDropdownInboxBadge" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-black text-[10px]" style="display: none;">0</span>
+    <span id="headerDropdownInboxBadge" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-bold text-[10px]" style="display: none;">0</span>
   </button>
     <!-- Enlace Rápido: English Bubble Translator (Beta) -->
   <a id="headerDropdownBubbleLink"
@@ -308,26 +310,26 @@ button, [role="button"], .cursor-pointer { touch-action: manipulation; }
      rel="noopener noreferrer"
      data-external-app="bubbleTranslator"
      onclick="event.stopPropagation(); closeHeaderMobileDropdown(); if(typeof window.downloadExternalApp==='function') window.downloadExternalApp('bubbleTranslator', event);"
-     class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-gradient-to-r from-cyan-950/60 to-slate-900 border border-cyan-500/40 hover:border-cyan-400 text-cyan-300 font-semibold transition text-left cursor-pointer group">
+     class="flex items-center justify-between px-3 py-2.5 rounded-lg bg-white/[0.04] border border-white/[0.09] hover:border-amber-400/50 text-slate-200 font-semibold transition text-left cursor-pointer group">
     <div class="flex items-center gap-2.5">
-      <span class="text-base group-hover:scale-110 transition-transform">🫧</span>
+      <svg class="w-4 h-4 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
       <div class="flex flex-col">
         <div class="flex items-center gap-1.5">
-          <span class="font-bold text-white text-xs">Bubble Translator</span>
-          <span data-external-badge="bubbleTranslator" class="px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-950 font-black text-[8px] uppercase tracking-wider">BETA</span>
+          <span class="font-semibold text-white text-xs">Bubble Translator</span>
+          <span data-external-badge="bubbleTranslator" class="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold text-[8px] uppercase tracking-wider">BETA</span>
         </div>
-        <span class="text-[10px] text-cyan-200/80">Traductor Flotante con IA</span>
+        <span class="text-[10px] text-slate-400">Traductor Flotante con IA</span>
       </div>
     </div>
-    <span class="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-lg border border-emerald-500/30">APK 📥</span>
+    <span class="text-[10px] font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/25">APK</span>
   </a>
-  <div class="h-px bg-white/10 my-0.5"></div>
-  <button type="button" onclick="closeHeaderMobileDropdown(); if(typeof window.toggleModal==='function') window.toggleModal('settings-modal'); if(typeof window.openSettingsModal==='function') window.openSettingsModal();" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-white/10 text-slate-200 font-semibold transition text-left cursor-pointer">
-    <span class="text-base">⚙️</span>
+  <div class="h-px bg-white/[0.07] my-0.5"></div>
+  <button type="button" onclick="closeHeaderMobileDropdown(); if(typeof window.toggleModal==='function') window.toggleModal('settings-modal'); if(typeof window.openSettingsModal==='function') window.openSettingsModal();" class="flex items-center gap-2.5 px-3 py-2.5 rounded-lg hover:bg-white/[0.06] text-slate-200 font-semibold transition text-left cursor-pointer">
+    <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     <span class="text-slate-200 font-medium">Ajustes y Configuración</span>
   </button>
-  <button id="headerDropdownAdminBtn" type="button" onclick="closeHeaderMobileDropdown(); if(typeof window.openAdminDashboardModal==='function') window.openAdminDashboardModal();" class="hidden flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-white/10 text-amber-400 font-semibold transition text-left cursor-pointer" style="display: none;">
-    <span class="text-base">🛡️</span>
+  <button id="headerDropdownAdminBtn" type="button" onclick="closeHeaderMobileDropdown(); if(typeof window.openAdminDashboardModal==='function') window.openAdminDashboardModal();" class="hidden flex items-center gap-2.5 px-3 py-2.5 rounded-lg hover:bg-white/[0.06] text-amber-400 font-semibold transition text-left cursor-pointer" style="display: none;">
+    <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
     <span class="text-amber-300 font-medium">Panel Admin</span>
   </button>
 </div>
@@ -337,91 +339,88 @@ button, [role="button"], .cursor-pointer { touch-action: manipulation; }
 <div id="tutorRouletteDock" class="fixed z-50 bottom-20 right-4 sm:right-6 flex flex-row items-center gap-3 pointer-events-none hidden" style="display: none;">
 <div id="draggableRobotWidget" class="floating-widget draggable-widget pointer-events-auto flex items-center justify-center hidden" style="display: none;">
 <div id="ai-tutor-btn" onclick="toggleModal('ai-tutor-modal'); handleRobotWidgetClick(event);" class="relative group cursor-pointer" title="Asistente de Dudas IA">
-<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-sky-500 via-cyan-400 to-indigo-600 p-0.5 shadow-2xl shadow-sky-500/40 group-hover:scale-105 transition duration-300">
-<div class="w-full h-full rounded-[14px] bg-slate-900 flex flex-col items-center justify-center relative overflow-hidden p-1.5">
+<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#1A1F2E] border border-white/15 p-0.5 shadow-xl group-hover:border-sky-400/50 transition duration-200">
+<div class="w-full h-full rounded-[14px] bg-[#0B0D12] flex flex-col items-center justify-center relative overflow-hidden p-1.5">
 <svg class="w-full h-full" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"> <defs> <linearGradient id="robotBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%"> <stop offset="0%" stop-color="#38bdf8"/> <stop offset="50%" stop-color="#0284c7"/> <stop offset="100%" stop-color="#1e1b4b"/> </linearGradient> <linearGradient id="robotScreenGrad" x1="0%" y1="0%" x2="0%" y2="100%"> <stop offset="0%" stop-color="#0f172a"/> <stop offset="100%" stop-color="#020617"/> </linearGradient> <linearGradient id="robotEyeGrad" x1="0%" y1="0%" x2="100%" y2="100%"> <stop offset="0%" stop-color="#67e8f9"/> <stop offset="100%" stop-color="#06b6d4"/> </linearGradient> <filter id="robotGlow" x="-20%" y="-20%" width="140%" height="140%"> <feGaussianBlur stdDeviation="2" result="blur"/> <feComposite in="SourceGraphic" in2="blur" operator="over"/> </filter> </defs><g id="robotMascotGraphic"> <line x1="50" y1="20" x2="50" y2="10" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/> <circle cx="50" cy="8" r="4.5" fill="#38bdf8" filter="url(#robotGlow)"/> <circle cx="50" cy="8" r="2" fill="#ffffff"/> <rect x="14" y="38" width="6" height="18" rx="3" fill="#0284c7"/> <rect x="80" y="38" width="6" height="18" rx="3" fill="#0284c7"/> <rect x="18" y="20" width="64" height="54" rx="16" fill="url(#robotBodyGrad)" stroke="#38bdf8" stroke-width="2"/> <rect x="25" y="27" width="50" height="38" rx="10" fill="url(#robotScreenGrad)" stroke="#0ea5e9" stroke-width="1.5"/> <circle cx="39" cy="44" r="6" fill="url(#robotEyeGrad)" filter="url(#robotGlow)"/> <circle cx="61" cy="44" r="6" fill="url(#robotEyeGrad)" filter="url(#robotGlow)"/> <circle cx="41" cy="42" r="2" fill="#ffffff"/> <circle cx="63" cy="42" r="2" fill="#ffffff"/> <path d="M43 55 Q50 60 57 55" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" fill="none"/> <rect x="42" y="74" width="16" height="6" rx="2" fill="#0284c7"/> <path d="M30 80 L70 80 L76 94 L24 94 Z" fill="url(#robotBodyGrad)" opacity="0.9"/> <circle cx="50" cy="87" r="3" fill="#38bdf8" filter="url(#robotGlow)"/> </g></svg>
-<div class="w-2 h-2 rounded-full bg-sky-400 animate-ping absolute top-1.5 right-1.5"></div>
+<div class="w-1.5 h-1.5 rounded-full bg-sky-400 absolute top-1.5 right-1.5"></div>
 </div>
 </div>
-<div class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 border-2 border-slate-900 shadow"></div>
+<div class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-[#0B0D12] shadow"></div>
 </div>
 </div>
 <div id="draggableRouletteWidget" class="floating-widget draggable-widget pointer-events-auto flex items-center justify-center hidden" style="display: none;">
 <div id="roulette-btn" onclick="toggleModal('roulette-modal'); handleRouletteWidgetClick(event);" class="relative group cursor-pointer" title="Girar Ruleta de Preguntas para ganar +15 EXP">
-<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-amber-400 via-rose-500 to-indigo-600 p-1 shadow-xl shadow-rose-500/30 group-hover:scale-105 transition duration-300">
-<div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center relative overflow-hidden">
-<svg class="w-full h-full animate-spin-slow" viewBox="0 0 100 100"> <path d="M50 50 L50 0 A50 50 0 0 1 100 50 Z" fill="#f43f5e" opacity="0.85"></path> <path d="M50 50 L100 50 A50 50 0 0 1 50 100 Z" fill="#8b5cf6" opacity="0.85"></path> <path d="M50 50 L50 100 A50 50 0 0 1 0 50 Z" fill="#06b6d4" opacity="0.85"></path> <path d="M50 50 L0 50 A50 50 0 0 1 50 0 Z" fill="#10b981" opacity="0.85"></path> <circle cx="50" cy="50" r="14" fill="#0f172a" stroke="#fbbf24" stroke-width="3"></circle> </svg>
-<div class="absolute top-0 w-2.5 h-2.5 bg-amber-400 rotate-45 transform -translate-y-1 shadow"></div>
-<span class="absolute text-[11px] font-black text-amber-300">🎯</span>
+<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#1A1F2E] border border-amber-500/40 p-1 shadow-xl group-hover:border-amber-400 transition duration-200">
+<div class="w-full h-full rounded-full bg-[#0B0D12] flex items-center justify-center relative overflow-hidden">
+<svg class="w-full h-full animate-spin-slow" viewBox="0 0 100 100"> <path d="M50 50 L50 0 A50 50 0 0 1 100 50 Z" fill="#e11d48" opacity="0.85"></path> <path d="M50 50 L100 50 A50 50 0 0 1 50 100 Z" fill="#6366f1" opacity="0.85"></path> <path d="M50 50 L50 100 A50 50 0 0 1 0 50 Z" fill="#0284c7" opacity="0.85"></path> <path d="M50 50 L0 50 A50 50 0 0 1 50 0 Z" fill="#059669" opacity="0.85"></path> <circle cx="50" cy="50" r="14" fill="#0B0D12" stroke="#f59e0b" stroke-width="3"></circle> </svg>
+<div class="absolute top-0 w-2 h-2 bg-amber-400 rotate-45 transform -translate-y-1 shadow"></div>
 </div>
 </div>
-<span class="absolute -top-2 -right-2 px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-[9px] shadow animate-bounce">
+<span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[9px] shadow tabular-nums">
 +15
 </span>
 </div>
 </div>
 </div>
 </div>
-<div id="portalLoadingScreen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-2xl transition-opacity duration-200 opacity-0 pointer-events-none" style="display: none;">
-<button id="universalExitBtn" onclick="window.showMainMenu()" style="display: none;" class="fixed top-4 left-4 z-[9999] hidden flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 border-2 border-sky-500/70 hover:border-sky-400 text-white font-bold text-xs shadow-2xl shadow-sky-950/80 backdrop-blur-md transition-all cursor-pointer group active:scale-95">
-<span class="text-sky-400 text-sm group-hover:-translate-x-1 transition-transform">←</span>
+<div id="portalLoadingScreen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0B0D12]/95 backdrop-blur-xl transition-opacity duration-200 opacity-0 pointer-events-none" style="display: none;">
+<button id="universalExitBtn" onclick="window.showMainMenu()" style="display: none;" class="fixed top-4 left-4 z-[9999] hidden flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#13161F]/95 hover:bg-[#1C212E] border border-white/15 hover:border-white/25 text-white font-semibold text-xs shadow-2xl backdrop-blur-md transition-all cursor-pointer group active:scale-95">
+<span class="text-amber-400 text-sm group-hover:-translate-x-0.5 transition-transform">&larr;</span>
 <span>Volver al Menú Principal</span>
 </button>
 <div class="relative flex flex-col items-center max-w-sm px-6 text-center">
-<div id="portalLoadingGlow" class="absolute w-64 h-64 rounded-full blur-3xl opacity-30 -z-10 bg-sky-500 transition-colors duration-300">
+<div id="portalLoadingGlow" class="hidden"></div>
+<div class="relative w-16 h-16 mb-5 flex items-center justify-center rounded-2xl bg-[#13161F] border border-white/10 shadow-xl">
+<div id="portalLoadingRing1" class="absolute inset-0 rounded-2xl border border-amber-500/40 animate-pulse"></div>
+<div id="portalLoadingRing2" class="hidden"></div>
+<div id="portalLoadingIcon" class="text-slate-200 flex items-center justify-center">
+  <svg class="w-7 h-7 text-amber-400 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
 </div>
-<div class="relative w-24 h-24 mb-5 flex items-center justify-center">
-<div id="portalLoadingRing1" class="absolute inset-0 rounded-full border-2 border-dashed border-sky-400 animate-spin-slow"></div>
-<div id="portalLoadingRing2" class="absolute inset-2 rounded-full border-2 border-indigo-400/70 animate-spin-reverse-slow"></div>
-<div id="portalLoadingIcon" class="text-3xl animate-bounce">🚀</div>
 </div>
-<h3 class="text-lg font-extrabold tracking-wide text-white mb-1">
+<h3 class="text-base font-bold tracking-tight text-white mb-1">
 Cargando entorno...
 </h3>
-<p id="portalLoadingSubtitle" class="text-xs text-slate-300 mb-5 font-medium">
+<p id="portalLoadingSubtitle" class="text-xs text-slate-400 mb-5 font-medium">
 Preparando experiencia interactiva...
 </p>
-<div class="w-full bg-slate-800/80 h-2 rounded-full overflow-hidden border border-slate-700/70 p-0.5 shadow-inner">
-<div id="portalLoadingProgressBar" class="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-500 to-purple-500 transition-all duration-200" style="width: 25%;"></div>
+<div class="w-full bg-white/[0.06] h-1.5 rounded-full overflow-hidden border border-white/[0.06]">
+<div id="portalLoadingProgressBar" class="h-full rounded-full bg-amber-500 transition-all duration-200" style="width: 25%;"></div>
 </div>
-<span id="portalLoadingPercent" class="text-[10px] font-mono text-slate-400 mt-2">25%</span>
-<button onclick="window.showMainMenu()" class="mt-5 px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-2 shadow-lg">
-<span class="text-amber-400">←</span>
-<span>Cancelar Carga y Volver al Menú</span>
+<span id="portalLoadingPercent" class="text-[11px] font-mono text-slate-400 mt-2 tabular-nums">25%</span>
+<button onclick="window.showMainMenu()" class="mt-5 px-4 py-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer flex items-center gap-2">
+<span class="text-amber-400">&larr;</span>
+<span>Cancelar carga</span>
 </button>
 </div>
 </div>
 <div id="view-auth" class="flex-1 flex items-center justify-center p-4 relative z-10 login-container" style="position: relative; z-index: 10000 !important; pointer-events: auto !important;">
-<div class="login-card w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-800/80 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-sky-950/40 relative overflow-hidden" style="position: relative; z-index: 10000 !important; pointer-events: auto !important;">
-<div class="absolute -top-24 -right-24 w-48 h-48 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
-<div class="absolute -bottom-24 -left-24 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none">
-</div>
+<div class="login-card w-full max-w-md bg-[#13161F] border border-white/[0.09] rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden" style="position: relative; z-index: 10000 !important; pointer-events: auto !important;">
 <div class="text-center mb-6">
-<div class="w-24 h-24 mx-auto rounded-3xl p-0.5 bg-gradient-to-tr from-sky-400 via-indigo-500 to-amber-400 shadow-2xl shadow-sky-500/30 mb-3 overflow-hidden">
-<img src="images/app_hero_logo.jpg" alt="English App Emblem" class="w-full h-full object-cover rounded-[22px]" onerror="this.onerror=null; this.src=window.FALLBACK_LOGO || 'images/app_hero_logo.svg';">
+<div class="w-20 h-20 mx-auto rounded-2xl p-0.5 bg-[#1A1E29] border border-white/15 shadow-lg mb-3.5 overflow-hidden">
+<img src="images/app_hero_logo.jpg" alt="English App Emblem" class="w-full h-full object-cover rounded-[14px]" onerror="this.onerror=null; this.src=window.FALLBACK_LOGO || 'images/app_hero_logo.svg';">
 </div>
-<h2 class="text-xl sm:text-2xl font-black bg-gradient-to-r from-white via-slate-100 to-sky-200 bg-clip-text text-transparent">
+<h2 class="text-xl sm:text-2xl font-bold text-[#F8FAFC] tracking-tight">
 Bienvenido a MasterENG
 </h2>
 <p class="text-xs text-slate-400 mt-1">
-Plataforma inmersiva de inglés &bull; MasterENG &bull; Wilberth Alessandro Molina Cutz
+Plataforma inmersiva de inglés &bull; Wilberth Alessandro Molina Cutz
 </p>
 </div>
 <div id="google-login-button-container" class="requires-network mb-5 w-full flex justify-center min-h-[44px]">
-<button type="button" id="btn-google-custom" class="btn-google-auth w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-semibold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-3 shadow-md hover:shadow-lg border border-slate-200 active:scale-[0.99] cursor-pointer" onclick="window.openGoogleAccountSelector(event)">
+<button type="button" id="btn-google-custom" class="btn-google-auth w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-semibold text-xs sm:text-sm transition-all duration-150 flex items-center justify-center gap-3 shadow-sm border border-slate-200 active:scale-[0.99] cursor-pointer" onclick="window.openGoogleAccountSelector(event)">
   Continuar con Google
 </button>
 </div>
 <div class="auth-divider my-4" style="display: flex; align-items: center; gap: 1rem; white-space: nowrap; width: 100%;">
-<div class="auth-divider-line border-t border-slate-700/80 flex-1"></div>
-<span class="auth-divider-text bg-[#0f172a] px-3 text-[11px] text-slate-400 font-medium font-semibold whitespace-nowrap shrink-0">o continuar con correo</span>
-<div class="auth-divider-line border-t border-slate-700/80 flex-1"></div>
+<div class="auth-divider-line border-t border-white/10 flex-1"></div>
+<span class="auth-divider-text bg-[#13161F] px-3 text-[11px] text-slate-400 font-medium whitespace-nowrap shrink-0">o continuar con correo</span>
+<div class="auth-divider-line border-t border-white/10 flex-1"></div>
 </div>
-<div class="flex rounded-2xl bg-slate-800/80 p-1 mb-5 border border-slate-700/60">
-<button type="button" id="authTabBtnLogin" onclick="switchAuthTab('login')" style="pointer-events: auto;" class="flex-1 py-2 text-xs font-bold rounded-xl transition bg-sky-600 text-white shadow">
+<div class="flex rounded-xl bg-[#0D1017] p-1 mb-5 border border-white/[0.08]">
+<button type="button" id="authTabBtnLogin" onclick="switchAuthTab('login')" style="pointer-events: auto;" class="flex-1 py-2 text-xs font-semibold rounded-lg transition bg-[#1E2433] text-white shadow-sm border border-white/10">
 Iniciar Sesión
 </button>
-<button type="button" id="authTabBtnRegister" onclick="switchAuthTab('register')" style="pointer-events: auto;" class="flex-1 py-2 text-xs font-bold rounded-xl transition text-slate-400 hover:text-slate-200">
+<button type="button" id="authTabBtnRegister" onclick="switchAuthTab('register')" style="pointer-events: auto;" class="flex-1 py-2 text-xs font-semibold rounded-lg transition text-slate-400 hover:text-slate-200">
 Registrarse
 </button>
 </div>
@@ -431,51 +430,48 @@ Registrarse
 </div>
 <form id="authLoginForm" onsubmit="event.preventDefault(); handleAuthLoginSubmit(event); return false;" action="javascript:void(0);" method="dialog" class="space-y-4" style="pointer-events: auto;">
 <div>
-<label for="authLoginIdentifier" class="block text-xs font-semibold text-slate-300 mb-1">Usuario o Correo Electrónico</label>
-<input type="text" id="authLoginIdentifier" name="authLoginIdentifier" autocomplete="username" placeholder="ej. usuario o correo@gmail.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition relative z-20 cursor-text" style="pointer-events: auto;">
+<label for="authLoginIdentifier" class="block text-xs font-medium text-slate-300 mb-1.5">Usuario o Correo Electrónico</label>
+<input type="text" id="authLoginIdentifier" name="authLoginIdentifier" autocomplete="username" placeholder="ej. usuario o correo@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1017] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition relative z-20 cursor-text" style="pointer-events: auto;">
 </div>
 <div>
-<label for="authLoginPassword" class="block text-xs font-semibold text-slate-300 mb-1">Contraseña</label>
-<input type="password" id="authLoginPassword" name="authLoginPassword" autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition relative z-20 cursor-text" style="pointer-events: auto;">
+<label for="authLoginPassword" class="block text-xs font-medium text-slate-300 mb-1.5">Contraseña</label>
+<input type="password" id="authLoginPassword" name="authLoginPassword" autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1017] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition relative z-20 cursor-text" style="pointer-events: auto;">
 </div>
-<button type="button" id="authLoginSubmitBtn" onclick="handleAuthLoginSubmit(event)" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold text-sm transition shadow-lg shadow-sky-600/30 cursor-pointer active:scale-98" style="position: relative; z-index: 10001 !important; pointer-events: auto !important;">
+<button type="button" id="authLoginSubmitBtn" onclick="handleAuthLoginSubmit(event)" class="w-full py-3 rounded-xl bg-[#F59E0B] hover:bg-[#FBBF24] text-[#0B0D12] font-bold text-sm transition shadow-sm cursor-pointer active:scale-[0.99]" style="position: relative; z-index: 10001 !important; pointer-events: auto !important;">
 Entrar a mi Cuenta
 </button>
 </form>
 <form id="authRegisterForm" onsubmit="handleAuthRegisterSubmit(event)" class="space-y-4 hidden" style="display: none;">
 <div>
-<label class="block text-xs font-semibold text-slate-300 mb-1">Nombre de Usuario (Único)</label>
-<input type="text" id="authRegUsername" required placeholder="ej. alessandro_26" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
+<label class="block text-xs font-medium text-slate-300 mb-1.5">Nombre de Usuario (Único)</label>
+<input type="text" id="authRegUsername" required placeholder="ej. alessandro_26" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1017] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition">
 </div>
 <div>
-<label class="block text-xs font-semibold text-slate-300 mb-1">Correo Electrónico</label>
-<input type="email" id="authRegEmail" required placeholder="correo@ejemplo.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
+<label class="block text-xs font-medium text-slate-300 mb-1.5">Correo Electrónico</label>
+<input type="email" id="authRegEmail" required placeholder="correo@ejemplo.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1017] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition">
 </div>
 <div>
-<label class="block text-xs font-semibold text-slate-300 mb-1">Contraseña</label>
-<input type="password" id="authRegPassword" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
+<label class="block text-xs font-medium text-slate-300 mb-1.5">Contraseña</label>
+<input type="password" id="authRegPassword" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1017] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition">
 </div>
 <div id="authRegConfirmPasswordContainer">
-<label class="block text-xs font-semibold text-slate-300 mb-1">Confirmar Contraseña</label>
-<input type="password" id="authRegConfirmPassword" required minlength="4" placeholder="Repite tu contraseña" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 transition">
+<label class="block text-xs font-medium text-slate-300 mb-1.5">Confirmar Contraseña</label>
+<input type="password" id="authRegConfirmPassword" required minlength="4" placeholder="Repite tu contraseña" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1017] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition">
 </div>
-<button type="button" id="authRegisterSubmitBtn" onclick="handleAuthRegisterSubmit(event)" title="Crear Cuenta" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm transition shadow-lg shadow-emerald-600/30 cursor-pointer active:scale-98">
+<button type="button" id="authRegisterSubmitBtn" onclick="handleAuthRegisterSubmit(event)" title="Crear Cuenta" class="w-full py-3 rounded-xl bg-[#F59E0B] hover:bg-[#FBBF24] text-[#0B0D12] font-bold text-sm transition shadow-sm cursor-pointer active:scale-[0.99]">
 <span class="sr-only hidden">Crear Cuenta</span><span>Crear mi Cuenta MasterENG</span>
 </button>
 </form>
-<div class="mt-5 pt-4 border-t border-slate-800 text-center">
-<button type="button" onclick="localStorage.setItem('mastereng_user', JSON.stringify({role:'guest', username:'Invitado'})); window.navigateTo('hub'); if(typeof window.continueAsGuest==='function') window.continueAsGuest(event);" style="position: relative; z-index: 10001 !important; pointer-events: auto !important;" class="text-xs font-bold text-slate-400 hover:text-sky-300 transition cursor-pointer py-1.5 px-3 rounded-lg hover:bg-slate-800/50">
+<div class="mt-5 pt-4 border-t border-white/[0.08] text-center">
+<button type="button" onclick="localStorage.setItem('mastereng_user', JSON.stringify({role:'guest', username:'Invitado'})); window.navigateTo('hub'); if(typeof window.continueAsGuest==='function') window.continueAsGuest(event);" style="position: relative; z-index: 10001 !important; pointer-events: auto !important;" class="text-xs font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer py-1.5 px-3 rounded-lg hover:bg-white/[0.04]">
 Continuar como Invitado
 </button>
 </div>
 </div>
 </div>
 <div id="view-home" class="hub-container flex-1 flex flex-col items-center justify-center p-3 relative overflow-y-auto overflow-x-hidden hidden" style="display: none;">
-<canvas id="portalStarsCanvas" class="absolute inset-0 pointer-events-none w-full h-full z-0 opacity-60"></canvas>
-<!-- Resplandor cósmico ambiental -->
-<div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[650px] h-[340px] bg-gradient-to-b from-indigo-500/15 via-purple-600/10 to-transparent rounded-full blur-3xl pointer-events-none"></div>
-<div class="absolute top-1/2 -left-40 -translate-y-1/2 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-<div class="absolute top-1/2 -right-40 -translate-y-1/2 w-80 h-80 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+<canvas id="portalStarsCanvas" class="absolute inset-0 pointer-events-none w-full h-full z-0 opacity-20"></canvas>
+<div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255,255,255,0.03), transparent 70%);"></div>
 
 <div id="practice-today-hero" class="relative z-10 w-full max-w-xl text-center mb-4">
   <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#161922] border border-white/10 mb-2 shadow-sm">
@@ -497,23 +493,19 @@ Continuar como Invitado
 <!-- ================= PORTAL 0: EDITORIAL ESMERALDA & ORO (RUTA DE APRENDIZAJE) ================= -->
 <div id="coverCard-0" onclick="handleCoverCardClick(0)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-0 active-center" style="--portal-glow: rgba(16, 185, 129, 0.45); --card-accent: #10b981;">
 <div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div class="absolute -top-12 -right-12 w-40 h-40 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500"></div>
-<div class="absolute -bottom-12 -left-12 w-36 h-36 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
 <div>
 <div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-bold text-emerald-300 uppercase tracking-widest flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Editorial &amp; Gramática
-</span>
-<span class="text-xs font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-400/30">+20 EXP / nivel</span>
+<span class="px-2.5 py-0.5 rounded-md bg-emerald-500/12 border border-emerald-500/25 text-[10px] font-semibold text-emerald-300 uppercase tracking-wider">Editorial &amp; Gramática</span>
+<span class="text-[11px] font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20 tabular-nums">+20 EXP / nivel</span>
 </div>
-<h3 class="text-lg font-black text-emerald-200 group-hover:text-white transition">
+<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
 Ruta de Aprendizaje
 </h3>
-<p class="text-[11px] text-slate-300 mt-1 leading-snug">
+<p class="text-[11px] text-slate-400 mt-1 leading-snug">
 Módulos de vocabulario, gramática y fluidez estructurados paso a paso.
 </p>
 </div>
-<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-emerald-500/45 shadow-xl bg-[#041f18] flex items-center justify-center shrink-0">
+<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#041f18] flex items-center justify-center shrink-0">
   <svg class="w-full h-full object-cover" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="eduBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -626,38 +618,33 @@ Módulos de vocabulario, gramática y fluidez estructurados paso a paso.
       <rect x="2" y="-24" width="2" height="22" rx="1" fill="#fbbf24" />
     </g>
   </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/80 via-transparent to-transparent pointer-events-none"></div>
   <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-emerald-400/50 text-[10px] font-bold text-emerald-300 shadow-md">
-      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-white/15 text-[10px] font-semibold text-emerald-300 shadow-md tabular-nums">
       10 MÓDULOS • A1–C1
     </span>
   </div>
 </div>
-<button type="button" onclick="event.stopPropagation(); window.openPortalModules('path'); window.openLearningPath();" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs transition shadow-lg shadow-emerald-500/25 cursor-pointer" data-action="enter-portal" data-portal="path">Comenzar lección →</button>
+<button type="button" onclick="event.stopPropagation(); window.openPortalModules('path'); window.openLearningPath();" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="path">Comenzar lección &rarr;</button>
 </div>
 </div>
 
 <!-- ================= PORTAL 1: ARQUITECTURA ISOMÉTRICA & DIORAMA (ENTORNO 3D) ================= -->
-<div id="coverCard-1" onclick="handleCoverCardClick(1)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-1 side-right" style="--portal-glow: rgba(139, 92, 246, 0.45); --card-accent: #8b5cf6;">
+<div id="coverCard-1" onclick="handleCoverCardClick(1)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-1 side-right" style="--portal-glow: rgba(99, 102, 241, 0.25); --card-accent: #6366f1;">
 <div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div class="absolute -top-12 -right-12 w-40 h-40 bg-violet-500/20 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500"></div>
-<div class="absolute -bottom-12 -left-12 w-36 h-36 bg-sky-500/15 rounded-full blur-2xl pointer-events-none"></div>
 <div>
 <div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/40 text-[10px] font-bold text-violet-300 uppercase tracking-widest flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span> Diorama 3D
-</span>
-<span class="text-xs font-bold text-sky-300 bg-sky-500/15 px-2 py-0.5 rounded-full border border-sky-400/30">7 Mundos 3D</span>
+<span class="px-2.5 py-0.5 rounded-md bg-indigo-500/12 border border-indigo-400/25 text-[10px] font-semibold text-indigo-300 uppercase tracking-wider">Diorama 3D</span>
+<span class="text-[11px] font-semibold text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded-md border border-sky-400/20 tabular-nums">7 Mundos 3D</span>
 </div>
-<h3 class="text-lg font-black text-violet-200 group-hover:text-white transition">
+<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
 Entorno 3D Interactivo
 </h3>
-<p class="text-[11px] text-slate-300 mt-1 leading-snug">
+<p class="text-[11px] text-slate-400 mt-1 leading-snug">
 Explora escenarios arquitectónicos en 3D y toca objetos reales para aprender.
 </p>
 </div>
-<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-violet-500/45 shadow-xl bg-[#0b1026] flex items-center justify-center shrink-0">
+<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#0b1026] flex items-center justify-center shrink-0">
   <svg class="w-full h-full object-cover" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="isoBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -763,30 +750,26 @@ Explora escenarios arquitectónicos en 3D y toca objetos reales para aprender.
   </div>
 </div>
 <div id="worldtour-asset-badge-container" class="mb-2"></div>
-<button type="button" onclick="event.stopPropagation(); if (typeof window.openWorld3DLobby === 'function') { window.openWorld3DLobby(); } else { window.openPortalModules('worldtour'); openPortalWithLoader('worldtour'); if (typeof window.initOrResumeWorld3D === 'function') window.initOrResumeWorld3D(); }" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 hover:from-violet-400 hover:to-indigo-400 text-white font-black text-xs transition shadow-lg shadow-violet-500/25 cursor-pointer" data-action="enter-portal" data-portal="worldtour">Explorar Mundos 3D →</button>
+<button type="button" onclick="event.stopPropagation(); if (typeof window.openWorld3DLobby === 'function') { window.openWorld3DLobby(); } else { window.openPortalModules('worldtour'); openPortalWithLoader('worldtour'); if (typeof window.initOrResumeWorld3D === 'function') window.initOrResumeWorld3D(); }" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="worldtour">Explorar Mundos 3D &rarr;</button>
 </div>
 </div>
 
 <!-- ================= PORTAL 2: ESTUDIO DE GRABACIÓN & VINILO VIVO (ESTUDIO MUSICAL) ================= -->
-<div id="coverCard-2" onclick="handleCoverCardClick(2)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-2 hidden-back" style="--portal-glow: rgba(236, 72, 153, 0.45); --card-accent: #ec4899;">
+<div id="coverCard-2" onclick="handleCoverCardClick(2)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-2 hidden-back" style="--portal-glow: rgba(236, 72, 153, 0.25); --card-accent: #ec4899;">
 <div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div class="absolute -top-12 -right-12 w-40 h-40 bg-pink-500/20 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500"></div>
-<div class="absolute -bottom-12 -left-12 w-36 h-36 bg-cyan-500/20 rounded-full blur-2xl pointer-events-none"></div>
 <div>
 <div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/40 text-[10px] font-bold text-pink-300 uppercase tracking-widest flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-pink-400 animate-ping"></span> Studio &amp; Karaoke
-</span>
-<span class="text-xs font-bold text-cyan-300 bg-cyan-500/15 px-2 py-0.5 rounded-full border border-cyan-400/30">+30 EXP / reto</span>
+<span class="px-2.5 py-0.5 rounded-md bg-rose-500/12 border border-rose-400/25 text-[10px] font-semibold text-rose-300 uppercase tracking-wider">Studio &amp; Karaoke</span>
+<span class="text-[11px] font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20 tabular-nums">+30 EXP / reto</span>
 </div>
-<h3 class="text-lg font-black text-pink-200 group-hover:text-white transition">
+<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
 Estudio Musical
 </h3>
-<p class="text-[11px] text-slate-300 mt-1 leading-snug">
+<p class="text-[11px] text-slate-400 mt-1 leading-snug">
 Domina pronunciación y ritmo cantando tus canciones favoritas en inglés.
 </p>
 </div>
-<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-pink-500/45 shadow-xl bg-[#120822] flex items-center justify-center shrink-0">
+<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#120822] flex items-center justify-center shrink-0">
   <svg class="w-full h-full object-cover" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="studioBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -862,36 +845,31 @@ Domina pronunciación y ritmo cantando tus canciones favoritas en inglés.
   </svg>
   <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none"></div>
   <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-pink-400/50 text-[10px] font-bold text-pink-300 shadow-md">
-      <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-white/15 text-[10px] font-semibold text-rose-300 shadow-md">
       LYRICS &amp; RHYTHM
     </span>
   </div>
 </div>
-<button id="btnOpenKaraokePortal" type="button" onclick="event.stopPropagation(); openKaraokePortal();" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-cyan-500 hover:from-pink-400 hover:to-cyan-400 text-white font-black text-xs transition shadow-lg shadow-pink-500/25 cursor-pointer" data-action="enter-portal" data-portal="music">Cantar y practicar →</button>
+<button id="btnOpenKaraokePortal" type="button" onclick="event.stopPropagation(); openKaraokePortal();" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="music">Cantar y practicar &rarr;</button>
 </div>
 </div>
 
 <!-- ================= PORTAL 3: CONVERSACIÓN & ONDA VOCAL (TUTOR IA) ================= -->
-<div id="coverCard-3" onclick="handleCoverCardClick(3)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-3 side-left requires-network" style="--portal-glow: rgba(59, 130, 246, 0.45); --card-accent: #3b82f6;">
+<div id="coverCard-3" onclick="handleCoverCardClick(3)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-3 side-left requires-network" style="--portal-glow: rgba(59, 130, 246, 0.25); --card-accent: #3b82f6;">
 <div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div class="absolute -top-12 -right-12 w-40 h-40 bg-blue-500/20 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500"></div>
-<div class="absolute -bottom-12 -left-12 w-36 h-36 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none"></div>
 <div>
 <div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/40 text-[10px] font-bold text-blue-300 uppercase tracking-widest flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span> Speaking &amp; Feedback
-</span>
-<span class="text-xs font-bold text-sky-300 bg-blue-500/15 px-2 py-0.5 rounded-full border border-blue-400/30">+50 EXP / chat</span>
+<span class="px-2.5 py-0.5 rounded-md bg-sky-500/12 border border-sky-400/25 text-[10px] font-semibold text-sky-300 uppercase tracking-wider">Speaking &amp; Feedback</span>
+<span class="text-[11px] font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20 tabular-nums">+50 EXP / chat</span>
 </div>
-<h3 class="text-lg font-black text-blue-200 group-hover:text-white transition">
+<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
 Tutor Conversacional
 </h3>
-<p class="text-[11px] text-slate-300 mt-1 leading-snug">
+<p class="text-[11px] text-slate-400 mt-1 leading-snug">
 Practica conversación fluida por voz o texto con corrección instantánea.
 </p>
 </div>
-<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-blue-500/45 shadow-xl bg-[#071024] flex items-center justify-center shrink-0">
+<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#071024] flex items-center justify-center shrink-0">
   <svg class="w-full h-full object-cover" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="tutorBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -941,35 +919,30 @@ Practica conversación fluida por voz o texto con corrección instantánea.
   <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none"></div>
   <div class="absolute bottom-2 right-2.5 z-10">
     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-blue-400/50 text-[10px] font-bold text-blue-300 shadow-md">
-      <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
       VOZ &amp; CORRECCIÓN EN VIVO
     </span>
   </div>
 </div>
-<button type="button" onclick="event.stopPropagation(); window.openPortalModules('ai-tutor');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-400 hover:to-indigo-400 text-white font-black text-xs transition shadow-lg shadow-blue-500/25 cursor-pointer" data-action="enter-portal" data-portal="ai-tutor">Conversar con tutor →</button>
+<button type="button" onclick="event.stopPropagation(); window.openPortalModules('ai-tutor');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="ai-tutor">Conversar con tutor &rarr;</button>
 </div>
 </div>
 
 <!-- ================= PORTAL 4: BIBLIOTECA CLÁSICA ILUSTRADA (CUENTOS Y LECTURAS) ================= -->
-<div id="coverCard-4" onclick="handleCoverCardClick(4)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-4 hidden-back" style="--portal-glow: rgba(20, 184, 166, 0.45); --card-accent: #14b8a6;">
+<div id="coverCard-4" onclick="handleCoverCardClick(4)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-4 hidden-back" style="--portal-glow: rgba(20, 184, 166, 0.25); --card-accent: #14b8a6;">
 <div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div class="absolute -top-12 -right-12 w-40 h-40 bg-teal-500/20 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500"></div>
-<div class="absolute -bottom-12 -left-12 w-36 h-36 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
 <div>
 <div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-full bg-teal-500/20 border border-teal-400/40 text-[10px] font-bold text-teal-300 uppercase tracking-widest flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span> Audiolibros
-</span>
-<span class="text-xs font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-400/30">+50 EXP / cuento</span>
+<span class="px-2.5 py-0.5 rounded-md bg-teal-500/12 border border-teal-400/25 text-[10px] font-semibold text-teal-300 uppercase tracking-wider">Audiolibros</span>
+<span class="text-[11px] font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20 tabular-nums">+50 EXP / cuento</span>
 </div>
-<h3 class="text-lg font-black text-teal-200 group-hover:text-white transition">
+<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
 Cuentos y Lecturas
 </h3>
-<p class="text-[11px] text-slate-300 mt-1 leading-snug">
+<p class="text-[11px] text-slate-400 mt-1 leading-snug">
 Obras clásicas e historias ilustradas con narración nativa y práctica de voz.
 </p>
 </div>
-<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-teal-500/45 shadow-xl bg-[#071d22] flex items-center justify-center shrink-0">
+<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#071d22] flex items-center justify-center shrink-0">
   <svg class="w-full h-full object-cover" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="storySkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -1021,35 +994,30 @@ Obras clásicas e historias ilustradas con narración nativa y práctica de voz.
   <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none"></div>
   <div class="absolute bottom-2 right-2.5 z-10">
     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-teal-400/50 text-[10px] font-bold text-teal-300 shadow-md">
-      <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
       LECTURA &amp; NARRACIÓN
     </span>
   </div>
 </div>
-<button type="button" onclick="event.stopPropagation(); window.openPortalModules('stories');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-black text-xs transition shadow-lg shadow-teal-500/25 cursor-pointer" data-action="enter-portal" data-portal="stories">Leer historias →</button>
+<button type="button" onclick="event.stopPropagation(); window.openPortalModules('stories');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="stories">Leer historias &rarr;</button>
 </div>
 </div>
 
 <!-- ================= PORTAL 5: MESA DE JUEGO DE CARTAS (JEST / JARZ HEADBANZ IA) ================= -->
-<div id="coverCard-5" onclick="handleCoverCardClick(5)" onmousemove="if(window.handlePortalCardParallax) window.handlePortalCardParallax(event, this)" onmouseleave="if(window.resetPortalCardParallax) window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-5 hidden-back" style="--portal-glow: rgba(244, 63, 94, 0.45);">
+<div id="coverCard-5" onclick="handleCoverCardClick(5)" onmousemove="if(window.handlePortalCardParallax) window.handlePortalCardParallax(event, this)" onmouseleave="if(window.resetPortalCardParallax) window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-5 hidden-back" style="--portal-glow: rgba(244, 63, 94, 0.25);">
 <div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div class="absolute -top-12 -right-12 w-40 h-40 bg-rose-500/20 rounded-full blur-2xl pointer-events-none"></div>
-<div class="absolute -bottom-10 -left-10 w-32 h-32 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
 <div>
 <div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-[10px] font-bold text-rose-300 uppercase tracking-widest flex items-center gap-1">
-🃏 Party Game
-</span>
-<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/30 text-[10px] font-extrabold text-amber-300 tracking-wide">Headbanz IA</span>
+<span class="px-2.5 py-0.5 rounded-md bg-rose-500/12 border border-rose-400/25 text-[10px] font-semibold text-rose-300 uppercase tracking-wider">Party Game</span>
+<span class="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-400/20 text-[10px] font-semibold text-amber-300 tracking-wide">Headbanz IA</span>
 </div>
-<h3 class="text-lg font-black text-white group-hover:text-rose-200 transition tracking-tight">
+<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
 Jest / Jarz (Headbanz IA)
 </h3>
-<p class="text-[11px] text-slate-300/95 mt-1 leading-snug">
+<p class="text-[11px] text-slate-400 mt-1 leading-snug">
 Adivina la carta oculta en tu frente haciendo preguntas en inglés al Juez IA
 </p>
 </div>
-<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-rose-400/40 shadow-xl bg-[#200710] flex items-center justify-center shrink-0">
+<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#200710] flex items-center justify-center shrink-0">
   <svg class="w-full h-full object-cover portal-svg-scene" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <radialGradient id="jestTableFelt" cx="50%" cy="60%" r="70%">
@@ -1156,36 +1124,31 @@ Adivina la carta oculta en tu frente haciendo preguntas en inglés al Juez IA
   </svg>
   <div class="absolute inset-0 bg-gradient-to-t from-[#18040b]/85 via-transparent to-transparent pointer-events-none"></div>
   <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#18040b]/90 border border-rose-400/50 text-[10px] font-bold text-rose-200 shadow-md">
-      <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
-      MESA 3D & JUEZ IA
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-white/15 text-[10px] font-semibold text-rose-200 shadow-md">
+      MESA 3D &amp; JUEZ IA
     </span>
   </div>
 </div>
-<button type="button" onclick="event.stopPropagation(); if(window.openHedbanz3DPortal) window.openHedbanz3DPortal(); else window.navigateTo('jest');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-400 hover:to-amber-400 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-rose-950/50 cursor-pointer" data-action="enter-portal" data-portal="jest">Jugar ahora</button>
+<button type="button" onclick="event.stopPropagation(); if(window.openHedbanz3DPortal) window.openHedbanz3DPortal(); else window.navigateTo('jest');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="jest">Jugar ahora &rarr;</button>
 </div>
 </div>
 
 <!-- ================= PORTAL 6: PUNTO DE ENCUENTRO & CAFÉ SOCIAL (CHAT, AMIGOS & RACHAS) ================= -->
-<div id="coverCard-6" onclick="handleCoverCardClick(6)" onmousemove="if(window.handlePortalCardParallax) window.handlePortalCardParallax(event, this)" onmouseleave="if(window.resetPortalCardParallax) window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-6 hidden-back" style="--portal-glow: rgba(249, 115, 22, 0.45);">
+<div id="coverCard-6" onclick="handleCoverCardClick(6)" onmousemove="if(window.handlePortalCardParallax) window.handlePortalCardParallax(event, this)" onmouseleave="if(window.resetPortalCardParallax) window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-6 hidden-back" style="--portal-glow: rgba(249, 115, 22, 0.25);">
 <div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div class="absolute -top-12 -right-12 w-40 h-40 bg-orange-500/20 rounded-full blur-2xl pointer-events-none"></div>
-<div class="absolute -bottom-10 -left-10 w-36 h-36 bg-pink-500/15 rounded-full blur-2xl pointer-events-none"></div>
 <div>
 <div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/40 text-[10px] font-bold text-orange-200 uppercase tracking-widest flex items-center gap-1">
-☕ Social Lounge
-</span>
-<span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/35 text-[10px] font-extrabold text-rose-200 tracking-wide">Couples & Friends</span>
+<span class="px-2.5 py-0.5 rounded-md bg-orange-500/12 border border-orange-400/25 text-[10px] font-semibold text-orange-300 uppercase tracking-wider">Social Lounge</span>
+<span class="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-400/20 text-[10px] font-semibold text-amber-300 tracking-wide">Couples &amp; Friends</span>
 </div>
-<h3 class="text-lg font-black text-white group-hover:text-orange-200 transition tracking-tight">
-Chat, Amigos & Rachas
+<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
+Chat, Amigos &amp; Rachas
 </h3>
-<p class="text-[11px] text-slate-300/95 mt-1 leading-snug">
-Punto de encuentro cálido: chatea en vivo, mantén tu racha con amigos o pareja e invítalos a mundos 3D
+<p class="text-[11px] text-slate-400 mt-1 leading-snug">
+Chatea en vivo, mantén tu racha con amigos o pareja e invítalos a mundos 3D.
 </p>
 </div>
-<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-orange-400/40 shadow-xl bg-[#1e0f14] flex items-center justify-center shrink-0">
+<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#1e0f14] flex items-center justify-center shrink-0">
   <svg class="w-full h-full object-cover portal-svg-scene" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="socialCafeBg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1285,43 +1248,39 @@ Punto de encuentro cálido: chatea en vivo, mantén tu racha con amigos o pareja
     <path d="M 154,116 Q 170,104 186,116" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 3" />
     <circle cx="170" cy="110" r="3" fill="#fde047" />
   </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-[#160a0e]/85 via-transparent to-transparent pointer-events-none"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/80 via-transparent to-transparent pointer-events-none"></div>
   <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#160a0e]/90 border border-orange-400/50 text-[10px] font-bold text-orange-200 shadow-md">
-      <span class="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse"></span>
-      CAFÉ & SALA MULTIJUGADOR
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-white/15 text-[10px] font-semibold text-orange-200 shadow-md">
+      CAFÉ &amp; SALA MULTIJUGADOR
     </span>
   </div>
 </div>
-<button type="button" onclick="event.stopPropagation(); window.navigateTo('social');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-orange-950/50 cursor-pointer" data-action="enter-portal" data-portal="social">Abrir comunidad</button>
+<button type="button" onclick="event.stopPropagation(); window.navigateTo('social');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="social">Abrir comunidad &rarr;</button>
 </div>
 </div>
 
 <!-- ================= PORTAL 08: MASTERPET SANCTUARY (PARQUE & REFUGIO DE MASCOTAS - BLOQUEADO) ================= -->
-<div id="coverCard-7" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="coverflow-portal-card portal-card portal-card-7 portal-locked hidden-back" style="--portal-glow: rgba(16, 185, 129, 0.45);">
+<div id="coverCard-7" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="coverflow-portal-card portal-card portal-card-7 portal-locked hidden-back" style="--portal-glow: rgba(16, 185, 129, 0.15);">
 <div class="portal-locked-overlay" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');">
-  <span class="portal-locked-icon text-5xl filter drop-shadow-lg">🔒</span>
-  <span class="portal-locked-badge mt-2 px-3 py-1 rounded-full bg-slate-950/90 border border-amber-500/70 text-amber-300 text-xs font-black uppercase tracking-wider">Bloqueado</span>
+  <div class="w-11 h-11 rounded-full bg-[#13161F]/95 border border-white/15 flex items-center justify-center shadow-lg">
+    <svg class="w-5 h-5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+  </div>
+  <span class="portal-locked-badge mt-2.5 px-3 py-1 rounded-md bg-[#13161F]/95 border border-white/15 text-slate-200 text-[11px] font-semibold uppercase tracking-wider">Próximamente</span>
 </div>
 <div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div class="absolute -top-12 -right-12 w-36 h-36 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none"></div>
 <div>
 <div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-bold text-emerald-300 uppercase tracking-widest">
-🐾 Parque & Mascotas
-</span>
-<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-[10px] font-black text-amber-300 uppercase tracking-wider">
-Próximamente
-</span>
+<span class="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-300 uppercase tracking-wider">Parque &amp; Mascotas</span>
+<span class="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">En desarrollo</span>
 </div>
-<h3 class="text-lg font-black text-emerald-200 group-hover:text-white transition">
+<h3 class="text-lg font-bold text-slate-200 tracking-tight">
 Refugio de Mascotas
 </h3>
-<p class="text-[11px] text-slate-300 mt-1 leading-snug">
-Adopta, alimenta y entrena a tu compañero en el parque mientras aprendes vocabulario diario.
+<p class="text-[11px] text-slate-400 mt-1 leading-snug">
+Adopta, alimenta y entrena a tu compañero mientras aprendes vocabulario diario.
 </p>
 </div>
-<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-emerald-400/50 shadow-xl bg-[#07261d] flex items-center justify-center shrink-0">
+<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#07261d] flex items-center justify-center shrink-0">
   <svg class="w-full h-full object-cover portal-svg-scene" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="petParkSky" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -1425,41 +1384,39 @@ Adopta, alimenta y entrena a tu compañero en el parque mientras aprendes vocabu
       <text x="0" y="13.5" text-anchor="middle" fill="#78350f" font-size="7" font-weight="900">★</text>
     </g>
   </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/80 via-transparent to-transparent pointer-events-none"></div>
   <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-emerald-400/50 text-[10px] font-bold text-emerald-300 shadow-md">
-      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-      REFUGIO & PARQUE 2D
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-white/15 text-[10px] font-semibold text-slate-300 shadow-md">
+      REFUGIO &amp; PARQUE 2D
     </span>
   </div>
 </div>
-<button type="button" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-slate-800 text-slate-400 font-bold text-xs cursor-not-allowed border border-slate-700/80 flex items-center justify-center gap-2 opacity-80" data-action="enter-portal" data-portal="pets"><span>🔒 Mundo disponible pronto..</span></button>
+<button type="button" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-white/[0.04] text-slate-400 font-semibold text-xs cursor-not-allowed border border-white/10 flex items-center justify-center gap-2" data-action="enter-portal" data-portal="pets"><span>Disponible próximamente</span></button>
 </div>
 </div>
 
 <!-- ================= PORTAL 09: MASTERGOAL 3D (ESTADIO NOCTURNO & PIZARRA TÁCTICA - BLOQUEADO) ================= -->
-<div id="coverCard-8" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="coverflow-portal-card portal-card portal-card-8 portal-locked hidden-back" style="--portal-glow: rgba(16, 185, 129, 0.5);">
+<div id="coverCard-8" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="coverflow-portal-card portal-card portal-card-8 portal-locked hidden-back" style="--portal-glow: rgba(16, 185, 129, 0.15);">
 <div class="portal-locked-overlay" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');">
-  <span class="portal-locked-icon text-5xl filter drop-shadow-lg">🔒</span>
-  <span class="portal-locked-badge mt-2 px-3 py-1 rounded-full bg-slate-950/90 border border-amber-500/70 text-amber-300 text-xs font-black uppercase tracking-wider">Bloqueado</span>
+  <div class="w-11 h-11 rounded-full bg-[#13161F]/95 border border-white/15 flex items-center justify-center shadow-lg">
+    <svg class="w-5 h-5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+  </div>
+  <span class="portal-locked-badge mt-2.5 px-3 py-1 rounded-md bg-[#13161F]/95 border border-white/15 text-slate-200 text-[11px] font-semibold uppercase tracking-wider">Próximamente</span>
 </div>
 <div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div class="absolute -top-12 -right-12 w-36 h-36 bg-emerald-500/25 rounded-full blur-2xl pointer-events-none"></div>
 <div>
 <div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-bold text-emerald-300 uppercase tracking-widest">
-⚽ Estadio & Táctica
-</span>
-<span class="text-xs font-bold text-amber-400">Fútbol Interactivo</span>
+<span class="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-300 uppercase tracking-wider">Estadio &amp; Táctica</span>
+<span class="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">En desarrollo</span>
 </div>
-<h3 class="text-lg font-black text-emerald-200 group-hover:text-white transition">
-⚽ MasterGoal 3D (Fútbol)
+<h3 class="text-lg font-bold text-slate-200 tracking-tight">
+MasterGoal 3D (Fútbol)
 </h3>
-<p class="text-[11px] text-slate-300 mt-1 leading-snug">
+<p class="text-[11px] text-slate-400 mt-1 leading-snug">
 Pizarra táctica y estadio nocturno 3D: domina narración deportiva y jugadas en inglés.
 </p>
 </div>
-<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-emerald-400/50 shadow-xl bg-[#031c14] flex items-center justify-center shrink-0">
+<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#031c14] flex items-center justify-center shrink-0">
   <svg class="w-full h-full object-cover portal-svg-scene" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="stadiumSkyNight" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -1537,42 +1494,40 @@ Pizarra táctica y estadio nocturno 3D: domina narración deportiva y jugadas en
       <line x1="-5" y1="8" x2="-12" y2="16" stroke="#334155" stroke-width="1.4" />
     </g>
   </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/80 via-transparent to-transparent pointer-events-none"></div>
   <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-emerald-400/50 text-[10px] font-bold text-emerald-300 shadow-md">
-      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-white/15 text-[10px] font-semibold text-slate-300 shadow-md">
       PIZARRA TÁCTICA 4-3-3
     </span>
   </div>
 </div>
 <div id="mastergoal-asset-badge-container" class="mb-2"></div>
-<button type="button" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-slate-800 text-slate-400 font-bold text-xs cursor-not-allowed border border-slate-700/80 flex items-center justify-center gap-2 opacity-80" data-action="enter-portal" data-portal="soccer"><span>🔒 Mundo disponible pronto..</span></button>
+<button type="button" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-white/[0.04] text-slate-400 font-semibold text-xs cursor-not-allowed border border-white/10 flex items-center justify-center gap-2" data-action="enter-portal" data-portal="soccer"><span>Disponible próximamente</span></button>
 </div>
 </div>
 
 <!-- ================= PORTAL 10: MASTERCHEF CULINARY STUDIO (COCINA GOURMET DE TERRACOTA Y COBRE - BLOQUEADO) ================= -->
-<div id="coverCard-9" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="coverflow-portal-card portal-card portal-card-9 portal-locked hidden-back" style="--portal-glow: rgba(245, 158, 11, 0.5);">
+<div id="coverCard-9" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="coverflow-portal-card portal-card portal-card-9 portal-locked hidden-back" style="--portal-glow: rgba(245, 158, 11, 0.15);">
 <div class="portal-locked-overlay" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');">
-  <span class="portal-locked-icon text-5xl filter drop-shadow-lg">🔒</span>
-  <span class="portal-locked-badge mt-2 px-3 py-1 rounded-full bg-slate-950/90 border border-amber-500/70 text-amber-300 text-xs font-black uppercase tracking-wider">Bloqueado</span>
+  <div class="w-11 h-11 rounded-full bg-[#13161F]/95 border border-white/15 flex items-center justify-center shadow-lg">
+    <svg class="w-5 h-5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+  </div>
+  <span class="portal-locked-badge mt-2.5 px-3 py-1 rounded-md bg-[#13161F]/95 border border-white/15 text-slate-200 text-[11px] font-semibold uppercase tracking-wider">Próximamente</span>
 </div>
 <div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div class="absolute -top-12 -right-12 w-36 h-36 bg-amber-500/25 rounded-full blur-2xl pointer-events-none"></div>
 <div>
 <div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-[10px] font-bold text-amber-300 uppercase tracking-widest">
-🍳 Alta Cocina 2D
-</span>
-<span class="text-xs font-bold text-orange-400">Cocina Gourmet</span>
+<span class="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-300 uppercase tracking-wider">Alta Cocina 2D</span>
+<span class="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">En desarrollo</span>
 </div>
-<h3 class="text-lg font-black text-amber-200 group-hover:text-white transition flex items-center gap-2">
-<span>👨‍🍳</span> MasterChef Culinary Studio
+<h3 class="text-lg font-bold text-slate-200 tracking-tight">
+MasterChef Culinary Studio
 </h3>
-<p class="text-[11px] text-slate-300 mt-1 leading-snug">
+<p class="text-[11px] text-slate-400 mt-1 leading-snug">
 Estaciones de cocina, fuego lento, recetas e inglés gastronómico profesional.
 </p>
 </div>
-<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-amber-400/50 shadow-xl bg-[#271107] flex items-center justify-center shrink-0">
+<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#271107] flex items-center justify-center shrink-0">
   <svg class="w-full h-full object-cover portal-svg-scene" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="kitchenTerracottaBg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1693,28 +1648,21 @@ Estaciones de cocina, fuego lento, recetas e inglés gastronómico profesional.
 
 <!-- ================= SECCIÓN HERRAMIENTAS EXTRA & APP COMPLEMENTARIA ================= -->
 <div id="promoBubbleTranslatorCard" class="w-full max-w-xl mt-4 sm:mt-5 mb-2 z-10 px-1">
-  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900/95 via-cyan-950/40 to-slate-900/95 border-2 border-cyan-500/40 p-4 sm:p-5 shadow-2xl backdrop-blur-xl flex flex-col sm:flex-row items-center justify-between gap-4 group hover:border-cyan-400/80 transition-all duration-300">
-    <!-- Resplandor decorativo ambiental -->
-    <div class="absolute -top-12 -right-12 w-32 h-32 bg-cyan-500/20 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500"></div>
-    <div class="absolute -bottom-10 -left-10 w-28 h-28 bg-indigo-500/15 rounded-full blur-2xl pointer-events-none"></div>
-
+  <div class="relative overflow-hidden rounded-2xl bg-[#13161F] border border-white/[0.09] p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 group hover:border-white/20 transition-all duration-200">
     <div class="flex items-center sm:items-start gap-3.5 text-center sm:text-left w-full sm:w-auto">
-      <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-cyan-500 via-sky-400 to-indigo-600 p-0.5 shadow-xl shadow-cyan-500/30 flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
-        <div class="w-full h-full rounded-[14px] bg-slate-950 flex items-center justify-center text-2xl sm:text-3xl relative overflow-hidden">
-          <span class="animate-pulse">🫧</span>
-          <div class="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-400 animate-ping"></div>
-        </div>
+      <div class="w-12 h-12 sm:w-13 sm:h-13 rounded-xl bg-[#1A1F2E] border border-white/10 flex-shrink-0 flex items-center justify-center">
+        <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
       </div>
 
       <div class="flex-1 min-w-0">
         <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
-          <span class="text-[11px] font-black uppercase tracking-wider text-cyan-400">¡Mejora tu inglés en cualquier app!</span>
-          <span data-external-badge="bubbleTranslator" class="px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-[9px] uppercase tracking-wider shadow-sm animate-pulse">BETA</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">¡Mejora tu inglés en cualquier app!</span>
+          <span data-external-badge="bubbleTranslator" class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold text-[9px] uppercase tracking-wider">BETA</span>
         </div>
-        <h4 class="text-base sm:text-lg font-black text-white group-hover:text-cyan-200 transition-colors tracking-tight">
+        <h4 class="text-base sm:text-lg font-bold text-[#F8FAFC] tracking-tight">
           English Bubble Translator
         </h4>
-        <p class="text-xs text-slate-300 mt-1 leading-relaxed max-w-sm">
+        <p class="text-xs text-slate-400 mt-1 leading-relaxed max-w-sm">
           Traduce al instante sobre cualquier aplicación con nuestra burbuja flotante impulsada por IA.
         </p>
       </div>
@@ -1728,15 +1676,14 @@ Estaciones de cocina, fuego lento, recetas e inglés gastronómico profesional.
          rel="noopener noreferrer"
          data-external-app="bubbleTranslator"
          onclick="event.stopPropagation(); if(typeof window.downloadExternalApp==='function') window.downloadExternalApp('bubbleTranslator', event);"
-         class="w-full sm:w-auto px-5 py-2.5 sm:py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-emerald-500/25 transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center gap-2 border border-emerald-300/60">
+         class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center gap-2">
         <!-- Icono Android SVG -->
         <svg class="w-4 h-4 text-slate-950 fill-current" viewBox="0 0 24 24">
           <path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-1.0003 0-.5516.4482-1.0002.9993-1.0002.5516 0 .9998.4486.9998 1.0002 0 .5517-.4482 1.0003-.9998 1.0003m-11.046 0c-.5511 0-.9993-.4486-.9993-1.0003 0-.5516.4482-1.0002.9993-1.0002.5516 0 .9998.4486.9998 1.0002 0 .5517-.4482 1.0003-.9998 1.0003m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.411 13.8559 8.125 12 8.125c-1.856 0-3.5903.286-5.1368.8247L4.841 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9974 3.4592C2.689 11.233.375 14.887.375 19.125h23.25c0-4.238-2.314-7.892-5.7435-9.8036"/>
         </svg>
         <span>Descargar APK</span>
-        <span class="text-xs">📥</span>
       </a>
-      <span data-external-version="bubbleTranslator" class="text-[10px] font-mono text-cyan-300/80 text-center sm:text-right">Android (APK) • Versión Beta</span>
+      <span data-external-version="bubbleTranslator" class="text-[10px] font-mono text-slate-400 text-center sm:text-right">Android (APK) • Versión Beta</span>
     </div>
   </div>
 </div>
@@ -1745,46 +1692,45 @@ Estaciones de cocina, fuego lento, recetas e inglés gastronómico profesional.
 <div id="view-path" class="flex-1 p-4 max-w-5xl mx-auto w-full hidden" style="display: none;">
 <div id="learning-path-view" class="learning-path-view w-full">
 <div class="flex items-center justify-between mb-4">
-<button id="backFromPathBtn" type="button" data-action="back-to-hub" onclick="window.showMainMenu()" style="cursor: pointer; pointer-events: auto;" class="btn-back flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition cursor-pointer">
-<span>← Volver a Portales</span>
+<button id="backFromPathBtn" type="button" data-action="back-to-hub" onclick="window.showMainMenu()" style="cursor: pointer; pointer-events: auto;" class="btn-back flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13161F] border border-white/10 hover:bg-[#1C212E] text-xs font-semibold text-slate-300 transition cursor-pointer">
+<span>&larr; Volver a Portales</span>
 </button>
-<span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/30">
+<span class="text-[11px] font-semibold text-amber-300 bg-amber-500/10 px-3 py-1 rounded-md border border-amber-500/20">
 Ruta de Aprendizaje Activa
 </span>
 </div>
-<div class="mb-6 relative rounded-3xl overflow-hidden border border-amber-500/40 bg-slate-900/90 shadow-2xl">
-<img src="images/portal_learning_path.jpg" alt="Academia de Aprendizaje" class="w-full h-36 sm:h-44 object-cover opacity-45" onerror="this.onerror=null; this.src=window.FALLBACK_PORTAL_LEARNING || 'images/portal_learning_path.svg';">
-<div class="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/75 to-slate-950/90 flex items-center justify-between px-6">
+<div class="mb-6 relative rounded-2xl overflow-hidden border border-white/10 bg-[#13161F] shadow-xl">
+<img src="images/portal_learning_path.jpg" alt="Academia de Aprendizaje" class="w-full h-36 sm:h-44 object-cover opacity-35" onerror="this.onerror=null; this.src=window.FALLBACK_PORTAL_LEARNING || 'images/portal_learning_path.svg';">
+<div class="absolute inset-0 bg-gradient-to-r from-[#0B0D12]/95 via-[#0B0D12]/75 to-[#0B0D12]/90 flex items-center justify-between px-6">
 <div>
-<span class="px-2.5 py-0.5 rounded-md bg-[#1E222D] border border-white/10 text-[11px] font-semibold text-amber-400">
-Currículo Oficial TOEFL & Fluidez
+<span class="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[11px] font-semibold text-amber-400">
+Currículo Oficial TOEFL &amp; Fluidez
 </span>
-<h2 class="text-xl sm:text-2xl font-black text-white mt-1">Academia de Aprendizaje</h2>
-<p class="text-xs text-slate-300 mt-1 max-w-xl">Explora el glosario oficial o supera las misiones interactivas para ganar +20 EXP por módulo</p>
+<h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight mt-1.5">Academia de Aprendizaje</h2>
+<p class="text-xs text-slate-400 mt-1 max-w-xl">Explora el glosario oficial o supera las misiones interactivas para ganar +20 EXP por módulo</p>
 </div>
-<div class="hidden sm:flex w-20 h-20 rounded-2xl p-1 bg-slate-900 border-2 border-amber-400/60 shadow-xl items-center justify-center"><svg class="w-full h-full" viewBox="0 0 100 100"><use href="#robotMascotGraphic"/></svg></div>
+<div class="hidden sm:flex w-16 h-16 rounded-xl p-1.5 bg-[#13161F] border border-white/15 shadow-lg items-center justify-center"><svg class="w-full h-full" viewBox="0 0 100 100"><use href="#robotMascotGraphic"/></svg></div>
 </div>
 </div>
 
 <!-- ================= BANNER OFICIAL GUÍA PRO (PDF) ================= -->
-<div class="pro-guide-banner mb-6 p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-purple-950/90 via-indigo-950/90 to-slate-900 border-2 border-amber-500/50 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="pro-guide-banner mb-6 p-4 sm:p-5 rounded-2xl bg-[#13161F] border border-white/[0.09] shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
   <div class="flex items-center gap-3.5">
-    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 text-2xl shadow-lg shrink-0">
-      📘
+    <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
     </div>
     <div>
       <div class="flex items-center gap-2">
-        <h3 class="text-base sm:text-lg font-black text-white tracking-tight">Guía Oficial de Estudio PRO</h3>
-        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 shadow-sm">EDICIÓN PRO</span>
+        <h3 class="text-base sm:text-lg font-bold text-white tracking-tight">Guía Oficial de Estudio PRO</h3>
+        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 border border-amber-500/30 text-amber-300">EDICIÓN PRO</span>
       </div>
-      <p class="text-xs sm:text-sm text-purple-200/90 mt-0.5 font-medium">Todo el vocabulario y tópicos en un solo documento para estudiar offline.</p>
+      <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Todo el vocabulario y tópicos en un solo documento para estudiar offline.</p>
     </div>
   </div>
   <button type="button" id="btnDownloadGuiaProHeader" onclick="if(typeof window.downloadMasterGuiaProPDF==='function'){window.downloadMasterGuiaProPDF();}else if(typeof window.downloadActiveGlossaryPdf==='function'){window.downloadActiveGlossaryPdf();}else{alert('Cargando motor de PDF...');}"
-    class="w-full md:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl shadow-amber-500/25 transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center gap-2 shrink-0 border border-amber-300/60">
-    <span>📘</span>
+    class="w-full md:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-md transition-all duration-200 active:scale-95 cursor-pointer flex items-center justify-center gap-2 shrink-0">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
     <span>Descargar Guía PRO (PDF)</span>
-    <span>↓</span>
   </button>
 </div>
 
@@ -1883,17 +1829,19 @@ Currículo Oficial TOEFL & Fluidez
 <div id="learningModulesContainer" class="modules-grid hidden" style="display: none;"></div>
 
 <!-- ================= FOOTER BANNER GUÍA PRO (PDF) ================= -->
-<div class="pro-guide-footer-banner mt-6 mb-4 p-4 sm:p-5 rounded-3xl bg-slate-900/90 border border-amber-500/40 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="pro-guide-footer-banner mt-6 mb-4 p-4 sm:p-5 rounded-2xl bg-[#13161F] border border-white/[0.09] shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
   <div class="flex items-center gap-3">
-    <span class="text-3xl">📘</span>
+    <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+    </div>
     <div>
-      <h4 class="text-sm sm:text-base font-extrabold text-white">¿Quieres estudiar todo el currículo offline?</h4>
+      <h4 class="text-sm sm:text-base font-bold text-white">¿Quieres estudiar todo el currículo offline?</h4>
       <p class="text-xs text-slate-400">Todo el vocabulario y tópicos en un solo documento para estudiar offline.</p>
     </div>
   </div>
   <button type="button" id="btnDownloadGuiaProFooter" onclick="if(typeof window.downloadMasterGuiaProPDF==='function'){window.downloadMasterGuiaProPDF();}else if(typeof window.downloadActiveGlossaryPdf==='function'){window.downloadActiveGlossaryPdf();}"
-    class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-slate-950 font-black text-xs shadow-lg transition active:scale-95 cursor-pointer flex items-center justify-center gap-2 shrink-0">
-    <span>📘 Descargar Guía PRO (PDF)</span>
+    class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md transition active:scale-95 cursor-pointer flex items-center justify-center gap-2 shrink-0">
+    <span>Descargar Guía PRO (PDF)</span>
   </button>
 </div>
 
@@ -2251,99 +2199,94 @@ de Nivel 1</span>
 <div id="missionFeedbackText" class="text-xs font-semibold hidden p-2.5 rounded-xl"></div>
 </div>
 <div id="missionResultBody" class="hidden text-center py-4 space-y-4">
-<div id="missionResultIcon" class="text-5xl animate-bounce">🏆</div>
-<h4 id="missionResultTitle" class="text-xl font-black text-white">¡Misión Aprobada!</h4>
-<p id="missionResultDesc" class="text-xs text-slate-300 max-w-sm mx-auto">
+<div id="missionResultIcon" class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+  <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+</div>
+<h4 id="missionResultTitle" class="text-xl font-bold text-white">¡Misión Aprobada!</h4>
+<p id="missionResultDesc" class="text-xs text-slate-400 max-w-sm mx-auto">
 Has superado satisfactoriamente los desafíos contextuales de este módulo.
 </p>
-<div id="missionExpBadge" class="inline-block px-4 py-1.5 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-300 font-black text-xs">
+<div id="missionExpBadge" class="inline-block px-3.5 py-1 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold text-xs tabular-nums">
 +20 EXP Añadidos
 </div>
 <div>
-<button onclick="closeMissionModal()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black text-xs uppercase tracking-wider transition shadow-lg cursor-pointer">
+<button onclick="closeMissionModal()" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition shadow-md cursor-pointer">
 Continuar
 </button>
 </div>
 </div>
 </div>
 </div>
-<div id="profileModal" style="display: none;" data-modal="profile-modal" onclick="if(event.target===this) window.closeAllModals();" class="modal fixed modal-overlay modal-backdrop inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md hidden">
-<div class="w-full max-w-2xl sm:max-w-3xl bg-[#0f172a] border border-[#38bdf8]/60 rounded-3xl p-4 sm:p-6 shadow-2xl relative text-slate-100 max-h-[90vh] overflow-y-auto">
-<div class="flex items-center justify-between pb-4 border-b border-slate-800">
-<h3 class="text-lg font-black text-white flex items-center gap-2">
-<span>👤 Perfil de Usuario</span>
+<div id="profileModal" style="display: none;" data-modal="profile-modal" onclick="if(event.target===this) window.closeAllModals();" class="modal fixed modal-overlay modal-backdrop inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0B0D12]/85 backdrop-blur-md hidden">
+<div class="w-full max-w-2xl sm:max-w-3xl bg-[#13161F] border border-white/[0.09] rounded-2xl p-4 sm:p-6 shadow-2xl relative text-slate-100 max-h-[90vh] overflow-y-auto">
+<div class="flex items-center justify-between pb-3.5 border-b border-white/[0.08]">
+<h3 class="text-base font-bold text-white flex items-center gap-2 tracking-tight">
+<svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+<span>Mi Perfil</span>
 </h3>
-<button type="button" onclick="window.closeAllModals()" class="close-btn w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer text-base" style="cursor: pointer !important; pointer-events: auto !important; position: relative; z-index: 100001 !important;">&times;</button>
+<button type="button" onclick="window.closeAllModals()" class="close-btn w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer text-base" style="cursor: pointer !important; pointer-events: auto !important; position: relative; z-index: 100001 !important;">&times;</button>
 </div>
 <button type="button" onclick="window.closeElement('user-profile-modal')" style="display:none;" aria-hidden="true">X</button>
 <div class="profile-body py-4 space-y-4 text-slate-100" id="profile-content"></div>
 </div>
 </div>
-<div id="settingsModal" style="display: none;" data-modal="settings-modal" onclick="if(event.target===this) window.closeAllModals();" class="modal fixed modal-overlay modal-backdrop inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md hidden">
-<div class="w-full max-w-md bg-[#0f172a] border border-sky-400/50 rounded-3xl p-6 shadow-2xl relative overflow-hidden text-slate-100 max-h-[90vh] overflow-y-auto">
-<div class="flex items-center justify-between pb-4 border-b border-slate-800">
-<h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
-<span>⚙️</span>
+<div id="settingsModal" style="display: none;" data-modal="settings-modal" onclick="if(event.target===this) window.closeAllModals();" class="modal fixed modal-overlay modal-backdrop inset-0 z-50 flex items-center justify-center p-4 bg-[#0B0D12]/85 backdrop-blur-md hidden">
+<div class="w-full max-w-md bg-[#13161F] border border-white/[0.09] rounded-2xl p-6 shadow-2xl relative overflow-hidden text-slate-100 max-h-[90vh] overflow-y-auto">
+<div class="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+<h3 class="text-base font-bold text-white flex items-center gap-2 tracking-tight">
+<svg class="w-4 h-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
 <span>Ajustes y Configuración</span>
 </h3>
-<button type="button" onclick="window.closeAllModals()" class="close-btn w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer text-base" style="cursor: pointer !important; pointer-events: auto !important; position: relative; z-index: 100001 !important;">&times;</button>
+<button type="button" onclick="window.closeAllModals()" class="close-btn w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer text-base" style="cursor: pointer !important; pointer-events: auto !important; position: relative; z-index: 100001 !important;">&times;</button>
 </div>
-<div class="py-4 space-y-5 text-xs sm:text-sm">
-<div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-2">
+<div class="py-4 space-y-4 text-xs sm:text-sm">
+<div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2">
 <div class="flex items-center justify-between">
-<label for="settingsMasterVolume" class="font-bold text-slate-200 flex items-center gap-2">
-<span>🔊</span>
+<label for="settingsMasterVolume" class="font-semibold text-slate-200 flex items-center gap-2">
 <span>Volumen General</span>
 </label>
-<span id="settingsVolumeDisplay" class="font-mono text-sky-400 font-extrabold text-xs px-2 py-0.5 rounded-md bg-slate-900 border border-sky-500/30">100%</span>
+<span id="settingsVolumeDisplay" class="font-mono text-amber-300 font-bold text-xs px-2 py-0.5 rounded bg-[#0B0D12] border border-white/10 tabular-nums">100%</span>
 </div>
 <p class="text-[11px] text-slate-400">Controla el volumen de audio, video, efectos y pronunciación (TTS).</p>
-<input type="range" id="settingsMasterVolume" min="0" max="100" value="100" oninput="handleMasterVolumeChange(this.value)" class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-sky-400 border border-slate-700">
+<input type="range" id="settingsMasterVolume" min="0" max="100" value="100" oninput="handleMasterVolumeChange(this.value)" class="w-full h-2 bg-[#0B0D12] rounded-lg appearance-none cursor-pointer accent-amber-400 border border-white/10">
 </div>
-<div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-2">
-<label for="settingsThemeSelect" class="font-bold text-slate-200 flex items-center gap-2">
-<span>🎨</span>
+<div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2">
+<label for="settingsThemeSelect" class="font-semibold text-slate-200 flex items-center gap-2">
 <span>Tema Visual</span>
 </label>
 <p class="text-[11px] text-slate-400">Selecciona la apariencia cromática de la aplicación.</p>
-<select id="settingsThemeSelect" onchange="handleThemeChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-medium text-xs focus:outline-none focus:border-sky-400 transition cursor-pointer">
-<option value="dark">Modo Oscuro Profundo (Predeterminado)</option>
-<option value="neon-light">Modo Neón / Claro</option>
+<select id="settingsThemeSelect" onchange="handleThemeChange(this.value)" class="w-full px-3 py-2 rounded-lg bg-[#0B0D12] border border-white/10 text-slate-200 font-medium text-xs focus:outline-none focus:border-amber-400 transition cursor-pointer">
+<option value="dark">Modo Oscuro Editorial (Predeterminado)</option>
+<option value="neon-light">Modo Alto Contraste</option>
 </select>
 </div>
-<div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-2">
-<label for="settingsFontSelect" class="font-bold text-slate-200 flex items-center gap-2">
-<span>🔤</span>
+<div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2">
+<label for="settingsFontSelect" class="font-semibold text-slate-200 flex items-center gap-2">
 <span>Tipografía</span>
 </label>
 <p class="text-[11px] text-slate-400">Optimiza la lectura según tus preferencias cognitivas.</p>
-<select id="settingsFontSelect" onchange="handleFontFamilyChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-medium text-xs focus:outline-none focus:border-sky-400 transition cursor-pointer">
+<select id="settingsFontSelect" onchange="handleFontFamilyChange(this.value)" class="w-full px-3 py-2 rounded-lg bg-[#0B0D12] border border-white/10 text-slate-200 font-medium text-xs focus:outline-none focus:border-amber-400 transition cursor-pointer">
 <option value="sans">Sans Moderna</option>
 <option value="dyslexic">Dislexia Friendly / OpenDyslexic</option>
 <option value="classic">Clásica</option>
 </select>
 </div>
-<div class="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-2">
-<label for="settingsTtsSpeedSelect" class="font-bold text-slate-200 flex items-center gap-2">
-<span>🗣️</span>
+<div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-2">
+<label for="settingsTtsSpeedSelect" class="font-semibold text-slate-200 flex items-center gap-2">
 <span>Velocidad de Pronunciación</span>
 </label>
 <p class="text-[11px] text-slate-400">Ajusta el ritmo del Speaking Coach y la voz de la app.</p>
-<select id="settingsTtsSpeedSelect" onchange="handleTtsSpeedChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 font-medium text-xs focus:outline-none focus:border-sky-400 transition cursor-pointer">
+<select id="settingsTtsSpeedSelect" onchange="handleTtsSpeedChange(this.value)" class="w-full px-3 py-2 rounded-lg bg-[#0B0D12] border border-white/10 text-slate-200 font-medium text-xs focus:outline-none focus:border-amber-400 transition cursor-pointer">
 <option value="0.75">0.75x Lenta</option>
 <option value="1.0" selected>1.0x Normal</option>
 <option value="1.25">1.25x Rápida</option>
 </select>
 </div>
-<div class="pt-2">
-<div class="pt-1">
-<button type="button" id="settingsFeedbackBtn" onclick="window.openFeedbackModal()" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-extrabold text-xs sm:text-sm transition shadow-lg shadow-sky-600/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95 border border-sky-400/40">
-<span>💬</span>
+<div class="pt-2 space-y-2.5">
+<button type="button" id="settingsFeedbackBtn" onclick="window.openFeedbackModal()" class="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 text-slate-200 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-95">
 <span>Enviar Comentarios</span>
 </button>
-</div>
-<button type="button" id="logout-btn" data-action="logout" onclick="window.logout(); if(typeof handleLogoutFromSettings==='function') handleLogoutFromSettings();" style="cursor: pointer; pointer-events: auto;" class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 hover:from-rose-500 hover:to-red-500 text-white font-extrabold text-xs sm:text-sm transition shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95 border border-rose-400/40">
-<span>🚪</span>
+<button type="button" id="logout-btn" data-action="logout" onclick="window.logout(); if(typeof handleLogoutFromSettings==='function') handleLogoutFromSettings();" style="cursor: pointer; pointer-events: auto;" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 cursor-pointer active:scale-95">
 <span>Cerrar Sesión</span>
 </button>
 </div>
@@ -2351,24 +2294,24 @@ Continuar
 </div>
 </div>
 
-<div id="feedbackModal" style="display: none;" data-modal="feedback-modal" onclick="if(event.target===this) window.closeAllModals();" class="modal fixed modal-overlay modal-backdrop inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md hidden">
-<div class="w-full max-w-md bg-[#0f172a] border border-sky-400/50 rounded-3xl p-5 shadow-2xl relative overflow-hidden text-slate-100 max-h-[90vh] overflow-y-auto">
-<div class="flex items-center justify-between pb-3 border-b border-slate-800">
-<h3 class="text-base font-black text-white flex items-center gap-2"><span>💬</span><span>Enviar Comentarios</span></h3>
-<button type="button" onclick="window.closeAllModals()" class="close-btn w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer text-base">&times;</button>
+<div id="feedbackModal" style="display: none;" data-modal="feedback-modal" onclick="if(event.target===this) window.closeAllModals();" class="modal fixed modal-overlay modal-backdrop inset-0 z-50 flex items-center justify-center p-4 bg-[#0B0D12]/85 backdrop-blur-md hidden">
+<div class="w-full max-w-md bg-[#13161F] border border-white/[0.09] rounded-2xl p-5 shadow-2xl relative overflow-hidden text-slate-100 max-h-[90vh] overflow-y-auto">
+<div class="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+<h3 class="text-base font-bold text-white flex items-center gap-2"><span>Enviar Comentarios</span></h3>
+<button type="button" onclick="window.closeAllModals()" class="close-btn w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer text-base">&times;</button>
 </div>
 <div class="py-3 space-y-3 text-xs sm:text-sm">
-<p class="text-slate-300 text-xs">Tus opiniones y sugerencias nos ayudan a mejorar MasterENG.</p>
+<p class="text-slate-400 text-xs">Tus opiniones y sugerencias nos ayudan a mejorar MasterENG.</p>
 <div class="relative">
- <textarea id="feedbackTextInput" rows="4" maxlength="1200" oninput="window.updateFeedbackWordCount()" placeholder="Escribe tu comentario aquí (máximo 100 palabras)..." class="w-full p-3 rounded-2xl bg-slate-900 border border-slate-700 focus:border-sky-400 focus:outline-none text-slate-100 text-xs sm:text-sm placeholder-slate-500 resize-none transition"></textarea>
- <div class="flex items-center justify-between mt-1 text-[11px] text-slate-400">
-  <span id="feedbackWordCountBadge" class="font-mono text-sky-400 font-bold">0 / 100 palabras</span>
-  <span id="feedbackDailyLimitBadge" class="text-slate-500">Envíos hoy: 0/5</span>
+ <textarea id="feedbackTextInput" rows="4" maxlength="1200" oninput="window.updateFeedbackWordCount()" placeholder="Escribe tu comentario aquí (máximo 100 palabras)..." class="w-full p-3 rounded-xl bg-[#0B0D12] border border-white/10 focus:border-amber-400 focus:outline-none text-slate-100 text-xs sm:text-sm placeholder-slate-500 resize-none transition"></textarea>
+ <div class="flex items-center justify-between mt-1.5 text-[11px] text-slate-400">
+  <span id="feedbackWordCountBadge" class="font-mono text-amber-400 font-bold tabular-nums">0 / 100 palabras</span>
+  <span id="feedbackDailyLimitBadge" class="text-slate-500 tabular-nums">Envíos hoy: 0/5</span>
  </div>
 </div>
 <div id="feedbackMessageAlert" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
-<button type="button" id="feedbackSubmitBtn" onclick="window.handleFeedbackSubmit()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-extrabold text-xs sm:text-sm transition shadow-lg shadow-sky-500/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95 border border-sky-400/50">
- <span>🚀</span><span>Enviar mensaje al autor</span><span style="display:none;" aria-hidden="true">Enviar a Base de Datos</span>
+<button type="button" id="feedbackSubmitBtn" onclick="window.handleFeedbackSubmit()" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-95">
+ <span>Enviar mensaje al autor</span><span style="display:none;" aria-hidden="true">Enviar a Base de Datos</span>
 </button>
 </div>
 </div>
@@ -2386,7 +2329,7 @@ Continuar
 <div class="flex flex-col items-center justify-center bg-slate-800/60 border border-slate-700/70 rounded-2xl p-4 w-full md:w-56 shrink-0 text-center shadow-lg">
 <div class="w-16 h-16 sm:w-20 sm:h-20 mb-2 relative">
 <svg class="w-full h-full" viewBox="0 0 100 100"><use href="#robotMascotGraphic"/></svg>
-<div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping absolute top-1 right-1"></div>
+<div class="w-2 h-2 rounded-full bg-emerald-400 absolute top-1 right-1"></div>
 </div>
 <span class="text-xs font-black text-sky-400 uppercase tracking-wider">Robot Tutor IA</span>
 <p id="rouletteTutorSpeech" class="text-[11px] text-slate-300 mt-1.5 leading-snug">
@@ -2473,22 +2416,22 @@ Entendido & Continuar
 </button>
 </div>
 </div>
-<div id="forceUpdateOverlay" style="display: none; z-index: 999999;" class="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-slate-950/98 backdrop-blur-2xl hidden">
-<div class="w-full max-w-md bg-[#090d16] border-2 border-amber-500/70 rounded-3xl p-6 sm:p-8 shadow-2xl relative text-center text-slate-100 flex flex-col items-center">
-<div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-3xl mb-4 shadow-lg shadow-amber-500/20 animate-bounce">
-⚠️
+<div id="forceUpdateOverlay" style="display: none; z-index: 999999;" class="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-[#0B0D12]/95 backdrop-blur-xl hidden">
+<div class="w-full max-w-md bg-[#13161F] border border-amber-500/40 rounded-2xl p-6 sm:p-8 shadow-2xl relative text-center text-slate-100 flex flex-col items-center">
+<div class="w-14 h-14 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4">
+  <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
 </div>
-<span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-[11px] font-bold text-amber-300 uppercase tracking-wider mb-2">
+<span class="px-2.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300 uppercase tracking-wider mb-2">
 Aviso del Sistema
 </span>
-<h2 class="text-xl sm:text-2xl font-black text-white tracking-wide mb-2">
+<h2 class="text-xl font-bold text-white tracking-tight mb-2">
 Actualización Requerida
 </h2>
-<p id="forceUpdateDescription" class="text-xs sm:text-sm text-slate-300 mb-6 leading-relaxed">
+<p id="forceUpdateDescription" class="text-xs sm:text-sm text-slate-400 mb-6 leading-relaxed">
 Para garantizar la compatibilidad con el motor 3D, la base de datos PostgreSQL y la sincronización de contenidos, debes actualizar a la versión más reciente.
 </p>
-<a id="forceUpdateDownloadLink" href="https://english-app-frontend-3j9w.onrender.com" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:from-amber-400 hover:via-orange-400 hover:to-rose-500 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider transition shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2 cursor-pointer active:scale-95 text-decoration-none">
-<span>📥 Descargar Actualización</span>
+<a id="forceUpdateDownloadLink" href="https://english-app-frontend-3j9w.onrender.com" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-6 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm uppercase tracking-wider transition shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-95 text-decoration-none">
+<span>Descargar Actualización</span>
 </a>
 </div>
 </div>

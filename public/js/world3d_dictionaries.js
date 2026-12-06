@@ -10,41 +10,6 @@
   // 1. Phrasal Verbs Extremos de la A a la Z
   const PHRASAL_VERBS_A_Z = [
   {
-    "term": "Get past",
-    "pron": "/ɡet pæst/",
-    "meaning": "Dejar pasar, dejarlo atrás (Superar un tropiezo o bloqueo mental)",
-    "example": "You need to get past this disappointment and keep moving forward."
-  },
-
-  {
-    "term": "Hold back / Hinder",
-    "pron": "/hoʊld bæk / ˈhɪn.dɚ/",
-    "meaning": "Retroceder / Frenar (Contener el avance o dificultar el progreso)",
-    "example": "Don't let fear hold back or hinder your dreams."
-  },
-
-  {
-    "term": "I plucked up the courage to...",
-    "pron": "/aɪ plʌkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
-    "meaning": "Junté valor para... (Vencer la timidez y dar el paso al frente)",
-    "example": "She plucked up the courage to speak in public."
-  },
-
-  {
-    "term": "I mustered up the courage to...",
-    "pron": "/aɪ ˈmʌs.tɚd ʌp ðə ˈkɜːr.ɪdʒ tuː/",
-    "meaning": "Reuní el valor para... (Armarse de valor ante un gran reto)",
-    "example": "I mustered up the courage to ask for a promotion."
-  },
-
-  {
-    "term": "I worked up the courage to...",
-    "pron": "/aɪ wɜːrkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
-    "meaning": "Tomé valor para... (Reunir el coraje para afrontar una situación difícil)",
-    "example": "I worked up the courage to talk to her."
-  },
-
-  {
     "term": "Abide by",
     "pron": "/əˈbaɪd baɪ/",
     "meaning": "Acatar las reglas al pie de la letra o cumplir con lo acordado",
@@ -107,8 +72,8 @@
   {
     "term": "Answer back",
     "pron": "/ˈæn.sɚ bæk/",
-    "meaning": "Contestarle feo a alguien o ser respondón",
-    "example": "No le vayas a answer back a tu jefa porque te va peor."
+    "meaning": "Contestar / Replicar de forma desafiante o respondona",
+    "example": "Don't answer back when your coach is giving instructions."
   },
   {
     "term": "Answer for",
@@ -197,8 +162,8 @@
   {
     "term": "Back up",
     "pron": "/bæk ʌp/",
-    "meaning": "Hacer un respaldo de datos o tirar paro (apoyar a un compa)",
-    "example": "Haz un back up de tu tesis y yo te back up si te preguntan."
+    "meaning": "Apoyar, respaldar a alguien o hacer una copia de seguridad",
+    "example": "Don't worry, I'll back you up in front of the manager."
   },
   {
     "term": "Bail out",
@@ -353,8 +318,8 @@
   {
     "term": "Bounce back",
     "pron": "/baʊns bæk/",
-    "meaning": "Recuperarse de volada de una caída, quiebra o enfermedad",
-    "example": "Ese negocio quebró pero el dueño supo bounce back con todo."
+    "meaning": "Recuperarse rápido de una caída, derrota, crisis o mal momento",
+    "example": "After a tough year, the company managed to bounce back stronger."
   },
   {
     "term": "Branch out",
@@ -491,8 +456,8 @@
   {
     "term": "Call off",
     "pron": "/kɑːl ɔːf/",
-    "meaning": "Cancelar un evento o compromiso",
-    "example": "Tuvieron que call off la cascarita de fútbol por el tormentón."
+    "meaning": "Cancelar un evento, plan o compromiso",
+    "example": "We called off the party."
   },
   {
     "term": "Call on",
@@ -515,8 +480,8 @@
   {
     "term": "Carry on",
     "pron": "/ˈkær.i ɑːn/",
-    "meaning": "Seguir adelante a pesar de las broncas",
-    "example": "Aunque la cosa esté difícil, hay que carry on sin rajarse."
+    "meaning": "Seguir adelante / Continuar con lo que se estaba haciendo",
+    "example": "Carry on, don't stop."
   },
   {
     "term": "Carry out",
@@ -529,6 +494,12 @@
     "pron": "/kæʃ ɪn ɑːn/",
     "meaning": "Aprovechar la racha para sacar una buena lana",
     "example": "Los taqueros cashed in on el desfile vendiendo el triple."
+  },
+  {
+    "term": "Cash out",
+    "pron": "/kæʃ aʊt/",
+    "meaning": "Retirar o cobrar dinero (ganancias, fichas o fondos)",
+    "example": "I need to cash out my winnings."
   },
   {
     "term": "Catch on",
@@ -617,8 +588,8 @@
   {
     "term": "Clear up",
     "pron": "/klɪr ʌp/",
-    "meaning": "Aclarar un malentendido o despejarse el cielo",
-    "example": "Tenemos que sentarnos a platicar para clear up este enredo."
+    "meaning": "Aclarar algo (dudas o malentendidos) / Despejarse el cielo",
+    "example": "Let's clear this up."
   },
   {
     "term": "Cling to",
@@ -653,8 +624,8 @@
   {
     "term": "Come back",
     "pron": "/kʌm bæk/",
-    "meaning": "Regresar al barrio o volver a estar en la jugada",
-    "example": "Ese boxeador veterano wants to come back al ring este año."
+    "meaning": "Volver / Regresar a un lugar, actividad o nivel anterior",
+    "example": "When are you going to come back from your trip?"
   },
   {
     "term": "Come down with",
@@ -689,8 +660,8 @@
   {
     "term": "Count on",
     "pron": "/kaʊnt ɑːn/",
-    "meaning": "Contar con el apoyo incondicional de alguien",
-    "example": "Sabes que puedes count on mí para las que sean."
+    "meaning": "Contar con / Confiar plenamente en alguien o algo",
+    "example": "You can count on me."
   },
   {
     "term": "Crack down on",
@@ -723,6 +694,12 @@
     "example": "Ve cross out las tareas que ya vayas completando."
   },
   {
+    "term": "Cry out",
+    "pron": "/kraɪ aʊt/",
+    "meaning": "Gritar fuerte o pedir ayuda con desesperación",
+    "example": "He cried out for help."
+  },
+  {
     "term": "Cut back on",
     "pron": "/kʌt bæk ɑːn/",
     "meaning": "Bajarle al gasto o al consumo de algo por salud",
@@ -743,8 +720,8 @@
   {
     "term": "Cut off",
     "pron": "/kʌt ɔːf/",
-    "meaning": "Cortarle el servicio a alguien o cerrársele a un carro",
-    "example": "Un taxi me cut off bien feo en la glorieta."
+    "meaning": "Cortar relación / Dejar de hablarle a alguien (también cortar un servicio o cerrarse al paso)",
+    "example": "She cut off her ex."
   },
   {
     "term": "Cut out",
@@ -1209,6 +1186,12 @@
     "example": "Ya supéralo y get over esa ruptura amorosa."
   },
   {
+    "term": "Get past",
+    "pron": "/ɡet pæst/",
+    "meaning": "Dejar pasar, dejarlo atrás (Superar un tropiezo o bloqueo mental)",
+    "example": "You need to get past this disappointment and keep moving forward."
+  },
+  {
     "term": "Get rid of",
     "pron": "/ɡet rɪd əv/",
     "meaning": "Deshacerse de cacharros viejos que ya estorban",
@@ -1249,6 +1232,12 @@
     "pron": "/ɡɪv aʊt/",
     "meaning": "Repartir volantes o agotarse una máquina / las fuerzas",
     "example": "Se pusieron en la esquina a give out muestras gratis."
+  },
+  {
+    "term": "Give someone up for adoption",
+    "pron": "/ɡɪv ˈsʌm.wʌn ʌp fɔːr əˈdɑːp.ʃən/",
+    "meaning": "Dar en adopción a alguien (entregar legalmente a un menor para que otra familia lo críe)",
+    "example": "They had to give the baby up for adoption so he could have a stable home."
   },
   {
     "term": "Give up",
@@ -1457,8 +1446,14 @@
   {
     "term": "Hold back",
     "pron": "/hoʊld bæk/",
-    "meaning": "Contenerse las lágrimas o guardarse una opinión",
-    "example": "Quiso hold back el llanto pero la emoción le ganó."
+    "meaning": "Contenerse / Frenarse / Retener algo para no avanzar o expresarse",
+    "example": "Don't hold back your ideas during the meeting."
+  },
+  {
+    "term": "Hold back / Hinder",
+    "pron": "/hoʊld bæk / ˈhɪn.dɚ/",
+    "meaning": "Retroceder / Frenar (Contener el avance o dificultar el progreso)",
+    "example": "Don't let fear hold back or hinder your dreams."
   },
   {
     "term": "Hold off",
@@ -1495,6 +1490,24 @@
     "pron": "/ˈhɝː.i ʌp/",
     "meaning": "¡Apúrate que se nos hace tarde! / Ponerle velocidad",
     "example": "Hurry up carnal, que si no llegamos a tiempo nos cierran la reja."
+  },
+  {
+    "term": "I mustered up the courage to...",
+    "pron": "/aɪ ˈmʌs.tɚd ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+    "meaning": "Reuní el valor para... (Armarse de valor ante un gran reto)",
+    "example": "I mustered up the courage to ask for a promotion."
+  },
+  {
+    "term": "I plucked up the courage to...",
+    "pron": "/aɪ plʌkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+    "meaning": "Junté valor para... (Vencer la timidez y dar el paso al frente)",
+    "example": "She plucked up the courage to speak in public."
+  },
+  {
+    "term": "I worked up the courage to...",
+    "pron": "/aɪ wɜːrkt ʌp ðə ˈkɜːr.ɪdʒ tuː/",
+    "meaning": "Tomé valor para... (Reunir el coraje para afrontar una situación difícil)",
+    "example": "I worked up the courage to talk to her."
   },
   {
     "term": "Identify with",
@@ -2171,8 +2184,8 @@
   {
     "term": "Pay back",
     "pron": "/peɪ bæk/",
-    "meaning": "Devolver el dinero prestado o cobrarse una factura",
-    "example": "Te juro que te pay back cada centavo el día de pago."
+    "meaning": "Pagar de vuelta / Devolver dinero prestado (o cobrarse un favor)",
+    "example": "I will pay back every dollar you lent me this Friday."
   },
   {
     "term": "Pay down",
@@ -2387,8 +2400,8 @@
   {
     "term": "Pull out",
     "pron": "/pʊl aʊt/",
-    "meaning": "Sacar algo del bolsillo / retirarse de una inversión",
-    "example": "Decidió pull out su dinero antes de que cayera la bolsa."
+    "meaning": "Salirse / Retirarse de un acuerdo o actividad (también sacar algo hacia afuera)",
+    "example": "The team decided to pull out of the tournament at the last minute."
   },
   {
     "term": "Pull over",
@@ -3131,8 +3144,8 @@
   {
     "term": "Step back",
     "pron": "/step bæk/",
-    "meaning": "Dar un paso atrás para ver el panorama completo",
-    "example": "Hay que step back y analizar la situación con la cabeza fría."
+    "meaning": "Dar un paso atrás / Retroceder para tomar distancia y analizar con calma",
+    "example": "Take a moment to step back and look at the bigger picture."
   },
   {
     "term": "Step down",
@@ -3855,16 +3868,16 @@
     "example": "El supervisor had to write up un reporte sobre el accidente en la obra."
   },
   {
-    "term": "X out",
-    "pron": "/ɛks aʊt/",
-    "meaning": "Tachar con una cruz o eliminar renglones de una lista",
-    "example": "Tacha con tinta roja: please X out the names of anyone who canceled."
-  },
-  {
     "term": "X off",
     "pron": "/ɛks ɔːf/",
     "meaning": "Tachar o marcar casillas conforme se completan los pendientes",
     "example": "Conforme liquides pendientes, make sure to X off each item on your board."
+  },
+  {
+    "term": "X out",
+    "pron": "/ɛks aʊt/",
+    "meaning": "Tachar con una cruz o eliminar renglones de una lista",
+    "example": "Tacha con tinta roja: please X out the names of anyone who canceled."
   },
   {
     "term": "Yearn for",
@@ -3918,76 +3931,6 @@
 
   // 2. Vocabulario Coloquial, Expresiones y Slang de México
   const COLLOQUIAL_VOCABULARY = [
-  {
-    "term": "Hoarsely",
-    "pron": "/ˈhɔːrs.li/",
-    "meaning": "Con voz ronca (Hablar de manera áspera o quebrada por cansancio o emoción)",
-    "example": "'I can't talk right now,' he whispered hoarsely."
-  },
-
-  {
-    "term": "Longing / To long",
-    "pron": "/ˈlɑːŋ.ɪŋ / tuː lɑːŋ/",
-    "meaning": "Extrañar (a alguien) / Anhelar (Sentir un deseo profundo o añoranza)",
-    "example": "I long to return home; the longing grew stronger every day."
-  },
-
-  {
-    "term": "Wholesome",
-    "pron": "/ˈhoʊl.səm/",
-    "meaning": "Tierno / Íntegro (Saludable, puro y reconfortante para el espíritu)",
-    "example": "It was a wholesome family movie that left everyone smiling."
-  },
-
-  {
-    "term": "Bloodline",
-    "pron": "/ˈblʌd.laɪn/",
-    "meaning": "Descendencia / Linaje (Historia y sucesión familiar)",
-    "example": "He takes great pride in honoring his ancient family bloodline."
-  },
-
-  {
-    "term": "Lack",
-    "pron": "/læk/",
-    "meaning": "Falta (de algo) / Carencia o escasez de un recurso importante",
-    "example": "Her lack of experience was compensated by her determination."
-  },
-
-  {
-    "term": "Roadblock",
-    "pron": "/ˈroʊd.blɑːk/",
-    "meaning": "Obstáculo / Traba (Bloqueo o impedimento en el camino)",
-    "example": "We hit a legal roadblock during the contract negotiations."
-  },
-
-  {
-    "term": "Weak link",
-    "pron": "/wiːk lɪŋk/",
-    "meaning": "El eslabón más débil / El punto débil (La parte más vulnerable del equipo)",
-    "example": "He's the weak link of the team, so we must support him to improve."
-  },
-
-  {
-    "term": "Setback",
-    "pron": "/ˈset.bæk/",
-    "meaning": "Retroceso / Contratiempo / Tropezón (Dificultad o retraso inesperado)",
-    "example": "It was just a setback; keep your head up and try again."
-  },
-
-  {
-    "term": "Overcome",
-    "pron": "/ˌoʊ.vɚˈkʌm/",
-    "meaning": "Superar (Vencer obstáculos, miedos o dificultades)",
-    "example": "She overcame every obstacle and achieved her diploma."
-  },
-
-  {
-    "term": "Slow but steady wins the race",
-    "pron": "/sloʊ bʌt ˈsted.i wɪnz ðə reɪs/",
-    "meaning": "Lento pero seguro (La constancia y el esfuerzo continuo superan a la prisa)",
-    "example": "Keep practicing daily; slow but steady wins the race."
-  },
-
   {
     "term": "A las vivas",
     "pron": "/ɑː lɑːs ˈviː.vɑːs/",
@@ -4055,6 +3998,12 @@
     "example": "Ponte al tiro con el semáforo porque ahí siempre se paran los tránsitos."
   },
   {
+    "term": "Ameliorate",
+    "pron": "/əˈmiːl.jə.reɪt/",
+    "meaning": "Mejorar / Aliviar (hacer más llevadera o favorable una situación difícil o injusta)",
+    "example": "New community programs helped ameliorate living conditions in the area."
+  },
+  {
     "term": "Andar con todo",
     "pron": "/ɑːnˈdɑːr koʊn ˈtoʊ.doʊ/",
     "meaning": "Estar en su mejor momento rindiendo al cien por ciento",
@@ -4103,6 +4052,12 @@
     "example": "Jamás pensé que mi socio me fuera a betray de esa manera."
   },
   {
+    "term": "Bloodline",
+    "pron": "/ˈblʌd.laɪn/",
+    "meaning": "Descendencia / Linaje (Historia y sucesión familiar)",
+    "example": "He takes great pride in honoring his ancient family bloodline."
+  },
+  {
     "term": "Blunt",
     "pron": "/blʌnt/",
     "meaning": "Directo al grano y sin rodeos / sin filo",
@@ -4119,6 +4074,12 @@
     "pron": "/boʊˈtɑː.nɑː/",
     "meaning": "Aperitivo o antojito salado para botanear con amigos",
     "example": "Puse unos cacahuates y papitas de botana para ver el partido."
+  },
+  {
+    "term": "Bottom of the ocean",
+    "pron": "/ˈbɑː.t̬əm əv ði ˈoʊ.ʃən/",
+    "meaning": "Fondo del océano (también usado para algo perdido en lo más profundo o imposible de recuperar)",
+    "example": "The sunken ship rests at the bottom of the ocean."
   },
   {
     "term": "Brake",
@@ -4193,6 +4154,12 @@
     "example": "Apenas conseguí chamba de diseñador gráfico en una agencia."
   },
   {
+    "term": "Cheers",
+    "pron": "/tʃɪrz/",
+    "meaning": "¡Salud! (al brindar; en inglés británico también significa \"gracias\" o \"nos vemos\")",
+    "example": "Raise your glasses, everyone—cheers to a great year!"
+  },
+  {
     "term": "Chela",
     "pron": "/ˈtʃe.lɑː/",
     "meaning": "Cerveza bien fría y espumosa",
@@ -4221,6 +4188,12 @@
     "pron": "/koʊsˈtɑːr uːn ˈoʊ.hoʊ deɪ lɑː ˈkɑː.rɑː/",
     "meaning": "Ser excesivamente caro o carísimo de comprar",
     "example": "Esa refacción importada cuesta un ojo de la cara y no se consigue fácil."
+  },
+  {
+    "term": "Cotton",
+    "pron": "/ˈkɑː.tən/",
+    "meaning": "Algodón (fibra natural suave usada en ropa, telas y primeros auxilios)",
+    "example": "This shirt is made of 100% soft organic cotton."
   },
   {
     "term": "Crawl",
@@ -4343,6 +4316,12 @@
     "example": "Hay que echarle ganas al estudio para conseguir un buen porvenir."
   },
   {
+    "term": "Enlighten me",
+    "pron": "/ɪnˈlaɪ.tən miː/",
+    "meaning": "Ilumíname / Explícame (cuéntame qué pasó o aclárame esto; a veces irónico)",
+    "example": "You seem to know everything about the plan—please enlighten me."
+  },
+  {
     "term": "Estar cañón",
     "pron": "/esˈtɑːr kɑːˈnjoʊn/",
     "meaning": "Estar sumamente difícil o complicada la cosa",
@@ -4373,6 +4352,30 @@
     "example": "Ese compa ya andaba hasta las manitas y lo mandaron en taxi a su casa."
   },
   {
+    "term": "Exacerbate",
+    "pron": "/ɪɡˈzæs.ɚ.beɪt/",
+    "meaning": "Exacerbar / Agravar (empeorar intensamente un problema, conflicto o síntoma existente)",
+    "example": "Rising fuel costs will only exacerbate the economic crisis."
+  },
+  {
+    "term": "Far-fetched",
+    "pron": "/ˌfɑːrˈfetʃt/",
+    "meaning": "Difícil de creer / Descabellado / Rebuscado (poco probable o exagerado)",
+    "example": "His excuse about aliens taking his laptop sounds pretty far-fetched."
+  },
+  {
+    "term": "Fetch",
+    "pron": "/fetʃ/",
+    "meaning": "Traer / Ir por algo y volver con ello (también ir por la pelota un perro)",
+    "example": "Could you fetch my jacket from the car, please?"
+  },
+  {
+    "term": "Fly low",
+    "pron": "/flaɪ loʊ/",
+    "meaning": "Pasar desapercibido / Mantener un perfil bajo para no llamar la atención",
+    "example": "After the mistake at work, he decided to fly low for a few days."
+  },
+  {
     "term": "Follow in someone's footsteps",
     "pron": "/ˈfɑː.loʊ ɪn ˈsʌm.wʌnz ˈfʊt.steps/",
     "meaning": "Seguir los pasos o el ejemplo de superación de un familiar",
@@ -4383,6 +4386,18 @@
     "pron": "/ɡɑːrˈnɑː.tʃɑː/",
     "meaning": "Comida callejera tradicional mexicana rica y frita",
     "example": "Los fines de semana nos encanta cenar garnachas en el tianguis."
+  },
+  {
+    "term": "Get bounced",
+    "pron": "/ɡet baʊnst/",
+    "meaning": "Que te saquen o te corran de un lugar (como un bar/evento, o que rebote un pago)",
+    "example": "He got bounced from the club for trying to skip the line."
+  },
+  {
+    "term": "Get nuked",
+    "pron": "/ɡet nuːkt/",
+    "meaning": "Ser humillado, aplastado o destruido por completo (slang de gaming o debates)",
+    "example": "Our squad got nuked in the final round of the tournament."
   },
   {
     "term": "Get your feet wet",
@@ -4421,6 +4436,12 @@
     "example": "No te hagas pato y ponte a barrer la entrada del local."
   },
   {
+    "term": "Harm",
+    "pron": "/hɑːrm/",
+    "meaning": "Dañar / Perjudicar (causar daño físico, emocional o material)",
+    "example": "Too much sun exposure can seriously harm your skin."
+  },
+  {
     "term": "Harsh",
     "pron": "/hɑːrʃ/",
     "meaning": "Severo, áspero o un regaño con palabras muy duras",
@@ -4433,16 +4454,22 @@
     "example": "El hedgehog se hizo bolita con todas sus púas cuando se asustó."
   },
   {
-    "term": "Hold a grudge",
-    "pron": "/hoʊld ə ɡrʌdʒ/",
-    "meaning": "Guardarle rencor o resentimiento añejo a alguien",
-    "example": "He holds grudges por cualquier tontería, es muy resentido."
-  },
-  {
     "term": "Híjole",
     "pron": "/ˈiː.hoʊ.le/",
     "meaning": "¡Caramba! Expresión de lamento, sorpresa o asombro",
     "example": "¡Híjole, se me olvidó apagar el frijol en la estufa!"
+  },
+  {
+    "term": "Hoarsely",
+    "pron": "/ˈhɔːrs.li/",
+    "meaning": "Con voz ronca (Hablar de manera áspera o quebrada por cansancio o emoción)",
+    "example": "'I can't talk right now,' he whispered hoarsely."
+  },
+  {
+    "term": "Hold a grudge",
+    "pron": "/hoʊld ə ɡrʌdʒ/",
+    "meaning": "Guardarle rencor o resentimiento añejo a alguien",
+    "example": "He holds grudges por cualquier tontería, es muy resentido."
   },
   {
     "term": "I got stained with",
@@ -4457,10 +4484,22 @@
     "example": "I stained myself with pintura fresca por no fijarme."
   },
   {
+    "term": "It's rigged",
+    "pron": "/ɪts rɪɡd/",
+    "meaning": "Está arreglado / Es trampa (cuando un juego, sorteo o sistema está manipulado)",
+    "example": "I lost ten times in a row—I swear this game, it's rigged!"
+  },
+  {
     "term": "Jale",
     "pron": "/ˈhɑː.le/",
     "meaning": "Trabajo, empleo o faena que hay que sacar",
     "example": "Tengo mucho jale acumulado en el taller mecánico esta semana."
+  },
+  {
+    "term": "Lack",
+    "pron": "/læk/",
+    "meaning": "Falta (de algo) / Carencia o escasez de un recurso importante",
+    "example": "Her lack of experience was compensated by her determination."
   },
   {
     "term": "Lamppost",
@@ -4481,10 +4520,22 @@
     "example": "Un camión rozó el light pole y casi tira los cables."
   },
   {
+    "term": "Loan",
+    "pron": "/loʊn/",
+    "meaning": "Préstamo (dinero que se pide o se otorga con el compromiso de devolverlo, normalmente con interés)",
+    "example": "She applied for a bank loan to open her own bakery."
+  },
+  {
     "term": "Locked in",
     "pron": "/lɑːkt ɪn/",
     "meaning": "Encerrados o súper concentrados en la jugada / metidos al cien",
     "example": "El equipo de eSports está totalmente locked in practicando para la final."
+  },
+  {
+    "term": "Longing / To long",
+    "pron": "/ˈlɑːŋ.ɪŋ / tuː lɑːŋ/",
+    "meaning": "Extrañar (a alguien) / Anhelar (Sentir un deseo profundo o añoranza)",
+    "example": "I long to return home; the longing grew stronger every day."
   },
   {
     "term": "Mal del puerco",
@@ -4517,6 +4568,12 @@
     "example": "Metí la pata al felicitarla cuando en realidad no estaba embarazada."
   },
   {
+    "term": "Mortgage",
+    "pron": "/ˈmɔːr.ɡɪdʒ/",
+    "meaning": "Hipoteca (préstamo a largo plazo garantizado con una casa o propiedad)",
+    "example": "They finally paid off the mortgage on their family home."
+  },
+  {
     "term": "Nel",
     "pron": "/nel/",
     "meaning": "Negación rotunda: No, de ninguna manera",
@@ -4545,6 +4602,24 @@
     "pron": "/noʊ teˈner ɑːˈbwe.lɑː/",
     "meaning": "No tener vergüenza ni escrúpulos para actuar mal",
     "example": "¡Ese vato no tiene abuela, le robó la bicicleta a un niño de la cuadra!"
+  },
+  {
+    "term": "Órale",
+    "pron": "/ˈoʊ.rɑː.le/",
+    "meaning": "Expresión polivalente: ¡Vamos!, ¡Ándale!, o ¡Sorprendente!",
+    "example": "¡Órale, qué buena jugada te acabas de aventar en la cancha!"
+  },
+  {
+    "term": "Overcome",
+    "pron": "/ˌoʊ.vɚˈkʌm/",
+    "meaning": "Superar (Vencer obstáculos, miedos o dificultades)",
+    "example": "She overcame every obstacle and achieved her diploma."
+  },
+  {
+    "term": "Owe",
+    "pron": "/oʊ/",
+    "meaning": "Deber (tener una deuda de dinero, un favor o gratitud hacia alguien)",
+    "example": "I still owe my brother fifty dollars for the concert tickets."
   },
   {
     "term": "Pace",
@@ -4607,16 +4682,22 @@
     "example": "Dices que tu equipo va a ganar, ¡put your money where your mouth is!"
   },
   {
+    "term": "Qué padre",
+    "pron": "/keɪ ˈpɑː.dre/",
+    "meaning": "¡Qué bonito, qué genial o qué agradable!",
+    "example": "¡Qué padre quedó la remodelación de la plaza principal!"
+  },
+  {
     "term": "Quedarse de a seis",
     "pron": "/keɪˈdɑːr.se deɪ ɑː seɪs/",
     "meaning": "Quedar boquiabierto de la sorpresa o atónito",
     "example": "Me quedé de a seis cuando me enteré del precio de la camioneta."
   },
   {
-    "term": "Qué padre",
-    "pron": "/keɪ ˈpɑː.dre/",
-    "meaning": "¡Qué bonito, qué genial o qué agradable!",
-    "example": "¡Qué padre quedó la remodelación de la plaza principal!"
+    "term": "Roadblock",
+    "pron": "/ˈroʊd.blɑːk/",
+    "meaning": "Obstáculo / Traba (Bloqueo o impedimento en el camino)",
+    "example": "We hit a legal roadblock during the contract negotiations."
   },
   {
     "term": "Sacar de onda",
@@ -4635,6 +4716,12 @@
     "pron": "/ser ˈbwe.nɑː ˈoʊn.dɑː/",
     "meaning": "Ser una persona agradable, simpática y alivianada",
     "example": "El nuevo vecino es súper buena onda, siempre saluda con una sonrisa."
+  },
+  {
+    "term": "Setback",
+    "pron": "/ˈset.bæk/",
+    "meaning": "Retroceso / Contratiempo / Tropezón (Dificultad o retraso inesperado)",
+    "example": "It was just a setback; keep your head up and try again."
   },
   {
     "term": "Sharp",
@@ -4659,6 +4746,12 @@
     "pron": "/skɪp/",
     "meaning": "Dar un brinquito o saltito / saltarse una lección",
     "example": "Iba dando skips de alegría cuando supo que pasó el examen."
+  },
+  {
+    "term": "Slow but steady wins the race",
+    "pron": "/sloʊ bʌt ˈsted.i wɪnz ðə reɪs/",
+    "meaning": "Lento pero seguro (La constancia y el esfuerzo continuo superan a la prisa)",
+    "example": "Keep practicing daily; slow but steady wins the race."
   },
   {
     "term": "Snatched me",
@@ -4769,10 +4862,22 @@
     "example": "Si prometes honestidad en tu empresa, you have to walk the talk."
   },
   {
-    "term": "Órale",
-    "pron": "/ˈoʊ.rɑː.le/",
-    "meaning": "Expresión polivalente: ¡Vamos!, ¡Ándale!, o ¡Sorprendente!",
-    "example": "¡Órale, qué buena jugada te acabas de aventar en la cancha!"
+    "term": "Weak link",
+    "pron": "/wiːk lɪŋk/",
+    "meaning": "El eslabón más débil / El punto débil (La parte más vulnerable del equipo)",
+    "example": "He's the weak link of the team, so we must support him to improve."
+  },
+  {
+    "term": "Wholesome",
+    "pron": "/ˈhoʊl.səm/",
+    "meaning": "Tierno / Íntegro (Saludable, puro y reconfortante para el espíritu)",
+    "example": "It was a wholesome family movie that left everyone smiling."
+  },
+  {
+    "term": "Worsen",
+    "pron": "/ˈwɜːr.sən/",
+    "meaning": "Empeorar / Agravarse (hacer que una situación, síntoma o problema se vuelva peor)",
+    "example": "Ignoring the water leak will only worsen the damage."
   }
 ];
 
