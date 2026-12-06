@@ -10226,6 +10226,7 @@ window.logout = function() {
     // Escuchar eventos de la API de YouTube y sincronización en tiempo real
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       window.addEventListener('message', function(event) {
+        if (window.KaraokeSyncEngine && window.KaraokeSyncEngine.__isProV7Engine) return;
         try {
           const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
           if (!data) return;
@@ -10779,6 +10780,12 @@ window.logout = function() {
     };
 
     window.handleHoloPlayerStateChange = function(state) {
+      if (window.KaraokeSyncEngine && window.KaraokeSyncEngine.__isProV7Engine) {
+        if (typeof state === 'number' && typeof window.KaraokeSyncEngine.onPlayerStateChange === 'function') {
+          window.KaraokeSyncEngine.onPlayerStateChange(state);
+        }
+        return;
+      }
       // YT.PlayerState: ENDED = 0, PLAYING = 1, PAUSED = 2, BUFFERING = 3, CUED = 5
       if (state === 3) return; // Buffering de YouTube en progreso: no alterar estado ni forzar fallback
       const isPlaying = state === 1 || (window.YT && window.YT.PlayerState && state === window.YT.PlayerState.PLAYING);
@@ -11140,11 +11147,16 @@ window.logout = function() {
     window.startKaraokeSyncTimer = function() {
       if (window._karaokePlaybackTimer) {
         if (typeof cancelAnimationFrame === 'function') {
-          cancelAnimationFrame(window._karaokePlaybackTimer);
-        } else {
-          clearInterval(window._karaokePlaybackTimer);
+          try { cancelAnimationFrame(window._karaokePlaybackTimer); } catch (_) {}
         }
+        try { clearInterval(window._karaokePlaybackTimer); } catch (_) {}
         window._karaokePlaybackTimer = null;
+      }
+      if (window.KaraokeSyncEngine && window.KaraokeSyncEngine.__isProV7Engine) {
+        if (typeof window.KaraokeSyncEngine.ensureClockObserverRunning === 'function') {
+          window.KaraokeSyncEngine.ensureClockObserverRunning();
+        }
+        return;
       }
 
       // Bucle de alta fidelidad a 60 FPS con requestAnimationFrame (0 drift de setInterval)

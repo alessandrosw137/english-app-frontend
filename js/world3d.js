@@ -2487,11 +2487,11 @@ ensureOrbitControls();
   },
   "beverage_cooler": {
     "id": "beverage_cooler",
-    "en": "Drink Cooler",
-    "ipa": "/drɪŋk ˈkuː.lɚ/",
-    "es": "Refrigerador de Bebidas",
+    "en": "Refrigerator",
+    "ipa": "/rɪˈfrɪdʒ.ə.reɪ.t̬ɚ/",
+    "es": "Refrigerador",
     "category": "Supermarket",
-    "example": "Cold juice and water bottles are inside the drink cooler."
+    "example": "Cold milk, drinks, and ice cream stay fresh in the refrigerator."
   },
   "fruit_stand": {
     "id": "fruit_stand",
@@ -2500,6 +2500,278 @@ ensureOrbitControls();
     "es": "Puesto de Frutas",
     "category": "Supermarket",
     "example": "Pick fresh apples and oranges from the fruit stand."
+  },
+  "apples": {
+    "id": "apples",
+    "en": "Apples",
+    "ipa": "/ˈæp.əlz/",
+    "es": "Manzanas",
+    "category": "Produce",
+    "example": "Pick crisp red and green apples for a healthy snack."
+  },
+  "oranges": {
+    "id": "oranges",
+    "en": "Oranges",
+    "ipa": "/ˈɔːr.ɪndʒ.ɪz/",
+    "es": "Naranjas",
+    "category": "Produce",
+    "example": "Squeeze fresh oranges to make orange juice at home."
+  },
+  "bananas": {
+    "id": "bananas",
+    "en": "Bananas",
+    "ipa": "/bəˈnæn.əz/",
+    "es": "Plátanos",
+    "category": "Produce",
+    "example": "Yellow bananas are sweet and great for smoothies."
+  },
+  "tomatoes": {
+    "id": "tomatoes",
+    "en": "Tomatoes",
+    "ipa": "/təˈmeɪ.toʊz/",
+    "es": "Tomates",
+    "category": "Produce",
+    "example": "Slice fresh red tomatoes to make a tasty salad."
+  },
+  "lettuce": {
+    "id": "lettuce",
+    "en": "Lettuce",
+    "ipa": "/ˈlet̬.ɪs/",
+    "es": "Lechuga",
+    "category": "Produce",
+    "example": "Wash the green lettuce leaves before making your salad."
+  },
+  "carrots": {
+    "id": "carrots",
+    "en": "Carrots",
+    "ipa": "/ˈker.əts/",
+    "es": "Zanahorias",
+    "category": "Produce",
+    "example": "Crunchy orange carrots taste great in vegetable soup."
+  },
+  "watermelons": {
+    "id": "watermelons",
+    "en": "Watermelons",
+    "ipa": "/ˈwɑː.t̬ɚˌmel.ənz/",
+    "es": "Sandías",
+    "category": "Produce",
+    "example": "Sweet cold watermelon is refreshing on a hot afternoon."
+  },
+  "potatoes": {
+    "id": "potatoes",
+    "en": "Potatoes",
+    "ipa": "/pəˈteɪ.toʊz/",
+    "es": "Papas",
+    "category": "Produce",
+    "example": "Buy fresh potatoes to make mashed potatoes for dinner."
+  },
+  "avocados": {
+    "id": "avocados",
+    "en": "Avocados",
+    "ipa": "/ˌæv.əˈkɑː.doʊz/",
+    "es": "Aguacates",
+    "category": "Produce",
+    "example": "Mash ripe green avocados to make fresh guacamole."
+  },
+  "grapes": {
+    "id": "grapes",
+    "en": "Grapes",
+    "ipa": "/ɡreɪps/",
+    "es": "Uvas",
+    "category": "Produce",
+    "example": "Purple and green grapes are sweet, juicy, and easy to eat."
+  },
+  "pasta": {
+    "id": "pasta",
+    "en": "Pasta",
+    "ipa": "/ˈpɑː.stə/",
+    "es": "Pasta",
+    "category": "Supermarket",
+    "example": "Boil the pasta in hot water for ten minutes."
+  },
+  "rice": {
+    "id": "rice",
+    "en": "Rice",
+    "ipa": "/raɪs/",
+    "es": "Arroz",
+    "category": "Supermarket",
+    "example": "We need a bag of white rice for the kitchen."
+  },
+  "beans": {
+    "id": "beans",
+    "en": "Beans",
+    "ipa": "/biːnz/",
+    "es": "Frijoles",
+    "category": "Supermarket",
+    "example": "Cook a warm pot of black beans for dinner."
+  },
+  "canned_soup": {
+    "id": "canned_soup",
+    "en": "Soup",
+    "ipa": "/suːp/",
+    "es": "Sopa en Lata",
+    "category": "Supermarket",
+    "example": "Heat up a can of tomato soup for a quick lunch."
+  },
+  "jam": {
+    "id": "jam",
+    "en": "Jam",
+    "ipa": "/dʒæm/",
+    "es": "Mermelada",
+    "category": "Supermarket",
+    "example": "Spread sweet strawberry jam on warm toasted bread."
+  },
+  "coffee": {
+    "id": "coffee",
+    "en": "Coffee",
+    "ipa": "/ˈkɑː.fi/",
+    "es": "Café",
+    "category": "Supermarket",
+    "example": "Buy fresh ground coffee to brew every morning."
+  },
+  "cookies": {
+    "id": "cookies",
+    "en": "Cookies",
+    "ipa": "/ˈkʊk.iz/",
+    "es": "Galletas",
+    "category": "Supermarket",
+    "example": "Let us grab a box of chocolate chip cookies."
+  },
+  "chips": {
+    "id": "chips",
+    "en": "Chips",
+    "ipa": "/tʃɪps/",
+    "es": "Papas Fritas / Botanas",
+    "category": "Supermarket",
+    "example": "Pick up a bag of crispy chips for movie night."
+  },
+  "soda": {
+    "id": "soda",
+    "en": "Soda",
+    "ipa": "/ˈsoʊ.də/",
+    "es": "Refresco",
+    "category": "Supermarket",
+    "example": "Grab cold cans of soda from the beverage aisle."
+  },
+  "juice": {
+    "id": "juice",
+    "en": "Juice",
+    "ipa": "/dʒuːs/",
+    "es": "Jugo",
+    "category": "Supermarket",
+    "example": "Drink a cold glass of orange juice with breakfast."
+  },
+  "toilet_paper": {
+    "id": "toilet_paper",
+    "en": "Toilet Paper",
+    "ipa": "/ˈtɔɪ.lɪt ˈpeɪ.pɚ/",
+    "es": "Papel Higiénico",
+    "category": "Supermarket",
+    "example": "Do not forget to buy a pack of toilet paper."
+  },
+  "soap": {
+    "id": "soap",
+    "en": "Soap",
+    "ipa": "/soʊp/",
+    "es": "Jabón",
+    "category": "Supermarket",
+    "example": "Pick up clean bar soap and liquid soap for the home."
+  },
+  "detergent": {
+    "id": "detergent",
+    "en": "Detergent",
+    "ipa": "/dɪˈtɝː.dʒənt/",
+    "es": "Detergente",
+    "category": "Supermarket",
+    "example": "Use laundry detergent to wash your clothes clean."
+  },
+  "shampoo": {
+    "id": "shampoo",
+    "en": "Shampoo",
+    "ipa": "/ʃæmˈpuː/",
+    "es": "Champú",
+    "category": "Supermarket",
+    "example": "Choose a fresh bottle of shampoo from the top shelf."
+  },
+  "yogurt": {
+    "id": "yogurt",
+    "en": "Yogurt",
+    "ipa": "/ˈjoʊ.ɡɚt/",
+    "es": "Yogurt",
+    "category": "Dairy",
+    "example": "Eat strawberry yogurt with granola for breakfast."
+  },
+  "cheese": {
+    "id": "cheese",
+    "en": "Cheese",
+    "ipa": "/tʃiːz/",
+    "es": "Queso",
+    "category": "Dairy",
+    "example": "Add melted cheddar cheese to your sandwich."
+  },
+  "butter": {
+    "id": "butter",
+    "en": "Butter",
+    "ipa": "/ˈbʌt̬.ɚ/",
+    "es": "Mantequilla",
+    "category": "Dairy",
+    "example": "Spread soft butter on warm bread and pancakes."
+  },
+  "meat": {
+    "id": "meat",
+    "en": "Meat",
+    "ipa": "/miːt/",
+    "es": "Carne",
+    "category": "Meat & Poultry",
+    "example": "Keep fresh red meat cold inside the refrigerator."
+  },
+  "chicken": {
+    "id": "chicken",
+    "en": "Chicken",
+    "ipa": "/ˈtʃɪk.ɪn/",
+    "es": "Pollo",
+    "category": "Meat & Poultry",
+    "example": "We are buying fresh chicken to roast for dinner."
+  },
+  "bottled_water": {
+    "id": "bottled_water",
+    "en": "Bottled Water",
+    "ipa": "/ˈbɑː.t̬əld ˈwɑː.t̬ɚ/",
+    "es": "Agua Embotellada",
+    "category": "Beverages",
+    "example": "Grab a cold bottle of water from the drink cooler."
+  },
+  "ice_cream": {
+    "id": "ice_cream",
+    "en": "Ice Cream",
+    "ipa": "/ˈaɪs kriːm/",
+    "es": "Helado",
+    "category": "Frozen Foods",
+    "example": "Choose your favorite flavor of ice cream from the freezer."
+  },
+  "shopping_basket": {
+    "id": "shopping_basket",
+    "en": "Shopping Basket",
+    "ipa": "/ˈʃɑː.pɪŋ ˈbæs.kɪt/",
+    "es": "Canasta de Compras",
+    "category": "Supermarket",
+    "example": "Carry a shopping basket when you only need a few groceries."
+  },
+  "conveyor_belt": {
+    "id": "conveyor_belt",
+    "en": "Conveyor Belt",
+    "ipa": "/kənˈveɪ.ɚ belt/",
+    "es": "Banda Transportadora",
+    "category": "Supermarket",
+    "example": "Place your items on the moving conveyor belt to pay."
+  },
+  "grocery_bags": {
+    "id": "grocery_bags",
+    "en": "Grocery Bags",
+    "ipa": "/ˈɡroʊ.sɚ.i bæɡz/",
+    "es": "Bolsas de Mandado",
+    "category": "Supermarket",
+    "example": "Pack your food carefully into reusable grocery bags."
   },
   // --- WORLD 3: RESTAURANT ---
   "dining_table": {
@@ -6273,6 +6545,88 @@ ensureOrbitControls();
       document.head.appendChild(styleEl);
     }
 
+    // Inyectar estilos responsivos del HUD y del Modal "Glosario del Mundo"
+    if (!document.getElementById('world3dGlossaryHudStyles')) {
+      const gStyleEl = document.createElement('style');
+      gStyleEl.id = 'world3dGlossaryHudStyles';
+      gStyleEl.textContent = `
+        #unified-world3d-cam-bar {
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+        #unified-world3d-cam-bar::-webkit-scrollbar {
+          display: none;
+        }
+        #unified-world3d-cam-bar .w3d-hud-cam-group {
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+        #unified-world3d-cam-bar .w3d-hud-cam-group::-webkit-scrollbar {
+          display: none;
+        }
+        #world3dWorldGlossaryBtn {
+          background: linear-gradient(135deg, #059669 0%, #0d9488 55%, #0284c7 100%) !important;
+          border: 1.5px solid rgba(52, 211, 153, 0.72) !important;
+          color: #ffffff !important;
+          box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35) !important;
+        }
+        #world3dWorldGlossaryBtn:hover {
+          filter: brightness(1.1);
+          box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5) !important;
+        }
+        @media (max-width: 767px) {
+          #unified-world3d-cam-bar {
+            top: 8px !important;
+            left: 8px !important;
+            right: 8px !important;
+            max-width: calc(100vw - 16px) !important;
+            padding: 5px 8px !important;
+            gap: 6px !important;
+            border-radius: 14px !important;
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+          }
+          #unified-world3d-cam-bar button {
+            min-height: 32px !important;
+            min-width: auto !important;
+            padding: 4px 9px !important;
+            font-size: 11px !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+            border-radius: 10px !important;
+          }
+          #unified-world3d-cam-bar .w3d-hud-cam-group {
+            flex-wrap: nowrap !important;
+            overflow: visible !important;
+            gap: 5px !important;
+            flex-shrink: 0 !important;
+          }
+        }
+        #world3dGlossaryModal .w3d-glossary-scroll::-webkit-scrollbar {
+          width: 6px;
+        }
+        #world3dGlossaryModal .w3d-glossary-scroll::-webkit-scrollbar-track {
+          background: rgba(15, 23, 42, 0.4);
+        }
+        #world3dGlossaryModal .w3d-glossary-scroll::-webkit-scrollbar-thumb {
+          background: rgba(148, 163, 184, 0.35);
+          border-radius: 9999px;
+        }
+        #world3dGlossaryTabs::-webkit-scrollbar {
+          display: none;
+        }
+        .w3d-speak-pulse {
+          animation: w3dSpeakPulse 0.45s ease-out;
+        }
+        @keyframes w3dSpeakPulse {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.16); box-shadow: 0 0 14px rgba(52, 211, 153, 0.7); }
+          100% { transform: scale(1); }
+        }
+      `;
+      document.head.appendChild(gStyleEl);
+    }
+
     // Eliminar cualquier barra antigua superpuesta (#world3dControlHudBar)
     const legacyHudBar = document.getElementById('world3dControlHudBar');
     if (legacyHudBar) {
@@ -6364,48 +6718,55 @@ ensureOrbitControls();
       cameraButtonsBar.style.cssText = 'position: fixed !important; top: 10px !important; left: 10px !important; right: 10px !important; max-width: calc(100vw - 20px) !important; z-index: 99990 !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; background: rgba(15, 23, 42, 0.94) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 6px 12px !important; border-radius: 16px !important; border: 1.5px solid rgba(168, 85, 247, 0.6) !important; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7) !important; pointer-events: auto !important;';
       cameraButtonsBar.innerHTML = `
         <!-- SECCIÓN IZQUIERDA: Volver a Portales + Título del Mundo -->
-        <div class="flex items-center gap-2 flex-shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
           <button type="button" onclick="if(typeof window.openWorld3DLobby==='function'){ window.openWorld3DLobby(); } else if(typeof window.returnToMainPortals==='function'){ window.returnToMainPortals(event); } else { window.navigateTo('view-home'); }"
-            class="px-3 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 text-white border border-sky-400/60 text-xs font-black shadow-lg cursor-pointer transition active:scale-95 flex items-center gap-1.5">
-            <span>← Volver a Portales</span>
+            class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 text-white border border-sky-400/60 text-xs font-black shadow-lg cursor-pointer transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
+            <span>←</span><span class="hidden sm:inline">Volver a</span><span>Portales</span>
           </button>
-          <div id="world3dScenarioTitleBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-950/80 border border-purple-500/40 text-purple-200 text-xs font-black">
+          <div id="world3dScenarioTitleBadge" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-950/80 border border-purple-500/40 text-purple-200 text-xs font-black whitespace-nowrap">
             <span id="world3dCurrentWorldIcon">🏠</span>
             <span id="world3dCurrentWorldTitle">Casa y Jardín</span>
           </div>
+          <button type="button" id="world3dWorldGlossaryBtn" onclick="window.openWorld3DGlossaryModal()"
+            title="Abrir Glosario Enciclopédico del Mundo (Acciones, Frases, Expresiones y Vocabulario)"
+            class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-black cursor-pointer transition active:scale-95 flex items-center gap-1.5 whitespace-nowrap">
+            <span>📖</span>
+            <span>Glosario<span class="hidden lg:inline"> del Mundo</span></span>
+          </button>
         </div>
 
         <!-- SECCIÓN CENTRO: Controles de Cámara Rápida -->
-        <div class="flex items-center gap-1.5 flex-wrap justify-center overflow-x-auto max-w-full">
+        <div class="w3d-hud-cam-group flex items-center gap-1.5 flex-wrap justify-center overflow-x-auto max-w-full">
           <button type="button" id="world3dCamBtnOverview" onclick="window.focusWorld3DZone('overview')"
-            class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-purple-600 text-slate-200 hover:text-white border border-slate-700 text-xs font-bold shadow cursor-pointer transition active:scale-95 flex items-center gap-1">
+            class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-purple-600 text-slate-200 hover:text-white border border-slate-700 text-xs font-bold shadow cursor-pointer transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
             <span id="world3dCamLabelOverview">🎥 Vista General</span>
           </button>
           <button type="button" id="world3dCamBtnZone1" onclick="window.focusWorld3DZone('zone1')"
-            class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-purple-600 text-slate-200 hover:text-white border border-slate-700 text-xs font-bold shadow cursor-pointer transition active:scale-95 flex items-center gap-1">
+            class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-purple-600 text-slate-200 hover:text-white border border-slate-700 text-xs font-bold shadow cursor-pointer transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
             <span id="world3dCamLabelZone1">🔍 Acercar Zona Principal</span>
           </button>
           <button type="button" id="world3dRotateScreenBtn" onclick="window.toggleWorld3DOrbitOrOrientation()" title="Girar Cámara"
-            class="px-2.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white border border-purple-400/50 text-xs font-black shadow cursor-pointer transition active:scale-95 flex items-center gap-1">
-            <span>🔄 Girar Cámara</span>
+            class="px-2.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white border border-purple-400/50 text-xs font-black shadow cursor-pointer transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
+            <span>🔄</span><span class="hidden sm:inline">Girar Cámara</span><span class="sm:hidden">Girar</span>
           </button>
           <button type="button" id="world3dCatalogBtn" onclick="window.openWorld3DCatalogModal()"
-            class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-600 hover:to-indigo-500 text-white border border-purple-400/50 text-xs font-black shadow cursor-pointer transition active:scale-95 flex items-center gap-1">
-            <span>📋 Ver Lista de Objetos del Mundo</span>
+            title="Lista de Objetos Interactivos 3D"
+            class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-600 hover:from-purple-600 hover:to-indigo-500 text-white border border-purple-400/50 text-xs font-black shadow cursor-pointer transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
+            <span>📋</span><span class="hidden xl:inline">Ver Lista de </span><span>Objetos</span>
           </button>
         </div>
 
         <!-- SECCIÓN DERECHA: Contador de Objetos y Ayuda -->
-        <div class="flex items-center gap-2 flex-shrink-0">
-          <div class="flex items-center gap-1.5 bg-slate-950/90 border border-purple-500/40 px-2.5 py-1 rounded-xl">
-            <span id="world3dProgressCounter" class="text-xs font-black text-white">Objetos: 0 / 14</span>
-            <div class="w-10 h-1.5 bg-slate-800 rounded-full overflow-hidden hidden sm:block">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <div class="flex items-center gap-1.5 bg-slate-950/90 border border-purple-500/40 px-2.5 py-1 rounded-xl whitespace-nowrap">
+            <span id="world3dProgressCounter" class="text-[11px] sm:text-xs font-black text-white">Objetos: 0 / 14</span>
+            <div class="w-10 h-1.5 bg-slate-800 rounded-full overflow-hidden hidden lg:block">
               <div id="world3dProgressBarFill" class="h-full bg-gradient-to-r from-purple-500 to-emerald-400" style="width: 0%;"></div>
             </div>
           </div>
           <button type="button" onclick="window.openWorld3DHelpModal()" title="Ayuda"
-            class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-200 hover:text-white border border-slate-700 text-xs font-black shadow cursor-pointer transition active:scale-95">
-            <span>❓ Ayuda</span>
+            class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-200 hover:text-white border border-slate-700 text-xs font-black shadow cursor-pointer transition active:scale-95 whitespace-nowrap">
+            <span>❓</span><span class="hidden md:inline"> Ayuda</span>
           </button>
         </div>
       `;
@@ -6719,6 +7080,18 @@ ensureOrbitControls();
     if (lblZone1 && zones.zone1 && zones.zone1.label) lblZone1.textContent = zones.zone1.label;
     if (lblZone2 && zones.zone2 && zones.zone2.label) lblZone2.textContent = zones.zone2.label;
     if (lblZone3 && zones.zone3 && zones.zone3.label) lblZone3.textContent = zones.zone3.label;
+
+    const lobbyMeta = (typeof WORLD3D_LOBBY_META !== 'undefined' && Array.isArray(WORLD3D_LOBBY_META))
+      ? WORLD3D_LOBBY_META.find(m => m.id === key)
+      : null;
+    const iconEl = document.getElementById('world3dCurrentWorldIcon');
+    const titleEl = document.getElementById('world3dCurrentWorldTitle');
+    if (lobbyMeta) {
+      if (iconEl) iconEl.textContent = lobbyMeta.icon || '🌍';
+      if (titleEl) titleEl.textContent = lobbyMeta.titleEs || lobbyMeta.nameEs || scen.title || key;
+    } else if (scen) {
+      if (titleEl) titleEl.textContent = scen.title || key;
+    }
   }
 
   function focusWorld3DZone(zoneKey) {
@@ -7104,12 +7477,37 @@ ensureOrbitControls();
     }
   }
 
-  function speakWorld3DText(text, wordId) {
+  let _activeWorld3DAudio = null;
+
+  function stopWorld3DSpeech() {
+    if (_activeWorld3DAudio) {
+      try {
+        _activeWorld3DAudio.pause();
+        _activeWorld3DAudio.currentTime = 0;
+      } catch (_) {}
+      _activeWorld3DAudio = null;
+    }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+  }
+
+  function speakWorld3DText(text, wordId, triggerBtn) {
     if (!text && !wordId) return;
-    // Priorizar el archivo de audio que coincide exactamente con el nombre mostrado en inglés
-    const cleanTextKey = String(text || '')
+    stopWorld3DSpeech();
+
+    if (triggerBtn && triggerBtn.classList) {
+      triggerBtn.classList.remove('w3d-speak-pulse');
+      void triggerBtn.offsetWidth;
+      triggerBtn.classList.add('w3d-speak-pulse');
+    }
+
+    const rawText = String(text || '').trim();
+    const wordCount = rawText ? rawText.split(/\s+/).length : 0;
+
+    // Priorizar archivo de audio pregrabado solo para términos/frases cortas (<= 5 palabras)
+    const cleanTextKey = rawText
       .toLowerCase()
-      .trim()
       .replace(/[^a-z0-9]+/g, '_')
       .replace(/^_+|_+$/g, '');
     const cleanIdKey = String(wordId || '')
@@ -7119,23 +7517,31 @@ ensureOrbitControls();
       .replace(/^_+|_+$/g, '');
     const cleanKey = cleanTextKey || cleanIdKey;
 
-    if (cleanKey) {
+    if (cleanKey && wordCount <= 5) {
       const audioUrl = 'audio/vocab/' + cleanKey + '.wav';
       try {
         const audio = new Audio(audioUrl);
+        _activeWorld3DAudio = audio;
+        let didFallback = false;
+        const doFallback = () => {
+          if (didFallback) return;
+          didFallback = true;
+          if (_activeWorld3DAudio === audio) _activeWorld3DAudio = null;
+          fallbackWorld3DSpeech(rawText || cleanKey.replace(/_/g, ' '));
+        };
+        audio.onerror = doFallback;
         const playPromise = audio.play();
         if (playPromise !== undefined) {
-          playPromise.catch(() => {
-            fallbackWorld3DSpeech(text || cleanKey.replace(/_/g, ' '));
-          });
+          playPromise.catch(doFallback);
           return;
         }
+        return;
       } catch (_) {
-        fallbackWorld3DSpeech(text);
+        fallbackWorld3DSpeech(rawText);
         return;
       }
     }
-    fallbackWorld3DSpeech(text);
+    fallbackWorld3DSpeech(rawText);
   }
 
   function fallbackWorld3DSpeech(text) {
@@ -7144,8 +7550,11 @@ ensureOrbitControls();
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'en-US';
-      utterance.rate = 0.90;
+      utterance.rate = 0.92;
       utterance.pitch = 1.0;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const enUsVoice = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang && v.lang.startsWith('en'));
+      if (enUsVoice) utterance.voice = enUsVoice;
       window.speechSynthesis.speak(utterance);
     } catch (e) {
       console.warn('SpeechSynthesis error:', e);
@@ -7247,20 +7656,25 @@ ensureOrbitControls();
         const parentName = String(obj.parent?.name || '').toLowerCase();
         if (name.includes('spacedome') || parentName.includes('spacedome') || name.includes('skydome') || parentName.includes('skydome')) continue;
 
-        // Si el rayo atraviesa el cristal transparente de una ventana hacia un planeta detrás (Earth/Moon), priorizar el planeta
+        // Si el rayo atraviesa un cristal transparente (ventana espacial o puerta de refrigerador), priorizar el objeto interactivo detrás
         const objMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
         const isTransparentGlass = Boolean(objMat && objMat.transparent && /glass|clean/i.test(objMat.name || ''));
-        if (isTransparentGlass && (parentName.includes('window') || name.includes('window') || (obj.userData && obj.userData.id === 'window'))) {
-          let hasCelestialBehind = false;
+        const isGlassContainer = parentName.includes('window') || name.includes('window') ||
+          parentName.includes('cooler') || name.includes('cooler') ||
+          (obj.userData && (obj.userData.id === 'window' || obj.userData.id === 'beverage_cooler'));
+        if (isTransparentGlass && isGlassContainer) {
+          let hasTargetBehind = false;
           for (let j = i + 1; j < intersects.length; j++) {
             const behindObj = intersects[j] && intersects[j].object;
             const behindId = String(behindObj?.userData?.id || behindObj?.parent?.userData?.id || behindObj?.name || '').toLowerCase();
-            if (behindId === 'earth' || behindId === 'moon' || behindId === 'sun' || behindId === 'saturn') {
-              hasCelestialBehind = true;
+            if (behindId === 'earth' || behindId === 'moon' || behindId === 'sun' || behindId === 'saturn' ||
+                behindId === 'bottled_water' || behindId === 'juice' || behindId === 'ice_cream' ||
+                behindId === 'milk_carton' || behindId === 'yogurt' || behindId === 'soda') {
+              hasTargetBehind = true;
               break;
             }
           }
-          if (hasCelestialBehind) continue;
+          if (hasTargetBehind) continue;
         }
 
         // 1. Vinculación directa con parentGroup (si su nombre es vocabulario válido y NO genérico tipo Mesh_4_1)
@@ -7556,6 +7970,9 @@ ensureOrbitControls();
 
   function pauseWorld3D() {
     pauseLoop();
+    stopWorld3DSpeech();
+    if (typeof closeWorld3DGlossaryModal === 'function') closeWorld3DGlossaryModal();
+    if (typeof closeWorld3DCatalogModal === 'function') closeWorld3DCatalogModal();
   }
 
   
@@ -7618,8 +8035,9 @@ ensureOrbitControls();
         </div>
         <div class="space-y-2 text-xs text-slate-300">
           <p>• <b>Toca cualquier objeto:</b> Toca o haz clic sobre cualquier objeto en mesas, estantes o habitaciones para escuchar su pronunciación y fonética IPA.</p>
+          <p>• <b>Glosario del Mundo:</b> Pulsa <b>📖 Glosario</b> en la barra superior para consultar acciones, verbos, frases útiles, expresiones cotidianas y vocabulario real de este lugar con audio en inglés.</p>
           <p>• <b>Vistas de Cámara:</b> Usa los botones superiores para volver a la <b>🎥 Vista General</b>, <b>🔍 Acercar Zona</b> o <b>🔄 Girar Cámara</b>.</p>
-          <p>• <b>Catálogo:</b> Pulsa <b>📋 Ver Lista de Objetos</b> para explorar todos los términos del escenario.</p>
+          <p>• <b>Objetos 3D:</b> Pulsa <b>📋 Objetos</b> para ver la lista completa de objetos interactivos del escenario.</p>
         </div>
         <div class="pt-2 text-right">
           <button type="button" onclick="document.getElementById('world3dHelpModal').style.display='none'"
@@ -8166,7 +8584,10 @@ ensureOrbitControls();
     const key = String(scenarioKey || 'house').toLowerCase().trim();
     const targetScenario = (typeof WORLD_TOUR_SCENARIOS !== 'undefined' && WORLD_TOUR_SCENARIOS[key]) ? key : 'house';
     currentScenarioKey = targetScenario;
+    if (typeof closeWorld3DGlossaryModal === 'function') closeWorld3DGlossaryModal();
+    if (typeof closeWorld3DCatalogModal === 'function') closeWorld3DCatalogModal();
     initOrResumeWorld3D();
+    updateScenarioCameraButtons(targetScenario);
     const activeTargetScene = (typeof World3D !== 'undefined' && World3D.scene) ? World3D.scene : scene;
     if (activeTargetScene) {
       setupScenarioAtmosphereAndLighting(activeTargetScene, targetScenario);
@@ -8450,7 +8871,8 @@ ensureOrbitControls();
     if (!modal) {
       modal = document.createElement('div');
       modal.id = 'world3dCatalogModal';
-      modal.className = 'fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6 bg-slate-950/95';
+      modal.className = 'fixed inset-0 flex items-center justify-center p-3 sm:p-6 bg-slate-950/95';
+      modal.style.cssText = 'position: fixed; inset: 0; z-index: 99998; background: rgba(4, 7, 15, 0.92);';
       document.body.appendChild(modal);
     }
 
@@ -8459,9 +8881,9 @@ ensureOrbitControls();
 
     modal.innerHTML = `
       <div class="bg-slate-900 border border-purple-500/50 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-        <div class="p-4 sm:p-5 bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 border-b border-purple-500/30 flex items-center justify-between gap-3">
+        <div class="p-4 sm:p-5 bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 border-b border-purple-500/30 flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xl">📚</span>
               <h3 class="text-lg font-black text-white">${scen.title}</h3>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-purple-500/20 text-purple-300 border border-purple-500/40">
@@ -8470,7 +8892,11 @@ ensureOrbitControls();
             </div>
             <p class="text-xs text-slate-400 mt-1">Descubiertos: <span class="text-emerald-400 font-bold">${discoveredCount}</span> de ${items.length} • Explora, escucha o enfoca cualquier objeto en la escena 3D</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="window.closeWorld3DCatalogModal(); window.openWorld3DGlossaryModal();"
+              class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-md transition active:scale-95 flex items-center gap-1 cursor-pointer">
+              <span>📖 Glosario del Mundo</span>
+            </button>
             <button type="button" onclick="window.downloadCurrent3DWorldPdf()"
               class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-md transition active:scale-95 flex items-center gap-1 cursor-pointer">
               <span>📥 Descargar PDF</span>
@@ -8597,6 +9023,363 @@ ensureOrbitControls();
   }
   global.closeWorld3DCatalogModal = closeWorld3DCatalogModal;
 
+  // ============================================================================
+  // MODAL ENCICLOPÉDICO "GLOSARIO DEL MUNDO" (ACCIONES, FRASES, EXPRESIONES Y VOCABULARIO)
+  // ============================================================================
+  function escapeGlossaryHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function closeWorld3DGlossaryModal() {
+    if (typeof document === 'undefined') return;
+    stopWorld3DSpeech();
+    const modal = document.getElementById('world3dGlossaryModal');
+    if (modal) {
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+    }
+  }
+  global.closeWorld3DGlossaryModal = closeWorld3DGlossaryModal;
+
+  function openWorld3DGlossaryModal(scenarioKeyOverride) {
+    if (typeof document === 'undefined') return;
+    const key = String(scenarioKeyOverride || currentScenarioKey || 'house').toLowerCase().trim();
+    const scen = WORLD_TOUR_SCENARIOS[key] || WORLD_TOUR_SCENARIOS.house;
+    const lobbyMeta = (typeof WORLD3D_LOBBY_META !== 'undefined' && Array.isArray(WORLD3D_LOBBY_META))
+      ? WORLD3D_LOBBY_META.find(m => m.id === key)
+      : null;
+
+    const dictSource = (typeof window !== 'undefined' && (window.World3DDictionaries || window.WORLD3D_DICTIONARIES)) ||
+                       (typeof global !== 'undefined' && (global.World3DDictionaries || global.WORLD3D_DICTIONARIES));
+    const encyclopediaData = (dictSource && typeof dictSource.getWorldGlossary === 'function')
+      ? dictSource.getWorldGlossary(key)
+      : ((typeof window !== 'undefined' && window.WORLD3D_ENCYCLOPEDIA && window.WORLD3D_ENCYCLOPEDIA[key]) || null);
+
+    const worldIcon = (encyclopediaData && encyclopediaData.icon) || (lobbyMeta && lobbyMeta.icon) || '🌍';
+    const worldTitleEs = (encyclopediaData && encyclopediaData.titleEs) || (lobbyMeta && lobbyMeta.titleEs) || (scen && scen.title) || key;
+    const worldTitleEn = (encyclopediaData && encyclopediaData.titleEn) || (lobbyMeta && lobbyMeta.nameEn) || '3D Scenario';
+    const worldSubtitle = (encyclopediaData && encyclopediaData.subtitle) || 'Acciones, verbos, frases cotidianas, expresiones y vocabulario';
+    const accentHex = (encyclopediaData && encyclopediaData.accentHex) || (lobbyMeta && lobbyMeta.accentHex) || '#10b981';
+    const worldLevel = (lobbyMeta && lobbyMeta.level) || 'A1 - B2';
+
+    const rawItems = (encyclopediaData && Array.isArray(encyclopediaData.items) && encyclopediaData.items.length > 0)
+      ? encyclopediaData.items
+      : ((scen && Array.isArray(scen.objects)) ? scen.objects.map(o => ({
+          category: o.type === 'phrase' ? 'phrases' : (o.type === 'concept' ? 'expressions' : 'vocab'),
+          subtag: o.category || 'Escenario',
+          en: o.en || '',
+          ipa: o.ipa || '',
+          es: o.es || '',
+          example: o.example || '',
+          exampleEs: ''
+        })) : []);
+
+    let modal = document.getElementById('world3dGlossaryModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'world3dGlossaryModal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', 'Glosario del Mundo 3D');
+      modal.style.cssText = 'position: fixed; inset: 0; z-index: 99999; background: rgba(4, 7, 15, 0.90); display: flex; align-items: center; justify-content: center; padding: 10px; pointer-events: auto;';
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeWorld3DGlossaryModal();
+      });
+      modal.addEventListener('pointerdown', (e) => e.stopPropagation());
+      modal.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+      modal.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
+      document.body.appendChild(modal);
+    }
+
+    if (!window._w3dGlossaryEscBound) {
+      window._w3dGlossaryEscBound = true;
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const gm = document.getElementById('world3dGlossaryModal');
+          if (gm && gm.style.display !== 'none') closeWorld3DGlossaryModal();
+        }
+      });
+    }
+
+    const counts = {
+      all: rawItems.length,
+      actions: rawItems.filter(i => i.category === 'actions').length,
+      phrases: rawItems.filter(i => i.category === 'phrases').length,
+      expressions: rawItems.filter(i => i.category === 'expressions').length,
+      vocab: rawItems.filter(i => i.category === 'vocab').length
+    };
+
+    const CATEGORY_META = {
+      actions: { label: 'Acciones y Verbos', shortLabel: 'Acciones', icon: '⚡', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/40' },
+      phrases: { label: 'Frases Útiles', shortLabel: 'Frases Útiles', icon: '💬', badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-400/40' },
+      expressions: { label: 'Expresiones Comunes', shortLabel: 'Expresiones', icon: '🗣️', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-400/40' },
+      vocab: { label: 'Vocabulario Clave', shortLabel: 'Vocabulario', icon: '🔑', badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-400/40' }
+    };
+
+    modal.innerHTML = `
+      <div class="w-full max-w-5xl max-h-[92dvh] sm:max-h-[90vh] bg-slate-950 rounded-2xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden text-white"
+           style="border: 1.5px solid ${accentHex}66; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.88), 0 0 38px ${accentHex}24;">
+
+        <!-- Encabezado Temático del Mundo -->
+        <div class="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-800/90 flex items-start sm:items-center justify-between gap-3"
+             style="background: linear-gradient(125deg, rgba(15, 23, 42, 0.98) 0%, ${accentHex}1f 100%);">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xl sm:text-2xl leading-none">${worldIcon}</span>
+              <h3 class="text-base sm:text-lg font-black text-white tracking-tight truncate">
+                Glosario del Mundo: ${escapeGlossaryHtml(worldTitleEs)}
+              </h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border"
+                    style="background: ${accentHex}22; color: #f8fafc; border-color: ${accentHex}66;">
+                ${counts.all} Entradas • ${escapeGlossaryHtml(worldLevel)}
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-300/90 mt-1 line-clamp-2">
+              <strong class="text-slate-100">${escapeGlossaryHtml(worldTitleEn)}</strong> &bull; ${escapeGlossaryHtml(worldSubtitle)}
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+            <button type="button" id="w3dGlossarySwitchObjectsBtn"
+              class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-purple-200 border border-purple-500/40 font-bold text-[11px] sm:text-xs transition cursor-pointer flex items-center gap-1 whitespace-nowrap">
+              <span>📋</span><span class="hidden sm:inline">Objetos 3D</span>
+            </button>
+            <button type="button" id="w3dGlossaryCloseBtn" aria-label="Cerrar Glosario del Mundo"
+              class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white font-black text-sm flex items-center justify-center transition cursor-pointer border border-slate-700">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Buscador Rápido + Pestañas por Categoría -->
+        <div class="px-3.5 py-3 sm:px-5 bg-slate-900/90 border-b border-slate-800 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none">🔍</span>
+              <input type="text" id="world3dGlossarySearchInput" autocomplete="off"
+                placeholder="Buscar acción, verbo, frase, situación o traducción (ej. carrito, pagar, sillón, check-in)..."
+                class="w-full pl-8 pr-8 py-2 rounded-xl bg-slate-950/90 text-xs sm:text-sm text-white placeholder-slate-400 border border-slate-700/90 focus:border-emerald-400 focus:outline-none transition" />
+              <button type="button" id="w3dGlossaryClearSearchBtn" title="Limpiar búsqueda"
+                class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-[10px] font-bold flex items-center justify-center cursor-pointer">
+                ✕
+              </button>
+            </div>
+            <span id="w3dGlossaryResultCount" class="hidden sm:inline-block text-[11px] font-mono font-bold text-slate-400 whitespace-nowrap px-2">
+              ${counts.all} resultados
+            </span>
+          </div>
+
+          <div id="world3dGlossaryTabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5" style="scrollbar-width: none;">
+            <button type="button" data-cat="all"
+              class="w3d-glossary-tab px-3 py-1.5 rounded-xl text-[11px] font-black whitespace-nowrap cursor-pointer transition border flex items-center gap-1.5">
+              <span>🌟 Todos</span>
+              <span class="opacity-80 font-mono">(${counts.all})</span>
+            </button>
+            <button type="button" data-cat="actions"
+              class="w3d-glossary-tab px-3 py-1.5 rounded-xl text-[11px] font-black whitespace-nowrap cursor-pointer transition border flex items-center gap-1.5">
+              <span>⚡ Acciones y Verbos</span>
+              <span class="opacity-80 font-mono">(${counts.actions})</span>
+            </button>
+            <button type="button" data-cat="phrases"
+              class="w3d-glossary-tab px-3 py-1.5 rounded-xl text-[11px] font-black whitespace-nowrap cursor-pointer transition border flex items-center gap-1.5">
+              <span>💬 Frases Útiles</span>
+              <span class="opacity-80 font-mono">(${counts.phrases})</span>
+            </button>
+            <button type="button" data-cat="expressions"
+              class="w3d-glossary-tab px-3 py-1.5 rounded-xl text-[11px] font-black whitespace-nowrap cursor-pointer transition border flex items-center gap-1.5">
+              <span>🗣️ Expresiones Comunes</span>
+              <span class="opacity-80 font-mono">(${counts.expressions})</span>
+            </button>
+            <button type="button" data-cat="vocab"
+              class="w3d-glossary-tab px-3 py-1.5 rounded-xl text-[11px] font-black whitespace-nowrap cursor-pointer transition border flex items-center gap-1.5">
+              <span>🔑 Vocabulario Clave</span>
+              <span class="opacity-80 font-mono">(${counts.vocab})</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cuadrícula de Contenido -->
+        <div id="world3dGlossaryGrid" class="w3d-glossary-scroll flex-1 overflow-y-auto p-3.5 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-950/60 content-start">
+        </div>
+      </div>
+    `;
+
+    modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
+
+    const closeBtn = document.getElementById('w3dGlossaryCloseBtn');
+    if (closeBtn) closeBtn.onclick = closeWorld3DGlossaryModal;
+
+    const switchObjectsBtn = document.getElementById('w3dGlossarySwitchObjectsBtn');
+    if (switchObjectsBtn) {
+      switchObjectsBtn.onclick = () => {
+        closeWorld3DGlossaryModal();
+        openWorld3DCatalogModal();
+      };
+    }
+
+    const searchInput = document.getElementById('world3dGlossarySearchInput');
+    const clearSearchBtn = document.getElementById('w3dGlossaryClearSearchBtn');
+    const resultCountEl = document.getElementById('w3dGlossaryResultCount');
+    const gridEl = document.getElementById('world3dGlossaryGrid');
+    const tabBtns = Array.from(modal.querySelectorAll('.w3d-glossary-tab'));
+
+    let currentCategory = 'all';
+    let currentQuery = '';
+    let renderedEntries = [];
+
+    function updateTabStyles() {
+      tabBtns.forEach(btn => {
+        const isActive = (btn.dataset.cat === currentCategory);
+        if (isActive) {
+          btn.style.background = `linear-gradient(135deg, ${accentHex} 0%, #0ea5e9 100%)`;
+          btn.style.color = '#020617';
+          btn.style.borderColor = 'transparent';
+          btn.style.boxShadow = `0 4px 14px ${accentHex}44`;
+        } else {
+          btn.style.background = 'rgba(15, 23, 42, 0.9)';
+          btn.style.color = '#cbd5e1';
+          btn.style.borderColor = 'rgba(51, 65, 85, 0.9)';
+          btn.style.boxShadow = 'none';
+        }
+      });
+    }
+
+    function renderGlossaryCards() {
+      if (!gridEl) return;
+      const q = (currentQuery || '').toLowerCase().trim();
+
+      renderedEntries = rawItems.filter(it => {
+        if (currentCategory !== 'all' && it.category !== currentCategory) return false;
+        if (!q) return true;
+        return (it.en && it.en.toLowerCase().includes(q)) ||
+               (it.es && it.es.toLowerCase().includes(q)) ||
+               (it.ipa && it.ipa.toLowerCase().includes(q)) ||
+               (it.subtag && it.subtag.toLowerCase().includes(q)) ||
+               (it.example && it.example.toLowerCase().includes(q)) ||
+               (it.exampleEs && it.exampleEs.toLowerCase().includes(q));
+      });
+
+      if (resultCountEl) {
+        resultCountEl.textContent = `${renderedEntries.length} de ${rawItems.length}`;
+      }
+
+      if (renderedEntries.length === 0) {
+        gridEl.innerHTML = `
+          <div class="col-span-full py-12 px-4 text-center rounded-2xl bg-slate-900/60 border border-slate-800">
+            <p class="text-2xl mb-2">🔍</p>
+            <p class="text-sm font-bold text-slate-200">No encontramos coincidencias para "${escapeGlossaryHtml(currentQuery)}"</p>
+            <p class="text-xs text-slate-400 mt-1">Intenta buscar con otra palabra o selecciona la pestaña "Todos".</p>
+          </div>
+        `;
+        return;
+      }
+
+      gridEl.innerHTML = renderedEntries.map((item, idx) => {
+        const cMeta = CATEGORY_META[item.category] || CATEGORY_META.vocab;
+        return `
+          <article class="p-3.5 sm:p-4 rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-slate-600/80 transition flex flex-col justify-between gap-2.5 shadow-md">
+            <div>
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap mb-1.5">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${cMeta.badgeClass}">
+                      <span>${cMeta.icon}</span>
+                      <span>${cMeta.shortLabel}</span>
+                    </span>
+                    ${item.subtag ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700/80">📍 ${escapeGlossaryHtml(item.subtag)}</span>` : ''}
+                  </div>
+                  <h4 class="text-sm sm:text-[15px] font-black text-white leading-snug">${escapeGlossaryHtml(item.en)}</h4>
+                  ${item.ipa ? `<p class="text-[11px] font-mono text-emerald-300/90 mt-0.5">${escapeGlossaryHtml(item.ipa)}</p>` : ''}
+                </div>
+                <button type="button" data-speak-idx="${idx}" data-speak-kind="term"
+                  title="Escuchar pronunciación en inglés"
+                  aria-label="Escuchar pronunciación de ${escapeGlossaryHtml(item.en)}"
+                  class="w3d-glossary-speak-btn flex-shrink-0 px-2.5 py-2 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-black text-xs shadow-md transition active:scale-95 cursor-pointer flex items-center gap-1">
+                  <span>🔊</span>
+                  <span class="hidden sm:inline text-[11px]">Escuchar</span>
+                </button>
+              </div>
+
+              <p class="text-xs sm:text-[13px] font-bold text-amber-200 mt-2 leading-snug">
+                ${escapeGlossaryHtml(item.es)}
+              </p>
+            </div>
+
+            ${item.example ? `
+              <div class="pt-2.5 mt-1 border-t border-slate-800/90 bg-slate-950/60 rounded-xl p-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <p class="text-[11.5px] text-slate-200 italic leading-relaxed">"${escapeGlossaryHtml(item.example)}"</p>
+                  <button type="button" data-speak-idx="${idx}" data-speak-kind="example"
+                    title="Escuchar ejemplo completo en inglés"
+                    aria-label="Escuchar ejemplo en inglés"
+                    class="w3d-glossary-speak-btn flex-shrink-0 w-7 h-7 rounded-lg bg-slate-800 hover:bg-sky-600 text-sky-300 hover:text-white text-xs flex items-center justify-center transition active:scale-95 cursor-pointer border border-slate-700">
+                    🔊
+                  </button>
+                </div>
+                ${item.exampleEs ? `<p class="text-[11px] text-slate-400 mt-1 leading-snug">${escapeGlossaryHtml(item.exampleEs)}</p>` : ''}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+
+      gridEl.scrollTop = 0;
+    }
+
+    if (gridEl) {
+      gridEl.onclick = (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('.w3d-glossary-speak-btn') : null;
+        if (!btn) return;
+        const idx = parseInt(btn.getAttribute('data-speak-idx'), 10);
+        const kind = btn.getAttribute('data-speak-kind');
+        const entry = renderedEntries[idx];
+        if (!entry) return;
+        const textToSpeak = (kind === 'example') ? entry.example : entry.en;
+        speakWorld3DText(textToSpeak, null, btn);
+      };
+    }
+
+    tabBtns.forEach(btn => {
+      btn.onclick = () => {
+        currentCategory = btn.dataset.cat || 'all';
+        updateTabStyles();
+        renderGlossaryCards();
+      };
+    });
+
+    if (searchInput) {
+      searchInput.oninput = (e) => {
+        currentQuery = e.target.value || '';
+        if (clearSearchBtn) {
+          clearSearchBtn.classList.toggle('hidden', currentQuery.trim().length === 0);
+        }
+        renderGlossaryCards();
+      };
+    }
+
+    if (clearSearchBtn) {
+      clearSearchBtn.onclick = () => {
+        currentQuery = '';
+        if (searchInput) {
+          searchInput.value = '';
+          try { searchInput.focus(); } catch (_) {}
+        }
+        clearSearchBtn.classList.add('hidden');
+        renderGlossaryCards();
+      };
+    }
+
+    updateTabStyles();
+    renderGlossaryCards();
+  }
+  global.openWorld3DGlossaryModal = openWorld3DGlossaryModal;
+
   function focusObjectById(id) {
     closeWorld3DCatalogModal();
     const mesh = interactiveObjects.find(o => o.userData && o.userData.id === id);
@@ -8706,6 +9489,9 @@ ensureOrbitControls();
     buildScenarioWorld,
     openWorld3DCatalogModal,
     closeWorld3DCatalogModal,
+    openWorld3DGlossaryModal,
+    closeWorld3DGlossaryModal,
+    stopWorld3DSpeech,
     focusObjectById,
     downloadCurrent3DWorldPdf,
     buildHolographicConceptNode,
@@ -8754,12 +9540,18 @@ ensureOrbitControls();
   if (typeof window !== 'undefined') {
     window.openWorld3DCatalogModal = openWorld3DCatalogModal;
     window.closeWorld3DCatalogModal = closeWorld3DCatalogModal;
+    window.openWorld3DGlossaryModal = openWorld3DGlossaryModal;
+    window.closeWorld3DGlossaryModal = closeWorld3DGlossaryModal;
+    window.stopWorld3DSpeech = stopWorld3DSpeech;
     window.focusObjectById = focusObjectById;
     window.downloadCurrent3DWorldPdf = downloadCurrent3DWorldPdf;
     window.buildHolographicConceptNode = buildHolographicConceptNode;
     if (window.World3D) {
       window.World3D.openWorld3DCatalogModal = openWorld3DCatalogModal;
       window.World3D.closeWorld3DCatalogModal = closeWorld3DCatalogModal;
+      window.World3D.openWorld3DGlossaryModal = openWorld3DGlossaryModal;
+      window.World3D.closeWorld3DGlossaryModal = closeWorld3DGlossaryModal;
+      window.World3D.stopWorld3DSpeech = stopWorld3DSpeech;
       window.World3D.focusObjectById = focusObjectById;
       window.World3D.downloadCurrent3DWorldPdf = downloadCurrent3DWorldPdf;
       window.World3D.buildHolographicConceptNode = buildHolographicConceptNode;
@@ -9124,6 +9916,9 @@ ensureOrbitControls();
 
   function openWorld3DLobby() {
     if (typeof document === 'undefined') return;
+    stopWorld3DSpeech();
+    if (typeof closeWorld3DGlossaryModal === 'function') closeWorld3DGlossaryModal();
+    if (typeof closeWorld3DCatalogModal === 'function') closeWorld3DCatalogModal();
     if (typeof window !== 'undefined' && typeof window.stopAllBackgroundAudioAndLoops === 'function') {
       window.stopAllBackgroundAudioAndLoops('world3d_lobby');
     }

@@ -8,9 +8,9 @@
 (function () {
   'use strict';
 
-  const DB_NAME = 'MasterENG_GLB_Cache_v6';
-  const STORE_NAME = 'glb_packs_v6';
-  const DB_VERSION = 6;
+  const DB_NAME = 'MasterENG_GLB_Cache_v7';
+  const STORE_NAME = 'glb_packs_v7';
+  const DB_VERSION = 7;
 
   // Registro maestro de paquetes 3D con estimaciones y títulos amigables
   const ASSET_PACKS_REGISTRY = {
@@ -148,6 +148,7 @@
         indexedDB.deleteDatabase('MasterENG_3D_Assets_DB_v4');
         indexedDB.deleteDatabase('MasterENG_GLB_Cache_v4');
         indexedDB.deleteDatabase('MasterENG_GLB_Cache_v5');
+        indexedDB.deleteDatabase('MasterENG_GLB_Cache_v6');
       } catch (_) {}
       const request = indexedDB.open(DB_NAME, DB_VERSION);
 

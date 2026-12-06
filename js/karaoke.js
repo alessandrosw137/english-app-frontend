@@ -93,9 +93,13 @@
     // Bloqueos anti-salto (Seek Lock & Track Switch Guard)
     _seekLockUntilPerf: 0,
     _seekTargetTime: 0,
+    _preSeekMediaTime: 0,
     _trackSwitchGuardUntilPerf: 0,
     _lastRenderedTimeInt: -1,
     _lastBadgeState: null,
+    _lastSyncedMediaTime: -1,
+    _lastSyncedState: -1,
+    _forceNextScroll: false,
 
     // Estado de letras y nodos cacheados
     currentIndex: -1,
@@ -140,9 +144,13 @@
       this.playbackRate = 1.0;
       this._seekLockUntilPerf = 0;
       this._seekTargetTime = 0;
+      this._preSeekMediaTime = 0;
       this._trackSwitchGuardUntilPerf = now + 650;
       this._lastRenderedTimeInt = -1;
       this._lastBadgeState = null;
+      this._lastSyncedMediaTime = -1;
+      this._lastSyncedState = -1;
+      this._forceNextScroll = false;
       this.currentIndex = -1;
       this.currentLyricIndex = -1;
       this.lastStanzaIdx = -1;
@@ -264,9 +272,10 @@
       this.start(this.player, this.lyricsData, songId || this.currentSongId);
     },
 
-    ingestClockSample(sampleTime, isPlayingSample, durationSample, rateSample) {
+    ingestClockSample(sampleTime, isPlayingSample, durationSample, rateSample, liveState = null) {
       if (typeof sampleTime !== 'number' || isNaN(sampleTime) || sampleTime < 0) return;
       const now = nowPerfMs();
+      const effectiveState = (typeof liveState === 'number') ? liveState : this.playerState;
 
       if (typeof durationSample === 'number' && durationSample > 10 && Math.abs(durationSample - this.durationSec) > 0.5) {
         this.durationSec = durationSample;
@@ -283,27 +292,38 @@
         return;
       }
 
-      // Evitar que YouTube cued/unstarted (0s) sobreescriba un seek manual reciente o posición pausada válida
-      if (sampleTime === 0 && this.anchorMediaTime > 1.5 && !isPlayingSample && this.playerState !== 0) {
+      // Evitar que YouTube aún sin iniciar (-1) o en cue (5) pise con 0s un salto manual;
+      // si ya está en PLAY (1), PAUSE (2), BUFFERING (3) o ENDED (0), 0s sí es válido (usuario regresó al inicio).
+      if (sampleTime === 0 && this.anchorMediaTime > 1.5 && (effectiveState === -1 || effectiveState === 5)) {
         return;
       }
 
-      // Seek Lock: ignorar muestras antiguas previas al seek durante 1400ms hasta que YouTube alcance el destino
+      // Seek Lock inteligente (solo para seeks iniciados desde nuestros controles):
+      // Se libera al instante si YouTube alcanza el destino O si el usuario mueve manualmente la barra nativa a otro punto.
       if (now < this._seekLockUntilPerf) {
-        if (Math.abs(sampleTime - this._seekTargetTime) > 2.2 || (sampleTime === 0 && this._seekTargetTime >= 1.5)) {
+        const reachedTarget = Math.abs(sampleTime - this._seekTargetTime) <= 2.2;
+        const stayedAtOldSpot = Math.abs(sampleTime - this._preSeekMediaTime) <= 1.2;
+        if (reachedTarget) {
+          this._seekLockUntilPerf = 0;
+        } else if (!stayedAtOldSpot && !(sampleTime === 0 && this._seekTargetTime >= 1.5)) {
+          this._seekLockUntilPerf = 0;
+        } else {
           return;
         }
-        // YouTube ya llegó al tiempo buscado -> liberar lock inmediatamente
-        this._seekLockUntilPerf = 0;
       }
 
-      const deltaFromAnchor = Math.abs(sampleTime - this.anchorMediaTime);
-      if (deltaFromAnchor > 0.008 || !isPlayingSample) {
-        this.anchorMediaTime = sampleTime;
-        this.anchorPerfTime = now;
-        this.lastYtTime = sampleTime;
-        this.lastPerfTime = now;
+      const prevAnchor = this.anchorMediaTime;
+      this.anchorMediaTime = sampleTime;
+      this.anchorPerfTime = now;
+      this.lastYtTime = sampleTime;
+      this.lastPerfTime = now;
+
+      if (Math.abs(sampleTime - prevAnchor) > 0.85 && now >= this._trackSwitchGuardUntilPerf) {
+        this._forceNextScroll = true;
       }
+
+      window.lastKnownPlaybackTime = sampleTime;
+      window._currentTrackCurrentTime = sampleTime;
 
       if (window.ytMasterState) {
         window.ytMasterState.lastReportedTime = sampleTime;
@@ -316,113 +336,123 @@
       return window.activeYtPlayer || this.player || window.ytMusicPlayer || ytMusicPlayer || window._holoYtPlayer || window.ytPlayer || window.player || null;
     },
 
-    getInterpolatedMediaTime() {
+    readMasterSnapshot() {
       const now = nowPerfMs();
 
-      // Si el usuario está arrastrando el slider manualmente, respetar su posición
+      // Si el usuario arrastra nuestro slider personalizado, mantener vista previa del slider sin pelear
       if (this.isUserSeeking) {
-        return this.anchorMediaTime;
+        return { state: this.playerState, time: this.anchorMediaTime, duration: this.durationSec, rate: this.playbackRate, hasLive: true };
       }
 
-      // Si estamos en Seek Lock esperando que YouTube complete el salto
-      if (now < this._seekLockUntilPerf) {
-        const elapsedSeek = this.isPlaying ? Math.min(1.4, Math.max(0, (now - this.anchorPerfTime) / 1000)) * this.playbackRate : 0;
-        return this._seekTargetTime + elapsedSeek;
-      }
-
-      // Audio nativo de respaldo si está activo o reproduciendo
+      // Respaldo HTML5 Audio si fue activado
       const audioEl = document.getElementById('mastereng-audio');
       if (audioEl && (this.isAudioFallback || (!audioEl.paused && !audioEl.ended && !audioEl.muted && audioEl.duration > 0))) {
-        if (audioEl.duration > 10 && Math.abs(audioEl.duration - this.durationSec) > 0.5) {
-          this.durationSec = audioEl.duration;
-          window.currentTrackDurationSec = audioEl.duration;
-          window._currentTrackTotalDuration = audioEl.duration;
-          this._lastRenderedTimeInt = -1;
-        }
-        if (!isNaN(audioEl.currentTime)) {
-          this.anchorMediaTime = audioEl.currentTime;
-          this.anchorPerfTime = now;
-          return audioEl.currentTime;
-        }
+        const st = audioEl.ended ? 0 : (audioEl.paused ? 2 : 1);
+        const dur = (audioEl.duration && isFinite(audioEl.duration) && audioEl.duration > 10) ? audioEl.duration : this.durationSec;
+        const cur = !isNaN(audioEl.currentTime) ? audioEl.currentTime : this.anchorMediaTime;
+        return { state: st, time: Math.max(0, cur), duration: dur, rate: audioEl.playbackRate || 1.0, hasLive: true };
       }
 
-      // Sondear YT.Player directamente para mantener el ancla fresca sin pisar seeks pausados
+      // Reloj Maestro Único: instancia real de YouTube IFrame API (YT.Player)
       const p = !this.isAudioFallback ? this.getActiveYtPlayer() : null;
       if (p && typeof p.getCurrentTime === 'function') {
         try {
-          if (typeof p.getPlayerState === 'function') {
-            const st = p.getPlayerState();
-            if (typeof st === 'number' && st !== -1) {
-              this.playerState = st;
-              this.isPlaying = (st === 1);
-            }
-          }
-          if (typeof p.getPlaybackRate === 'function') {
-            const r = p.getPlaybackRate();
-            if (typeof r === 'number' && r > 0) this.playbackRate = r;
-          }
-          if (typeof p.getDuration === 'function') {
-            const d = p.getDuration();
-            if (typeof d === 'number' && d > 10 && Math.abs(d - this.durationSec) > 0.5) {
-              this.durationSec = d;
-              window.currentTrackDurationSec = d;
-              window._currentTrackTotalDuration = d;
-              this._lastRenderedTimeInt = -1;
-            }
-          }
-          if (this.playerState === 1 || this.playerState === 2 || this.playerState === 0) {
-            const t = p.getCurrentTime();
-            if (typeof t === 'number' && !isNaN(t) && t >= 0) {
-              this.ingestClockSample(t, this.isPlaying, this.durationSec, this.playbackRate);
-            }
+          const st = (typeof p.getPlayerState === 'function') ? p.getPlayerState() : this.playerState;
+          const r = (typeof p.getPlaybackRate === 'function') ? p.getPlaybackRate() : this.playbackRate;
+          const d = (typeof p.getDuration === 'function') ? p.getDuration() : this.durationSec;
+          const t = p.getCurrentTime();
+          if (typeof t === 'number' && !isNaN(t) && t >= 0) {
+            return {
+              state: typeof st === 'number' ? st : this.playerState,
+              time: t,
+              duration: (typeof d === 'number' && d > 10) ? d : this.durationSec,
+              rate: (typeof r === 'number' && r > 0) ? r : 1.0,
+              hasLive: true
+            };
           }
         } catch (_) {}
       }
 
-      // Si está reproduciendo (state === 1), interpolar suavemente a 60 FPS
-      if (this.playerState === 1 || this.isPlaying) {
-        const elapsed = Math.min(Math.max(0, (now - this.anchorPerfTime) / 1000), 0.45);
-        return Math.max(0, this.anchorMediaTime + (elapsed * this.playbackRate));
+      // Puente postMessage directo en caso de iframe sin API YT completa
+      if (window.YouTubeBridge && window.YouTubeBridge._lastMsgPerf > 0 && typeof window.YouTubeBridge.currentTime === 'number') {
+        return {
+          state: typeof window.YouTubeBridge.playerState === 'number' ? window.YouTubeBridge.playerState : this.playerState,
+          time: Math.max(0, window.YouTubeBridge.currentTime),
+          duration: window.YouTubeBridge.duration || this.durationSec,
+          rate: this.playbackRate,
+          hasLive: true
+        };
       }
 
-      // Pausado / Buffering / Cued / Ended: congelar con 0 deriva
+      // Si estamos en Seek Lock esperando al reproductor recién invocado
+      if (now < this._seekLockUntilPerf) {
+        return { state: this.playerState, time: Math.max(0, this._seekTargetTime), duration: this.durationSec, rate: this.playbackRate, hasLive: false };
+      }
+
+      return { state: this.playerState, time: Math.max(0, this.anchorMediaTime), duration: this.durationSec, rate: this.playbackRate, hasLive: false };
+    },
+
+    getInterpolatedMediaTime() {
+      const snap = this.readMasterSnapshot();
+      if (this.isUserSeeking) {
+        return this.anchorMediaTime;
+      }
+      if (nowPerfMs() < this._seekLockUntilPerf) {
+        if (snap.hasLive && Math.abs(snap.time - this._seekTargetTime) <= 2.2) {
+          this._seekLockUntilPerf = 0;
+          this.ingestClockSample(snap.time, snap.state === 1, snap.duration, snap.rate, snap.state);
+          return this.anchorMediaTime;
+        }
+        return this._seekTargetTime;
+      }
+      if (snap.hasLive) {
+        this.ingestClockSample(snap.time, snap.state === 1, snap.duration, snap.rate, snap.state);
+      }
       return Math.max(0, this.anchorMediaTime);
     },
 
-    onPlayerStateChange(state) {
+    applyMasterStateTransition(state, liveTime) {
       if (typeof state !== 'number') return;
       this.playerState = state;
       this.isPlaying = (state === 1);
+      this._lastSyncedState = state;
+      isKaraokeSyncRunning = (state === 1);
+      window._isHoloStagePlaying = (state === 1);
 
       if (window.ytMasterState) {
         window.ytMasterState.playerState = state;
         window.ytMasterState.isPlaying = (state === 1);
       }
-
-      const p = window.activeYtPlayer || this.player || ytMusicPlayer || window._holoYtPlayer;
-      let curTime = this.anchorMediaTime;
-      if (p && typeof p.getCurrentTime === 'function') {
-        try {
-          const t = p.getCurrentTime();
-          if (typeof t === 'number' && !isNaN(t) && t >= 0) {
-            this.ingestClockSample(t, state === 1);
-            curTime = this.anchorMediaTime;
-          }
-        } catch (_) {}
+      if (window.YouTubeBridge) {
+        window.YouTubeBridge.isPlaying = (state === 1);
+        window.YouTubeBridge.playerState = state;
       }
 
-      this.updateLiveSyncBadge(curTime, state === 1, state);
       this.updateTransportPlayPauseUI(state === 1);
+      if (typeof liveTime === 'number' && !isNaN(liveTime) && liveTime >= 0) {
+        this.updateLiveSyncBadge(liveTime, state === 1, state);
+      }
+    },
 
-      if (state === 1) {
-        this.anchorPerfTime = nowPerfMs();
-        if (!this.rafId) {
-          this.start(this.player, this.lyricsData, this.currentSongId);
-        }
-      } else if (state === 2 || state === 0) {
-        // Congelar posición exacta sin perder el verso actual
-        this.updateActiveLine(curTime + this.offsetSec, false);
+    onPlayerStateChange(state) {
+      if (typeof state !== 'number') return;
+      const snap = this.readMasterSnapshot();
+      if (snap.hasLive) {
+        this.ingestClockSample(snap.time, state === 1, snap.duration, snap.rate, state);
+      }
+      const curTime = Math.max(0, this.anchorMediaTime);
+      this.applyMasterStateTransition(state, curTime);
+
+      if (!this.isRunning) {
+        this.start(this.getActiveYtPlayer(), this.lyricsData, this.currentSongId);
+      }
+
+      if (state === 1 || state === 2 || state === 3 || state === 0) {
+        const jumped = Math.abs(curTime - this._lastSyncedMediaTime) > 0.75;
+        this.updateActiveLine(curTime + this.offsetSec, jumped || state === 2);
         this.updateSeekBarUI(curTime);
+        this.updateLiveSyncBadge(curTime, state === 1, state);
+        this._lastSyncedMediaTime = curTime;
       }
 
       if (typeof handlePlayerStateChange === 'function') {
@@ -434,11 +464,21 @@
       if (typeof rawTime !== 'number' || isNaN(rawTime) || rawTime < 0) return;
       const isPlayingNow = (this.playerState === 1) || (window.YouTubeBridge && window.YouTubeBridge.isPlaying);
       this.ingestClockSample(rawTime, isPlayingNow);
-      if (forceScroll || isPlayingNow) {
-        const displayTime = this.getInterpolatedMediaTime();
-        this.updateActiveLine(displayTime + this.offsetSec, forceScroll);
-        this.updateLiveSyncBadge(displayTime, isPlayingNow, this.playerState);
-        this.updateSeekBarUI(displayTime);
+      const displayTime = Math.max(0, this.anchorMediaTime);
+      const jumped = forceScroll || this._forceNextScroll || Math.abs(displayTime - this._lastSyncedMediaTime) > 0.75;
+      this._forceNextScroll = false;
+      this.updateActiveLine(displayTime + this.offsetSec, jumped);
+      this.updateLiveSyncBadge(displayTime, isPlayingNow, this.playerState);
+      this.updateSeekBarUI(displayTime);
+      this._lastSyncedMediaTime = displayTime;
+    },
+
+    ensureClockObserverRunning() {
+      const playerSub = typeof document !== 'undefined' ? document.getElementById('music-player-subview') : null;
+      const viewMusic = typeof document !== 'undefined' ? document.getElementById('view-music') : null;
+      const isVisible = playerSub && !playerSub.classList.contains('hidden') && viewMusic && !viewMusic.classList.contains('hidden');
+      if (isVisible && !this.isRunning) {
+        this.start(this.getActiveYtPlayer(), this.lyricsData, this.currentSongId);
       }
     },
 
@@ -489,18 +529,35 @@
       const tick = () => {
         if (!this.isRunning || this.sessionToken !== myToken) return;
 
-        const mediaTime = this.getInterpolatedMediaTime();
-        const activeNow = (this.playerState === 1 || this.isPlaying);
+        if (!this.isUserSeeking) {
+          const snap = this.readMasterSnapshot();
+          let stateChanged = false;
 
-        if (activeNow || this.isUserSeeking) {
-          window.lastKnownPlaybackTime = mediaTime;
-          window._currentTrackCurrentTime = mediaTime;
-          const smoothTime = mediaTime + this.offsetSec;
-          this.updateActiveLine(smoothTime, false);
-          this.updateLiveSyncBadge(mediaTime, true, 1);
-          this.updateSeekBarUI(mediaTime);
-        } else {
-          this.updateLiveSyncBadge(mediaTime, false, this.playerState);
+          if (snap.hasLive) {
+            if (typeof snap.state === 'number' && snap.state !== -1 && snap.state !== this._lastSyncedState) {
+              stateChanged = true;
+              this.applyMasterStateTransition(snap.state, snap.time);
+            }
+            this.ingestClockSample(snap.time, snap.state === 1, snap.duration, snap.rate, snap.state);
+          }
+
+          const mediaTime = Math.max(0, this.anchorMediaTime);
+          const delta = Math.abs(mediaTime - this._lastSyncedMediaTime);
+          const didJump = this._forceNextScroll || (this._lastSyncedMediaTime >= 0 && delta >= 0.75);
+
+          // Bidireccional en TODOS los estados (playing, paused, buffering, ended):
+          // si el usuario mueve la barra roja de YouTube o pausa allí, la UI responde al instante.
+          if (didJump || delta >= 0.015 || stateChanged || this._lastSyncedMediaTime < 0) {
+            this._forceNextScroll = false;
+            if (didJump) {
+              this.lastWordIdx = -1;
+              window._lastActiveWordIndex = -1;
+            }
+            this.updateActiveLine(mediaTime + this.offsetSec, didJump);
+            this.updateSeekBarUI(mediaTime);
+            this.updateLiveSyncBadge(mediaTime, this.playerState === 1, this.playerState);
+            this._lastSyncedMediaTime = mediaTime;
+          }
         }
 
         this.rafId = requestAnimationFrame(tick);
@@ -643,6 +700,10 @@
           this.currentLyricIndex = -1;
           this.lastStanzaIdx = -1;
           this.lastWordIdx = -1;
+        }
+        if (forceScroll) {
+          const vp = document.getElementById('karaoke-lyrics-viewport');
+          if (vp) vp.scrollTop = 0;
         }
         return;
       }
@@ -898,8 +959,11 @@
       const now = nowPerfMs();
 
       // Activar Seek Lock para evitar snap-back de mensajes atrasados de YouTube
+      this._preSeekMediaTime = Math.max(0, this.anchorMediaTime || 0);
       this._seekTargetTime = sec;
       this._seekLockUntilPerf = now + 1400;
+      this._forceNextScroll = false;
+      this._lastSyncedMediaTime = sec;
       this.anchorMediaTime = sec;
       this.anchorPerfTime = now;
       this.lastYtTime = sec;
@@ -981,6 +1045,7 @@
       this.updateActiveLine(sec + this.offsetSec, true);
       this.updateSeekBarUI(sec);
       this.updateLiveSyncBadge(sec, this.isPlaying, this.isPlaying ? 1 : this.playerState);
+      this.ensureClockObserverRunning();
     },
 
     isPlayerPlaying() {
@@ -1106,6 +1171,7 @@
   const YouTubeBridge = {
     currentTime: 0,
     duration: 0,
+    playerState: -1,
     isPlaying: false,
     iframe: null,
     _lastMsgPerf: 0,
@@ -1134,21 +1200,30 @@
                 KaraokeSyncEngine.playbackRate = data.info.playbackRate;
               }
               if (typeof data.info.playerState === 'number') {
+                this.playerState = data.info.playerState;
                 this.isPlaying = (data.info.playerState === 1);
-                KaraokeSyncEngine.onPlayerStateChange(data.info.playerState);
+                if (data.info.playerState !== KaraokeSyncEngine.playerState) {
+                  KaraokeSyncEngine.onPlayerStateChange(data.info.playerState);
+                }
               }
               if (typeof data.info.currentTime === 'number') {
                 this.currentTime = data.info.currentTime;
+                const prevSynced = KaraokeSyncEngine._lastSyncedMediaTime;
                 KaraokeSyncEngine.ingestClockSample(
                   this.currentTime,
                   this.isPlaying,
                   this.duration || KaraokeSyncEngine.durationSec,
-                  KaraokeSyncEngine.playbackRate
+                  KaraokeSyncEngine.playbackRate,
+                  this.playerState
                 );
+                if (prevSynced >= 0 && Math.abs(this.currentTime - prevSynced) > 0.75) {
+                  KaraokeSyncEngine.onTimeUpdate(this.currentTime, true);
+                }
               }
             } else if (data.event === 'onStateChange') {
               const st = typeof data.info === 'number' ? data.info : (data.info && data.info.playerState);
               if (typeof st === 'number') {
+                this.playerState = st;
                 this.isPlaying = (st === 1);
                 KaraokeSyncEngine.onPlayerStateChange(st);
               }
@@ -1177,6 +1252,7 @@
         clearInterval(this._handshakeTimer);
         this._handshakeTimer = null;
       }
+      this.playerState = -1;
       this.isPlaying = false;
       this.currentTime = 0;
       this.duration = 0;
@@ -3081,6 +3157,8 @@
       }
     }
 
+    KaraokeSyncEngine.start(null, currentLyricsArray, currentSongId);
+
     ensureYouTubeApiReady(() => {
       let currentMount = document.getElementById('yt-karaoke-mount');
       if (!currentMount || currentMount.tagName === 'IFRAME') {
@@ -4133,9 +4211,10 @@
     ytMasterState.playerState = 2;
     KaraokeSyncEngine.isPlaying = false;
     KaraokeSyncEngine.playerState = 2;
+    KaraokeSyncEngine._lastSyncedState = 2;
     KaraokeSyncEngine.updateTransportPlayPauseUI(false);
     KaraokeSyncEngine.updateLiveSyncBadge(KaraokeSyncEngine.anchorMediaTime, false, 2);
-    stopMusicKaraokeSync();
+    stopMusicKaraokeSync(false);
   }
   window.syncPauseAllMusicPlayers = syncPauseAllMusicPlayers;
 
@@ -4325,7 +4404,10 @@
   // 16. CONTROLES PLAY / PAUSE / VOCABULARIO
   // ==========================================================================
   function toggleMusicKaraokeSync() {
-    if (KaraokeSyncEngine.isPlaying || isKaraokeSyncRunning) {
+    const currentlyPlaying = (typeof KaraokeSyncEngine.isPlayerPlaying === 'function')
+      ? KaraokeSyncEngine.isPlayerPlaying()
+      : (KaraokeSyncEngine.isPlaying || isKaraokeSyncRunning);
+    if (currentlyPlaying) {
       pauseYouTubePlayer();
       if (typeof showFloatingToast === 'function') showFloatingToast('Reproducción en pausa', '⏸️');
     } else {
@@ -4346,21 +4428,26 @@
 
     KaraokeSyncEngine.isPlaying = true;
     KaraokeSyncEngine.playerState = 1;
+    KaraokeSyncEngine._lastSyncedState = 1;
     KaraokeSyncEngine.updateTransportPlayPauseUI(true);
     pingYouTubeIframeListening();
 
-    const activePlayer = window.activeYtPlayer || window._holoYtPlayer || ytMusicPlayer || window.ytMusicPlayer;
+    const activePlayer = KaraokeSyncEngine.getActiveYtPlayer();
     const currentTrack = MUSIC_SESSION_TRACKS[currentMusicIndex] || { id: KaraokeSyncEngine.currentSongId || 'custom_song', defaultOffset: 0 };
     if (!KaraokeSyncEngine.isRunning) {
       KaraokeSyncEngine.start(activePlayer, activeLyricsList, currentTrack);
     }
   }
 
-  function stopMusicKaraokeSync() {
+  function stopMusicKaraokeSync(stopClockObserver = true) {
     isKaraokeSyncRunning = false;
     ytMasterState.isPlaying = false;
     if (ytMasterState.playerState === 1) ytMasterState.playerState = 2;
-    KaraokeSyncEngine.stop();
+    if (stopClockObserver) {
+      KaraokeSyncEngine.stop();
+    } else {
+      KaraokeSyncEngine.ensureClockObserverRunning();
+    }
     if (musicKaraokeInterval) {
       clearInterval(musicKaraokeInterval);
       musicKaraokeInterval = null;
