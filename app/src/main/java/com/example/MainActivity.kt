@@ -193,13 +193,14 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             allowContentAccess = true
             allowFileAccessFromFileURLs = true
             allowUniversalAccessFromFileURLs = true
-            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         }
 
         // Strictly clear cache to guarantee loading latest deployed changes
         webView.clearCache(true)
 
-        android.webkit.WebView.setWebContentsDebuggingEnabled(true)
+        val isAppDebuggable = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        android.webkit.WebView.setWebContentsDebuggingEnabled(isAppDebuggable)
 
         // Native Android Download listener for Blobs, Base64 data URIs, and HTTP/HTTPS PDFs
         webView.setDownloadListener { url, userAgent, contentDisposition, mimetype, _ ->
