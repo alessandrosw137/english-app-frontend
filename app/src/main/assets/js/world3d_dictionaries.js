@@ -5715,6 +5715,15 @@
       return 'audio/vocab/' + clean + '.wav';
     },
 
+    getRemoteAudioUrl: function(termOrKey) {
+      const localPath = this.getAudioUrl(termOrKey);
+      const filename = localPath.split('/').pop();
+      const base = (typeof global !== 'undefined' && global.REMOTE_VOCAB_AUDIO_BASE)
+        ? global.REMOTE_VOCAB_AUDIO_BASE
+        : 'https://english-app-frontend-3j9w.onrender.com/audio/vocab/';
+      return base + filename;
+    },
+
     search: function(query) {
       if (!query) return [];
       const q = String(query).toLowerCase().trim();

@@ -26,3 +26,6 @@ debug.keystore
 .idea/
 .DS_Store
 Thumbs.db
+
+# Lightweight release branch exclusions
+ENGLISH-/

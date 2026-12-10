@@ -7494,8 +7494,10 @@ ensureOrbitControls();
   }
 
   let _activeWorld3DAudio = null;
+  let _activeWorld3DSpeechToken = 0;
 
   function stopWorld3DSpeech() {
+    _activeWorld3DSpeechToken++;
     if (_activeWorld3DAudio) {
       try {
         _activeWorld3DAudio.pause();
@@ -7511,6 +7513,7 @@ ensureOrbitControls();
   function speakWorld3DText(text, wordId, triggerBtn) {
     if (!text && !wordId) return;
     stopWorld3DSpeech();
+    const speechToken = _activeWorld3DSpeechToken;
 
     if (triggerBtn && triggerBtn.classList) {
       triggerBtn.classList.remove('w3d-speak-pulse');
@@ -7534,28 +7537,48 @@ ensureOrbitControls();
     const cleanKey = cleanTextKey || cleanIdKey;
 
     if (cleanKey && wordCount <= 5) {
-      const audioUrl = 'audio/vocab/' + cleanKey + '.wav';
-      try {
-        const audio = new Audio(audioUrl);
-        _activeWorld3DAudio = audio;
-        let didFallback = false;
-        const doFallback = () => {
-          if (didFallback) return;
-          didFallback = true;
-          if (_activeWorld3DAudio === audio) _activeWorld3DAudio = null;
-          fallbackWorld3DSpeech(rawText || cleanKey.replace(/_/g, ' '));
-        };
-        audio.onerror = doFallback;
-        const playPromise = audio.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(doFallback);
-          return;
-        }
-        return;
-      } catch (_) {
-        fallbackWorld3DSpeech(rawText);
+      const speakFallback = () => {
+        if (speechToken !== _activeWorld3DSpeechToken) return;
+        fallbackWorld3DSpeech(rawText || cleanKey.replace(/_/g, ' '));
+      };
+      if (typeof window !== 'undefined' && typeof window.playVocabAudioWithFallback === 'function') {
+        window.playVocabAudioWithFallback(cleanKey, {
+          isStale: () => speechToken !== _activeWorld3DSpeechToken,
+          onAudioChange: (a) => { _activeWorld3DAudio = a; },
+          onFallback: speakFallback
+        });
         return;
       }
+      const urls = [
+        'audio/vocab/' + cleanKey + '.wav',
+        'https://english-app-frontend-3j9w.onrender.com/audio/vocab/' + cleanKey + '.wav'
+      ];
+      const tryNext = (idx) => {
+        if (speechToken !== _activeWorld3DSpeechToken) return;
+        if (idx >= urls.length) {
+          _activeWorld3DAudio = null;
+          speakFallback();
+          return;
+        }
+        try {
+          const audio = new Audio(urls[idx]);
+          _activeWorld3DAudio = audio;
+          let moved = false;
+          const next = () => {
+            if (moved) return;
+            moved = true;
+            if (_activeWorld3DAudio === audio) _activeWorld3DAudio = null;
+            tryNext(idx + 1);
+          };
+          audio.onerror = next;
+          const playPromise = audio.play();
+          if (playPromise !== undefined) playPromise.catch(next);
+        } catch (_) {
+          tryNext(idx + 1);
+        }
+      };
+      tryNext(0);
+      return;
     }
     fallbackWorld3DSpeech(rawText);
   }

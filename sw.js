@@ -1,5 +1,5 @@
-// mastereng-pwa-v48 Service Worker Network-First with Offline App Shell & Branded Fallback
-const CACHE_NAME = 'mastereng-pwa-v48-' + Date.now();
+// mastereng-pwa-v49 Service Worker Network-First with Offline App Shell & Branded Fallback
+const CACHE_NAME = 'mastereng-pwa-v49-' + Date.now();
 const OFFLINE_FALLBACK_URL = './offline.html';
 const CORE_ASSETS = [
   './',
@@ -124,6 +124,9 @@ self.addEventListener('fetch', (e) => {
         }
         if (e.request.destination === 'style' || e.request.destination === 'script' || e.request.destination === 'font') {
           return new Response('', { status: 200, headers: { 'Content-Type': e.request.destination === 'style' ? 'text/css' : 'text/plain' } });
+        }
+        if (e.request.destination === 'audio' || e.request.url.endsWith('.wav') || e.request.url.endsWith('.mp3')) {
+          return new Response('', { status: 404 });
         }
         return caches.match(OFFLINE_FALLBACK_URL) || new Response('', { status: 503 });
       })

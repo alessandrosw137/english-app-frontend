@@ -8,6 +8,7 @@
 // true  -> Oculta banners y bloquea enlaces directos a APKs externos (MediaFire / sideloading).
 // false -> Muestra el módulo promocional y descargas APK para la versión web.
 const IS_PLAY_STORE_BUILD = true;
+const REMOTE_VOCAB_AUDIO_BASE = 'https://english-app-frontend-3j9w.onrender.com/audio/vocab/';
 
 const EXTERNAL_APPS = {
   bubbleTranslator: {
@@ -49,7 +50,73 @@ function isRunningInsidePlayStoreTwa() {
 // Exposición global en window
 if (typeof window !== 'undefined') {
   window.IS_PLAY_STORE_BUILD = IS_PLAY_STORE_BUILD;
+  window.REMOTE_VOCAB_AUDIO_BASE = REMOTE_VOCAB_AUDIO_BASE;
   window.EXTERNAL_APPS = EXTERNAL_APPS;
+
+  /**
+   * Resuelve URLs local y remota de producción para un término/clave .wav de vocabulario.
+   */
+  window.resolveVocabAudioCandidates = function(cleanKeyOrPath) {
+    const raw = String(cleanKeyOrPath || '').trim();
+    if (!raw) return [];
+    const filename = raw.endsWith('.wav')
+      ? raw.split('/').pop()
+      : raw.toLowerCase().replace(/[^a-z0-9_-]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '') + '.wav';
+    if (!filename || filename === '.wav') return [];
+    const localUrl = 'audio/vocab/' + filename;
+    const remoteUrl = REMOTE_VOCAB_AUDIO_BASE + filename;
+    if (window.location && window.location.origin === 'https://english-app-frontend-3j9w.onrender.com') {
+      return [localUrl];
+    }
+    return [localUrl, remoteUrl];
+  };
+
+  /**
+   * Reproduce un audio .wav intentando primero el bundle local y luego la URL remota de producción,
+   * cayendo al fallback (SpeechSynthesis) solo si ambas fuentes fallan.
+   */
+  window.playVocabAudioWithFallback = function(cleanKeyOrPath, options) {
+    const opts = options || {};
+    const candidates = window.resolveVocabAudioCandidates(cleanKeyOrPath);
+    const onFallback = typeof opts.onFallback === 'function' ? opts.onFallback : function() {};
+    const onAudioChange = typeof opts.onAudioChange === 'function' ? opts.onAudioChange : function() {};
+    const isStale = typeof opts.isStale === 'function' ? opts.isStale : function() { return false; };
+
+    if (!candidates.length || typeof Audio === 'undefined') {
+      onFallback();
+      return null;
+    }
+
+    function tryIndex(idx) {
+      if (isStale()) return;
+      if (idx >= candidates.length) {
+        onAudioChange(null);
+        onFallback();
+        return;
+      }
+      try {
+        const audio = new Audio(candidates[idx]);
+        if (typeof opts.volume === 'number') audio.volume = opts.volume;
+        onAudioChange(audio);
+        let settled = false;
+        const advance = function() {
+          if (settled) return;
+          settled = true;
+          tryIndex(idx + 1);
+        };
+        audio.onerror = advance;
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(advance);
+        }
+      } catch (_) {
+        tryIndex(idx + 1);
+      }
+    }
+
+    tryIndex(0);
+    return true;
+  };
   window.isRunningInsidePlayStoreTwa = isRunningInsidePlayStoreTwa;
 
   /**

@@ -17942,18 +17942,27 @@ if (window._musicStageGuardInterval) {
     if (!word) return;
     if (window.isVoiceMuted) return;
     const clean = String(word).toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
-    const audioPath = 'audio/vocab/' + clean + '.wav';
-    
-    // Intentar reproducir archivo nativo Kokoro TTS hiperrealista
-    const audio = new Audio(audioPath);
-    audio.volume = (typeof window.masterAppVolume === 'number') ? window.masterAppVolume : 1.0;
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(function() {
-        // Fallback inmediato a SpeechSynthesis si el archivo no está en caché
-        window.speakText(word, rate);
+    const vol = (typeof window.masterAppVolume === 'number') ? window.masterAppVolume : 1.0;
+
+    if (typeof window.playVocabAudioWithFallback === 'function') {
+      window.playVocabAudioWithFallback(clean, {
+        volume: vol,
+        onFallback: function() { window.speakText(word, rate); }
       });
+      return;
     }
+
+    const remoteUrl = 'https://english-app-frontend-3j9w.onrender.com/audio/vocab/' + clean + '.wav';
+    const tryAudio = function(src, nextFn) {
+      const audio = new Audio(src);
+      audio.volume = vol;
+      audio.onerror = nextFn;
+      const p = audio.play();
+      if (p !== undefined) p.catch(nextFn);
+    };
+    tryAudio('audio/vocab/' + clean + '.wav', function() {
+      tryAudio(remoteUrl, function() { window.speakText(word, rate); });
+    });
   };
 
   // 9. Actualizador del Contador de Invitaciones (Bandeja)

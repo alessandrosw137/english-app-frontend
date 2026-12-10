@@ -142,22 +142,36 @@
       .replace(/[^a-z0-9_-]/g, '_')
       .replace(/^_+|_+$/g, '');
 
-    // 1. Intento de reproducción de audio hiperrealista Kokoro TTS
+    // 1. Intento de reproducción de audio hiperrealista Kokoro TTS (local + fallback remoto producción)
     if (cleanKey) {
-      const audioUrl = 'audio/vocab/' + cleanKey + '.wav';
-      try {
-        const audio = new Audio(audioUrl);
-        const playPromise = audio.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {
-            fallbackSpeechSynthesis(text, lang, rate);
-          });
-          return;
-        }
-      } catch (_) {
-        fallbackSpeechSynthesis(text, lang, rate);
+      if (typeof window !== 'undefined' && typeof window.playVocabAudioWithFallback === 'function') {
+        window.playVocabAudioWithFallback(cleanKey, {
+          onFallback: () => fallbackSpeechSynthesis(text, lang, rate)
+        });
         return;
       }
+      const urls = [
+        'audio/vocab/' + cleanKey + '.wav',
+        'https://english-app-frontend-3j9w.onrender.com/audio/vocab/' + cleanKey + '.wav'
+      ];
+      const tryNext = (idx) => {
+        if (idx >= urls.length) {
+          fallbackSpeechSynthesis(text, lang, rate);
+          return;
+        }
+        try {
+          const audio = new Audio(urls[idx]);
+          let moved = false;
+          const next = () => { if (!moved) { moved = true; tryNext(idx + 1); } };
+          audio.onerror = next;
+          const playPromise = audio.play();
+          if (playPromise !== undefined) playPromise.catch(next);
+        } catch (_) {
+          tryNext(idx + 1);
+        }
+      };
+      tryNext(0);
+      return;
     }
     fallbackSpeechSynthesis(text, lang, rate);
   }
