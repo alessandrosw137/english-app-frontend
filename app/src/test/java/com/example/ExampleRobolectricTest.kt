@@ -58,7 +58,8 @@ class ExampleRobolectricTest {
       assertTrue(webView.settings.javaScriptEnabled)
       assertTrue(webView.settings.domStorageEnabled)
       org.junit.Assert.assertFalse(webView.settings.mediaPlaybackRequiresUserGesture)
-      assertEquals(android.webkit.WebSettings.LOAD_NO_CACHE, webView.settings.cacheMode)
+      assertEquals(android.webkit.WebSettings.LOAD_DEFAULT, webView.settings.cacheMode)
+      assertEquals(android.view.View.LAYER_TYPE_NONE, webView.layerType)
       assertEquals("https://english-app-frontend-3j9w.onrender.com", MainActivity.PRODUCTION_URL)
       assertNotNull(webView.webChromeClient)
     }
@@ -148,11 +149,90 @@ class ExampleRobolectricTest {
 
       val localAssetUrl = "file:///android_asset/index.html"
       val overrideLocal = client.shouldOverrideUrlLoading(webView, localAssetUrl)
-      org.junit.Assert.assertFalse(overrideLocal)
+      assertTrue(overrideLocal)
+      org.junit.Assert.assertNull(org.robolectric.Shadows.shadowOf(activity).nextStartedActivity)
 
       val renderUrl = "https://english-app-frontend-3j9w.onrender.com/#home"
       val overrideRender = client.shouldOverrideUrlLoading(webView, renderUrl)
       org.junit.Assert.assertFalse(overrideRender)
+    }
+  }
+
+  private fun makeRequest(url: String, method: String = "GET", mainFrame: Boolean = true): android.webkit.WebResourceRequest {
+    val uri = android.net.Uri.parse(url)
+    return object : android.webkit.WebResourceRequest {
+      override fun getUrl(): android.net.Uri = uri
+      override fun isForMainFrame(): Boolean = mainFrame
+      override fun isRedirect(): Boolean = false
+      override fun hasGesture(): Boolean = false
+      override fun getMethod(): String = method
+      override fun getRequestHeaders(): MutableMap<String, String> = mutableMapOf()
+    }
+  }
+
+  @Test
+  fun `main activity intercepts production assets and passes through api requests`() {
+    Robolectric.buildActivity(MainActivity::class.java).use { controller ->
+      val activity = controller.create().get()
+      val webView = activity.findViewById<android.webkit.WebView>(R.id.webView)
+      val client = webView.webViewClient
+      assertNotNull(client)
+
+      val rootRes = client.shouldInterceptRequest(webView, makeRequest("https://english-app-frontend-3j9w.onrender.com/"))
+      assertNotNull(rootRes)
+      assertEquals(200, rootRes!!.statusCode)
+      assertEquals("text/html", rootRes.mimeType)
+      val htmlBody = rootRes.data.bufferedReader(Charsets.UTF_8).use { it.readText() }
+      assertTrue(htmlBody.contains("id=\"view-auth\""))
+
+      val cssRes = client.shouldInterceptRequest(webView, makeRequest("https://english-app-frontend-3j9w.onrender.com/css/style.css", mainFrame = false))
+      assertNotNull(cssRes)
+      assertEquals(200, cssRes!!.statusCode)
+      assertEquals("text/css", cssRes.mimeType)
+
+      val swRes = client.shouldInterceptRequest(webView, makeRequest("https://english-app-frontend-3j9w.onrender.com/sw.js", mainFrame = false))
+      assertNotNull(swRes)
+      assertEquals(200, swRes!!.statusCode)
+      val swBody = swRes.data.bufferedReader(Charsets.UTF_8).use { it.readText() }
+      assertTrue(swBody.contains("unregister"))
+
+      val apiRes = client.shouldInterceptRequest(webView, makeRequest("https://english-app-frontend-3j9w.onrender.com/api/health", mainFrame = false))
+      org.junit.Assert.assertNull(apiRes)
+
+      val blockedRes = client.shouldInterceptRequest(webView, makeRequest("https://untrusted.example.com/script.js", mainFrame = false))
+      assertNotNull(blockedRes)
+      assertEquals(403, blockedRes!!.statusCode)
+    }
+  }
+
+  @Test
+  fun `main activity hides native loading overlay on page finish`() {
+    Robolectric.buildActivity(MainActivity::class.java).use { controller ->
+      val activity = controller.create().get()
+      val webView = activity.findViewById<android.webkit.WebView>(R.id.webView)
+      val overlay = activity.findViewById<android.view.View>(R.id.loadingOverlay)
+      assertNotNull(overlay)
+      assertEquals(android.view.View.VISIBLE, overlay.visibility)
+
+      webView.webViewClient.onPageFinished(webView, "https://english-app-frontend-3j9w.onrender.com/")
+      org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+      assertEquals(android.view.View.GONE, overlay.visibility)
+    }
+  }
+
+  @Test
+  fun `main activity uses software webview layer on android emulator hardware`() {
+    val previousHardware = android.os.Build.HARDWARE
+    try {
+      org.robolectric.util.ReflectionHelpers.setStaticField(android.os.Build::class.java, "HARDWARE", "ranchu")
+      Robolectric.buildActivity(MainActivity::class.java).use { controller ->
+        val activity = controller.create().get()
+        assertTrue(activity.isRunningOnEmulator())
+        val webView = activity.findViewById<android.webkit.WebView>(R.id.webView)
+        assertEquals(android.view.View.LAYER_TYPE_SOFTWARE, webView.layerType)
+      }
+    } finally {
+      org.robolectric.util.ReflectionHelpers.setStaticField(android.os.Build::class.java, "HARDWARE", previousHardware)
     }
   }
 }

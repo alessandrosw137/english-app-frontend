@@ -15,32 +15,22 @@
 <title>MasterENG - Desarrollado por: Wilberth Alessandro Molina Cutz</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- YouTube Iframe API se carga bajo demanda únicamente al abrir Karaoke -->
-<script src="https://cdn.tailwindcss.com"></script>
+<script>
+(function(){
+  var _origWarn = console.warn;
+  console.warn = function() {
+    var first = arguments.length ? String(arguments[0]) : '';
+    if (first.indexOf('cdn.tailwindcss.com should not be used in production') !== -1) return;
+    if (first.indexOf('meshopt_decoder is using experimental SIMD') !== -1) return;
+    return _origWarn.apply(console, arguments);
+  };
+})();
+</script>
+<script src="tailwind.js"></script>
 <script>
 if (!window.tailwind) {
-document.write('<script src="tailwind.js"><\/script>');
+  document.write('<script src="https://cdn.tailwindcss.com"><\/script>');
 }
-</script>
-<script src="three.min.js"></script>
-<script>
-if (typeof THREE === 'undefined') {
-document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
-}
-</script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
-<script type="module">
-  try {
-    const { MeshoptDecoder } = await import('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/libs/meshopt_decoder.module.js');
-    if (!window.MeshoptDecoder && typeof MeshoptDecoder !== 'undefined') {
-      window.MeshoptDecoder = MeshoptDecoder;
-    }
-  } catch (e) {
-    if (typeof MeshoptDecoder !== 'undefined' && !window.MeshoptDecoder) {
-      window.MeshoptDecoder = MeshoptDecoder;
-    }
-  }
 </script>
 <script>
 window.FALLBACK_LOGO = 'images/app_hero_logo.svg';
@@ -50,23 +40,28 @@ window.FALLBACK_PORTAL_STORIES = 'images/portal_stories.svg';
 window.FALLBACK_PORTAL_MUSIC = 'images/portal_music.svg';
 window.FALLBACK_PORTAL_WORLDTOUR = 'images/portal_worldtour.svg';
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 <script>
-tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['"Plus Jakarta Sans"','Inter','-apple-system','sans-serif'],mono:['"JetBrains Mono"','monospace']},colors:{appbg:'#0E1015',appcard:'#161922',appsrf:'#1E222D'}}}}
+if (window.tailwind) {
+  tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['"Plus Jakarta Sans"','Inter','-apple-system','sans-serif'],mono:['"JetBrains Mono"','monospace']},colors:{appbg:'#0E1015',appcard:'#161922',appsrf:'#1E222D'}}}};
+}
 </script>
-<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/styles.css">
-<link rel="stylesheet" href="css/pet_profile.css">
-<link rel="stylesheet" href="css/soccer_tactics.css">
-<link rel="stylesheet" href="css/culinary_studio.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pet_profile.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/soccer_tactics.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/culinary_studio.css" media="print" onload="this.media='all'">
 <style>
 .hidden{display:none !important;}
 #view-auth.hidden,#view-home.hidden,#view-path.hidden,#view-stories.hidden,#view-music.hidden,#view-worldtour.hidden,#view-soccer-3d.hidden,#ai-tutor-view.hidden{display:none !important;}
 body.user-guest #tutorRouletteDock,body.user-guest #draggableRobotWidget,body.user-guest #draggableRouletteWidget,body.user-guest #roulette-btn,body.user-guest #ai-tutor-btn,body.user-guest #ai-tutor-view,body.user-guest #chatbotWindow,body.user-guest #rouletteModal{display:none !important;visibility:hidden !important;pointer-events:none !important;}
-#authLoginForm.hidden,#authRegisterForm.hidden{display:none !important;}
+#authLoginForm.hidden,#authRegisterForm.hidden,#authVerifyEmailForm.hidden{display:none !important;}
 #glossaryModal.hidden,#learningMissionModal.hidden,#profileModal.hidden,#forceUpdateOverlay.hidden,#adminDashboardModal.hidden,#adminConfirmDeleteModal.hidden,#adminViewProgressModal.hidden,#headerAdminBtn.hidden,#rouletteModal.hidden,#musicWordModal.hidden,#settingsModal.hidden,#feedbackModal.hidden,#onboardingTourModal.hidden,#privacyPolicyModal.hidden,#termsOfUseModal.hidden,#deleteAccountModal.hidden{display:none !important;}
-#view-auth,.login-container,.login-card,#authLoginForm,#authRegisterForm{position:relative !important;z-index:10000 !important;pointer-events:auto !important;}
-#view-auth input,.login-card input,#authLoginIdentifier,#authLoginPassword,#authRegUsername,#authRegEmail,#authRegPassword,input[type="text"],input[type="password"],input[type="email"]{position:relative !important;z-index:10001 !important;pointer-events:auto !important;user-select:text !important;-webkit-user-select:text !important;}
-#view-auth button,.login-card button,#authLoginSubmitBtn,#authTabBtnLogin,#authTabBtnRegister{position:relative !important;z-index:10001 !important;pointer-events:auto !important;cursor:pointer !important;}
+#view-auth,.login-container,.login-card,#authLoginForm,#authRegisterForm,#authVerifyEmailForm{position:relative !important;z-index:10000 !important;pointer-events:auto !important;}
+#view-auth input,.login-card input,#authLoginIdentifier,#authLoginPassword,#authRegUsername,#authRegEmail,#authRegPassword,#authVerifyCodeInput,input[type="text"],input[type="password"],input[type="email"]{position:relative !important;z-index:10001 !important;pointer-events:auto !important;user-select:text !important;-webkit-user-select:text !important;}
+#view-auth button,.login-card button,#authLoginSubmitBtn,#authTabBtnLogin,#authTabBtnRegister,#authVerifySubmitBtn{position:relative !important;z-index:10001 !important;pointer-events:auto !important;cursor:pointer !important;}
 #portalStarsCanvas,.star-bg,.particle-overlay,.canvas-background{pointer-events:none !important;z-index:0 !important;}
 #view-worldtour canvas{pointer-events:auto !important;}
 
@@ -225,24 +220,21 @@ button, [role="button"], .cursor-pointer { touch-action: manipulation; }
 .profile-body p { color: #94a3b8; }
 .profile-body button { margin-top: 0.25rem; }
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body class="bg-[#0E1015] text-[#F8FAFC] min-h-screen flex flex-col font-sans">
-<div id="offline-badge">⚠️ Estás usando la app sin conexión. Algunas funciones están limitadas.</div>
+<div id="offline-badge">Sin conexión. Algunas funciones están limitadas.</div>
 <header id="mainHeader" class="main-header navbar top-bar fixed top-0 left-0 right-0 z-50 bg-[#0B0D12]/92 backdrop-blur-md border-b border-white/[0.08] h-14 flex items-center justify-between px-2.5 sm:px-6 flex-nowrap overflow-hidden">
 <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
 <button id="headerGlobalBackBtn" type="button" onclick="window.showMainMenu()" class="btn-back hidden flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#1A1E29] hover:bg-[#232838] text-slate-100 text-xs font-semibold transition border border-white/10 cursor-pointer flex-shrink-0" title="Volver a Portales">
-<span class="inline sm:hidden text-xs">← Salir</span>
-<span class="hidden sm:inline">← Portales</span>
+<span class="inline sm:hidden text-xs">&larr; Salir</span>
+<span class="hidden sm:inline">&larr; Portales</span>
 </button>
 <div id="headerLogoWrapper" onclick="handleLogoClick()" class="flex items-center gap-2 sm:gap-2.5 cursor-pointer group flex-shrink-0">
-<div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg overflow-hidden border border-white/15 group-hover:border-amber-400/50 transition bg-[#13161F] flex-shrink-0">
-<img src="images/app_hero_logo.jpg" alt="English App Logo" class="w-full h-full object-cover" onerror="this.onerror=null; this.src=window.FALLBACK_LOGO || 'images/app_hero_logo.svg';">
+<div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-amber-400/35 group-hover:border-amber-400/75 transition bg-[#0D1C39] flex-shrink-0 shadow-md shadow-amber-500/10">
+<img src="images/app_hero_logo.svg" alt="MasterENG Águila Universitaria" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='images/app_hero_logo.jpg';">
 </div>
 <div>
 <h1 class="text-xs sm:text-sm font-bold tracking-tight text-[#F8FAFC] flex items-center gap-1.5"><span>MasterENG</span><span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span></h1>
-<p class="text-[9px] text-slate-400 hidden sm:block">Por: Wilberth Alessandro Molina Cutz</p>
 </div>
 </div>
 </div>
@@ -252,28 +244,28 @@ button, [role="button"], .cursor-pointer { touch-action: manipulation; }
 <span id="headerConnText" class="hidden sm:inline">Online</span>
 </div>
 <div id="headerUserProgressPill" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 rounded-md bg-[#13161F] border border-white/[0.08] text-xs font-semibold text-slate-200 flex-shrink-0 tabular-nums">
-<span id="userRankMedal" class="hidden sm:inline">🥉</span>
+<span id="userRankMedal" class="hidden"></span>
 <span id="headerUserRank" class="hidden sm:inline text-slate-300">Bronce</span>
 <span id="headerUserRankSep" class="text-slate-600 font-normal hidden sm:inline">|</span>
 <span id="headerUserExp" class="text-amber-400 font-mono font-bold">0 EXP</span>
 </div>
-<button id="headerChatRachasBtn" type="button" onclick="window.navigateTo('social')" class="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#1A1E29] hover:bg-[#232838] text-slate-200 hover:text-white font-medium text-xs transition border border-white/[0.09] cursor-pointer active:scale-95 flex-shrink-0" title="Chat, Amigos & Rachas">
+<button id="headerChatRachasBtn" type="button" onclick="window.navigateTo('social')" class="flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#1A1E29] hover:bg-[#232838] text-slate-200 hover:text-white font-medium text-xs transition border border-white/[0.09] cursor-pointer active:scale-95 flex-shrink-0" title="Comunidad y Chat">
 <svg class="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
 </svg>
-<span class="hidden sm:inline">Chat &amp; Rachas</span>
+<span class="hidden sm:inline">Comunidad</span>
 </button>
-<button id="headerInboxBtn" type="button" onclick="if(typeof window.openInboxInvitesModal==='function') window.openInboxInvitesModal();" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1A1E29] hover:bg-[#232838] border border-white/[0.09] text-slate-200 hover:text-white font-medium text-xs transition cursor-pointer active:scale-95" title="Bandeja de Invitaciones">
+<button id="headerInboxBtn" type="button" onclick="if(typeof window.openInboxInvitesModal==='function') window.openInboxInvitesModal();" class="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1A1E29] hover:bg-[#232838] border border-white/[0.09] text-slate-200 hover:text-white font-medium text-xs transition cursor-pointer active:scale-95" title="Invitaciones">
   <svg class="w-3.5 h-3.5 text-slate-300 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
   <span>Bandeja</span>
   <span id="headerInboxBadge" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-bold text-[10px] hidden">0</span>
 </button>
 <button id="headerAdminBtn" onclick="openAdminDashboardModal()" style="display: none;" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1A1E29] hover:bg-[#232838] text-amber-300 font-semibold text-xs transition cursor-pointer active:scale-95 border border-amber-500/30 hidden" data-action="open-admin">
 <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-<span>Panel Admin</span>
+<span>Admin</span>
 </button>
 <button id="headerProfileBtn" data-action="open-profile" onclick="window.renderUserProfile(); toggleModal('profile-modal');" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#1A1E29] hover:bg-[#232838] text-slate-100 font-semibold text-xs transition border border-white/[0.1] cursor-pointer active:scale-95 flex-shrink-0" data-action="openProfileModal" title="Mi Perfil">
-<span id="headerAvatarText" class="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center text-[10px] font-bold text-amber-300">👤</span>
+<span id="headerAvatarText" class="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center text-[10px] font-bold text-amber-300">M</span>
 <span class="hidden sm:inline">Perfil</span>
 </button>
 <button id="headerHelpTourBtn" type="button" onclick="if(typeof window.openOnboardingTour==='function') window.openOnboardingTour({ force: true });" class="hidden sm:flex items-center justify-center w-8 h-8 rounded-lg bg-[#1A1E29] hover:bg-[#232838] border border-white/[0.09] text-amber-300 hover:text-amber-200 font-bold text-sm transition cursor-pointer active:scale-95 flex-shrink-0" title="Guía Rápida / Tutorial de Bienvenida" aria-label="Guía Rápida">
@@ -402,113 +394,197 @@ Preparando experiencia interactiva...
 </button>
 </div>
 </div>
-<div id="view-auth" class="flex-1 flex items-center justify-center p-4 relative z-10 login-container" style="position: relative; z-index: 10000 !important; pointer-events: auto !important;">
-<div class="login-card w-full max-w-md bg-[#13161F] border border-white/[0.09] rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden" style="position: relative; z-index: 10000 !important; pointer-events: auto !important;">
-<div class="text-center mb-6">
-<div class="w-20 h-20 mx-auto rounded-2xl p-0.5 bg-[#1A1E29] border border-white/15 shadow-lg mb-3.5 overflow-hidden">
-<img src="images/app_hero_logo.jpg" alt="English App Emblem" class="w-full h-full object-cover rounded-[14px]" onerror="this.onerror=null; this.src=window.FALLBACK_LOGO || 'images/app_hero_logo.svg';">
+<div id="view-auth" class="flex-1 flex items-center justify-center p-4 sm:p-6 relative z-10 login-container overflow-y-auto" style="position: relative; z-index: 10000 !important; pointer-events: auto !important; background: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(14, 165, 233, 0.12), transparent 65%), radial-gradient(ellipse 70% 50% at 85% 95%, rgba(16, 185, 129, 0.10), transparent 65%), radial-gradient(ellipse 65% 45% at 15% 90%, rgba(239, 68, 68, 0.08), transparent 65%), #090C14;">
+<div class="login-card w-full max-w-md bg-[#111624]/95 backdrop-blur-xl border border-white/[0.11] rounded-3xl p-6 sm:p-7 shadow-[0_24px_70px_rgba(0,0,0,0.65)] relative overflow-hidden" style="position: relative; z-index: 10000 !important; pointer-events: auto !important;">
+<!-- Barra superior de identidad bilingüe EE.UU. & México -->
+<div class="absolute top-0 left-0 right-0 h-1.5 flex">
+  <span class="flex-1 bg-[#006847]"></span>
+  <span class="flex-1 bg-white"></span>
+  <span class="flex-1 bg-[#CE1126]"></span>
+  <span class="flex-1 bg-[#F59E0B]"></span>
+  <span class="flex-1 bg-[#1E3A8A]"></span>
+  <span class="flex-1 bg-white"></span>
+  <span class="flex-1 bg-[#B22234]"></span>
 </div>
-<h2 class="text-xl sm:text-2xl font-bold text-[#F8FAFC] tracking-tight">
-Bienvenido a MasterENG
-</h2>
-<p class="text-xs text-slate-400 mt-1">
-Plataforma inmersiva de inglés &bull; Wilberth Alessandro Molina Cutz
-</p>
+
+<div class="text-center mb-5 pt-1">
+  <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-3">
+    <div class="absolute -inset-1.5 rounded-3xl bg-gradient-to-tr from-[#006847]/45 via-amber-400/35 to-[#1E3A8A]/55 blur-md opacity-80 pointer-events-none"></div>
+    <div class="relative w-full h-full rounded-3xl p-1 bg-gradient-to-br from-amber-300/60 via-white/20 to-sky-400/50 shadow-xl">
+      <div class="w-full h-full rounded-[20px] bg-[#0D1C39] overflow-hidden flex items-center justify-center">
+        <img src="images/app_hero_logo.svg" alt="MasterENG Águila Universitaria Bilingüe" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='images/app_hero_logo.jpg';">
+      </div>
+    </div>
+  </div>
+  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/10 text-[10px] font-semibold text-slate-300 mb-2">
+    <span id="authDbStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span id="authDbStatusText">Base de datos activa</span>
+  </div>
+  <h2 class="text-2xl font-extrabold text-[#F8FAFC] tracking-tight">
+    <span class="text-amber-400">MasterENG</span>
+  </h2>
 </div>
-<div id="google-login-button-container" class="requires-network mb-5 w-full flex justify-center min-h-[44px]">
-<button type="button" id="btn-google-custom" class="btn-google-auth w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-semibold text-xs sm:text-sm transition-all duration-150 flex items-center justify-center gap-3 shadow-sm border border-slate-200 active:scale-[0.99] cursor-pointer" onclick="window.openGoogleAccountSelector(event)">
-  Continuar con Google
-</button>
+
+<!-- Acceso con Google -->
+<div id="google-login-button-container" class="requires-network mb-4 w-full flex flex-col items-center gap-1.5 min-h-[48px]">
+  <button type="button" id="btn-google-custom" class="btn-google-auth w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 font-bold text-xs sm:text-sm transition-all duration-150 flex items-center justify-between gap-3 shadow-[0_6px_20px_rgba(255,255,255,0.12)] border border-slate-200/90 active:scale-[0.985] cursor-pointer group" onclick="window.handleGoogleSignInClick ? window.handleGoogleSignInClick(event) : window.openGoogleAccountSelector(event)">
+    <span class="flex items-center gap-3 min-w-0">
+      <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+      </svg>
+      <span class="truncate">Continuar con Google</span>
+    </span>
+    <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold shrink-0 group-hover:bg-sky-100 transition">Verificado</span>
+  </button>
 </div>
-<div class="auth-divider my-4" style="display: flex; align-items: center; gap: 1rem; white-space: nowrap; width: 100%;">
-<div class="auth-divider-line border-t border-white/10 flex-1"></div>
-<span class="auth-divider-text bg-[#13161F] px-3 text-[11px] text-slate-400 font-medium whitespace-nowrap shrink-0">o continuar con correo</span>
-<div class="auth-divider-line border-t border-white/10 flex-1"></div>
+
+<div class="auth-divider my-4" style="display: flex; align-items: center; gap: 0.75rem; white-space: nowrap; width: 100%;">
+  <div class="auth-divider-line border-t border-white/10 flex-1"></div>
+  <span class="auth-divider-text bg-transparent px-2 text-[11px] text-slate-400 font-medium whitespace-nowrap shrink-0">o con tu correo real</span>
+  <div class="auth-divider-line border-t border-white/10 flex-1"></div>
 </div>
-<div class="flex rounded-xl bg-[#0D1017] p-1 mb-5 border border-white/[0.08]">
-<button type="button" id="authTabBtnLogin" onclick="switchAuthTab('login')" style="pointer-events: auto;" class="flex-1 py-2 text-xs font-semibold rounded-lg transition bg-[#1E2433] text-white shadow-sm border border-white/10">
-Iniciar Sesión
-</button>
-<button type="button" id="authTabBtnRegister" onclick="switchAuthTab('register')" style="pointer-events: auto;" class="flex-1 py-2 text-xs font-semibold rounded-lg transition text-slate-400 hover:text-slate-200">
-Registrarse
-</button>
+
+<!-- Selector de pestaña Iniciar Sesión / Registrarse -->
+<div class="flex rounded-2xl bg-[#0A0E18] p-1 mb-4 border border-white/[0.08]">
+  <button type="button" id="authTabBtnLogin" onclick="switchAuthTab('login')" style="pointer-events: auto;" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md">
+    Iniciar Sesión
+  </button>
+  <button type="button" id="authTabBtnRegister" onclick="switchAuthTab('register')" style="pointer-events: auto;" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition text-slate-400 hover:text-slate-200">
+    Crear Cuenta
+  </button>
 </div>
-<div id="authAlertBanner" class="hidden mb-4 p-3.5 rounded-xl text-xs font-semibold flex items-center gap-2 border transition" style="display: none;">
-<span id="authAlertIcon" class="text-base">⚠️</span>
-<span id="authAlertText"></span>
+
+<div id="authAlertBanner" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold flex items-center gap-2 border transition" style="display: none;">
+  <span id="authAlertIcon" class="w-2 h-2 rounded-full bg-current shrink-0"></span>
+  <span id="authAlertText" class="leading-snug"></span>
 </div>
-<form id="authLoginForm" onsubmit="event.preventDefault(); handleAuthLoginSubmit(event); return false;" action="javascript:void(0);" method="dialog" class="space-y-4" style="pointer-events: auto;">
-<div>
-<label for="authLoginIdentifier" class="block text-xs font-medium text-slate-300 mb-1.5">Usuario o Correo Electrónico</label>
-<input type="text" id="authLoginIdentifier" name="authLoginIdentifier" autocomplete="username" placeholder="ej. usuario o correo@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1017] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition relative z-20 cursor-text" style="pointer-events: auto;">
-</div>
-<div>
-<label for="authLoginPassword" class="block text-xs font-medium text-slate-300 mb-1.5">Contraseña</label>
-<input type="password" id="authLoginPassword" name="authLoginPassword" autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1017] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition relative z-20 cursor-text" style="pointer-events: auto;">
-</div>
-<button type="button" id="authLoginSubmitBtn" onclick="handleAuthLoginSubmit(event)" class="w-full py-3 rounded-xl bg-[#F59E0B] hover:bg-[#FBBF24] text-[#0B0D12] font-bold text-sm transition shadow-sm cursor-pointer active:scale-[0.99]" style="position: relative; z-index: 10001 !important; pointer-events: auto !important;">
-Entrar a mi Cuenta
-</button>
+
+<!-- Formulario Iniciar Sesión -->
+<form id="authLoginForm" onsubmit="event.preventDefault(); handleAuthLoginSubmit(event); return false;" action="javascript:void(0);" method="dialog" class="space-y-3.5" style="pointer-events: auto;">
+  <div>
+    <label for="authLoginIdentifier" class="block text-[11px] font-semibold text-slate-300 mb-1.5">Usuario o Correo Electrónico</label>
+    <div class="relative">
+      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </span>
+      <input type="text" id="authLoginIdentifier" name="authLoginIdentifier" autocomplete="username" placeholder="ej. usuario o correo@gmail.com" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#0A0E18] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition relative z-20 cursor-text" style="pointer-events: auto;">
+    </div>
+  </div>
+  <div>
+    <label for="authLoginPassword" class="block text-[11px] font-semibold text-slate-300 mb-1.5">Contraseña</label>
+    <div class="relative">
+      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </span>
+      <input type="password" id="authLoginPassword" name="authLoginPassword" autocomplete="current-password" placeholder="••••••••" class="w-full pl-10 pr-11 py-2.5 rounded-xl bg-[#0A0E18] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition relative z-20 cursor-text" style="pointer-events: auto;">
+      <button type="button" onclick="window.toggleAuthPasswordVisibility && window.toggleAuthPasswordVisibility('authLoginPassword', this)" aria-label="Mostrar u ocultar contraseña" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+  </div>
+  <button type="submit" id="authLoginSubmitBtn" onclick="event.preventDefault(); handleAuthLoginSubmit(event);" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-[#090C14] font-extrabold text-sm transition shadow-lg shadow-amber-500/20 cursor-pointer active:scale-[0.985]" style="position: relative; z-index: 10001 !important; pointer-events: auto !important;">
+    Entrar a mi Cuenta
+  </button>
 </form>
-<form id="authRegisterForm" onsubmit="handleAuthRegisterSubmit(event)" class="space-y-4 hidden" style="display: none;">
-<div>
-<label class="block text-xs font-medium text-slate-300 mb-1.5">Nombre de Usuario (Único)</label>
-<input type="text" id="authRegUsername" required placeholder="ej. alessandro_26" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1017] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition">
-</div>
-<div>
-<label class="block text-xs font-medium text-slate-300 mb-1.5">Correo Electrónico</label>
-<input type="email" id="authRegEmail" required placeholder="correo@ejemplo.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1017] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition">
-</div>
-<div>
-<label class="block text-xs font-medium text-slate-300 mb-1.5">Contraseña</label>
-<input type="password" id="authRegPassword" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1017] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition">
-</div>
-<div id="authRegConfirmPasswordContainer">
-<label class="block text-xs font-medium text-slate-300 mb-1.5">Confirmar Contraseña</label>
-<input type="password" id="authRegConfirmPassword" required minlength="4" placeholder="Repite tu contraseña" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0D1017] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition">
-</div>
-<div id="authRegAcceptTermsWrap" class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#0D1017] border border-white/[0.08] text-[11px] text-slate-300 leading-snug">
-<input type="checkbox" id="authRegAcceptTerms" checked class="mt-0.5 w-4 h-4 accent-amber-500 rounded cursor-pointer shrink-0">
-<label for="authRegAcceptTerms" class="cursor-pointer select-none">
-  Al registrarme acepto los
-  <button type="button" onclick="event.preventDefault(); event.stopPropagation(); window.openTermsModal();" class="text-amber-400 hover:underline font-semibold bg-transparent border-0 p-0 cursor-pointer">Términos y Condiciones</button>
-  y la
-  <button type="button" onclick="event.preventDefault(); event.stopPropagation(); window.openPrivacyPolicyModal();" class="text-sky-400 hover:underline font-semibold bg-transparent border-0 p-0 cursor-pointer">Política de Privacidad</button>
-  de MasterENG.
-</label>
-</div>
-<button type="button" id="authRegisterSubmitBtn" onclick="handleAuthRegisterSubmit(event)" title="Crear Cuenta" class="w-full py-3 rounded-xl bg-[#F59E0B] hover:bg-[#FBBF24] text-[#0B0D12] font-bold text-sm transition shadow-sm cursor-pointer active:scale-[0.99]">
-<span class="sr-only hidden">Crear Cuenta</span><span>Crear mi Cuenta MasterENG</span>
-</button>
+
+<!-- Formulario Registro -->
+<form id="authRegisterForm" onsubmit="event.preventDefault(); handleAuthRegisterSubmit(event); return false;" class="space-y-3 hidden" style="display: none;">
+  <div>
+    <label for="authRegUsername" class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre de Usuario (Único)</label>
+    <input type="text" id="authRegUsername" required minlength="2" maxlength="40" autocomplete="username" placeholder="ej. alessandro_26" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E18] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
+  </div>
+  <div>
+    <label for="authRegEmail" class="block text-[11px] font-semibold text-slate-300 mb-1">Correo Electrónico</label>
+    <input type="email" id="authRegEmail" required autocomplete="email" placeholder="tucorreo@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E18] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
+  </div>
+  <div>
+    <label for="authRegPassword" class="block text-[11px] font-semibold text-slate-300 mb-1">Contraseña</label>
+    <div class="relative">
+      <input type="password" id="authRegPassword" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#0A0E18] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
+      <button type="button" onclick="window.toggleAuthPasswordVisibility && window.toggleAuthPasswordVisibility('authRegPassword', this)" aria-label="Mostrar u ocultar contraseña" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="authRegConfirmPasswordContainer">
+    <label for="authRegConfirmPassword" class="block text-[11px] font-semibold text-slate-300 mb-1">Confirmar Contraseña</label>
+    <div class="relative">
+      <input type="password" id="authRegConfirmPassword" required minlength="6" autocomplete="new-password" placeholder="Repite tu contraseña" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#0A0E18] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
+      <button type="button" onclick="window.toggleAuthPasswordVisibility && window.toggleAuthPasswordVisibility('authRegConfirmPassword', this)" aria-label="Mostrar u ocultar confirmación" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="authRegAcceptTermsWrap" class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#0A0E18] border border-white/[0.08] text-[11px] text-slate-300 leading-snug">
+    <input type="checkbox" id="authRegAcceptTerms" checked class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0">
+    <label for="authRegAcceptTerms" class="cursor-pointer select-none">
+      Al registrarme acepto los
+      <button type="button" onclick="event.preventDefault(); event.stopPropagation(); window.openTermsModal();" class="text-amber-400 hover:underline font-semibold bg-transparent border-0 p-0 cursor-pointer">Términos y Condiciones</button>
+      y la
+      <button type="button" onclick="event.preventDefault(); event.stopPropagation(); window.openPrivacyPolicyModal();" class="text-sky-400 hover:underline font-semibold bg-transparent border-0 p-0 cursor-pointer">Política de Privacidad</button>
+      de MasterENG.
+    </label>
+  </div>
+  <button type="submit" id="authRegisterSubmitBtn" onclick="event.preventDefault(); handleAuthRegisterSubmit(event);" title="Crear Cuenta" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#071310] font-extrabold text-sm transition shadow-lg shadow-emerald-500/20 cursor-pointer active:scale-[0.985]">
+    <span class="sr-only hidden">Crear Cuenta</span><span>Crear Cuenta</span>
+  </button>
 </form>
-<div class="mt-5 pt-4 border-t border-white/[0.08] text-center space-y-2.5">
-<button type="button" onclick="localStorage.setItem('mastereng_user', JSON.stringify({role:'guest', username:'Invitado'})); window.navigateTo('hub'); if(typeof window.continueAsGuest==='function') window.continueAsGuest(event);" style="position: relative; z-index: 10001 !important; pointer-events: auto !important;" class="text-xs font-semibold text-slate-400 hover:text-slate-200 transition cursor-pointer py-1.5 px-3 rounded-lg hover:bg-white/[0.04]">
-Continuar como Invitado
-</button>
-<p class="text-[11px] text-slate-400 leading-relaxed">
-  Al continuar aceptas nuestros
-  <button type="button" onclick="window.openTermsModal();" class="text-amber-400 hover:underline font-medium bg-transparent border-0 p-0 cursor-pointer">Términos de Uso</button>
-  y
-  <button type="button" onclick="window.openPrivacyPolicyModal();" class="text-sky-400 hover:underline font-medium bg-transparent border-0 p-0 cursor-pointer">Política de Privacidad</button>.
-  &bull;
-  <a href="delete-account.html" class="text-rose-400 hover:underline font-medium">Eliminar cuenta y datos</a>
-</p>
+
+<!-- Formulario Verificación de Correo Real (Código 6 Dígitos) -->
+<form id="authVerifyEmailForm" onsubmit="event.preventDefault(); window.handleVerifyEmailSubmit(event); return false;" class="space-y-3.5 hidden" style="display: none;">
+  <div class="p-3.5 rounded-2xl bg-[#0A0E18] border border-emerald-500/25 text-center space-y-1.5">
+    <p class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Verificación de Cuenta Real</p>
+    <p class="text-xs text-slate-300">Ingresa el código de 6 dígitos enviado a:</p>
+    <p id="authVerifyEmailTarget" class="text-xs font-mono font-bold text-white break-all"></p>
+    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-mono text-amber-300">
+      <span>ID Único:</span>
+      <strong id="authVerifyGameIdTarget">MENG-XXXX</strong>
+    </div>
+  </div>
+  <div>
+    <label for="authVerifyCodeInput" class="block text-[11px] font-semibold text-slate-300 mb-1.5">Código de Verificación (6 dígitos)</label>
+    <input type="text" id="authVerifyCodeInput" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" class="w-full px-4 py-3 rounded-xl bg-[#0A0E18] border border-white/15 text-center font-mono text-lg tracking-[0.4em] font-bold text-white placeholder-slate-600 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
+  </div>
+  <button type="submit" id="authVerifySubmitBtn" onclick="event.preventDefault(); window.handleVerifyEmailSubmit(event);" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#071310] font-extrabold text-sm transition shadow-lg shadow-emerald-500/20 cursor-pointer active:scale-[0.985]">
+    Verificar y Activar Cuenta
+  </button>
+  <div class="flex items-center justify-between gap-2 pt-1">
+    <button type="button" onclick="window.handleResendVerificationCode()" class="text-xs font-semibold text-sky-400 hover:text-sky-300 bg-transparent border-0 p-0 cursor-pointer">
+      Reenviar código
+    </button>
+    <button type="button" onclick="switchAuthTab('login')" class="text-xs font-semibold text-slate-400 hover:text-white bg-transparent border-0 p-0 cursor-pointer">
+      Volver a iniciar sesión
+    </button>
+  </div>
+</form>
+
+<!-- Modo Invitado y Enlaces Legales -->
+<div class="mt-5 pt-4 border-t border-white/[0.08] text-center space-y-3">
+  <button type="button" id="authGuestContinueBtn" onclick="localStorage.setItem('mastereng_user', JSON.stringify({role:'guest', username:'Invitado'})); window.navigateTo('hub'); if(typeof window.continueAsGuest==='function') window.continueAsGuest(event);" style="position: relative; z-index: 10001 !important; pointer-events: auto !important;" class="w-full py-2.5 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 text-xs font-semibold text-slate-200 hover:text-white transition cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]">
+    <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    <span>Continuar como Invitado</span>
+  </button>
+  <p class="text-[10.5px] text-slate-400 leading-relaxed">
+    <button type="button" onclick="window.openTermsModal();" class="text-amber-400 hover:underline font-medium bg-transparent border-0 p-0 cursor-pointer">Términos</button>
+    &bull;
+    <button type="button" onclick="window.openPrivacyPolicyModal();" class="text-sky-400 hover:underline font-medium bg-transparent border-0 p-0 cursor-pointer">Privacidad</button>
+    &bull;
+    <a href="delete-account.html" class="text-rose-400 hover:underline font-medium">Eliminar cuenta</a>
+  </p>
 </div>
 </div>
 </div>
 <div id="view-home" class="hub-container flex-1 flex flex-col items-center justify-center p-3 relative overflow-y-auto overflow-x-hidden hidden" style="display: none;">
-<canvas id="portalStarsCanvas" class="absolute inset-0 pointer-events-none w-full h-full z-0 opacity-20"></canvas>
+<canvas id="portalStarsCanvas" class="absolute inset-0 pointer-events-none w-full h-full z-0 opacity-75"></canvas>
 <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255,255,255,0.03), transparent 70%);"></div>
 
-<div id="practice-today-hero" class="relative z-10 w-full max-w-xl text-center mb-4">
-  <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#161922] border border-white/10 mb-2 shadow-sm">
-    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-    <span class="text-[11px] font-medium text-slate-400">Inicio</span>
-  </div>
+<div id="practice-today-hero" class="relative z-10 w-full max-w-xl text-center mb-3">
   <h2 class="text-2xl sm:text-3xl font-extrabold text-[#F8FAFC] tracking-tight" style="letter-spacing: -0.02em;">
-    ¿Qué quieres practicar hoy?
+    Portales
   </h2>
-  <p class="text-xs text-slate-400 mt-1">Elige una modalidad y avanza a tu propio ritmo</p>
 </div>
 
 <div id="coverFlowViewport" class="coverflow-viewport hub-carousel carousel-viewport w-full max-w-xl flex items-center justify-center my-1 z-10">
@@ -517,1232 +593,298 @@ Continuar como Invitado
 </button>
 <div id="coverFlowTrack" class="coverflow-track carousel-track">
 
-<!-- ================= PORTAL 0: EDITORIAL ESMERALDA & ORO (RUTA DE APRENDIZAJE) ================= -->
-<div id="coverCard-0" onclick="handleCoverCardClick(0)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-0 active-center" style="--portal-glow: rgba(16, 185, 129, 0.45); --card-accent: #10b981;">
-<div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div>
-<div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-md bg-emerald-500/12 border border-emerald-500/25 text-[10px] font-semibold text-emerald-300 uppercase tracking-wider">Editorial &amp; Gramática</span>
-<span class="text-[11px] font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20 tabular-nums">+20 EXP / nivel</span>
-</div>
-<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
-Ruta de Aprendizaje
-</h3>
-<p class="text-[11px] text-slate-400 mt-1 leading-snug">
-Módulos de vocabulario, gramática y fluidez estructurados paso a paso.
-</p>
-</div>
-<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#041f18] flex items-center justify-center shrink-0">
-  <svg class="w-full h-full object-cover" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="eduBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#064e3b" />
-        <stop offset="55%" stop-color="#042f2e" />
-        <stop offset="100%" stop-color="#021713" />
-      </linearGradient>
-      <radialGradient id="eduWarmLamp" cx="50%" cy="38%" r="58%">
-        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
-        <stop offset="50%" stop-color="#10b981" stop-opacity="0.16" />
-        <stop offset="100%" stop-color="#021713" stop-opacity="0" />
-      </radialGradient>
-      <linearGradient id="eduPageLeft" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#fef3c7" />
-        <stop offset="85%" stop-color="#fde68a" />
-        <stop offset="100%" stop-color="#d97706" />
-      </linearGradient>
-      <linearGradient id="eduPageRight" x1="100%" y1="0%" x2="0%" y2="0%">
-        <stop offset="0%" stop-color="#fffbeb" />
-        <stop offset="85%" stop-color="#fef3c7" />
-        <stop offset="100%" stop-color="#d97706" />
-      </linearGradient>
-      <linearGradient id="eduGoldNib" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#fef08a" />
-        <stop offset="50%" stop-color="#f59e0b" />
-        <stop offset="100%" stop-color="#92400e" />
-      </linearGradient>
-    </defs>
-    <!-- Fondo Editorial Esmeralda Profundo -->
-    <rect width="340" height="180" fill="url(#eduBgGrad)" />
-    <!-- Cuadrícula Editorial de Estudio -->
-    <g stroke="#34d399" stroke-width="0.5" opacity="0.12">
-      <line x1="0" y1="36" x2="340" y2="36" />
-      <line x1="0" y1="72" x2="340" y2="72" />
-      <line x1="0" y1="108" x2="340" y2="108" />
-      <line x1="0" y1="144" x2="340" y2="144" />
-      <line x1="68" y1="0" x2="68" y2="180" />
-      <line x1="136" y1="0" x2="136" y2="180" />
-      <line x1="204" y1="0" x2="204" y2="180" />
-      <line x1="272" y1="0" x2="272" y2="180" />
-    </g>
-    <circle cx="170" cy="82" r="95" fill="url(#eduWarmLamp)" />
-    <!-- Estante de Biblioteca Sutil al Fondo -->
-    <g opacity="0.22" fill="#10b981">
-      <rect x="22" y="22" width="10" height="38" rx="2" />
-      <rect x="35" y="16" width="12" height="44" rx="2" fill="#fbbf24" />
-      <rect x="50" y="25" width="9" height="35" rx="2" />
-      <line x1="16" y1="60" x2="72" y2="60" stroke="#34d399" stroke-width="2" />
-    </g>
-    <!-- Tarjeta de Estudio Flotante Izquierda (Flashcard) -->
-    <g class="edu-flashcard-left portal-parallax-layer" transform="translate(26, 62) rotate(-8)">
-      <rect x="0" y="0" width="76" height="48" rx="8" fill="#065f46" fill-opacity="0.92" stroke="#34d399" stroke-width="1.2" />
-      <rect x="7" y="7" width="28" height="8" rx="4" fill="#fbbf24" opacity="0.9" />
-      <text x="8" y="26" fill="#ecfdf5" font-size="7.5" font-weight="800" font-family="sans-serif">Phrasal Verbs</text>
-      <text x="8" y="36" fill="#6ee7b7" font-size="6.5" font-family="monospace">/ˈfreɪ.zəl/</text>
-      <circle cx="64" cy="12" r="5" fill="#10b981" />
-      <path d="M 61.5,12 L 63.5,14 L 67,10" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" />
-    </g>
-    <!-- Tarjeta de Estudio Flotante Derecha (Insignia Académica TOEFL/CEFR) -->
-    <g class="edu-flashcard-right portal-parallax-layer" transform="translate(238, 22) rotate(7)">
-      <rect x="0" y="0" width="78" height="46" rx="8" fill="#0f172a" fill-opacity="0.9" stroke="#fbbf24" stroke-width="1.2" />
-      <circle cx="18" cy="23" r="11" fill="#f59e0b" fill-opacity="0.2" stroke="#fbbf24" stroke-width="1.2" />
-      <text x="12" y="26" fill="#fde047" font-size="8" font-weight="900" font-family="sans-serif">C1</text>
-      <text x="34" y="20" fill="#fef3c7" font-size="7" font-weight="800" font-family="sans-serif">Grammar</text>
-      <rect x="34" y="25" width="34" height="4" rx="2" fill="#334155" />
-      <rect x="34" y="25" width="26" height="4" rx="2" fill="#34d399" />
-      <text x="34" y="37" fill="#94a3b8" font-size="5.5" font-family="sans-serif">100% Fluency</text>
-    </g>
-    <!-- Libro Editorial Abierto en Perspectiva -->
-    <g class="edu-open-book portal-parallax-fg">
-      <!-- Sombra del libro -->
-      <ellipse cx="170" cy="142" rx="78" ry="12" fill="#010d0a" opacity="0.65" />
-      <!-- Cubierta de Cuero Esmeralda y Oro -->
-      <path d="M 86,128 L 170,138 L 254,128 L 246,66 L 170,76 L 94,66 Z" fill="#064e3b" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round" />
-      <!-- Página Izquierda Animada -->
-      <g class="edu-book-page-left">
-        <path d="M 92,122 C 118,118 146,122 170,132 L 170,72 C 146,62 118,58 98,62 Z" fill="url(#eduPageLeft)" stroke="#d97706" stroke-width="1" />
-        <!-- Texto Editorial y Líneas Caligráficas -->
-        <rect x="108" y="72" width="24" height="5" rx="2" fill="#065f46" opacity="0.8" />
-        <line x1="106" y1="84" x2="156" y2="88" stroke="#78350f" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
-        <line x1="105" y1="92" x2="156" y2="96" stroke="#78350f" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
-        <line x1="104" y1="100" x2="148" y2="104" stroke="#78350f" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
-        <line x1="103" y1="108" x2="140" y2="111" stroke="#059669" stroke-width="2" stroke-linecap="round" opacity="0.8" />
-      </g>
-      <!-- Página Derecha Animada -->
-      <g class="edu-book-page-right">
-        <path d="M 248,122 C 222,118 194,122 170,132 L 170,72 C 194,62 222,58 242,62 Z" fill="url(#eduPageRight)" stroke="#d97706" stroke-width="1" />
-        <rect x="182" y="72" width="38" height="5" rx="2" fill="#b45309" opacity="0.75" />
-        <line x1="182" y1="86" x2="232" y2="82" stroke="#78350f" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
-        <line x1="182" y1="94" x2="233" y2="90" stroke="#78350f" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
-        <line x1="182" y1="102" x2="226" y2="99" stroke="#78350f" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
-        <!-- Sello de Laurel Dorado en Página -->
-        <circle cx="222" cy="110" r="7" fill="#fef08a" stroke="#d97706" stroke-width="1.2" />
-        <path d="M 219,110 L 221,112 L 225,108" fill="none" stroke="#92400e" stroke-width="1.3" stroke-linecap="round" />
-      </g>
-      <!-- Lomo Central y Cinta Marcapáginas -->
-      <line x1="170" y1="71" x2="170" y2="134" stroke="#92400e" stroke-width="2.2" />
-      <path d="M 170,132 Q 166,148 158,156 L 165,154 L 169,159 Q 173,146 170,132 Z" fill="#e11d48" />
-    </g>
-    <!-- Pluma Estilográfica de Oro y Ébano Trazando Tinta Dorada -->
-    <g class="edu-fountain-pen" transform="translate(195, 46) rotate(32)">
-      <path d="M -22,42 Q -10,36 0,28" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 2" />
-      <!-- Plumín de Oro -->
-      <polygon points="0,28 -5,14 5,14" fill="url(#eduGoldNib)" stroke="#78350f" stroke-width="0.8" />
-      <line x1="0" y1="28" x2="0" y2="18" stroke="#78350f" stroke-width="0.9" />
-      <circle cx="0" cy="18" r="1.3" fill="#451a03" />
-      <!-- Cuerpo de Ébano con Anillo Dorado -->
-      <rect x="-5.5" y="10" width="11" height="4" rx="1" fill="#fbbf24" />
-      <path d="M -5.5,10 L -4,-32 C -4,-36 4,-36 4,-32 L 5.5,10 Z" fill="#0f172a" stroke="#334155" stroke-width="1" />
-      <rect x="2" y="-24" width="2" height="22" rx="1" fill="#fbbf24" />
-    </g>
-  </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/80 via-transparent to-transparent pointer-events-none"></div>
-  <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-white/15 text-[10px] font-semibold text-emerald-300 shadow-md tabular-nums">
-      10 MÓDULOS • A1–C1
-    </span>
+<!-- ================= PORTAL 0: RUTA DE APRENDIZAJE ================= -->
+<div id="coverCard-0" onclick="handleCoverCardClick(0)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-0 active-center" style="--portal-glow: rgba(16, 185, 129, 0.48); --card-accent: #10b981;">
+  <div class="w-full h-full flex flex-col justify-between items-center text-center relative overflow-hidden group">
+    <div class="w-full flex items-center justify-between">
+      <span class="portal-tag-pill">A1 &ndash; C1</span>
+      <span class="portal-exp-pill">10 Módulos</span>
+    </div>
+    <div class="portal-vortex-stage my-2">
+      <div class="portal-vortex-aura"></div>
+      <div class="portal-vortex-ring-outer"></div>
+      <div class="portal-vortex-ring-inner"></div>
+      <span class="portal-spark-dot s1"></span>
+      <span class="portal-spark-dot s2"></span>
+      <span class="portal-spark-dot s3"></span>
+      <span class="portal-spark-dot s4"></span>
+      <div class="portal-core-frame">
+        <img class="portal-core-img" src="images/portal_learning_path.jpg" alt="Ruta de Aprendizaje" loading="eager" onerror="this.onerror=null; this.src=window.FALLBACK_PORTAL_LEARNING;" />
+      </div>
+    </div>
+    <div class="w-full">
+      <h3 class="text-xl font-extrabold text-[#F8FAFC] tracking-tight mb-3">Ruta de Aprendizaje</h3>
+      <button type="button" onclick="event.stopPropagation(); window.currentPortal = 0; window.handleCoverCardClick(0);" class="portal-btn portal-enter-action shrink-0 w-full py-3 rounded-xl font-extrabold text-xs transition shadow-lg cursor-pointer" data-action="enter-portal" data-portal="path">Entrar al Portal &rarr;</button>
+    </div>
   </div>
 </div>
-<button type="button" onclick="event.stopPropagation(); window.openPortalModules('path'); window.openLearningPath();" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="path">Comenzar lección &rarr;</button>
-</div>
-</div>
 
-<!-- ================= PORTAL 1: ARQUITECTURA ISOMÉTRICA & DIORAMA (ENTORNO 3D) ================= -->
-<div id="coverCard-1" onclick="handleCoverCardClick(1)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-1 side-right" style="--portal-glow: rgba(99, 102, 241, 0.25); --card-accent: #6366f1;">
-<div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div>
-<div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-md bg-indigo-500/12 border border-indigo-400/25 text-[10px] font-semibold text-indigo-300 uppercase tracking-wider">Diorama 3D</span>
-<span class="text-[11px] font-semibold text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded-md border border-sky-400/20 tabular-nums">7 Mundos 3D</span>
-</div>
-<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
-Entorno 3D Interactivo
-</h3>
-<p class="text-[11px] text-slate-400 mt-1 leading-snug">
-Explora escenarios arquitectónicos en 3D y toca objetos reales para aprender.
-</p>
-</div>
-<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#0b1026] flex items-center justify-center shrink-0">
-  <svg class="w-full h-full object-cover" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="isoBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#1e1b4b" />
-        <stop offset="50%" stop-color="#0f172a" />
-        <stop offset="100%" stop-color="#090d1a" />
-      </linearGradient>
-      <linearGradient id="isoWallLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#6366f1" />
-        <stop offset="100%" stop-color="#4338ca" />
-      </linearGradient>
-      <linearGradient id="isoWallRight" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#4f46e5" />
-        <stop offset="100%" stop-color="#312e81" />
-      </linearGradient>
-      <linearGradient id="isoFloorTop" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
-        <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.25" />
-      </linearGradient>
-    </defs>
-    <!-- Fondo de Estudio Arquitectónico -->
-    <rect width="340" height="180" fill="url(#isoBgGrad)" />
-    <!-- Cuadrícula Espacial Isométrica Minimalista -->
-    <g stroke="#38bdf8" stroke-width="0.6" opacity="0.16">
-      <line x1="0" y1="140" x2="280" y2="0" />
-      <line x1="40" y1="160" x2="340" y2="10" />
-      <line x1="100" y1="170" x2="340" y2="50" />
-      <line x1="160" y1="180" x2="340" y2="90" />
-      <line x1="60" y1="0" x2="340" y2="140" />
-      <line x1="0" y1="10" x2="300" y2="160" />
-      <line x1="0" y1="50" x2="240" y2="170" />
-      <line x1="0" y1="90" x2="180" y2="180" />
-    </g>
-    <!-- Ejes Espaciales Técnicos X / Y / Z -->
-    <g opacity="0.45" font-family="monospace" font-size="7" font-weight="700">
-      <line x1="28" y1="152" x2="28" y2="128" stroke="#34d399" stroke-width="1.4" />
-      <line x1="28" y1="152" x2="48" y2="162" stroke="#f43f5e" stroke-width="1.4" />
-      <line x1="28" y1="152" x2="10" y2="162" stroke="#38bdf8" stroke-width="1.4" />
-      <text x="25" y="124" fill="#34d399">Y</text>
-      <text x="51" y="165" fill="#f43f5e">X</text>
-      <text x="2" y="165" fill="#38bdf8">Z</text>
-    </g>
-    <!-- Diorama Arquitectónico Isométrico (Cutaway Room & Garden) -->
-    <g class="iso-diorama-platform portal-parallax-fg">
-      <!-- Sombra Flotante de la Plataforma -->
-      <polygon points="170,168 88,126 170,88 252,126" fill="#020617" opacity="0.6" />
-      <!-- Losa Base 3D (Espesor Tangible) -->
-      <polygon points="88,116 170,156 170,164 88,124" fill="#312e81" />
-      <polygon points="252,116 170,156 170,164 252,124" fill="#1e1b4b" />
-      <!-- Piso Isométrico Dividido (Interior Madera / Terraza Jardín) -->
-      <polygon points="170,76 88,116 170,156 252,116" fill="#1e293b" stroke="#818cf8" stroke-width="1.2" />
-      <polygon points="170,76 88,116 170,156 252,116" fill="url(#isoFloorTop)" />
-      <!-- Pared Izquierda en Corte Isométrico -->
-      <polygon points="88,116 88,58 170,18 170,76" fill="url(#isoWallLeft)" stroke="#a5b4fc" stroke-width="1" />
-      <!-- Ventanal Arquitectónico Iluminado en Pared Izquierda -->
-      <polygon points="108,92 108,64 148,44 148,72" fill="#bae6fd" opacity="0.85" stroke="#e0f2fe" stroke-width="1.5" />
-      <line x1="128" y1="54" x2="128" y2="82" stroke="#4338ca" stroke-width="1.5" />
-      <!-- Pared Derecha en Corte Isométrico -->
-      <polygon points="170,76 170,18 252,58 252,116" fill="url(#isoWallRight)" stroke="#818cf8" stroke-width="1" />
-      <!-- Cuadro / Estante en Pared Derecha -->
-      <polygon points="190,54 228,72 228,80 190,62" fill="#f59e0b" stroke="#fde68a" stroke-width="0.8" />
-      <!-- Sofá Isométrico Minimalista (Living Room) -->
-      <g transform="translate(0, 2)">
-        <polygon points="122,110 156,93 172,101 138,118" fill="#f43f5e" />
-        <polygon points="122,110 138,118 138,127 122,119" fill="#be123c" />
-        <polygon points="138,118 172,101 172,110 138,127" fill="#9f1239" />
-        <!-- Respaldo del Sofá -->
-        <polygon points="118,100 152,83 156,93 122,110" fill="#fb7185" />
-      </g>
-      <!-- Mesa de Centro & Lámpara Luminosa -->
-      <polygon points="154,122 174,112 188,119 168,129" fill="#fbbf24" />
-      <polygon points="154,122 168,129 168,134 154,127" fill="#b45309" />
-      <polygon points="168,129 188,119 188,124 168,134" fill="#92400e" />
-      <!-- Árbol Estilizado Low-Poly en Zona de Jardín -->
-      <rect x="206" y="102" width="4" height="14" rx="1" fill="#78350f" />
-      <polygon points="208,74 196,104 220,104" fill="#10b981" />
-      <polygon points="208,74 208,104 220,104" fill="#059669" />
-    </g>
-    <!-- Pines Interactivos Flotantes de Vocabulario 3D -->
-    <g class="iso-vocab-pin portal-parallax-layer" transform="translate(52, 24)">
-      <line x1="56" y1="28" x2="78" y2="62" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 2" />
-      <circle cx="78" cy="62" r="3" fill="#38bdf8" />
-      <rect x="0" y="0" width="76" height="24" rx="12" fill="#0f172a" fill-opacity="0.92" stroke="#38bdf8" stroke-width="1.3" />
-      <circle cx="13" cy="12" r="6" fill="#0284c7" />
-      <text x="10" y="15" fill="#fff" font-size="7">🔊</text>
-      <text x="23" y="15" fill="#e0f2fe" font-size="7.5" font-weight="800" font-family="sans-serif">Window</text>
-    </g>
-    <g class="iso-vocab-pin iso-vocab-pin-2 portal-parallax-layer" transform="translate(222, 30)">
-      <line x1="16" y1="24" x2="-12" y2="54" stroke="#c084fc" stroke-width="1.2" stroke-dasharray="3 2" />
-      <circle cx="-12" cy="54" r="3" fill="#c084fc" />
-      <rect x="0" y="0" width="84" height="24" rx="12" fill="#0f172a" fill-opacity="0.92" stroke="#c084fc" stroke-width="1.3" />
-      <circle cx="13" cy="12" r="6" fill="#7c3aed" />
-      <text x="10" y="15" fill="#fff" font-size="7">🛋️</text>
-      <text x="23" y="15" fill="#f3e8ff" font-size="7.5" font-weight="800" font-family="sans-serif">Living Room</text>
-    </g>
-  </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none"></div>
-  <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-violet-400/50 text-[10px] font-bold text-violet-300 shadow-md">
-      <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
-      DIORAMA INTERACTIVO
-    </span>
+<!-- ================= PORTAL 1: MUNDOS 3D ================= -->
+<div id="coverCard-1" onclick="handleCoverCardClick(1)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-1 side-right" style="--portal-glow: rgba(99, 102, 241, 0.52); --card-accent: #6366f1;">
+  <div class="w-full h-full flex flex-col justify-between items-center text-center relative overflow-hidden group">
+    <div class="w-full flex items-center justify-between">
+      <span class="portal-tag-pill">Horizontal 3D</span>
+      <span class="portal-exp-pill">7 Mundos</span>
+    </div>
+    <div class="portal-vortex-stage my-2">
+      <div class="portal-vortex-aura"></div>
+      <div class="portal-vortex-ring-outer"></div>
+      <div class="portal-vortex-ring-inner"></div>
+      <span class="portal-spark-dot s1"></span>
+      <span class="portal-spark-dot s2"></span>
+      <span class="portal-spark-dot s3"></span>
+      <span class="portal-spark-dot s4"></span>
+      <div class="portal-core-frame">
+        <img class="portal-core-img" src="images/portal_worldtour.jpg" alt="Mundos 3D" loading="eager" onerror="this.onerror=null; this.src=window.FALLBACK_PORTAL_WORLDTOUR;" />
+      </div>
+    </div>
+    <div class="w-full">
+      <h3 class="text-xl font-extrabold text-[#F8FAFC] tracking-tight mb-2">Mundos 3D</h3>
+      <div id="worldtour-asset-badge-container" class="mb-1.5"></div>
+      <button type="button" onclick="event.stopPropagation(); window.currentPortal = 1; window.handleCoverCardClick(1);" class="portal-btn portal-enter-action shrink-0 w-full py-3 rounded-xl font-extrabold text-xs transition shadow-lg cursor-pointer" data-action="enter-portal" data-portal="worldtour">Entrar al Portal &rarr;</button>
+    </div>
   </div>
 </div>
-<div id="worldtour-asset-badge-container" class="mb-2"></div>
-<button type="button" onclick="event.stopPropagation(); if (typeof window.openWorld3DLobby === 'function') { window.openWorld3DLobby(); } else { window.openPortalModules('worldtour'); openPortalWithLoader('worldtour'); if (typeof window.initOrResumeWorld3D === 'function') window.initOrResumeWorld3D(); }" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="worldtour">Explorar Mundos 3D &rarr;</button>
-</div>
-</div>
 
-<!-- ================= PORTAL 2: ESTUDIO DE GRABACIÓN & VINILO VIVO (ESTUDIO MUSICAL) ================= -->
-<div id="coverCard-2" onclick="handleCoverCardClick(2)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-2 hidden-back" style="--portal-glow: rgba(236, 72, 153, 0.25); --card-accent: #ec4899;">
-<div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div>
-<div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-md bg-rose-500/12 border border-rose-400/25 text-[10px] font-semibold text-rose-300 uppercase tracking-wider">Studio &amp; Karaoke</span>
-<span class="text-[11px] font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20 tabular-nums">+30 EXP / reto</span>
-</div>
-<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
-Estudio Musical
-</h3>
-<p class="text-[11px] text-slate-400 mt-1 leading-snug">
-Domina pronunciación y ritmo cantando tus canciones favoritas en inglés.
-</p>
-</div>
-<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#120822] flex items-center justify-center shrink-0">
-  <svg class="w-full h-full object-cover" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="studioBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#1e0b36" />
-        <stop offset="50%" stop-color="#0f1026" />
-        <stop offset="100%" stop-color="#060814" />
-      </linearGradient>
-      <linearGradient id="eqBarGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-        <stop offset="0%" stop-color="#06b6d4" />
-        <stop offset="55%" stop-color="#ec4899" />
-        <stop offset="100%" stop-color="#fde047" />
-      </linearGradient>
-      <linearGradient id="vinylSheen" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#1e293b" />
-        <stop offset="45%" stop-color="#090d16" />
-        <stop offset="50%" stop-color="#334155" />
-        <stop offset="55%" stop-color="#090d16" />
-        <stop offset="100%" stop-color="#0f172a" />
-      </linearGradient>
-    </defs>
-    <!-- Fondo Acústico de Estudio de Grabación -->
-    <rect width="340" height="180" fill="url(#studioBgGrad)" />
-    <!-- Ondas de Sonido Dinámicas de Fondo -->
-    <path class="music-wave-path" d="M 0,95 Q 42,55 85,95 T 170,95 T 255,95 T 340,95" fill="none" stroke="#06b6d4" stroke-width="1.8" opacity="0.35" />
-    <path class="music-wave-path-2" d="M 0,105 Q 42,140 85,105 T 170,105 T 255,105 T 340,105" fill="none" stroke="#ec4899" stroke-width="1.5" opacity="0.3" />
-    <!-- Ecualizador Vivo de Estudio (Reacciona al Hover) -->
-    <g class="music-equalizer-group" transform="translate(182, 32)">
-      <rect class="music-eq-bar eq-1" x="0" y="38" width="7" height="58" rx="3.5" fill="url(#eqBarGrad)" />
-      <rect class="music-eq-bar eq-2" x="11" y="18" width="7" height="78" rx="3.5" fill="url(#eqBarGrad)" />
-      <rect class="music-eq-bar eq-3" x="22" y="8" width="7" height="88" rx="3.5" fill="url(#eqBarGrad)" />
-      <rect class="music-eq-bar eq-4" x="33" y="28" width="7" height="68" rx="3.5" fill="url(#eqBarGrad)" />
-      <rect class="music-eq-bar eq-5" x="44" y="14" width="7" height="82" rx="3.5" fill="url(#eqBarGrad)" />
-      <rect class="music-eq-bar eq-6" x="55" y="34" width="7" height="62" rx="3.5" fill="url(#eqBarGrad)" />
-      <rect class="music-eq-bar eq-7" x="66" y="6" width="7" height="90" rx="3.5" fill="url(#eqBarGrad)" />
-      <rect class="music-eq-bar eq-8" x="77" y="24" width="7" height="72" rx="3.5" fill="url(#eqBarGrad)" />
-      <rect class="music-eq-bar eq-9" x="88" y="42" width="7" height="54" rx="3.5" fill="url(#eqBarGrad)" />
-      <rect class="music-eq-bar eq-10" x="99" y="16" width="7" height="80" rx="3.5" fill="url(#eqBarGrad)" />
-      <rect class="music-eq-bar eq-11" x="110" y="30" width="7" height="66" rx="3.5" fill="url(#eqBarGrad)" />
-      <rect class="music-eq-bar eq-12" x="121" y="46" width="7" height="50" rx="3.5" fill="url(#eqBarGrad)" />
-    </g>
-    <!-- Disco de Vinilo LP Giratorio en CSS -->
-    <g transform="translate(96, 92)" class="portal-parallax-fg">
-      <circle cx="0" cy="4" r="60" fill="#000" opacity="0.55" />
-      <g class="music-vinyl-disc">
-        <circle cx="0" cy="0" r="58" fill="url(#vinylSheen)" stroke="#334155" stroke-width="1.5" />
-        <circle cx="0" cy="0" r="50" fill="none" stroke="#475569" stroke-width="0.7" stroke-dasharray="18 6" />
-        <circle cx="0" cy="0" r="42" fill="none" stroke="#38bdf8" stroke-width="0.6" stroke-dasharray="12 8" opacity="0.5" />
-        <circle cx="0" cy="0" r="34" fill="none" stroke="#f472b6" stroke-width="0.6" stroke-dasharray="14 6" opacity="0.5" />
-        <circle cx="0" cy="0" r="26" fill="none" stroke="#475569" stroke-width="0.7" />
-        <!-- Etiqueta Central del Vinilo -->
-        <circle cx="0" cy="0" r="19" fill="#ec4899" stroke="#fbcfe8" stroke-width="1.2" />
-        <path d="M -19,0 A 19,19 0 0,1 19,0 Z" fill="#06b6d4" opacity="0.85" />
-        <text x="-11" y="-5" fill="#fff" font-size="5" font-weight="900" font-family="sans-serif">MASTER</text>
-        <text x="-8" y="11" fill="#fef08a" font-size="4.8" font-weight="800" font-family="monospace">33 RPM</text>
-        <circle cx="0" cy="0" r="4" fill="#090d16" stroke="#fff" stroke-width="1" />
-      </g>
-      <!-- Brazo de Tornamesa (Tonearm) -->
-      <path d="M 62,-42 L 54,-10 L 32,18" fill="none" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-      <circle cx="62" cy="-42" r="6" fill="#475569" stroke="#94a3b8" stroke-width="1.5" />
-      <rect x="27" y="14" width="8" height="5" rx="1" transform="rotate(-38 31 16)" fill="#f43f5e" />
-    </g>
-    <!-- Auriculares de Estudio & Micrófono Condensador -->
-    <g class="music-headphones portal-parallax-layer" transform="translate(246, 86)">
-      <!-- Cápsula de Micrófono de Estudio -->
-      <rect x="-12" y="-14" width="24" height="36" rx="12" fill="#334155" stroke="#22d3ee" stroke-width="1.5" />
-      <line x1="-10" y1="-4" x2="10" y2="-4" stroke="#94a3b8" stroke-width="1" />
-      <line x1="-10" y1="2" x2="10" y2="2" stroke="#94a3b8" stroke-width="1" />
-      <line x1="-10" y1="8" x2="10" y2="8" stroke="#94a3b8" stroke-width="1" />
-      <path d="M -18,8 C -18,28 18,28 18,8" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round" />
-      <line x1="0" y1="24" x2="0" y2="42" stroke="#cbd5e1" stroke-width="3" />
-      <rect x="-14" y="40" width="28" height="5" rx="2.5" fill="#f472b6" />
-    </g>
-  </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none"></div>
-  <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-white/15 text-[10px] font-semibold text-rose-300 shadow-md">
-      LYRICS &amp; RHYTHM
-    </span>
+<!-- ================= PORTAL 2: ESTUDIO MUSICAL ================= -->
+<div id="coverCard-2" onclick="handleCoverCardClick(2)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-2 hidden-back" style="--portal-glow: rgba(236, 72, 153, 0.48); --card-accent: #ec4899;">
+  <div class="w-full h-full flex flex-col justify-between items-center text-center relative overflow-hidden group">
+    <div class="w-full flex items-center justify-between">
+      <span class="portal-tag-pill">Karaoke</span>
+      <span class="portal-exp-pill">Audio &amp; Letras</span>
+    </div>
+    <div class="portal-vortex-stage my-2">
+      <div class="portal-vortex-aura"></div>
+      <div class="portal-vortex-ring-outer"></div>
+      <div class="portal-vortex-ring-inner"></div>
+      <span class="portal-spark-dot s1"></span>
+      <span class="portal-spark-dot s2"></span>
+      <span class="portal-spark-dot s3"></span>
+      <span class="portal-spark-dot s4"></span>
+      <div class="portal-core-frame">
+        <img class="portal-core-img" src="images/portal_music.jpg" alt="Estudio Musical" loading="lazy" onerror="this.onerror=null; this.src=window.FALLBACK_PORTAL_MUSIC;" />
+      </div>
+    </div>
+    <div class="w-full">
+      <h3 class="text-xl font-extrabold text-[#F8FAFC] tracking-tight mb-3">Estudio Musical</h3>
+      <button id="btnOpenKaraokePortal" type="button" onclick="event.stopPropagation(); window.currentPortal = 2; window.handleCoverCardClick(2);" class="portal-btn portal-enter-action shrink-0 w-full py-3 rounded-xl font-extrabold text-xs transition shadow-lg cursor-pointer" data-action="enter-portal" data-portal="music">Entrar al Portal &rarr;</button>
+    </div>
   </div>
 </div>
-<button id="btnOpenKaraokePortal" type="button" onclick="event.stopPropagation(); openKaraokePortal();" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="music">Cantar y practicar &rarr;</button>
-</div>
-</div>
 
-<!-- ================= PORTAL 3: CONVERSACIÓN & ONDA VOCAL (TUTOR IA) ================= -->
-<div id="coverCard-3" onclick="handleCoverCardClick(3)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-3 side-left requires-network" style="--portal-glow: rgba(59, 130, 246, 0.25); --card-accent: #3b82f6;">
-<div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div>
-<div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-md bg-sky-500/12 border border-sky-400/25 text-[10px] font-semibold text-sky-300 uppercase tracking-wider">Speaking &amp; Feedback</span>
-<span class="text-[11px] font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20 tabular-nums">+50 EXP / chat</span>
-</div>
-<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
-Tutor Conversacional
-</h3>
-<p class="text-[11px] text-slate-400 mt-1 leading-snug">
-Practica conversación fluida por voz o texto con corrección instantánea.
-</p>
-</div>
-<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#071024] flex items-center justify-center shrink-0">
-  <svg class="w-full h-full object-cover" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="tutorBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#0f172a" />
-        <stop offset="55%" stop-color="#1e1b4b" />
-        <stop offset="100%" stop-color="#090d1a" />
-      </linearGradient>
-      <radialGradient id="voiceOrbGrad" cx="40%" cy="35%" r="60%">
-        <stop offset="0%" stop-color="#bae6fd" />
-        <stop offset="45%" stop-color="#38bdf8" />
-        <stop offset="80%" stop-color="#2563eb" />
-        <stop offset="100%" stop-color="#1e1b4b" />
-      </radialGradient>
-    </defs>
-    <rect width="340" height="180" fill="url(#tutorBgGrad)" />
-    <!-- Ondas Armónicas de Voz en Tiempo Real -->
-    <g class="tutor-voice-rings" transform="translate(88, 92)">
-      <circle class="tutor-ring-1" cx="0" cy="0" r="48" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.25" />
-      <circle class="tutor-ring-2" cx="0" cy="0" r="38" fill="none" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="10 6" opacity="0.45" />
-      <circle cx="0" cy="0" r="28" fill="url(#voiceOrbGrad)" />
-      <!-- Espectro Vocal Interno -->
-      <g stroke="#ffffff" stroke-width="2.2" stroke-linecap="round">
-        <line x1="-12" y1="-4" x2="-12" y2="4" />
-        <line x1="-6" y1="-10" x2="-6" y2="10" />
-        <line x1="0" y1="-14" x2="0" y2="14" />
-        <line x1="6" y1="-9" x2="6" y2="9" />
-        <line x1="12" y1="-4" x2="12" y2="4" />
-      </g>
-    </g>
-    <!-- Tarjetas de Diálogo & Corrección en Vivo -->
-    <g class="tutor-chat-bubble-1 portal-parallax-fg" transform="translate(148, 24)">
-      <rect x="0" y="0" width="166" height="48" rx="12" fill="#1e293b" fill-opacity="0.92" stroke="#38bdf8" stroke-width="1.2" />
-      <text x="12" y="18" fill="#93c5fd" font-size="7" font-weight="800" font-family="sans-serif">VOICE TUTOR • LIVE</text>
-      <text x="12" y="31" fill="#f8fafc" font-size="8.5" font-weight="700" font-family="sans-serif">"How was your trip to London?"</text>
-      <text x="12" y="42" fill="#38bdf8" font-size="6.5" font-family="monospace">🔊 /haʊ wɒz jɔːr trɪp/</text>
-    </g>
-    <g class="tutor-chat-bubble-2 portal-parallax-layer" transform="translate(136, 86)">
-      <rect x="0" y="0" width="178" height="54" rx="12" fill="#0f172a" fill-opacity="0.95" stroke="#34d399" stroke-width="1.3" />
-      <circle cx="18" cy="18" r="7" fill="#10b981" fill-opacity="0.25" stroke="#34d399" stroke-width="1.2" />
-      <path d="M 15,18 L 17.5,20.5 L 21.5,15.5" fill="none" stroke="#34d399" stroke-width="1.5" stroke-linecap="round" />
-      <text x="30" y="19" fill="#6ee7b7" font-size="7.5" font-weight="800" font-family="sans-serif">Excelente gramática (98%)</text>
-      <text x="14" y="34" fill="#e2e8f0" font-size="8" font-family="sans-serif">"It was an unforgettable experience!"</text>
-      <rect x="14" y="41" width="110" height="4" rx="2" fill="#1e293b" />
-      <rect x="14" y="41" width="102" height="4" rx="2" fill="#34d399" />
-    </g>
-  </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none"></div>
-  <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-blue-400/50 text-[10px] font-bold text-blue-300 shadow-md">
-      VOZ &amp; CORRECCIÓN EN VIVO
-    </span>
+<!-- ================= PORTAL 3: TUTOR IA ================= -->
+<div id="coverCard-3" onclick="handleCoverCardClick(3)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-3 side-left requires-network" style="--portal-glow: rgba(59, 130, 246, 0.48); --card-accent: #3b82f6;">
+  <div class="w-full h-full flex flex-col justify-between items-center text-center relative overflow-hidden group">
+    <div class="w-full flex items-center justify-between">
+      <span class="portal-tag-pill">Voz &amp; Chat</span>
+      <span class="portal-exp-pill">En Vivo</span>
+    </div>
+    <div class="portal-vortex-stage my-2">
+      <div class="portal-vortex-aura"></div>
+      <div class="portal-vortex-ring-outer"></div>
+      <div class="portal-vortex-ring-inner"></div>
+      <span class="portal-spark-dot s1"></span>
+      <span class="portal-spark-dot s2"></span>
+      <span class="portal-spark-dot s3"></span>
+      <span class="portal-spark-dot s4"></span>
+      <div class="portal-core-frame">
+        <img class="portal-core-img" src="images/portal_tutor.jpg" alt="Tutor Conversacional" loading="lazy" onerror="this.onerror=null; this.src=window.FALLBACK_MASCOT;" />
+      </div>
+    </div>
+    <div class="w-full">
+      <h3 class="text-xl font-extrabold text-[#F8FAFC] tracking-tight mb-3">Tutor Conversacional</h3>
+      <button type="button" onclick="event.stopPropagation(); window.currentPortal = 3; window.handleCoverCardClick(3);" class="portal-btn portal-enter-action shrink-0 w-full py-3 rounded-xl font-extrabold text-xs transition shadow-lg cursor-pointer" data-action="enter-portal" data-portal="ai-tutor">Entrar al Portal &rarr;</button>
+    </div>
   </div>
 </div>
-<button type="button" onclick="event.stopPropagation(); window.openPortalModules('ai-tutor');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="ai-tutor">Conversar con tutor &rarr;</button>
-</div>
-</div>
 
-<!-- ================= PORTAL 4: BIBLIOTECA CLÁSICA ILUSTRADA (CUENTOS Y LECTURAS) ================= -->
-<div id="coverCard-4" onclick="handleCoverCardClick(4)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-4 hidden-back" style="--portal-glow: rgba(20, 184, 166, 0.25); --card-accent: #14b8a6;">
-<div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div>
-<div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-md bg-teal-500/12 border border-teal-400/25 text-[10px] font-semibold text-teal-300 uppercase tracking-wider">Audiolibros</span>
-<span class="text-[11px] font-semibold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20 tabular-nums">+50 EXP / cuento</span>
-</div>
-<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
-Cuentos y Lecturas
-</h3>
-<p class="text-[11px] text-slate-400 mt-1 leading-snug">
-Obras clásicas e historias ilustradas con narración nativa y práctica de voz.
-</p>
-</div>
-<div class="portal-art-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#071d22] flex items-center justify-center shrink-0">
-  <svg class="w-full h-full object-cover" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="storySkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#0f172a" />
-        <stop offset="55%" stop-color="#134e4a" />
-        <stop offset="100%" stop-color="#042f2e" />
-      </linearGradient>
-      <radialGradient id="storyMoonGlow" cx="50%" cy="40%" r="50%">
-        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.45" />
-        <stop offset="60%" stop-color="#2dd4bf" stop-opacity="0.15" />
-        <stop offset="100%" stop-color="#042f2e" stop-opacity="0" />
-      </radialGradient>
-    </defs>
-    <rect width="340" height="180" fill="url(#storySkyGrad)" />
-    <circle cx="170" cy="70" r="80" fill="url(#storyMoonGlow)" />
-    <!-- Estrellas Literarias y Luna Creciente -->
-    <g class="story-star-twinkle">
-      <path d="M 76,30 C 70,38 74,50 84,52 C 72,56 62,46 66,34 C 68,30 72,28 76,30 Z" fill="#fde047" />
-      <circle cx="120" cy="26" r="1.5" fill="#fef08a" />
-      <circle cx="248" cy="30" r="1.8" fill="#fef08a" />
-      <circle cx="282" cy="52" r="1.3" fill="#99f6e4" />
-      <circle cx="52" cy="68" r="1.4" fill="#99f6e4" />
-    </g>
-    <!-- Escena Pop-Up saliendo del Libro Clásico (Bosque, Colinas y Torre Literaria) -->
-    <g class="story-popup-scene portal-parallax-layer">
-      <path d="M 92,126 Q 130,86 170,112 T 248,126 Z" fill="#0f766e" opacity="0.7" />
-      <!-- Silueta de Castillo / Faro de Cuento -->
-      <rect x="160" y="54" width="20" height="56" rx="2" fill="#1e293b" stroke="#fbbf24" stroke-width="1" />
-      <polygon points="156,54 170,32 184,54" fill="#f59e0b" stroke="#fef08a" stroke-width="1" />
-      <rect x="166" y="64" width="8" height="12" rx="4" fill="#fef08a" />
-      <!-- Pinos Ilustrados -->
-      <polygon points="118,116 126,88 134,116" fill="#115e59" />
-      <polygon points="208,118 216,86 224,118" fill="#115e59" />
-    </g>
-    <!-- Libro de Cuentos Abierto con Páginas que Reaccionan al Hover -->
-    <g class="story-open-book portal-parallax-fg">
-      <path d="M 66,136 L 170,148 L 274,136 L 264,114 L 170,126 L 76,114 Z" fill="#78350f" stroke="#fbbf24" stroke-width="1.8" />
-      <path class="edu-book-page-left" d="M 74,130 C 106,120 140,124 170,140 L 170,118 C 140,104 106,102 80,110 Z" fill="#fef3c7" stroke="#d97706" stroke-width="1" />
-      <path class="edu-book-page-right" d="M 266,130 C 234,120 200,124 170,140 L 170,118 C 200,104 234,102 260,110 Z" fill="#fffbeb" stroke="#d97706" stroke-width="1" />
-    </g>
-    <!-- Reproductor Flotante de Audiolibro -->
-    <g transform="translate(226, 20)" class="portal-parallax-layer">
-      <rect x="0" y="0" width="90" height="26" rx="13" fill="#0f172a" fill-opacity="0.9" stroke="#2dd4bf" stroke-width="1.2" />
-      <circle cx="14" cy="13" r="8" fill="#14b8a6" />
-      <polygon points="12,9 18,13 12,17" fill="#042f2e" />
-      <text x="27" y="16" fill="#ccfbf1" font-size="7.5" font-weight="800" font-family="sans-serif">Audio Story</text>
-    </g>
-  </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none"></div>
-  <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-teal-400/50 text-[10px] font-bold text-teal-300 shadow-md">
-      LECTURA &amp; NARRACIÓN
-    </span>
+<!-- ================= PORTAL 4: CUENTOS Y LECTURAS ================= -->
+<div id="coverCard-4" onclick="handleCoverCardClick(4)" onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)" onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-4 hidden-back" style="--portal-glow: rgba(20, 184, 166, 0.48); --card-accent: #14b8a6;">
+  <div class="w-full h-full flex flex-col justify-between items-center text-center relative overflow-hidden group">
+    <div class="w-full flex items-center justify-between">
+      <span class="portal-tag-pill">Audiolibros</span>
+      <span class="portal-exp-pill">Lectura</span>
+    </div>
+    <div class="portal-vortex-stage my-2">
+      <div class="portal-vortex-aura"></div>
+      <div class="portal-vortex-ring-outer"></div>
+      <div class="portal-vortex-ring-inner"></div>
+      <span class="portal-spark-dot s1"></span>
+      <span class="portal-spark-dot s2"></span>
+      <span class="portal-spark-dot s3"></span>
+      <span class="portal-spark-dot s4"></span>
+      <div class="portal-core-frame">
+        <img class="portal-core-img" src="images/portal_stories.jpg" alt="Cuentos y Lecturas" loading="lazy" onerror="this.onerror=null; this.src=window.FALLBACK_PORTAL_STORIES;" />
+      </div>
+    </div>
+    <div class="w-full">
+      <h3 class="text-xl font-extrabold text-[#F8FAFC] tracking-tight mb-3">Cuentos y Lecturas</h3>
+      <button type="button" onclick="event.stopPropagation(); window.currentPortal = 4; window.handleCoverCardClick(4);" class="portal-btn portal-enter-action shrink-0 w-full py-3 rounded-xl font-extrabold text-xs transition shadow-lg cursor-pointer" data-action="enter-portal" data-portal="stories">Entrar al Portal &rarr;</button>
+    </div>
   </div>
 </div>
-<button type="button" onclick="event.stopPropagation(); window.openPortalModules('stories');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="stories">Leer historias &rarr;</button>
-</div>
-</div>
 
-<!-- ================= PORTAL 5: MESA DE JUEGO DE CARTAS (JEST / JARZ HEADBANZ IA) ================= -->
-<div id="coverCard-5" onclick="handleCoverCardClick(5)" onmousemove="if(window.handlePortalCardParallax) window.handlePortalCardParallax(event, this)" onmouseleave="if(window.resetPortalCardParallax) window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-5 hidden-back" style="--portal-glow: rgba(244, 63, 94, 0.25);">
-<div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div>
-<div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-md bg-rose-500/12 border border-rose-400/25 text-[10px] font-semibold text-rose-300 uppercase tracking-wider">Party Game</span>
-<span class="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-400/20 text-[10px] font-semibold text-amber-300 tracking-wide">Headbanz IA</span>
-</div>
-<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
-Jest / Jarz (Headbanz IA)
-</h3>
-<p class="text-[11px] text-slate-400 mt-1 leading-snug">
-Adivina la carta oculta en tu frente haciendo preguntas en inglés al Juez IA
-</p>
-</div>
-<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#200710] flex items-center justify-center shrink-0">
-  <svg class="w-full h-full object-cover portal-svg-scene" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <radialGradient id="jestTableFelt" cx="50%" cy="60%" r="70%">
-        <stop offset="0%" stop-color="#881337" />
-        <stop offset="55%" stop-color="#4c0519" />
-        <stop offset="100%" stop-color="#1f030b" />
-      </radialGradient>
-      <linearGradient id="jestCardFront" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#fffbeb" />
-        <stop offset="100%" stop-color="#fde68a" />
-      </linearGradient>
-      <linearGradient id="jestCardBack" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#fb7185" />
-        <stop offset="100%" stop-color="#be123c" />
-      </linearGradient>
-      <linearGradient id="jestGoldBand" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#d97706" />
-        <stop offset="50%" stop-color="#fde047" />
-        <stop offset="100%" stop-color="#b45309" />
-      </linearGradient>
-    </defs>
-    <!-- Superficie de Mesa de Juego de Terciopelo Carmesí -->
-    <rect width="340" height="180" fill="url(#jestTableFelt)" />
-    <!-- Borde Dorado Cosido de la Mesa -->
-    <ellipse cx="170" cy="110" rx="155" ry="78" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.45" />
-    <ellipse cx="170" cy="110" rx="148" ry="72" fill="none" stroke="#fda4af" stroke-width="0.8" opacity="0.2" />
-
-    <!-- Foco de Luz Cálida de Salón de Juegos -->
-    <ellipse cx="170" cy="88" rx="110" ry="58" fill="#fbbf24" opacity="0.09" />
-
-    <!-- Abanico de Cartas Misteriosas (Se abren en Hover) -->
-    <!-- Carta Izquierda (Pista Categoría: Animal / Object) -->
-    <g class="jest-card-left portal-parallax-layer" transform="translate(116, 98) rotate(-22)">
-      <rect x="-26" y="-38" width="52" height="74" rx="7" fill="#000" opacity="0.35" transform="translate(2, 4)" />
-      <rect x="-26" y="-38" width="52" height="74" rx="7" fill="url(#jestCardBack)" stroke="#fff1f2" stroke-width="2" />
-      <rect x="-21" y="-33" width="42" height="64" rx="4" fill="none" stroke="#fecdd3" stroke-width="1" stroke-dasharray="3 2" opacity="0.7" />
-      <circle cx="0" cy="-4" r="13" fill="#881337" stroke="#fde047" stroke-width="1.5" />
-      <text x="0" y="2" text-anchor="middle" fill="#fde047" font-size="15" font-weight="900">?</text>
-      <text x="0" y="22" text-anchor="middle" fill="#ffe4e6" font-size="6.5" font-weight="800" letter-spacing="0.5">CLUE #1</text>
-    </g>
-
-    <!-- Carta Derecha (Pista Pregunta Sí / No) -->
-    <g class="jest-card-right portal-parallax-layer" transform="translate(224, 98) rotate(22)">
-      <rect x="-26" y="-38" width="52" height="74" rx="7" fill="#000" opacity="0.35" transform="translate(2, 4)" />
-      <rect x="-26" y="-38" width="52" height="74" rx="7" fill="url(#jestCardBack)" stroke="#fff1f2" stroke-width="2" />
-      <rect x="-21" y="-33" width="42" height="64" rx="4" fill="none" stroke="#fecdd3" stroke-width="1" stroke-dasharray="3 2" opacity="0.7" />
-      <circle cx="0" cy="-4" r="13" fill="#881337" stroke="#fde047" stroke-width="1.5" />
-      <text x="0" y="2" text-anchor="middle" fill="#fde047" font-size="14" font-weight="900">💡</text>
-      <text x="0" y="22" text-anchor="middle" fill="#ffe4e6" font-size="6.5" font-weight="800" letter-spacing="0.5">YES / NO</text>
-    </g>
-
-    <!-- Corona / Banda Frontal Headbanz y Carta Central Protagonista ("WHO AM I?") -->
-    <g class="jest-card-center portal-parallax-layer" transform="translate(170, 88)">
-      <!-- Banda de la Frente (Headband Strap) -->
-      <path d="M -56,28 C -56,8 56,8 56,28 C 56,38 -56,38 -56,28 Z" fill="url(#jestGoldBand)" stroke="#78350f" stroke-width="1.5" />
-      <path d="M -46,27 C -46,16 46,16 46,27" fill="none" stroke="#fef9c3" stroke-width="1.2" opacity="0.75" />
-      <!-- Soporte Clip de la Carta en la Frente -->
-      <rect x="-18" y="12" width="36" height="10" rx="3" fill="#b45309" stroke="#fde047" stroke-width="1.2" />
-
-      <!-- Sombra de la Carta Principal -->
-      <rect x="-34" y="-52" width="68" height="86" rx="9" fill="#000" opacity="0.45" transform="translate(0, 5)" />
-      <!-- Carta Principal Ilustrada -->
-      <rect x="-34" y="-52" width="68" height="86" rx="9" fill="url(#jestCardFront)" stroke="#f59e0b" stroke-width="2.5" />
-      <rect x="-29" y="-47" width="58" height="76" rx="6" fill="none" stroke="#d97706" stroke-width="1" opacity="0.5" />
-
-      <!-- Esquinas de Naipes -->
-      <text x="-23" y="-35" fill="#be123c" font-size="9" font-weight="900">★</text>
-      <text x="23" y="24" text-anchor="end" fill="#be123c" font-size="9" font-weight="900">★</text>
-
-      <!-- Ilustración de Corona / Incógnita en la Carta -->
-      <circle cx="0" cy="-16" r="19" fill="#ffe4e6" stroke="#f43f5e" stroke-width="1.5" />
-      <!-- Silueta de Corona Real & Signo de Interrogación -->
-      <path d="M -11,-10 L -13,-22 L -5,-16 L 0,-25 L 5,-16 L 13,-22 L 11,-10 Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round" />
-      <text x="0" y="-1" text-anchor="middle" fill="#be123c" font-size="11" font-weight="900">?</text>
-
-      <!-- Cinta "WHO AM I?" -->
-      <rect x="-26" y="7" width="52" height="15" rx="4" fill="#be123c" />
-      <text x="0" y="17.5" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="900" letter-spacing="0.6">WHO AM I?</text>
-    </g>
-
-    <!-- Dados de Juego en Esquina Inferior Izquierda -->
-    <g class="portal-floating-badge" transform="translate(52, 134) rotate(-12)">
-      <rect x="-14" y="-14" width="28" height="28" rx="6" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.8" />
-      <circle cx="-6" cy="-6" r="2.2" fill="#be123c" />
-      <circle cx="6" cy="-6" r="2.2" fill="#be123c" />
-      <circle cx="0" cy="0" r="2.5" fill="#e11d48" />
-      <circle cx="-6" cy="6" r="2.2" fill="#be123c" />
-      <circle cx="6" cy="6" r="2.2" fill="#be123c" />
-    </g>
-
-    <!-- Burbuja de Pregunta del Jugador (Arriba Izquierda) -->
-    <g class="portal-floating-badge" transform="translate(22, 18)">
-      <rect x="0" y="0" width="96" height="24" rx="12" fill="#1f030b" fill-opacity="0.9" stroke="#fb7185" stroke-width="1.2" />
-      <text x="48" y="15" text-anchor="middle" fill="#ffe4e6" font-size="8.5" font-weight="800">"Am I an astronaut?"</text>
-    </g>
-
-    <!-- Insignia Juez IA (Arriba Derecha) -->
-    <g class="portal-floating-badge" transform="translate(232, 18)">
-      <rect x="0" y="0" width="88" height="24" rx="12" fill="#451a03" fill-opacity="0.92" stroke="#fbbf24" stroke-width="1.3" />
-      <circle cx="14" cy="12" r="5" fill="#10b981" />
-      <path d="M 11.5,12 L 13.5,14 L 17,10" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" />
-      <text x="24" y="15" fill="#fde68a" font-size="8" font-weight="800">AI: "YES! +50"</text>
-    </g>
-  </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-[#18040b]/85 via-transparent to-transparent pointer-events-none"></div>
-  <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-white/15 text-[10px] font-semibold text-rose-200 shadow-md">
-      MESA 3D &amp; JUEZ IA
-    </span>
+<!-- ================= PORTAL 5: JEST / HEDBANZ 3D ================= -->
+<div id="coverCard-5" onclick="handleCoverCardClick(5)" onmousemove="if(window.handlePortalCardParallax) window.handlePortalCardParallax(event, this)" onmouseleave="if(window.resetPortalCardParallax) window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-5 hidden-back" style="--portal-glow: rgba(244, 63, 94, 0.48); --card-accent: #f43f5e;">
+  <div class="w-full h-full flex flex-col justify-between items-center text-center relative overflow-hidden group">
+    <div class="w-full flex items-center justify-between">
+      <span class="portal-tag-pill">Mesa 3D</span>
+      <span class="portal-exp-pill">Headbanz</span>
+    </div>
+    <div class="portal-vortex-stage my-2">
+      <div class="portal-vortex-aura"></div>
+      <div class="portal-vortex-ring-outer"></div>
+      <div class="portal-vortex-ring-inner"></div>
+      <span class="portal-spark-dot s1"></span>
+      <span class="portal-spark-dot s2"></span>
+      <span class="portal-spark-dot s3"></span>
+      <span class="portal-spark-dot s4"></span>
+      <div class="portal-core-frame">
+        <img class="portal-core-img" src="images/portal_jest.jpg" alt="Jest Headbanz 3D" loading="lazy" />
+      </div>
+    </div>
+    <div class="w-full">
+      <h3 class="text-xl font-extrabold text-[#F8FAFC] tracking-tight mb-3">Jest / Headbanz</h3>
+      <button type="button" onclick="event.stopPropagation(); window.currentPortal = 5; window.handleCoverCardClick(5);" class="portal-btn portal-enter-action shrink-0 w-full py-3 rounded-xl font-extrabold text-xs transition shadow-lg cursor-pointer" data-action="enter-portal" data-portal="jest">Entrar al Portal &rarr;</button>
+    </div>
   </div>
 </div>
-<button type="button" onclick="event.stopPropagation(); if(window.openHedbanz3DPortal) window.openHedbanz3DPortal(); else window.navigateTo('jest');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="jest">Jugar ahora &rarr;</button>
-</div>
-</div>
 
-<!-- ================= PORTAL 6: PUNTO DE ENCUENTRO & CAFÉ SOCIAL (CHAT, AMIGOS & RACHAS) ================= -->
-<div id="coverCard-6" onclick="handleCoverCardClick(6)" onmousemove="if(window.handlePortalCardParallax) window.handlePortalCardParallax(event, this)" onmouseleave="if(window.resetPortalCardParallax) window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-6 hidden-back" style="--portal-glow: rgba(249, 115, 22, 0.25);">
-<div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div>
-<div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-md bg-orange-500/12 border border-orange-400/25 text-[10px] font-semibold text-orange-300 uppercase tracking-wider">Social Lounge</span>
-<span class="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-400/20 text-[10px] font-semibold text-amber-300 tracking-wide">Couples &amp; Friends</span>
-</div>
-<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
-Chat, Amigos &amp; Rachas
-</h3>
-<p class="text-[11px] text-slate-400 mt-1 leading-snug">
-Chatea en vivo, mantén tu racha con amigos o pareja e invítalos a mundos 3D.
-</p>
-</div>
-<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#1e0f14] flex items-center justify-center shrink-0">
-  <svg class="w-full h-full object-cover portal-svg-scene" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="socialCafeBg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#2e1018" />
-        <stop offset="50%" stop-color="#3b1520" />
-        <stop offset="100%" stop-color="#1a0c12" />
-      </linearGradient>
-      <linearGradient id="socialWoodTable" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#78350f" />
-        <stop offset="100%" stop-color="#451a03" />
-      </linearGradient>
-      <linearGradient id="streakBadgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#f97316" />
-        <stop offset="100%" stop-color="#ec4899" />
-      </linearGradient>
-    </defs>
-    <!-- Fondo Cálido de Cafetería al Atardecer -->
-    <rect width="340" height="180" fill="url(#socialCafeBg)" />
-
-    <!-- Luces Bokeh Cálidas de Terraza / Café -->
-    <g class="social-bokeh-lights">
-      <circle cx="48" cy="34" r="14" fill="#fbbf24" opacity="0.14" />
-      <circle cx="92" cy="24" r="9" fill="#fb7185" opacity="0.16" />
-      <circle cx="170" cy="20" r="16" fill="#fdba74" opacity="0.12" />
-      <circle cx="256" cy="26" r="11" fill="#fbbf24" opacity="0.15" />
-      <circle cx="298" cy="40" r="15" fill="#f43f5e" opacity="0.12" />
-      <!-- Guirnalda de Focos Cálidos (Bistro String Lights) -->
-      <path d="M 0,14 Q 85,32 170,18 Q 255,32 340,12" fill="none" stroke="#78350f" stroke-width="1" opacity="0.7" />
-      <circle cx="45" cy="21" r="3" fill="#fef08a" />
-      <circle cx="105" cy="25" r="3" fill="#fef08a" />
-      <circle cx="170" cy="18" r="3.2" fill="#fef08a" />
-      <circle cx="235" cy="25" r="3" fill="#fef08a" />
-      <circle cx="295" cy="20" r="3" fill="#fef08a" />
-    </g>
-
-    <!-- Burbujas de Chat Entrelazadas con Estética Glassmorphic Cálida -->
-    <g class="social-bubble-left portal-parallax-layer" transform="translate(26, 42)">
-      <rect x="0" y="0" width="128" height="36" rx="12" fill="#431407" fill-opacity="0.88" stroke="#fb923c" stroke-width="1.3" />
-      <!-- Avatar 1 -->
-      <circle cx="18" cy="18" r="10" fill="#f97316" stroke="#ffedd5" stroke-width="1.5" />
-      <circle cx="18" cy="15" r="3.5" fill="#fff7ed" />
-      <path d="M 12,24 C 12,20 24,20 24,24" fill="#fff7ed" />
-      <!-- Texto Mensaje -->
-      <text x="34" y="15" fill="#fed7aa" font-size="8" font-weight="800">Sofia • Online</text>
-      <text x="34" y="26" fill="#ffffff" font-size="8.5" font-weight="700">"Coffee & practice? ☕"</text>
-    </g>
-
-    <g class="social-bubble-right portal-parallax-layer" transform="translate(184, 54)">
-      <rect x="0" y="0" width="130" height="36" rx="12" fill="#500724" fill-opacity="0.9" stroke="#f472b6" stroke-width="1.3" />
-      <!-- Avatar 2 -->
-      <circle cx="112" cy="18" r="10" fill="#ec4899" stroke="#fce7f3" stroke-width="1.5" />
-      <circle cx="112" cy="15" r="3.5" fill="#fdf2f8" />
-      <path d="M 106,24 C 106,20 118,20 118,24" fill="#fdf2f8" />
-      <!-- Texto Respuesta -->
-      <text x="12" y="15" fill="#fbcfe8" font-size="8" font-weight="800">Alex • Duo Partner</text>
-      <text x="12" y="26" fill="#ffffff" font-size="8.5" font-weight="700">"See you at 5! ✨"</text>
-    </g>
-
-    <!-- Insignia Central de Racha Compartida (Shared Streak Pill) -->
-    <g class="portal-floating-badge" transform="translate(122, 18)">
-      <rect x="0" y="0" width="96" height="22" rx="11" fill="url(#streakBadgeGrad)" stroke="#fef08a" stroke-width="1.2" />
-      <text x="48" y="14.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="900" letter-spacing="0.3">🔥 14 DAYS STREAK</text>
-    </g>
-
-    <!-- Mesa de Madera de Cafetería en Primer Plano -->
-    <path d="M 24,142 L 316,142 L 340,180 L 0,180 Z" fill="url(#socialWoodTable)" stroke="#f59e0b" stroke-width="1" stroke-opacity="0.4" />
-    <line x1="20" y1="146" x2="320" y2="146" stroke="#fde68a" stroke-width="0.8" opacity="0.25" />
-
-    <!-- Vapor Suave Elevándose de las Tazas de Café (Animado en Hover) -->
-    <g class="social-coffee-steam" fill="none" stroke="#ffedd5" stroke-width="1.6" stroke-linecap="round" opacity="0.65">
-      <path d="M 126,112 Q 122,102 128,94 Q 134,86 128,78" />
-      <path d="M 136,114 Q 140,104 134,96 Q 129,89 135,82" />
-      <path d="M 206,112 Q 202,102 208,94 Q 214,86 208,78" />
-      <path d="M 216,114 Q 220,104 214,96 Q 209,89 215,82" />
-    </g>
-
-    <!-- Taza de Café Izquierda (Porcelana Crema con Latte Art) -->
-    <g transform="translate(130, 128)">
-      <ellipse cx="0" cy="15" rx="22" ry="5" fill="#fff7ed" stroke="#fdba74" stroke-width="1.2" />
-      <path d="M 14,-6 C 23,-6 23,8 14,8" fill="none" stroke="#fff7ed" stroke-width="3" />
-      <path d="M -16,-10 L 16,-10 L 13,10 C 12,15 -12,15 -13,10 Z" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.2" />
-      <ellipse cx="0" cy="-10" rx="16" ry="4.5" fill="#78350f" stroke="#fff7ed" stroke-width="1.2" />
-      <!-- Corazón Latte Art -->
-      <path d="M 0,-8 C -3,-11 -6,-9 -3,-7 L 0,-5 L 3,-7 C 6,-9 3,-11 0,-8 Z" fill="#ffedd5" />
-    </g>
-
-    <!-- Taza de Café Derecha (Terracota Cálida) -->
-    <g transform="translate(210, 128)">
-      <ellipse cx="0" cy="15" rx="22" ry="5" fill="#ffe4e6" stroke="#fda4af" stroke-width="1.2" />
-      <path d="M -14,-6 C -23,-6 -23,8 -14,8" fill="none" stroke="#ffe4e6" stroke-width="3" />
-      <path d="M -16,-10 L 16,-10 L 13,10 C 12,15 -12,15 -13,10 Z" fill="#ffe4e6" stroke="#fecdd3" stroke-width="1.2" />
-      <ellipse cx="0" cy="-10" rx="16" ry="4.5" fill="#78350f" stroke="#ffe4e6" stroke-width="1.2" />
-      <path d="M 0,-8 C -3,-11 -6,-9 -3,-7 L 0,-5 L 3,-7 C 6,-9 3,-11 0,-8 Z" fill="#ffe4e6" />
-    </g>
-
-    <!-- Chispa de Conexión entre Tazas -->
-    <path d="M 154,116 Q 170,104 186,116" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 3" />
-    <circle cx="170" cy="110" r="3" fill="#fde047" />
-  </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/80 via-transparent to-transparent pointer-events-none"></div>
-  <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-white/15 text-[10px] font-semibold text-orange-200 shadow-md">
-      CAFÉ &amp; SALA MULTIJUGADOR
-    </span>
+<!-- ================= PORTAL 6: COMUNIDAD Y CHAT (SOLO VERIFICADOS) ================= -->
+<div id="coverCard-6" onclick="handleCoverCardClick(6)" onmousemove="if(window.handlePortalCardParallax) window.handlePortalCardParallax(event, this)" onmouseleave="if(window.resetPortalCardParallax) window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-6 hidden-back" style="--portal-glow: rgba(249, 115, 22, 0.48); --card-accent: #f97316;">
+  <div class="w-full h-full flex flex-col justify-between items-center text-center relative overflow-hidden group">
+    <div class="w-full flex items-center justify-between">
+      <span class="portal-tag-pill">Social</span>
+      <span class="portal-exp-pill">Cuenta Verificada</span>
+    </div>
+    <div class="portal-vortex-stage my-2">
+      <div class="portal-vortex-aura"></div>
+      <div class="portal-vortex-ring-outer"></div>
+      <div class="portal-vortex-ring-inner"></div>
+      <span class="portal-spark-dot s1"></span>
+      <span class="portal-spark-dot s2"></span>
+      <span class="portal-spark-dot s3"></span>
+      <span class="portal-spark-dot s4"></span>
+      <div class="portal-core-frame">
+        <img class="portal-core-img" src="images/portal_social.jpg" alt="Comunidad y Chat" loading="lazy" />
+      </div>
+    </div>
+    <div class="w-full">
+      <h3 class="text-xl font-extrabold text-[#F8FAFC] tracking-tight mb-3">Comunidad y Chat</h3>
+      <button type="button" onclick="event.stopPropagation(); window.currentPortal = 6; window.handleCoverCardClick(6);" class="portal-btn portal-enter-action shrink-0 w-full py-3 rounded-xl font-extrabold text-xs transition shadow-lg cursor-pointer" data-action="enter-portal" data-portal="social">Entrar al Portal &rarr;</button>
+    </div>
   </div>
 </div>
-<button type="button" onclick="event.stopPropagation(); window.navigateTo('social');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="social">Abrir comunidad &rarr;</button>
-</div>
-</div>
 
-<!-- ================= PORTAL 08: MASTERPET SANCTUARY (PARQUE & REFUGIO DE MASCOTAS - BLOQUEADO) ================= -->
-<div id="coverCard-7" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="coverflow-portal-card portal-card portal-card-7 portal-locked hidden-back" style="--portal-glow: rgba(16, 185, 129, 0.15);">
-<div class="portal-locked-overlay" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');">
-  <div class="w-11 h-11 rounded-full bg-[#13161F]/95 border border-white/15 flex items-center justify-center shadow-lg">
-    <svg class="w-5 h-5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+<!-- ================= PORTAL 7: REFUGIO DE MASCOTAS (PRÓXIMAMENTE - BLOQUEADO) ================= -->
+<div id="coverCard-7" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', ''); else alert('Mundo disponible pronto..');" class="coverflow-portal-card portal-card portal-card-7 portal-locked hidden-back" style="--portal-glow: rgba(16, 185, 129, 0.25); --card-accent: #10b981;">
+  <div class="portal-locked-overlay" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', ''); else alert('Mundo disponible pronto..');">
+    <div class="w-11 h-11 rounded-full bg-[#13161F]/95 border border-white/15 flex items-center justify-center shadow-lg">
+      <svg class="w-5 h-5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <span class="portal-locked-badge mt-2.5 px-3 py-1 rounded-md bg-[#13161F]/95 border border-white/15 text-slate-200 text-[11px] font-semibold uppercase tracking-wider">Próximamente</span>
   </div>
-  <span class="portal-locked-badge mt-2.5 px-3 py-1 rounded-md bg-[#13161F]/95 border border-white/15 text-slate-200 text-[11px] font-semibold uppercase tracking-wider">Próximamente</span>
-</div>
-<div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div>
-<div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-300 uppercase tracking-wider">Parque &amp; Mascotas</span>
-<span class="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">En desarrollo</span>
-</div>
-<h3 class="text-lg font-bold text-slate-200 tracking-tight">
-Refugio de Mascotas
-</h3>
-<p class="text-[11px] text-slate-400 mt-1 leading-snug">
-Adopta, alimenta y entrena a tu compañero mientras aprendes vocabulario diario.
-</p>
-</div>
-<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#07261d] flex items-center justify-center shrink-0">
-  <svg class="w-full h-full object-cover portal-svg-scene" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="petParkSky" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#065f46" />
-        <stop offset="55%" stop-color="#047857" />
-        <stop offset="100%" stop-color="#064e3b" />
-      </linearGradient>
-      <linearGradient id="petHouseWood" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#fbbf24" />
-        <stop offset="100%" stop-color="#b45309" />
-      </linearGradient>
-      <linearGradient id="petHouseRoof" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#f43f5e" />
-        <stop offset="100%" stop-color="#9f1239" />
-      </linearGradient>
-    </defs>
-    <!-- Cielo Soleado de Parque Natural -->
-    <rect width="340" height="180" fill="url(#petParkSky)" />
-    <!-- Sol Cálido y Nubes Suaves -->
-    <circle cx="282" cy="36" r="22" fill="#fde047" opacity="0.28" />
-    <circle cx="282" cy="36" r="14" fill="#fef08a" opacity="0.45" />
-    <!-- Colinas Verdes del Parque -->
-    <path d="M -10,180 Q 75,105 175,132 T 350,118 L 350,180 Z" fill="#10b981" opacity="0.35" />
-    <path d="M -10,180 Q 95,126 210,142 T 350,136 L 350,180 Z" fill="#059669" opacity="0.7" />
-    <path d="M -10,180 Q 120,145 240,152 T 350,148 L 350,180 Z" fill="#064e3b" />
-
-    <!-- Sendero de Tierra Cálida hacia la Casita -->
-    <path d="M 118,142 C 135,156 125,168 95,180 L 185,180 C 175,166 168,154 156,142 Z" fill="#d97706" opacity="0.45" />
-
-    <!-- Casita de Madera Acogedora (Cozy Wooden Pet House) -->
-    <g transform="translate(136, 98)">
-      <!-- Sombra de la Casita -->
-      <ellipse cx="0" cy="46" rx="48" ry="8" fill="#022c22" opacity="0.65" />
-      <!-- Paredes de Madera con Tablones -->
-      <rect x="-36" y="-8" width="72" height="52" rx="4" fill="url(#petHouseWood)" stroke="#78350f" stroke-width="2" />
-      <line x1="-36" y1="8" x2="36" y2="8" stroke="#92400e" stroke-width="1" opacity="0.6" />
-      <line x1="-36" y1="24" x2="36" y2="24" stroke="#92400e" stroke-width="1" opacity="0.6" />
-      <!-- Puerta Arqueada Oscura con Ojos Curiosos Asomándose -->
-      <path d="M -16,44 L -16,14 C -16,2 16,2 16,14 L 16,44 Z" fill="#1e1b4b" stroke="#78350f" stroke-width="2" />
-      <!-- Ojos Brillantes y Naricita de Mascota Asomándose -->
-      <circle cx="-6" cy="24" r="3" fill="#ffffff" />
-      <circle cx="6" cy="24" r="3" fill="#ffffff" />
-      <circle cx="-5" cy="23.5" r="1.3" fill="#38bdf8" />
-      <circle cx="7" cy="23.5" r="1.3" fill="#38bdf8" />
-      <ellipse cx="0" cy="29" rx="3" ry="2" fill="#fb7185" />
-      <!-- Techo a Dos Aguas Carmesí -->
-      <polygon points="-46,-4 0,-38 46,-4 38,2 0,-26 -38,2" fill="url(#petHouseRoof)" stroke="#881337" stroke-width="2" stroke-linejoin="round" />
-      <!-- Placa con Nombre y Corazón -->
-      <rect x="-20" y="-13" width="40" height="12" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="1.2" />
-      <text x="0" y="-4.5" text-anchor="middle" fill="#92400e" font-size="7" font-weight="900" letter-spacing="0.5">♥ BUDDY</text>
-    </g>
-
-    <!-- Plato de Comida con Huesito (Food Bowl & Bone) -->
-    <g transform="translate(226, 134)">
-      <ellipse cx="0" cy="12" rx="22" ry="5" fill="#022c22" opacity="0.5" />
-      <polygon points="-16,0 16,0 20,11 -20,11" fill="#f43f5e" stroke="#fecdd3" stroke-width="1.5" stroke-linejoin="round" />
-      <ellipse cx="0" cy="0" rx="16" ry="4" fill="#9f1239" stroke="#fecdd3" stroke-width="1.2" />
-      <!-- Hueso Blanco -->
-      <g transform="translate(0, -2) rotate(-14)">
-        <rect x="-8" y="-2.5" width="16" height="5" rx="2" fill="#fffbeb" stroke="#d97706" stroke-width="1" />
-        <circle cx="-9" cy="-2.5" r="3" fill="#fffbeb" />
-        <circle cx="-9" cy="2.5" r="3" fill="#fffbeb" />
-        <circle cx="9" cy="-2.5" r="3" fill="#fffbeb" />
-        <circle cx="9" cy="2.5" r="3" fill="#fffbeb" />
-      </g>
-    </g>
-
-    <!-- Rastro de Huellitas Brillantes Simpáticas (Glowing Paw Prints) -->
-    <g fill="#fde047" opacity="0.88">
-      <!-- Huella 1 -->
-      <g transform="translate(46, 128) rotate(-25) scale(0.85)">
-        <ellipse cx="0" cy="4" rx="5.5" ry="4.5" />
-        <circle cx="-6" cy="-3" r="2.3" />
-        <circle cx="-2" cy="-6" r="2.3" />
-        <circle cx="3" cy="-6" r="2.3" />
-        <circle cx="7" cy="-3" r="2.3" />
-      </g>
-      <!-- Huella 2 -->
-      <g transform="translate(68, 96) rotate(-15) scale(0.95)">
-        <ellipse cx="0" cy="4" rx="5.5" ry="4.5" />
-        <circle cx="-6" cy="-3" r="2.3" />
-        <circle cx="-2" cy="-6" r="2.3" />
-        <circle cx="3" cy="-6" r="2.3" />
-        <circle cx="7" cy="-3" r="2.3" />
-      </g>
-      <!-- Huella 3 -->
-      <g transform="translate(52, 62) rotate(10) scale(0.9)">
-        <ellipse cx="0" cy="4" rx="5.5" ry="4.5" />
-        <circle cx="-6" cy="-3" r="2.3" />
-        <circle cx="-2" cy="-6" r="2.3" />
-        <circle cx="3" cy="-6" r="2.3" />
-        <circle cx="7" cy="-3" r="2.3" />
-      </g>
-    </g>
-
-    <!-- Collar con Medalla Dorada Flotante -->
-    <g transform="translate(268, 82) rotate(12)">
-      <ellipse cx="0" cy="0" rx="18" ry="8" fill="none" stroke="#10b981" stroke-width="4" />
-      <ellipse cx="0" cy="0" rx="18" ry="8" fill="none" stroke="#a7f3d0" stroke-width="1" stroke-dasharray="3 2" />
-      <circle cx="0" cy="11" r="6" fill="#fbbf24" stroke="#fffbeb" stroke-width="1.2" />
-      <text x="0" y="13.5" text-anchor="middle" fill="#78350f" font-size="7" font-weight="900">★</text>
-    </g>
-  </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/80 via-transparent to-transparent pointer-events-none"></div>
-  <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-white/15 text-[10px] font-semibold text-slate-300 shadow-md">
-      REFUGIO &amp; PARQUE 2D
-    </span>
+  <div class="w-full h-full flex flex-col justify-between items-center text-center relative overflow-hidden group">
+    <div class="w-full flex items-center justify-between">
+      <span class="portal-tag-pill">Mascotas</span>
+      <span class="portal-exp-pill">Próximamente</span>
+    </div>
+    <div class="portal-vortex-stage my-2 opacity-80">
+      <div class="portal-vortex-aura"></div>
+      <div class="portal-vortex-ring-outer"></div>
+      <div class="portal-vortex-ring-inner"></div>
+      <div class="portal-core-frame">
+        <img class="portal-core-img" src="images/portal_pets.jpg" alt="Refugio de Mascotas" loading="lazy" />
+      </div>
+    </div>
+    <div class="w-full">
+      <h3 class="text-xl font-extrabold text-slate-200 tracking-tight mb-3">Refugio de Mascotas</h3>
+      <button type="button" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', ''); else alert('Mundo disponible pronto..');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-white/[0.04] text-slate-400 font-semibold text-xs cursor-not-allowed border border-white/10" data-action="enter-portal" data-portal="pets">Disponible próximamente</button>
+    </div>
   </div>
 </div>
-<button type="button" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-white/[0.04] text-slate-400 font-semibold text-xs cursor-not-allowed border border-white/10 flex items-center justify-center gap-2" data-action="enter-portal" data-portal="pets"><span>Disponible próximamente</span></button>
-</div>
-</div>
 
-<!-- ================= PORTAL 09: MASTERGOAL 3D (ESTADIO NOCTURNO & PIZARRA TÁCTICA - BLOQUEADO) ================= -->
-<div id="coverCard-8" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="coverflow-portal-card portal-card portal-card-8 portal-locked hidden-back" style="--portal-glow: rgba(16, 185, 129, 0.15);">
-<div class="portal-locked-overlay" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');">
-  <div class="w-11 h-11 rounded-full bg-[#13161F]/95 border border-white/15 flex items-center justify-center shadow-lg">
-    <svg class="w-5 h-5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+<!-- ================= PORTAL 8: MASTERGOAL 3D (PRÓXIMAMENTE - BLOQUEADO) ================= -->
+<div id="coverCard-8" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', ''); else alert('Mundo disponible pronto..');" class="coverflow-portal-card portal-card portal-card-8 portal-locked hidden-back" style="--portal-glow: rgba(34, 197, 94, 0.25); --card-accent: #22c55e;">
+  <div class="portal-locked-overlay" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', ''); else alert('Mundo disponible pronto..');">
+    <div class="w-11 h-11 rounded-full bg-[#13161F]/95 border border-white/15 flex items-center justify-center shadow-lg">
+      <svg class="w-5 h-5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <span class="portal-locked-badge mt-2.5 px-3 py-1 rounded-md bg-[#13161F]/95 border border-white/15 text-slate-200 text-[11px] font-semibold uppercase tracking-wider">Próximamente</span>
   </div>
-  <span class="portal-locked-badge mt-2.5 px-3 py-1 rounded-md bg-[#13161F]/95 border border-white/15 text-slate-200 text-[11px] font-semibold uppercase tracking-wider">Próximamente</span>
-</div>
-<div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div>
-<div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-300 uppercase tracking-wider">Estadio &amp; Táctica</span>
-<span class="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">En desarrollo</span>
-</div>
-<h3 class="text-lg font-bold text-slate-200 tracking-tight">
-MasterGoal 3D (Fútbol)
-</h3>
-<p class="text-[11px] text-slate-400 mt-1 leading-snug">
-Pizarra táctica y estadio nocturno 3D: domina narración deportiva y jugadas en inglés.
-</p>
-</div>
-<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#031c14] flex items-center justify-center shrink-0">
-  <svg class="w-full h-full object-cover portal-svg-scene" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="stadiumSkyNight" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#020617" />
-        <stop offset="100%" stop-color="#064e3b" />
-      </linearGradient>
-      <linearGradient id="turfPitchGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#047857" />
-        <stop offset="50%" stop-color="#059669" />
-        <stop offset="100%" stop-color="#064e3b" />
-      </linearGradient>
-      <radialGradient id="soccerBallShade" cx="35%" cy="30%" r="65%">
-        <stop offset="0%" stop-color="#ffffff" />
-        <stop offset="70%" stop-color="#e2e8f0" />
-        <stop offset="100%" stop-color="#64748b" />
-      </radialGradient>
-    </defs>
-    <!-- Cielo Nocturno de Estadio con Reflectores -->
-    <rect width="340" height="60" fill="url(#stadiumSkyNight)" />
-    <!-- Haces de Luz de los Reflectores del Estadio (Floodlights) -->
-    <polygon points="18,6 54,6 150,70 0,70" fill="#e0f2fe" opacity="0.16" />
-    <polygon points="322,6 286,6 190,70 340,70" fill="#e0f2fe" opacity="0.16" />
-    <rect x="20" y="6" width="28" height="7" rx="2" fill="#f8fafc" stroke="#38bdf8" stroke-width="1" />
-    <rect x="292" y="6" width="28" height="7" rx="2" fill="#f8fafc" stroke="#38bdf8" stroke-width="1" />
-
-    <!-- Césped del Estadio con Franjas de Corte en Perspectiva -->
-    <polygon points="0,56 340,56 340,180 0,180" fill="url(#turfPitchGrad)" />
-    <polygon points="35,56 85,56 55,180 -10,180" fill="#10b981" opacity="0.16" />
-    <polygon points="130,56 180,56 175,180 115,180" fill="#10b981" opacity="0.16" />
-    <polygon points="225,56 275,56 295,180 235,180" fill="#10b981" opacity="0.16" />
-
-    <!-- Líneas de Cal del Campo en Perspectiva -->
-    <g stroke="#d1fae5" stroke-width="1.6" fill="none" opacity="0.72">
-      <polygon points="44,64 296,64 328,172 12,172" />
-      <line x1="40" y1="112" x2="300" y2="112" />
-      <ellipse cx="170" cy="112" rx="44" ry="18" />
-      <!-- Área Grande Superior y Arco -->
-      <polygon points="116,64 224,64 234,88 106,88" />
-      <polyline points="146,64 146,50 194,50 194,64" stroke="#ffffff" stroke-width="2.2" />
-    </g>
-
-    <!-- Pizarra Táctica del Entrenador (Flechas de Tiza y Formación 4-3-3) -->
-    <!-- Triángulo de Pases (Tiki-Taka) -->
-    <line x1="78" y1="138" x2="148" y2="102" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" />
-    <line x1="148" y1="102" x2="112" y2="82" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" />
-    <!-- Trayectoria Curva Dorada de Tiro al Ángulo -->
-    <path d="M 148,102 Q 168,66 186,56" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="6 3" />
-    <polygon points="186,56 177,58 183,64" fill="#fde047" />
-
-    <!-- Marcadores Tácticos (Círculos y X de Pizarra) -->
-    <circle cx="78" cy="138" r="6" fill="#0284c7" stroke="#ffffff" stroke-width="1.8" />
-    <circle cx="148" cy="102" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.8" />
-    <circle cx="112" cy="82" r="5.5" fill="#0284c7" stroke="#ffffff" stroke-width="1.8" />
-    <!-- Defensores Rivales (X) -->
-    <g stroke="#fb7185" stroke-width="2.2" stroke-linecap="round">
-      <line x1="142" y1="74" x2="150" y2="82" /><line x1="150" y1="74" x2="142" y2="82" />
-      <line x1="196" y1="78" x2="204" y2="86" /><line x1="204" y1="78" x2="196" y2="86" />
-    </g>
-
-    <!-- Balón de Fútbol Clásico Detallado en Primer Plano (Derecha) -->
-    <g transform="translate(248, 130)">
-      <ellipse cx="0" cy="26" rx="28" ry="7" fill="#022c22" opacity="0.7" />
-      <circle cx="0" cy="0" r="25" fill="url(#soccerBallShade)" stroke="#1e293b" stroke-width="1.8" />
-      <!-- Pentágono Central y Costuras Hexagonales -->
-      <polygon points="0,-9 9,-2 5,8 -5,8 -9,-2" fill="#0f172a" />
-      <polygon points="0,-25 6,-19 -6,-19" fill="#0f172a" />
-      <polygon points="23,-7 17,-14 19,-2" fill="#0f172a" />
-      <polygon points="-23,-7 -17,-14 -19,-2" fill="#0f172a" />
-      <polygon points="14,20 19,12 8,16" fill="#0f172a" />
-      <polygon points="-14,20 -19,12 -8,16" fill="#0f172a" />
-      <line x1="0" y1="-9" x2="0" y2="-19" stroke="#334155" stroke-width="1.4" />
-      <line x1="9" y1="-2" x2="18" y2="-6" stroke="#334155" stroke-width="1.4" />
-      <line x1="-9" y1="-2" x2="-18" y2="-6" stroke="#334155" stroke-width="1.4" />
-      <line x1="5" y1="8" x2="12" y2="16" stroke="#334155" stroke-width="1.4" />
-      <line x1="-5" y1="8" x2="-12" y2="16" stroke="#334155" stroke-width="1.4" />
-    </g>
-  </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/80 via-transparent to-transparent pointer-events-none"></div>
-  <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-white/15 text-[10px] font-semibold text-slate-300 shadow-md">
-      PIZARRA TÁCTICA 4-3-3
-    </span>
+  <div class="w-full h-full flex flex-col justify-between items-center text-center relative overflow-hidden group">
+    <div class="w-full flex items-center justify-between">
+      <span class="portal-tag-pill">Fútbol 3D</span>
+      <span class="portal-exp-pill">Próximamente</span>
+    </div>
+    <div class="portal-vortex-stage my-2 opacity-80">
+      <div class="portal-vortex-aura"></div>
+      <div class="portal-vortex-ring-outer"></div>
+      <div class="portal-vortex-ring-inner"></div>
+      <div class="portal-core-frame">
+        <img class="portal-core-img" src="images/portal_soccer.jpg" alt="MasterGoal 3D" loading="lazy" />
+      </div>
+    </div>
+    <div class="w-full">
+      <h3 class="text-xl font-extrabold text-slate-200 tracking-tight mb-2">MasterGoal 3D</h3>
+      <div id="mastergoal-asset-badge-container" class="mb-1.5"></div>
+      <button type="button" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', ''); else alert('Mundo disponible pronto..');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-white/[0.04] text-slate-400 font-semibold text-xs cursor-not-allowed border border-white/10" data-action="enter-portal" data-portal="soccer">Disponible próximamente</button>
+    </div>
   </div>
 </div>
-<div id="mastergoal-asset-badge-container" class="mb-2"></div>
-<button type="button" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-white/[0.04] text-slate-400 font-semibold text-xs cursor-not-allowed border border-white/10 flex items-center justify-center gap-2" data-action="enter-portal" data-portal="soccer"><span>Disponible próximamente</span></button>
-</div>
-</div>
 
-<!-- ================= PORTAL 10: MASTERCHEF CULINARY STUDIO (COCINA GOURMET DE TERRACOTA Y COBRE - BLOQUEADO) ================= -->
-<div id="coverCard-9" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="coverflow-portal-card portal-card portal-card-9 portal-locked hidden-back" style="--portal-glow: rgba(245, 158, 11, 0.15);">
-<div class="portal-locked-overlay" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');">
-  <div class="w-11 h-11 rounded-full bg-[#13161F]/95 border border-white/15 flex items-center justify-center shadow-lg">
-    <svg class="w-5 h-5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+<!-- ================= PORTAL 9: ESTUDIO CULINARIO (PRÓXIMAMENTE - BLOQUEADO) ================= -->
+<div id="coverCard-9" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', ''); else alert('Mundo disponible pronto..');" class="coverflow-portal-card portal-card portal-card-9 portal-locked hidden-back" style="--portal-glow: rgba(245, 158, 11, 0.25); --card-accent: #f59e0b;">
+  <div class="portal-locked-overlay" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', ''); else alert('Mundo disponible pronto..');">
+    <div class="w-11 h-11 rounded-full bg-[#13161F]/95 border border-white/15 flex items-center justify-center shadow-lg">
+      <svg class="w-5 h-5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <span class="portal-locked-badge mt-2.5 px-3 py-1 rounded-md bg-[#13161F]/95 border border-white/15 text-slate-200 text-[11px] font-semibold uppercase tracking-wider">Próximamente</span>
   </div>
-  <span class="portal-locked-badge mt-2.5 px-3 py-1 rounded-md bg-[#13161F]/95 border border-white/15 text-slate-200 text-[11px] font-semibold uppercase tracking-wider">Próximamente</span>
-</div>
-<div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div>
-<div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-300 uppercase tracking-wider">Alta Cocina 2D</span>
-<span class="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">En desarrollo</span>
-</div>
-<h3 class="text-lg font-bold text-slate-200 tracking-tight">
-MasterChef Culinary Studio
-</h3>
-<p class="text-[11px] text-slate-400 mt-1 leading-snug">
-Estaciones de cocina, fuego lento, recetas e inglés gastronómico profesional.
-</p>
-</div>
-<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#271107] flex items-center justify-center shrink-0">
-  <svg class="w-full h-full object-cover portal-svg-scene" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="kitchenTerracottaBg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#431407" />
-        <stop offset="55%" stop-color="#7c2d12" />
-        <stop offset="100%" stop-color="#290d05" />
-      </linearGradient>
-      <linearGradient id="copperPanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#ea580c" />
-        <stop offset="45%" stop-color="#fdba74" />
-        <stop offset="100%" stop-color="#9a3412" />
-      </linearGradient>
-      <linearGradient id="chefToqueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#ffffff" />
-        <stop offset="100%" stop-color="#e2e8f0" />
-      </linearGradient>
-    </defs>
-    <!-- Pared de Cocina Gourmet en Terracota Cálido y Azulejo Artesanal -->
-    <rect width="340" height="180" fill="url(#kitchenTerracottaBg)" />
-    <g stroke="#fdba74" stroke-width="0.6" opacity="0.16">
-      <line x1="0" y1="36" x2="340" y2="36" />
-      <line x1="0" y1="72" x2="340" y2="72" />
-      <line x1="0" y1="108" x2="340" y2="108" />
-      <line x1="68" y1="0" x2="68" y2="140" />
-      <line x1="136" y1="0" x2="136" y2="140" />
-      <line x1="204" y1="0" x2="204" y2="140" />
-      <line x1="272" y1="0" x2="272" y2="140" />
-    </g>
-
-    <!-- Barra de Cobre con Utensilios de Chef Colgados (Cuchillo Forjado y Batidor) -->
-    <line x1="28" y1="24" x2="312" y2="24" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
-    <!-- Cuchillo de Chef Forjado (Izquierda) -->
-    <g transform="translate(68, 24)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#fcd34d" stroke-width="1.5" />
-      <rect x="-4" y="8" width="8" height="18" rx="2" fill="#451a03" stroke="#d97706" stroke-width="1" />
-      <path d="M -4,26 L 6,26 L 6,62 C -2,56 -4,42 -4,26 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" />
-    </g>
-    <!-- Batidor de Alambre / Whisk (Derecha) -->
-    <g transform="translate(274, 24)">
-      <line x1="0" y1="0" x2="0" y2="8" stroke="#fcd34d" stroke-width="1.5" />
-      <rect x="-3" y="8" width="6" height="16" rx="2" fill="#b45309" stroke="#fcd34d" stroke-width="1" />
-      <ellipse cx="0" cy="38" rx="8" ry="14" fill="none" stroke="#e2e8f0" stroke-width="1.2" />
-      <ellipse cx="0" cy="38" rx="4" ry="14" fill="none" stroke="#cbd5e1" stroke-width="1.2" />
-    </g>
-
-    <!-- Gorro de Chef Clásico (Toque Blanche) -->
-    <g transform="translate(170, 44)">
-      <path d="M -28,16 C -38,2 -28,-16 -12,-10 C -4,-24 12,-24 18,-10 C 32,-16 40,2 28,16 Z" fill="url(#chefToqueGrad)" stroke="#cbd5e1" stroke-width="1.5" />
-      <rect x="-26" y="13" width="52" height="10" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />
-      <line x1="-12" y1="-4" x2="-10" y2="12" stroke="#cbd5e1" stroke-width="1" />
-      <line x1="0" y1="-8" x2="0" y2="12" stroke="#cbd5e1" stroke-width="1" />
-      <line x1="12" y1="-4" x2="10" y2="12" stroke="#cbd5e1" stroke-width="1" />
-    </g>
-
-    <!-- Encimera de Madera de Roble y Estufa Profesional -->
-    <rect x="0" y="136" width="340" height="44" fill="#451a03" />
-    <line x1="0" y1="136" x2="340" y2="136" stroke="#f59e0b" stroke-width="2" />
-
-    <!-- Vapor Aromático Sutil Elevándose de la Sartén -->
-    <g class="culinary-steam-wisp" fill="none" stroke="#ffedd5" stroke-width="2" stroke-linecap="round" opacity="0.72">
-      <path d="M 146,104 Q 140,90 148,78 Q 156,68 148,56" />
-      <path d="M 170,100 Q 176,86 168,74 Q 160,64 170,52" />
-      <path d="M 194,104 Q 200,90 192,78 Q 184,68 192,56" />
-    </g>
-
-    <!-- Llamas de Gas Azul y Ámbar Bajo la Sartén -->
-    <g transform="translate(170, 136)">
-      <ellipse cx="0" cy="4" rx="48" ry="7" fill="#1c1917" stroke="#78350f" stroke-width="1.5" />
-      <path d="M -34,2 Q -28,-10 -22,2 Q -14,-12 -6,2 Q 2,-14 10,2 Q 18,-12 26,2 Q 32,-10 36,2 Z" fill="#38bdf8" opacity="0.85" />
-      <path d="M -26,2 Q -18,-7 -10,2 Q 0,-9 10,2 Q 18,-7 26,2 Z" fill="#fbbf24" opacity="0.9" />
-    </g>
-
-    <!-- Sartén Sauté de Cobre Pulido con Ingredientes Gourmet -->
-    <g transform="translate(170, 118)">
-      <!-- Mango Largo de Latón -->
-      <path d="M 46,-4 L 98,-14 L 100,-8 L 46,2 Z" fill="#fbbf24" stroke="#78350f" stroke-width="1.5" />
-      <!-- Cuerpo de Cobre de la Sartén -->
-      <path d="M -48,-6 L 48,-6 L 40,14 C 36,18 -36,18 -40,14 Z" fill="url(#copperPanGrad)" stroke="#fed7aa" stroke-width="1.5" />
-      <!-- Ingredientes Asándose (Tomates Cherry y Ramita de Romero) -->
-      <circle cx="-18" cy="-8" r="6" fill="#ef4444" stroke="#fca5a5" stroke-width="1" />
-      <circle cx="-4" cy="-9" r="6.5" fill="#dc2626" stroke="#fca5a5" stroke-width="1" />
-      <path d="M 8,-8 L 28,-13" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" />
-      <line x1="12" y1="-9" x2="10" y2="-14" stroke="#34d399" stroke-width="1.5" />
-      <line x1="18" y1="-10" x2="16" y2="-15" stroke="#34d399" stroke-width="1.5" />
-      <line x1="24" y1="-12" x2="22" y2="-17" stroke="#34d399" stroke-width="1.5" />
-    </g>
-  </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none"></div>
-  <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-amber-400/50 text-[10px] font-bold text-amber-300 shadow-md">
-      <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-      ESTUDIO CULINARIO 2D
-    </span>
+  <div class="w-full h-full flex flex-col justify-between items-center text-center relative overflow-hidden group">
+    <div class="w-full flex items-center justify-between">
+      <span class="portal-tag-pill">Cocina 2D</span>
+      <span class="portal-exp-pill">Próximamente</span>
+    </div>
+    <div class="portal-vortex-stage my-2 opacity-80">
+      <div class="portal-vortex-aura"></div>
+      <div class="portal-vortex-ring-outer"></div>
+      <div class="portal-vortex-ring-inner"></div>
+      <div class="portal-core-frame">
+        <img class="portal-core-img" src="images/portal_culinary.jpg" alt="MasterChef Culinary Studio" loading="lazy" />
+      </div>
+    </div>
+    <div class="w-full">
+      <h3 class="text-xl font-extrabold text-slate-200 tracking-tight mb-3">Estudio Culinario</h3>
+      <button type="button" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', ''); else alert('Mundo disponible pronto..');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-white/[0.04] text-slate-400 font-semibold text-xs cursor-not-allowed border border-white/10" data-action="enter-portal" data-portal="culinary">Disponible próximamente</button>
+    </div>
   </div>
 </div>
-<button type="button" onclick="event.preventDefault(); event.stopPropagation(); if(typeof window.showFloatingToast==='function') window.showFloatingToast('Mundo disponible pronto..', '🔒'); else alert('Mundo disponible pronto..');" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-slate-800 text-slate-400 font-bold text-xs cursor-not-allowed border border-slate-700/80 flex items-center justify-center gap-2 opacity-80" data-action="enter-portal" data-portal="culinary"><span>🔒 Mundo disponible pronto..</span></button>
-</div>
-</div>
 
-<!-- ================= PORTAL 11: ENGLISH BUBBLE TRANSLATOR (APP COMPLEMENTARIA DEL ECOSISTEMA) ================= -->
-<div id="coverCard-10" onclick="handleCoverCardClick(10)" onmousemove="if(window.handlePortalCardParallax) window.handlePortalCardParallax(event, this)" onmouseleave="if(window.resetPortalCardParallax) window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-10 hidden-back" style="--portal-glow: rgba(56, 189, 248, 0.30); --card-accent: #38bdf8;">
-<div class="w-full h-full flex flex-col justify-between relative overflow-hidden group">
-<div>
-<div class="flex items-center justify-between mb-1.5">
-<span class="px-2.5 py-0.5 rounded-md bg-sky-500/12 border border-sky-400/25 text-[10px] font-semibold text-sky-300 uppercase tracking-wider">App Complementaria</span>
-<span data-external-badge="bubbleTranslator" class="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-semibold text-slate-300 tracking-wide">Android • IA</span>
-</div>
-<h3 class="text-lg font-bold text-[#F8FAFC] tracking-tight">
-English Bubble Translator
-</h3>
-<p class="text-[11px] text-slate-400 mt-1 leading-snug">
-Traduce texto en vivo sobre cualquier app con una burbuja flotante inteligente EN ⇄ ES.
-</p>
-</div>
-<div class="portal-illustration-stage my-2.5 relative w-full h-36 sm:h-40 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-[#09111f] flex items-center justify-center shrink-0">
-  <svg class="w-full h-full object-cover portal-svg-scene" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs>
-      <linearGradient id="bubbleCardBg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#0b1324" />
-        <stop offset="55%" stop-color="#0f1d35" />
-        <stop offset="100%" stop-color="#080e1a" />
-      </linearGradient>
-      <radialGradient id="bubbleOrbGlow" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stop-color="#7dd3fc" />
-        <stop offset="55%" stop-color="#0ea5e9" />
-        <stop offset="100%" stop-color="#2563eb" />
-      </radialGradient>
-      <linearGradient id="bubbleScanBeam" x1="100%" y1="50%" x2="0%" y2="50%">
-        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55" />
-        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
-      </linearGradient>
-    </defs>
-    <!-- Fondo sobrio estilo estudio -->
-    <rect width="340" height="180" fill="url(#bubbleCardBg)" />
-    <circle cx="255" cy="64" r="56" fill="#38bdf8" opacity="0.09" />
-    <circle cx="82" cy="136" r="46" fill="#6366f1" opacity="0.08" />
-
-    <!-- Marco de teléfono minimalista centrado-izquierda -->
-    <g transform="translate(48, 16)">
-      <rect x="0" y="0" width="136" height="150" rx="18" fill="#0d1526" stroke="rgba(148,163,184,0.28)" stroke-width="1.5" />
-      <rect x="48" y="7" width="40" height="4" rx="2" fill="#334155" />
-
-      <!-- Mensaje de app externa en inglés -->
-      <rect x="12" y="22" width="106" height="36" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
-      <circle cx="23" cy="34" r="5" fill="#475569" />
-      <text x="33" y="34" fill="#94a3b8" font-size="6.8" font-weight="700" font-family="system-ui,sans-serif">Alex • Chat</text>
-      <text x="19" y="49" fill="#e2e8f0" font-size="7.5" font-weight="600" font-family="system-ui,sans-serif">"Did you pull it off?"</text>
-
-      <!-- Tarjeta flotante de traducción contextual EN ⇄ ES -->
-      <rect x="10" y="68" width="116" height="58" rx="11" fill="#0a1628" stroke="#38bdf8" stroke-width="1.2" />
-      <rect x="17" y="75" width="42" height="11" rx="5.5" fill="rgba(56,189,248,0.18)" />
-      <text x="23" y="83" fill="#7dd3fc" font-size="6.5" font-weight="800" font-family="system-ui,sans-serif">EN ⇄ ES</text>
-      <text x="17" y="100" fill="#f8fafc" font-size="8" font-weight="700" font-family="system-ui,sans-serif">¿Lo conseguiste?</text>
-      <text x="17" y="114" fill="#94a3b8" font-size="6.5" font-weight="600" font-family="system-ui,sans-serif">pull off · lograr algo difícil</text>
-
-      <!-- Barra inferior simulada -->
-      <rect x="12" y="133" width="112" height="9" rx="4.5" fill="rgba(255,255,255,0.05)" />
-    </g>
-
-    <!-- Haz de detección suave -->
-    <polygon points="184,66 246,56 246,84 184,88" fill="url(#bubbleScanBeam)" />
-
-    <!-- Burbuja flotante luminosa en el borde derecho -->
-    <g transform="translate(254, 72)">
-      <g class="portal-floating-badge">
-        <circle cx="0" cy="0" r="30" fill="#38bdf8" opacity="0.14" />
-        <circle cx="0" cy="0" r="22" fill="url(#bubbleOrbGlow)" stroke="#bae6fd" stroke-width="1.5" />
-        <ellipse cx="-6" cy="-8" rx="7" ry="4" fill="#ffffff" opacity="0.35" transform="rotate(-24 -6 -8)" />
-        <text x="0" y="3.5" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="900" font-family="system-ui,sans-serif">A⇄文</text>
-      </g>
-    </g>
-
-    <!-- Chip discreto de estado -->
-    <g transform="translate(204, 122)">
-      <rect x="0" y="0" width="116" height="22" rx="11" fill="rgba(15,23,42,0.9)" stroke="rgba(56,189,248,0.35)" stroke-width="1" />
-      <circle cx="12" cy="11" r="3" fill="#38bdf8" />
-      <text x="21" y="14" fill="#bae6fd" font-size="7.5" font-weight="700" font-family="system-ui,sans-serif">Sobre cualquier app</text>
-    </g>
-  </svg>
-  <div class="absolute inset-0 bg-gradient-to-t from-[#0B0D12]/80 via-transparent to-transparent pointer-events-none"></div>
-  <div class="absolute bottom-2 right-2.5 z-10">
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0B0D12]/90 border border-sky-400/30 text-[10px] font-semibold text-sky-200 shadow-md">
-      TRADUCCIÓN EN VIVO
-    </span>
+<!-- ================= PORTAL 10: ENGLISH BUBBLE TRANSLATOR ================= -->
+<div id="coverCard-10" onclick="handleCoverCardClick(10)" onmousemove="if(window.handlePortalCardParallax) window.handlePortalCardParallax(event, this)" onmouseleave="if(window.resetPortalCardParallax) window.resetPortalCardParallax(this)" class="coverflow-portal-card portal-card portal-card-10 hidden-back" style="--portal-glow: rgba(56, 189, 248, 0.45); --card-accent: #38bdf8;">
+  <div class="w-full h-full flex flex-col justify-between items-center text-center relative overflow-hidden group">
+    <div class="w-full flex items-center justify-between">
+      <span class="portal-tag-pill">EN / ES</span>
+      <span data-external-badge="bubbleTranslator" class="portal-exp-pill">Traductor</span>
+    </div>
+    <div class="portal-vortex-stage my-2">
+      <div class="portal-vortex-aura"></div>
+      <div class="portal-vortex-ring-outer"></div>
+      <div class="portal-vortex-ring-inner"></div>
+      <span class="portal-spark-dot s1"></span>
+      <span class="portal-spark-dot s2"></span>
+      <span class="portal-spark-dot s3"></span>
+      <span class="portal-spark-dot s4"></span>
+      <div class="portal-core-frame">
+        <img class="portal-core-img" src="images/portal_tutor.jpg" alt="English Bubble Translator" loading="lazy" />
+      </div>
+    </div>
+    <div class="w-full">
+      <h3 class="text-xl font-extrabold text-[#F8FAFC] tracking-tight mb-3">Bubble Translator</h3>
+      <button type="button" onclick="event.stopPropagation(); if(typeof window.openBubbleTranslatorPortal==='function') window.openBubbleTranslatorPortal();" class="portal-btn portal-enter-action shrink-0 w-full py-3 rounded-xl font-extrabold text-xs transition shadow-lg cursor-pointer" data-action="enter-portal" data-portal="bubble-translator">Abrir &rarr;</button>
+    </div>
   </div>
-</div>
-<button type="button" onclick="event.stopPropagation(); if(typeof window.openBubbleTranslatorPortal==='function') window.openBubbleTranslatorPortal();" class="portal-btn shrink-0 w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-md cursor-pointer" data-action="enter-portal" data-portal="bubble-translator">Ver demostración &rarr;</button>
-</div>
 </div>
 
 
@@ -2844,32 +1986,124 @@ Cerrar
 </div>
 <script src="js/config.js?v=46"></script>
 <script src="master_data.js"></script>
-<script src="js/pdf-generator.js"></script>
-<script src="js/asset_download_manager.js"></script>
-<script src="js/culinary_databank.js"></script>
-<script src="js/culinary_studio_2d.js"></script>
-<script src="js/world3d_nature_space.js"></script>
-<script src="js/world3d_dating_hotel.js"></script>
-<script src="js/world3d_market_rest.js"></script>
-<script src="js/world3d_dictionaries.js"></script>
-<script src="js/world3d.js"></script>
-<script src="js/soccer_tactics_3d.js"></script>
-<script src="js/jest_game.js"></script>
-<script src="js/pet_minigames_2d.js"></script>
-<script src="js/pet_engine_2d.js"></script>
-<script src="js/pet_sanctuary.js"></script>
-<script src="js/karaoke.js"></script>
 <script src="js/social_chat.js"></script>
 <script src="js/profile_social.js"></script>
 <script src="js/onboarding_tour.js?v=48"></script>
 <script src="js/bubble_translator_portal.js?v=48"></script>
 <script src="js/app.js"></script>
 <script>
+(function() {
+  var loadedScripts = Object.create(null);
+  var bundlePromises = Object.create(null);
+
+  function loadScriptOnce(src, optional) {
+    if (loadedScripts[src]) return loadedScripts[src];
+    loadedScripts[src] = new Promise(function(resolve) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.async = false;
+      s.onload = function() { resolve(true); };
+      s.onerror = function() { resolve(!optional); };
+      document.body.appendChild(s);
+    });
+    return loadedScripts[src];
+  }
+
+  function loadSequential(list) {
+    return list.reduce(function(chain, entry) {
+      var src = typeof entry === 'string' ? entry : entry.src;
+      var opt = typeof entry === 'object' && !!entry.optional;
+      return chain.then(function() { return loadScriptOnce(src, opt); });
+    }, Promise.resolve());
+  }
+
+  var BUNDLES = {
+    world3d: [
+      'three.min.js',
+      { src: 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js', optional: true },
+      { src: 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js', optional: true },
+      { src: 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js', optional: true },
+      'js/asset_download_manager.js',
+      'js/world3d_nature_space.js',
+      'js/world3d_dating_hotel.js',
+      'js/world3d_market_rest.js',
+      'js/world3d_dictionaries.js',
+      'js/world3d.js'
+    ],
+    karaoke: ['js/karaoke.js'],
+    jest: ['js/jest_game.js'],
+    pdf: [
+      { src: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', optional: true },
+      { src: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', optional: true },
+      'js/pdf-generator.js'
+    ]
+  };
+
+  window.MasterLazyLoader = {
+    load: function(name) {
+      if (!BUNDLES[name]) return Promise.resolve();
+      if (!bundlePromises[name]) {
+        bundlePromises[name] = loadSequential(BUNDLES[name]).then(function() {
+          if (name === 'world3d' && window.World3D && window.World3D.initOrResumeWorld3D) {
+            window._realWorld3DEngine = window.World3D.initOrResumeWorld3D;
+          }
+          return true;
+        });
+      }
+      return bundlePromises[name];
+    }
+  };
+
+  function installLazyStub(fnName, bundleName) {
+    if (typeof window[fnName] === 'function') return;
+    var stub = function() {
+      var args = arguments;
+      return window.MasterLazyLoader.load(bundleName).then(function() {
+        if (typeof window[fnName] === 'function' && window[fnName] !== stub) {
+          return window[fnName].apply(window, args);
+        }
+      });
+    };
+    stub._isLazyStub = true;
+    window[fnName] = stub;
+  }
+
+  installLazyStub('openWorld3DLobby', 'world3d');
+  installLazyStub('openWorld3DScenario', 'world3d');
+  installLazyStub('initOrResumeWorld3D', 'world3d');
+  installLazyStub('openKaraokePortal', 'karaoke');
+  installLazyStub('openJestGameView', 'jest');
+
+  // Precarga silenciosa en segundo plano una vez que la app ya pintó su primera pantalla
+  function scheduleBackgroundWarmup() {
+    var idle = window.requestIdleCallback || function(cb) { return setTimeout(cb, 900); };
+    idle(function() {
+      window.MasterLazyLoader.load('karaoke').then(function() {
+        return window.MasterLazyLoader.load('jest');
+      }).then(function() {
+        return window.MasterLazyLoader.load('world3d');
+      });
+    });
+  }
+  if (document.readyState === 'complete') {
+    setTimeout(scheduleBackgroundWarmup, 450);
+  } else {
+    window.addEventListener('load', function() { setTimeout(scheduleBackgroundWarmup, 450); }, { once: true });
+  }
+})();
+
 function downloadActiveGlossaryPdf() {
-var modId = arguments[0];
-if (window.PDF_GENERATOR && typeof window.PDF_GENERATOR.generateModulePdf === 'function') {
-return window.PDF_GENERATOR.generateModulePdf(modId);
-}
+  var modId = arguments[0];
+  if (window.PDF_GENERATOR && typeof window.PDF_GENERATOR.generateModulePdf === 'function') {
+    return window.PDF_GENERATOR.generateModulePdf(modId);
+  }
+  if (window.MasterLazyLoader) {
+    return window.MasterLazyLoader.load('pdf').then(function() {
+      if (window.PDF_GENERATOR && typeof window.PDF_GENERATOR.generateModulePdf === 'function') {
+        return window.PDF_GENERATOR.generateModulePdf(modId);
+      }
+    });
+  }
 }
 (function() {
 try {

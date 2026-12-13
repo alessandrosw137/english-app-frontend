@@ -861,6 +861,36 @@
     return viewEl;
   }
 
+  function isVerifiedSocialAccount() {
+    if (typeof global.isUserVerified === 'function') {
+      return Boolean(global.isUserVerified());
+    }
+    try {
+      const raw = localStorage.getItem('mastereng_user') || localStorage.getItem('english_app_user_session');
+      if (!raw) return false;
+      const u = JSON.parse(raw);
+      if (!u || u.role === 'guest') return false;
+      const hasToken = Boolean(u.token && u.token !== 'MasterENG-Admin-OfflineMasterToken-2026');
+      const hasDbId = /^MENG-[A-Z0-9]{4,}$/i.test(String(u.game_id || u.gameId || ''));
+      const isVerified = Boolean(u.email_verified === true || u.role === 'admin' || u.role === 'reviewer');
+      return hasToken && hasDbId && isVerified;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function getSocialGateAccountSnapshot() {
+    try {
+      const raw = localStorage.getItem('mastereng_user') || localStorage.getItem('english_app_user_session');
+      if (!raw) return null;
+      const u = JSON.parse(raw);
+      if (!u || u.role === 'guest') return null;
+      return u;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function openCommunityHubView(options = {}) {
     loadSocialState();
     const viewEl = ensureCommunityViewContainer();
@@ -890,6 +920,11 @@
     viewEl.style.setProperty('visibility', 'visible', 'important');
     viewEl.style.setProperty('opacity', '1', 'important');
     viewEl.style.setProperty('pointer-events', 'auto', 'important');
+
+    if (!isVerifiedSocialAccount()) {
+      renderCommunityHub();
+      return;
+    }
 
     if (options && options.contactId && state.bonds[options.contactId]) {
       state.activeContactId = options.contactId;
@@ -958,6 +993,73 @@
     if (!document.body.classList.contains('view-community-active') && (viewEl.classList.contains('hidden') || viewEl.style.display === 'none')) {
       return;
     }
+    // Bloqueo estricto: Chat y Red Social exclusivo para cuentas registradas y verificadas con ID único en BD
+    if (!isVerifiedSocialAccount()) {
+      const pendingUser = getSocialGateAccountSnapshot();
+      const pendingEmail = pendingUser && pendingUser.email ? String(pendingUser.email) : '';
+      const pendingId = pendingUser && (pendingUser.game_id || pendingUser.gameId) ? String(pendingUser.game_id || pendingUser.gameId) : '';
+      viewEl.innerHTML = `
+        <div class="wa-chat-wrapper min-h-screen flex flex-col">
+          <div class="wa-top-SystemBar">
+            <button type="button" onclick="window.SocialChat.returnToHub()"
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+              <span>&larr; Volver</span>
+            </button>
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Comunidad</span>
+          </div>
+          <div class="flex-1 flex items-center justify-center p-5">
+            <div class="w-full max-w-md rounded-3xl bg-[#0F1422] border border-white/10 p-6 sm:p-7 text-center shadow-2xl space-y-5">
+              <div class="mx-auto w-14 h-14 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </div>
+              <div class="space-y-1.5">
+                <h2 class="text-lg font-extrabold text-white tracking-tight">Acceso exclusivo para cuentas verificadas</h2>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                  El chat y la red social requieren una cuenta real verificada con ID único en la base de datos.
+                </p>
+              </div>
+              ${pendingUser && pendingEmail ? `
+                <div class="p-3.5 rounded-2xl bg-[#0A0E18] border border-white/10 text-left space-y-3">
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="text-slate-400 truncate">${escapeHtml(pendingEmail)}</span>
+                    ${pendingId ? `<span class="font-mono text-cyan-300 font-bold shrink-0">${escapeHtml(pendingId)}</span>` : ''}
+                  </div>
+                  <div class="space-y-2">
+                    <input id="socialInlineVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="Código de 6 dígitos"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-center font-mono tracking-[0.35em] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+                    <p id="socialInlineVerifyError" class="text-[11px] text-rose-400 hidden"></p>
+                    <button type="button" onclick="window.handleVerifyEmailSubmit && window.handleVerifyEmailSubmit(null, 'socialInlineVerifyCode', 'socialInlineVerifyError', true)"
+                      class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs cursor-pointer transition">
+                      Verificar cuenta
+                    </button>
+                    <button type="button" onclick="window.handleResendVerificationCode && window.handleResendVerificationCode('${escapeHtml(pendingEmail)}')"
+                      class="w-full py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-300 font-semibold text-xs cursor-pointer transition">
+                      Reenviar código
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                <div class="space-y-2.5">
+                  <button type="button" onclick="window.SocialChat.returnToHub(); if(typeof window.openAuthModal==='function') window.openAuthModal('login');"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs cursor-pointer transition shadow-lg">
+                    Iniciar sesión o crear cuenta
+                  </button>
+                </div>
+              `}
+              <button type="button" onclick="window.SocialChat.returnToHub()"
+                class="w-full py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 font-semibold text-xs cursor-pointer transition">
+                Volver a portales
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     const activeContact = getActiveContact();
     const activeBond = activeContact ? (state.bonds[activeContact.id] || {
       role: 'friends',
@@ -989,133 +1091,117 @@
 
     viewEl.innerHTML = `
       <div class="wa-chat-wrapper">
-        <!-- Barra Superior de Navegación Social con ID Único y Guía de Rangos -->
         <div class="wa-top-SystemBar">
           <div class="flex items-center gap-2.5 flex-wrap">
             <button type="button" onclick="window.SocialChat.returnToHub()"
-              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition">
-              <span>← Volver a Portales</span>
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition">
+              <span>&larr; Portales</span>
             </button>
-            <div class="flex items-center gap-2">
-              <span class="text-lg">💬</span>
-              <div>
-                <h2 class="text-sm font-black text-white leading-tight">MasterENG Social & Couples Hub</h2>
-                <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
-                  <span class="text-[11px] text-emerald-400 font-semibold">
-                    Tu ID Único de Jugador:
-                    <span id="waHeaderMyUniqueId" class="font-mono bg-slate-800 px-1.5 py-0.5 rounded text-cyan-300 border border-cyan-500/30">${escapeHtml(myCode)}</span>
-                  </span>
-                  <button type="button" onclick="window.SocialChat.copyMyUniqueId()"
-                    class="px-2 py-0.5 rounded-md bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-cyan-200 text-[10px] font-bold cursor-pointer transition">
-                    📋 Copiar mi ID
-                  </button>
-                </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm font-extrabold text-white leading-tight">Comunidad</h2>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">Verificada</span>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                <span class="text-[11px] text-slate-400 font-medium">
+                  ID:
+                  <span id="waHeaderMyUniqueId" class="font-mono bg-slate-800 px-1.5 py-0.5 rounded text-cyan-300 border border-cyan-500/30">${escapeHtml(myCode)}</span>
+                </span>
+                <button type="button" onclick="window.SocialChat.copyMyUniqueId()"
+                  class="px-2 py-0.5 rounded-md bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/30 text-cyan-200 text-[10px] font-bold cursor-pointer transition">
+                  Copiar ID
+                </button>
               </div>
             </div>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
             <button type="button" onclick="window.openInboxInvitesModal ? window.openInboxInvitesModal() : window.SocialChat.openInboxInvitesModal()"
-              class="px-3 py-1.5 rounded-xl bg-purple-600/30 hover:bg-purple-600/45 border border-purple-400/40 text-purple-200 text-xs font-extrabold shadow-lg flex items-center gap-1.5 cursor-pointer transition relative" title="Bandeja de Entrada e Invitaciones">
-              <span>📥 Bandeja</span>
+              class="px-3 py-1.5 rounded-xl bg-purple-600/25 hover:bg-purple-600/40 border border-purple-400/35 text-purple-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition relative" title="Invitaciones">
+              <span>Bandeja</span>
               <span id="waInboxBadge" class="inbox-badge inline-flex items-center justify-center px-1.5 py-0.2 min-w-[18px] text-[10px] font-black rounded-full bg-rose-500 text-white ${inboxPendingCount > 0 ? '' : 'hidden'}">${inboxPendingCount}</span>
             </button>
             <button type="button" onclick="window.SocialChat.openRanksGuideModal()"
-              class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-300 text-xs font-extrabold shadow-lg flex items-center gap-1 cursor-pointer transition">
-              <span>📖 Guía de Rangos y Rachas</span>
+              class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/35 text-amber-300 text-xs font-bold flex items-center gap-1 cursor-pointer transition">
+              <span>Rangos</span>
             </button>
             <button type="button" onclick="window.SocialChat.openAddFriendModal()"
-              class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-lg flex items-center gap-1 cursor-pointer transition">
-              <span>🔍 Buscar / Agregar Amigo</span>
+              class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer transition">
+              <span>Agregar</span>
             </button>
             <button type="button" onclick="window.SocialChat.openCreateGroupModal()"
-              class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-lg flex items-center gap-1 cursor-pointer transition">
-              <span>👥 Crear Grupo</span>
+              class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer transition">
+              <span>Grupo</span>
             </button>
             <button type="button" onclick="window.SocialChat.openChatSettingsModal()"
-              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-extrabold shadow-lg flex items-center gap-1 cursor-pointer transition" title="Ajustes de chat y usuarios bloqueados">
-              <span>⚙️ Ajustes</span>
+              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-bold flex items-center gap-1 cursor-pointer transition" title="Ajustes">
+              <span>Ajustes</span>
             </button>
           </div>
         </div>
 
-        <!-- Contenedor Split-View Estilo WhatsApp Web / Mobile -->
         <div class="wa-chat-layout ${state.mobileShowChatPane ? 'wa-mobile-chat-active' : ''}">
-          
-          <!-- ============================================================
-               PANEL IZQUIERDO (SIDEBAR DE CONTACTOS REALES)
-               ============================================================ -->
           <aside class="wa-sidebar">
             <div class="wa-sidebar-header">
               <div class="wa-search-box">
-                <span class="text-slate-400 text-xs">🔍</span>
                 <input
                   id="waSidebarSearchInput"
                   type="text"
                   value="${escapeHtml(state.searchQuery)}"
-                  placeholder="Filtrar tus chats por nombre o ID MENG-XXXX..."
+                  placeholder="Buscar por nombre o ID..."
                   oninput="window.SocialChat.handleSearch(this.value)"
                 />
               </div>
               <div class="flex items-center gap-1.5 mt-2">
                 <button type="button" onclick="window.SocialChat.openAddFriendModal()"
                   class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold cursor-pointer transition">
-                  🔍 Buscar / Agregar Amigo
+                  Buscar amigo
                 </button>
                 <button type="button" onclick="window.SocialChat.openRanksGuideModal()"
-                  class="py-1.5 px-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[11px] font-bold cursor-pointer transition"
-                  title="Ver Guía de Rangos y Rachas">
-                  📖 Guía
+                  class="py-1.5 px-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[11px] font-bold cursor-pointer transition">
+                  Rangos
                 </button>
                 <button type="button" onclick="window.SocialChat.openChatSettingsModal()"
-                  class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[11px] font-bold cursor-pointer transition"
-                  title="Ajustes de Chat y Lista de Bloqueados">
-                  ⚙️
+                  class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[11px] font-bold cursor-pointer transition">
+                  Ajustes
                 </button>
               </div>
             </div>
 
-            <!-- Pestañas de Categoría: Todos, ❤️ Pareja, ⚡ Amigos, 🏠 Familia, 👥 Grupos -->
             <div class="wa-tabs-bar" role="tablist">
               ${renderTabButton('all', 'Todos')}
-              ${renderTabButton('partner', '❤️ Pareja')}
-              ${renderTabButton('friends', '⚡ Amigos')}
-              ${renderTabButton('family', '🏠 Familia')}
-              ${renderTabButton('groups', '👥 Grupos')}
+              ${renderTabButton('partner', 'Pareja')}
+              ${renderTabButton('friends', 'Amigos')}
+              ${renderTabButton('family', 'Familia')}
+              ${renderTabButton('groups', 'Grupos')}
             </div>
 
-            <!-- Lista de Chats o Estado Vacío Sin Bots -->
             <div class="wa-contacts-list" id="waContactsList">
               ${filteredContacts.length === 0 ? `
                 <div class="p-6 text-center text-slate-300 text-xs space-y-3">
-                  <div class="text-3xl">🧑‍🤝‍🧑</div>
-                  <p class="font-bold text-slate-200 leading-relaxed">
-                    Aún no tienes conversaciones activas. Usa el botón 'Buscar / Agregar Amigo' o comparte tu ID Único para empezar a chatear con personas reales.
+                  <p class="font-semibold text-slate-200 leading-relaxed">
+                    Sin conversaciones activas.
                   </p>
                   <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px]">
-                    <div class="text-slate-400">Tu ID Único para compartir:</div>
-                    <div class="font-mono font-black text-cyan-300 text-sm mt-0.5">${escapeHtml(myCode)}</div>
+                    <div class="text-slate-400">Tu ID único</div>
+                    <div class="font-mono font-bold text-cyan-300 text-sm mt-0.5">${escapeHtml(myCode)}</div>
                   </div>
                   <button type="button" onclick="window.SocialChat.openAddFriendModal()"
-                    class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-md cursor-pointer transition">
-                    🔍 Buscar / Agregar Amigo
+                    class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md cursor-pointer transition">
+                    Agregar amigo
                   </button>
                 </div>
               ` : filteredContacts.map(c => renderSidebarContactItem(c)).join('')}
             </div>
           </aside>
 
-          <!-- ============================================================
-               PANEL DERECHO (VENTANA DE CHAT ACTIVA O ESTADO VACÍO)
-               ============================================================ -->
           <section class="wa-chat-window ${activeThemeObj.cssClass}" id="waActiveChatWindow">
             ${!activeContact ? `
               <div class="flex-1 flex flex-col items-center justify-center p-8 text-center">
                 <div class="max-w-md p-6 rounded-2xl bg-slate-900/85 border border-slate-800 shadow-2xl space-y-4">
-                  <div class="text-4xl">💬✨</div>
-                  <h3 class="text-base font-black text-white">Chat Social en Tiempo Real (Solo Personas Reales)</h3>
-                  <p class="text-xs text-slate-300 leading-relaxed">
-                    Aún no tienes conversaciones activas. Usa el botón 'Buscar / Agregar Amigo' o comparte tu ID Único para empezar a chatear con personas reales.
+                  <h3 class="text-base font-extrabold text-white">Chat verificado</h3>
+                  <p class="text-xs text-slate-400 leading-relaxed">
+                    Comparte tu ID o agrega amigos verificados para comenzar.
                   </p>
                   <div class="p-3 rounded-xl bg-slate-950 border border-cyan-500/30 flex items-center justify-between gap-2">
                     <div class="text-left">

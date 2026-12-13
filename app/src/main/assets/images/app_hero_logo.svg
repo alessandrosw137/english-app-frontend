@@ -1,24 +1,248 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="100%" height="100%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#1e293b"/>
+    <radialGradient id="eagleBgGlow" cx="50%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="65%" stop-color="#0D1C39"/>
+      <stop offset="100%" stop-color="#081226"/>
+    </radialGradient>
+    <linearGradient id="eagleRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="32%" stop-color="#EF4444"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="68%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#16A34A"/>
     </linearGradient>
-    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="50%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#ec4899"/>
+    <linearGradient id="eagleFeatherGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E8A642"/>
+      <stop offset="55%" stop-color="#B96A1B"/>
+      <stop offset="100%" stop-color="#7C3F0E"/>
     </linearGradient>
-    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fde047"/>
-      <stop offset="100%" stop-color="#eab308"/>
+    <linearGradient id="eagleHeadWhite" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="75%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
     </linearGradient>
+    <linearGradient id="eagleBeakGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="gradCapNavy" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="50%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="tasselGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="bookPageLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <linearGradient id="bookPageRight" x1="100%" y1="0%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <clipPath id="usCoverClip">
+      <path d="M48 118 L94 128 L94 166 L52 154 Z"/>
+    </clipPath>
+    <clipPath id="mxCoverClip">
+      <path d="M152 118 L106 128 L106 166 L148 154 Z"/>
+    </clipPath>
   </defs>
-  <rect width="120" height="120" rx="28" fill="url(#bgGrad)"/>
-  <circle cx="60" cy="60" r="44" fill="none" stroke="url(#glowGrad)" stroke-width="3" opacity="0.4"/>
-  <circle cx="60" cy="60" r="36" fill="#1e293b" stroke="url(#glowGrad)" stroke-width="2.5"/>
-  <path d="M60 28 L82 42 L82 66 C82 80 60 92 60 92 C60 92 38 80 38 66 L38 42 Z" fill="url(#glowGrad)" opacity="0.25"/>
-  <path d="M60 32 L78 44 L78 64 C78 76 60 86 60 86 C60 86 42 76 42 64 L42 44 Z" fill="none" stroke="url(#glowGrad)" stroke-width="2"/>
-  <text x="60" y="66" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="22" fill="#ffffff" text-anchor="middle" dominant-baseline="central">EN</text>
-  <polygon points="60,22 63,29 70,30 65,35 66,42 60,38 54,42 55,35 50,30 57,29" fill="url(#goldGrad)"/>
+
+  <style>
+    @keyframes eagleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes wingFlapLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-5.5deg); }
+    }
+    @keyframes wingFlapRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(5.5deg); }
+    }
+    @keyframes tasselSwing {
+      0%, 100% { transform: rotate(0deg); }
+      30% { transform: rotate(9deg); }
+      70% { transform: rotate(-7deg); }
+    }
+    @keyframes eyeBlink {
+      0%, 44%, 48%, 94%, 98%, 100% { transform: scaleY(1); }
+      46%, 96% { transform: scaleY(0.12); }
+    }
+    @keyframes bookPulse {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-1.8px) scale(1.015); }
+    }
+    @keyframes sparkleTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.75); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    @keyframes haloSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .eagle-body { animation: eagleFloat 3.4s ease-in-out infinite; }
+    .wing-left { transform-origin: 68px 115px; animation: wingFlapLeft 2.8s ease-in-out infinite; }
+    .wing-right { transform-origin: 132px 115px; animation: wingFlapRight 2.8s ease-in-out infinite; }
+    .cap-tassel { transform-origin: 64px 48px; animation: tasselSwing 2.6s ease-in-out infinite; }
+    .eagle-eyes { transform-origin: 100px 76px; animation: eyeBlink 4.6s ease-in-out infinite; }
+    .dict-book { transform-origin: 100px 142px; animation: bookPulse 3.4s ease-in-out infinite; }
+    .spark-1 { transform-origin: 32px 54px; animation: sparkleTwinkle 2.4s ease-in-out infinite; }
+    .spark-2 { transform-origin: 168px 50px; animation: sparkleTwinkle 2.9s ease-in-out 0.8s infinite; }
+    .spark-3 { transform-origin: 166px 102px; animation: sparkleTwinkle 3.2s ease-in-out 1.4s infinite; }
+    .halo-ring { transform-origin: 100px 100px; animation: haloSpin 18s linear infinite; }
+  </style>
+
+  <!-- Fondo con marco sutil -->
+  <rect width="200" height="200" rx="44" fill="url(#eagleBgGlow)"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="url(#eagleRingGrad)" stroke-width="2.5" stroke-dasharray="14 8" opacity="0.45" class="halo-ring"/>
+  <circle cx="100" cy="100" r="80" fill="none" stroke="#F59E0B" stroke-width="1" opacity="0.22"/>
+
+  <!-- Destellos academicos -->
+  <g class="spark-1">
+    <path d="M32 46 L34 52 L40 54 L34 56 L32 62 L30 56 L24 54 L30 52 Z" fill="#FDE047"/>
+  </g>
+  <g class="spark-2">
+    <path d="M168 43 L170 48 L175 50 L170 52 L168 57 L166 52 L161 50 L166 48 Z" fill="#38BDF8"/>
+  </g>
+  <g class="spark-3">
+    <path d="M166 96 L167.5 100.5 L172 102 L167.5 103.5 L166 108 L164.5 103.5 L160 102 L164.5 100.5 Z" fill="#4ADE80"/>
+  </g>
+
+  <g class="eagle-body">
+    <!-- Garras inferiores -->
+    <g stroke="#451A03" stroke-width="2.2" stroke-linejoin="round" fill="url(#eagleBeakGold)">
+      <path d="M77 159 L72 171 L80 169 L83 175 L88 168 L92 172 L91 160 Z"/>
+      <path d="M123 159 L128 171 L120 169 L117 175 L112 168 L108 172 L109 160 Z"/>
+    </g>
+
+    <!-- Torso / cuerpo del aguila -->
+    <path d="M64 102 C56 122 60 152 78 164 L122 164 C140 152 144 122 136 102 Z"
+          fill="url(#eagleFeatherGold)" stroke="#F59E0B" stroke-width="2.2"/>
+
+    <!-- Ala izquierda animada -->
+    <g class="wing-left">
+      <path d="M68 100 C43 105 31 124 36 144 C41 154 54 152 62 142 C66 135 68 124 72 115 Z"
+            fill="url(#eagleFeatherGold)" stroke="#F59E0B" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M44 128 C52 126 59 127 65 130" stroke="#451A03" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <path d="M41 138 C50 136 57 136 63 139" stroke="#451A03" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Ala derecha animada -->
+    <g class="wing-right">
+      <path d="M132 100 C157 105 169 124 164 144 C159 154 146 152 138 142 C134 135 132 124 128 115 Z"
+            fill="url(#eagleFeatherGold)" stroke="#F59E0B" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M156 128 C148 126 141 127 135 130" stroke="#451A03" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <path d="M159 138 C150 136 143 136 137 139" stroke="#451A03" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Cabeza blanca con plumas en cuello -->
+    <path d="M72 60 C72 44 128 44 128 60 L132 95 L122 108 L113 101 L106 113 L100 104 L94 113 L87 101 L78 108 L68 95 Z"
+          fill="url(#eagleHeadWhite)" stroke="#F59E0B" stroke-width="2.4" stroke-linejoin="round"/>
+
+    <!-- Ojos expresivos animados (parpadeo) -->
+    <g class="eagle-eyes">
+      <!-- Cejas determinadas -->
+      <path d="M76 68 Q84 63 93 70" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M124 68 Q116 63 107 70" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+      <!-- Ojo izquierdo -->
+      <ellipse cx="86" cy="76" rx="6.5" ry="7.2" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+      <circle cx="87.2" cy="76.5" r="3.8" fill="#0F172A"/>
+      <circle cx="88.6" cy="74.6" r="1.5" fill="#FFFFFF"/>
+      <!-- Ojo derecho -->
+      <ellipse cx="114" cy="76" rx="6.5" ry="7.2" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+      <circle cx="112.8" cy="76.5" r="3.8" fill="#0F172A"/>
+      <circle cx="114.2" cy="74.6" r="1.5" fill="#FFFFFF"/>
+    </g>
+
+    <!-- Pico dorado orgulloso -->
+    <path d="M88 83 Q100 73 112 83 Q116 90 100 101 Q84 90 88 83 Z"
+          fill="url(#eagleBeakGold)" stroke="#451A03" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M89 87 Q100 94 111 87" fill="none" stroke="#451A03" stroke-width="2" stroke-linecap="round"/>
+    <path d="M100 78 L100 91" fill="none" stroke="#FEF08A" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+
+    <!-- Birrete universitario (Sombrero de graduacion) -->
+    <g>
+      <!-- Base del gorro -->
+      <path d="M76 47 L76 60 C86 65 114 65 124 60 L124 47 Z"
+            fill="url(#gradCapNavy)" stroke="#F59E0B" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- Rombo superior del birrete -->
+      <polygon points="100,24 146,42 100,58 54,42"
+               fill="url(#gradCapNavy)" stroke="#FBBF24" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="100,28 138,42 100,53 62,42"
+               fill="#334155" opacity="0.45"/>
+      <!-- Boton central dorado -->
+      <circle cx="100" cy="41" r="3.4" fill="#FDE047" stroke="#92400E" stroke-width="1.2"/>
+      <!-- Borla dorada animada -->
+      <g class="cap-tassel">
+        <path d="M100 41 Q76 41 64 48 L60 72" fill="none" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="60" cy="73" r="4" fill="#FDE047" stroke="#92400E" stroke-width="1.5"/>
+        <path d="M56 76 L51 92 C56 94 63 94 67 91 L63 76 Z" fill="url(#tasselGold)" stroke="#92400E" stroke-width="1.5" stroke-linejoin="round"/>
+      </g>
+    </g>
+
+    <!-- Diccionario Bilingue USA / Mexico -->
+    <g class="dict-book">
+      <!-- Hojas abiertas superiores -->
+      <path d="M51 116 C65 109 83 111 100 123 C117 111 135 109 149 116 L146 125 L100 131 L54 125 Z"
+            fill="url(#bookPageLeft)" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M57 118 C70 113 85 115 99 124" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+      <path d="M143 118 C130 113 115 115 101 124" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+
+      <!-- Portada Izquierda: ESTADOS UNIDOS -->
+      <g clip-path="url(#usCoverClip)">
+        <rect x="46" y="116" width="52" height="54" fill="#FFFFFF"/>
+        <!-- Franjas rojas -->
+        <polygon points="46,120 98,131 98,136 46,125" fill="#DC2626"/>
+        <polygon points="46,129 98,140 98,145 46,134" fill="#DC2626"/>
+        <polygon points="46,138 98,149 98,154 46,143" fill="#DC2626"/>
+        <polygon points="46,147 98,158 98,163 46,152" fill="#DC2626"/>
+        <polygon points="46,156 98,167 98,172 46,161" fill="#DC2626"/>
+        <!-- Canton azul con estrellas -->
+        <polygon points="46,116 74,122 74,144 46,138" fill="#1D4ED8"/>
+        <g fill="#FFFFFF">
+          <circle cx="53" cy="123" r="1.4"/>
+          <circle cx="60" cy="124.5" r="1.4"/>
+          <circle cx="67" cy="126" r="1.4"/>
+          <circle cx="56.5" cy="129" r="1.4"/>
+          <circle cx="63.5" cy="130.5" r="1.4"/>
+          <circle cx="53" cy="134" r="1.4"/>
+          <circle cx="60" cy="135.5" r="1.4"/>
+          <circle cx="67" cy="137" r="1.4"/>
+        </g>
+      </g>
+      <path d="M48 118 L94 128 L94 166 L52 154 Z" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round"/>
+
+      <!-- Portada Derecha: MEXICO -->
+      <g clip-path="url(#mxCoverClip)">
+        <!-- Franja verde -->
+        <polygon points="104,126 121,122 121,168 104,168" fill="#16A34A"/>
+        <!-- Franja blanca -->
+        <polygon points="121,122 137,119 137,164 121,168" fill="#FFFFFF"/>
+        <!-- Franja roja -->
+        <polygon points="137,119 154,116 154,160 137,164" fill="#DC2626"/>
+        <!-- Escudo estilizado dorado/cafe en el centro blanco -->
+        <circle cx="129" cy="142" r="5" fill="#92400E" stroke="#F59E0B" stroke-width="1.3"/>
+        <path d="M126 144 Q129 147 132 144" fill="none" stroke="#16A34A" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+      <path d="M152 118 L106 128 L106 166 L148 154 Z" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linejoin="round"/>
+
+      <!-- Lomo del diccionario -->
+      <rect x="94" y="126" width="12" height="42" rx="4" fill="#1E3A8A" stroke="#0F172A" stroke-width="2.2"/>
+      <rect x="96" y="133" width="8" height="3" rx="1" fill="#FBBF24"/>
+      <rect x="96" y="157" width="8" height="3" rx="1" fill="#FBBF24"/>
+
+      <!-- Dedos / Alas agarrando los bordes del diccionario -->
+      <path d="M42 132 C49 128 59 130 61 136 C62 141 53 145 45 144 Z"
+            fill="url(#eagleFeatherGold)" stroke="#451A03" stroke-width="2"/>
+      <path d="M158 132 C151 128 141 130 139 136 C138 141 147 145 155 144 Z"
+            fill="url(#eagleFeatherGold)" stroke="#451A03" stroke-width="2"/>
+    </g>
+  </g>
 </svg>

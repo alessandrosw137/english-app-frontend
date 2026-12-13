@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const http = require('http');
 const crypto = require('crypto');
+const dns = require('dns').promises;
 const { WebSocketServer, WebSocket } = require('ws');
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
@@ -23,16 +24,18 @@ try {
   ytSearch = null;
 }
 
-const { pool, initializeDatabase, getDatabaseUrl, RENDER_INTERNAL_URL, RENDER_EXTERNAL_URL } = require('./db');
+const { pool, initializeDatabase, getDatabaseUrl } = require('./db');
 
 // Almacenamiento volátil de respaldo para MasterPet y Perfil Social
 const inMemoryPets = new Map();
 const inMemoryProfiles = new Map();
 const inMemoryCoopGroups = new Map();
 
-
 const PORT = process.env.PORT || 3000;
-const JWT_SECRET = process.env.JWT_SECRET || 'english_app_jwt_secret_key_2026';
+const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
+if (!process.env.JWT_SECRET) {
+  console.warn('⚠️ [SECURITY] JWT_SECRET no definido en el entorno; usando secreto efímero generado en memoria.');
+}
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
 pool.on('error', (err) => {
@@ -49,16 +52,192 @@ process.on('uncaughtException', (err) => {
 });
 
 const app = express();
-app.set('trust proxy', true);
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
 
-// Middleware y configuración de CORS universal para Web y WebView nativo Android
+// ========================================================
+// FIREWALL DE APLICACIÓN (WAF), HEADERS DE SEGURIDAD Y RATE LIMITER
+// ========================================================
+const ALLOWED_CORS_ORIGINS = new Set([
+  'https://english-app-frontend-3j9w.onrender.com',
+  'https://appassets.androidplatform.net',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  ...(process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+    : [])
+]);
+
+function isOriginAllowed(origin) {
+  if (!origin) return true; // Peticiones nativas / mismo origen / Android WebView sin Origin
+  if (ALLOWED_CORS_ORIGINS.has(origin)) return true;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin) && origin.includes('english-app-frontend')) return true;
+  return false;
+}
+
+// 1. Cabeceras de seguridad HTTP estrictas
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), geolocation=(), payment=(), usb=(), microphone=(self)');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self' https://english-app-frontend-3j9w.onrender.com",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://accounts.google.com https://apis.google.com https://www.youtube.com https://s.ytimg.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com https://cdnjs.cloudflare.com",
+      "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com",
+      "img-src 'self' data: blob: https:",
+      "media-src 'self' data: blob: https://english-app-frontend-3j9w.onrender.com https://*.googlevideo.com",
+      "connect-src 'self' blob: https://english-app-frontend-3j9w.onrender.com wss://english-app-frontend-3j9w.onrender.com https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com https://generativelanguage.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+      "frame-src 'self' https://accounts.google.com https://www.youtube.com https://www.youtube-nocookie.com",
+      "worker-src 'self' blob:",
+      "object-src 'none'",
+      "base-uri 'self'"
+    ].join('; ')
+  );
+  next();
+});
+
+// 2. WAF: Bloqueo de escaneos, path traversal y payloads maliciosos en URL
+const WAF_BLOCKED_URL_PATTERNS = [
+  /\.\.(?:\/|\\|%2f|%5c)/i,
+  /%00|\x00/,
+  /\/(?:\.env|\.git|\.svn|\.htaccess|wp-admin|wp-login|wp-content|phpmyadmin|xmlrpc\.php)/i,
+  /\.(?:php|asp|aspx|jsp|cgi|sql|bak|sh)(?:\?|$)/i,
+  /(?:union\s+select|information_schema|sleep\(\d+\)|benchmark\(|\/etc\/passwd)/i
+];
+
+app.use((req, res, next) => {
+  const rawUrl = String(req.originalUrl || req.url || '');
+  let decodedUrl = rawUrl;
+  try {
+    decodedUrl = decodeURIComponent(rawUrl);
+  } catch (_) {}
+
+  for (const pattern of WAF_BLOCKED_URL_PATTERNS) {
+    if (pattern.test(rawUrl) || pattern.test(decodedUrl)) {
+      console.warn(`🛡️ [WAF] Solicitud bloqueada desde ${getClientIp(req)}: ${req.method} ${rawUrl.slice(0, 140)}`);
+      return res.status(403).json({ success: false, error: 'Solicitud bloqueada por el firewall de seguridad.' });
+    }
+  }
+  return next();
+});
+
+// 3. Rate Limiter deslizante en memoria (anti-DDoS y anti fuerza bruta)
+function createRateLimiter({ windowMs, maxRequests, keyPrefix, message }) {
+  const buckets = new Map();
+  const cleanupTimer = setInterval(() => {
+    const now = Date.now();
+    for (const [key, entry] of buckets.entries()) {
+      if (now > entry.resetAt) buckets.delete(key);
+    }
+  }, Math.min(windowMs, 60000));
+  if (typeof cleanupTimer.unref === 'function') cleanupTimer.unref();
+
+  return (req, res, next) => {
+    const ip = getClientIp(req) || 'unknown';
+    const key = `${keyPrefix}:${ip}`;
+    const now = Date.now();
+    let entry = buckets.get(key);
+    if (!entry || now > entry.resetAt) {
+      entry = { count: 0, resetAt: now + windowMs };
+      buckets.set(key, entry);
+    }
+    entry.count += 1;
+    res.setHeader('X-RateLimit-Limit', String(maxRequests));
+    res.setHeader('X-RateLimit-Remaining', String(Math.max(0, maxRequests - entry.count)));
+
+    if (entry.count > maxRequests) {
+      const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      console.warn(`🛡️ [RATE-LIMIT] Límite excedido (${keyPrefix}) para IP ${ip}`);
+      return res.status(429).json({
+        success: false,
+        error: message || 'Demasiadas solicitudes. Por favor espera un momento antes de intentar nuevamente.',
+        retryAfterSeconds: retryAfterSec
+      });
+    }
+    return next();
+  };
+}
+
+const apiGlobalLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  maxRequests: 240,
+  keyPrefix: 'api',
+  message: 'Límite de tráfico superado temporalmente. Reintenta en unos segundos.'
+});
+
+const authStrictLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 20,
+  keyPrefix: 'auth',
+  message: 'Demasiados intentos de inicio de sesión o registro. Por seguridad, espera unos minutos.'
+});
+
+const sensitiveWriteLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 35,
+  keyPrefix: 'sensitive',
+  message: 'Demasiadas solicitudes en esta sección. Intenta nuevamente más tarde.'
+});
+
+// Middleware CORS con lista blanca estricta de orígenes autorizados
 app.use(cors({
-  origin: '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-device-key']
+  origin(origin, callback) {
+    if (isOriginAllowed(origin)) return callback(null, true);
+    console.warn(`🛡️ [CORS] Origen bloqueado: ${origin}`);
+    return callback(null, false);
+  },
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-admin-device-key'],
+  maxAge: 600
 }));
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+app.use(express.json({ limit: '5mb' }));
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
+
+// 4. Sanitización contra Prototype Pollution en req.body y req.query
+function sanitizeObjectKeys(value, depth = 0) {
+  if (!value || typeof value !== 'object' || depth > 10) return;
+  if (Array.isArray(value)) {
+    for (let i = 0; i < value.length; i++) sanitizeObjectKeys(value[i], depth + 1);
+    return;
+  }
+  for (const key of Object.keys(value)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+      delete value[key];
+    } else {
+      sanitizeObjectKeys(value[key], depth + 1);
+    }
+  }
+}
+
+app.use((req, res, next) => {
+  if (req.body && typeof req.body === 'object') sanitizeObjectKeys(req.body);
+  if (req.query && typeof req.query === 'object') sanitizeObjectKeys(req.query);
+  next();
+});
+
+app.use('/api', apiGlobalLimiter);
+app.use([
+  '/api/auth/login',
+  '/api/login',
+  '/api/auth/register',
+  '/api/register',
+  '/api/auth/google',
+  '/api/google-login',
+  '/api/auth/verify-email',
+  '/api/auth/resend-verification'
+], authStrictLimiter);
+app.use(['/api/account', '/api/feedback', '/api/reports', '/api/ai-tutor'], sensitiveWriteLimiter);
 
 // Servir frontend directamente desde app/src/main/assets (habilitando /.well-known/assetlinks.json para TWA) y rutas legales públicas
 const assetsDir = path.join(__dirname, '..', 'app', 'src', 'main', 'assets');
@@ -157,21 +336,126 @@ function calculateLevel(exp, explicitLevel) {
   return Math.max(1, Math.floor(currentExp / 250) + 1);
 }
 
-// Helper: Validación estricta de formato de correo electrónico
+// Helper: Validación estricta de correos reales (formato, anti-desechables, anti-falsos y verificación DNS MX)
+const DISPOSABLE_EMAIL_DOMAINS = new Set([
+  'mailinator.com', 'tempmail.com', 'temp-mail.org', 'temp-mail.io', '10minutemail.com',
+  '10minutemail.net', 'guerrillamail.com', 'guerrillamail.org', 'guerrillamail.net',
+  'sharklasers.com', 'yopmail.com', 'yopmail.fr', 'yopmail.net', 'trashmail.com',
+  'trashmail.net', 'fakeinbox.com', 'getnada.com', 'maildrop.cc', 'dispostable.com',
+  'throwawaymail.com', 'mintemail.com', 'mohmal.com', 'emailondeck.com', 'mailnesia.com',
+  'mailcatch.com', 'mytemp.email', 'burnermail.io', 'tempail.com', 'example.com',
+  'example.org', 'example.net', 'test.com', 'fake.com', 'correo.com', 'localhost', 'invalid'
+]);
+
+const TRUSTED_MAIL_PROVIDERS = new Set([
+  'gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'hotmail.es',
+  'live.com', 'live.com.mx', 'yahoo.com', 'yahoo.com.mx', 'yahoo.es',
+  'icloud.com', 'me.com', 'mac.com', 'proton.me', 'protonmail.com'
+]);
+
+const FAKE_LOCAL_PART_PATTERN = /^(test|testing|fake|falso|demo|asdf|asdfg|qwerty|abc|abcd|xyz|1234|12345|123456|aaa+|xxx+|zzz+|none|null|noreply|no-reply|prueba|usuario|user|guest|invitado|temp|temporal)\d*$/i;
+
 function isValidEmail(email) {
   if (!email || typeof email !== 'string') return false;
   const trimmed = email.trim().toLowerCase();
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@(gmail\.com|outlook\.com|hotmail\.com|yahoo\.com|icloud\.com|live\.com|proton\.me|protonmail\.com|antigravity\.com|mastereng\.com)$/i;
-  return emailRegex.test(trimmed) && trimmed.length <= 254;
+  if (trimmed.length < 6 || trimmed.length > 254) return false;
+  if (!/^[a-z0-9](?:[a-z0-9._%+-]{1,62}[a-z0-9])?@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z]{2,12})+$/i.test(trimmed)) {
+    return false;
+  }
+  if (trimmed.includes('..')) return false;
+  const [localPart, domain] = trimmed.split('@');
+  if (!localPart || localPart.length < 3 || !domain) return false;
+  if (DISPOSABLE_EMAIL_DOMAINS.has(domain)) return false;
+  for (const blocked of DISPOSABLE_EMAIL_DOMAINS) {
+    if (domain.endsWith('.' + blocked)) return false;
+  }
+  if (FAKE_LOCAL_PART_PATTERN.test(localPart)) return false;
+  if (/^(.)\1{4,}$/.test(localPart)) return false;
+  return true;
+}
+
+async function validateRealEmail(email) {
+  const trimmed = String(email || '').trim().toLowerCase();
+  if (!isValidEmail(trimmed)) {
+    return {
+      valid: false,
+      error: 'Usa un correo electrónico real y válido. No se permiten correos temporales, de prueba ni falsos.'
+    };
+  }
+  const domain = trimmed.split('@')[1];
+  try {
+    const mxRecords = await Promise.race([
+      dns.resolveMx(domain),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('DNS_TIMEOUT')), 3500))
+    ]);
+    if (Array.isArray(mxRecords) && mxRecords.length > 0 && mxRecords.some((r) => r && r.exchange)) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      error: 'El dominio del correo no recibe mensajes reales (sin registros MX válidos).'
+    };
+  } catch (dnsErr) {
+    if (dnsErr && (dnsErr.code === 'ENOTFOUND' || dnsErr.code === 'ENODATA' || dnsErr.code === 'NXDOMAIN')) {
+      return {
+        valid: false,
+        error: 'El dominio del correo electrónico no existe o no puede recibir correos.'
+      };
+    }
+    // Si hay timeout de red DNS temporal en el servidor, solo permitir proveedores principales verificados
+    if (TRUSTED_MAIL_PROVIDERS.has(domain)) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      error: 'No se pudo verificar el dominio del correo. Usa un proveedor real (Gmail, Outlook, iCloud, Yahoo o Proton).'
+    };
+  }
+}
+
+async function sendVerificationEmail(toEmail, username, code) {
+  const resendKey = process.env.RESEND_API_KEY || '';
+  const fromAddr = process.env.EMAIL_FROM || 'MasterENG <no-reply@mastereng.app>';
+  if (resendKey) {
+    try {
+      const resp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: fromAddr,
+          to: [toEmail],
+          subject: 'Código de verificación de tu cuenta MasterENG',
+          html: `<div style="font-family:Inter,Arial,sans-serif;background:#0b0f19;color:#f8fafc;padding:28px;border-radius:14px;max-width:460px;margin:auto;">
+            <h2 style="margin:0 0 12px;color:#38bdf8;">Verifica tu cuenta</h2>
+            <p style="margin:0 0 16px;color:#cbd5e1;">Hola ${String(username || '').replace(/[<>&"]/g, '')}, usa este código para verificar tu cuenta y activar el Chat y Red Social:</p>
+            <div style="font-size:30px;font-weight:800;letter-spacing:8px;text-align:center;padding:16px;background:#111827;border:1px solid #38bdf8;border-radius:10px;color:#ffffff;">${code}</div>
+            <p style="margin:16px 0 0;font-size:12px;color:#94a3b8;">El código vence en 15 minutos. Si no solicitaste este registro, ignora este correo.</p>
+          </div>`
+        }),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (resp.ok) {
+        return { delivered: true, provider: 'resend' };
+      }
+    } catch (mailErr) {
+      console.warn('⚠️ [EMAIL-VERIFY] Error enviando correo con Resend:', mailErr.message);
+    }
+  }
+  return { delivered: false, provider: 'none' };
 }
 
 // Helper: Generación y verificación de JWT (usa jsonwebtoken con fallback nativo HMAC-SHA256)
 function generateToken(user, stats = {}) {
   const payload = {
     id: user.id,
+    game_id: user.game_id || null,
     username: user.username,
     email: user.email || null,
     role: user.role || 'user',
+    email_verified: Boolean(user.email_verified),
     exp_points: stats.exp ?? 0,
     rank: stats.rank || calculateRank(stats.exp ?? 0)
   };
@@ -223,7 +507,7 @@ async function resolveAuthenticatedUser(req) {
   const decoded = verifyToken(token);
   if (!decoded || !decoded.id) return null;
   const userRes = await pool.query(
-    'SELECT id, game_id, username, email, role, exp, rank, streak_days FROM users WHERE id = $1',
+    'SELECT id, game_id, username, email, role, exp, rank, streak_days, email_verified, provider FROM users WHERE id = $1',
     [decoded.id]
   );
   if (userRes.rows.length === 0) return null;
@@ -245,6 +529,32 @@ async function requireAuth(req, res, next) {
   } catch (err) {
     console.error('❌ [AUTH] Error en requireAuth:', err.message);
     return handleDatabaseError(res, err, 'Error validando sesión.');
+  }
+}
+
+async function requireVerifiedAuth(req, res, next) {
+  try {
+    const user = await resolveAuthenticatedUser(req);
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        code: 'AUTH_REQUIRED',
+        error: 'Debes iniciar sesión con una cuenta verificada para usar el chat y la red social.'
+      });
+    }
+    if (user.role === 'guest' || !user.email_verified || !user.game_id) {
+      return res.status(403).json({
+        success: false,
+        code: 'ACCOUNT_VERIFICATION_REQUIRED',
+        error: 'Tu cuenta debe estar verificada en la base de datos para acceder al chat y la red social.'
+      });
+    }
+    req.authUser = user;
+    req.user = user;
+    return next();
+  } catch (err) {
+    console.error('❌ [AUTH] Error en requireVerifiedAuth:', err.message);
+    return handleDatabaseError(res, err, 'Error validando verificación de cuenta.');
   }
 }
 
@@ -279,7 +589,7 @@ function extractTokenFromHeader(req) {
 // SEGURIDAD DE ADMINISTRACIÓN: CONTROL DE IP Y DISPOSITIVO MAESTRO
 // ========================================================
 const ADMIN_DENIED_ERROR = { error: 'Acceso denegado: Dispositivo o red no autorizada para administración' };
-const ADMIN_DEVICE_KEY = process.env.ADMIN_DEVICE_KEY || 'MasterENG-Admin-Secure-2026-DeviceKey';
+const ADMIN_DEVICE_KEY = process.env.ADMIN_DEVICE_KEY || '';
 
 const ALLOWED_ADMIN_IPS = new Set([
   '::1',
@@ -336,9 +646,13 @@ function isAllowedAdminIp(rawIp) {
 }
 
 function isValidAdminDevice(req) {
+  if (!ADMIN_DEVICE_KEY) return false;
   const deviceKey = req.headers && req.headers['x-admin-device-key'];
   if (!deviceKey || typeof deviceKey !== 'string') return false;
-  return deviceKey.trim() === ADMIN_DEVICE_KEY;
+  const a = Buffer.from(deviceKey.trim(), 'utf8');
+  const b = Buffer.from(ADMIN_DEVICE_KEY, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
 }
 
 // Middleware: Lista blanca estricta de IP Y Dispositivo Maestro para Admin
@@ -422,13 +736,13 @@ function isDatabaseUnavailableError(err) {
 }
 
 function handleDatabaseError(res, err, contextMessage = 'Error interno en el servidor.') {
+  const isProd = Boolean(process.env.RENDER || process.env.NODE_ENV === 'production');
   if (isDatabaseUnavailableError(err)) {
     return res.status(503).json({
       success: false,
       online: false,
       error: 'El servidor de base de datos PostgreSQL no responde o no está disponible temporalmente.',
-      code: err.code || 'DB_UNAVAILABLE',
-      details: err.message
+      code: 'DB_UNAVAILABLE'
     });
   }
 
@@ -436,8 +750,7 @@ function handleDatabaseError(res, err, contextMessage = 'Error interno en el ser
     return res.status(409).json({
       success: false,
       error: 'Conflicto de duplicidad en los datos enviados.',
-      code: err.code,
-      details: err.message
+      code: 'DUPLICATE_ENTRY'
     });
   }
 
@@ -445,16 +758,15 @@ function handleDatabaseError(res, err, contextMessage = 'Error interno en el ser
     return res.status(503).json({
       success: false,
       error: 'La operación excedió el tiempo de espera por concurrencia. Reintente en unos instantes.',
-      code: err.code,
-      details: err.message
+      code: 'DB_CONCURRENCY_TIMEOUT'
     });
   }
 
   return res.status(500).json({
     success: false,
     error: contextMessage,
-    code: (err && err.code) || 'INTERNAL_ERROR',
-    details: err ? err.message : 'Error desconocido'
+    code: 'INTERNAL_ERROR',
+    ...(isProd ? {} : { details: err ? err.message : 'Error desconocido' })
   });
 }
 
@@ -554,11 +866,12 @@ const handleRegisterEndpoint = async (req, res) => {
       });
     }
 
-    // Validación estricta de formato de correo electrónico
-    if (!cleanEmail || !isValidEmail(cleanEmail)) {
+    // Validación estricta de correo electrónico real (formato, anti-desechables y DNS MX)
+    const emailCheck = await validateRealEmail(cleanEmail);
+    if (!emailCheck.valid) {
       return res.status(400).json({
         success: false,
-        error: 'El correo electrónico debe tener un formato válido (ej. nombre@dominio.com).'
+        error: emailCheck.error
       });
     }
 
@@ -592,15 +905,20 @@ const handleRegisterEndpoint = async (req, res) => {
 
     const assignedGameId = await generateUniqueGameId(client, game_id || gameId);
 
-    // Encriptar contraseña de forma segura con bcryptjs (NUNCA almacenar en texto plano)
+    // Encriptar contraseña y código de verificación de 6 dígitos con bcryptjs
     const passwordHash = await bcrypt.hash(cleanPass, 10);
+    const verificationCode = String(crypto.randomInt(100000, 1000000));
+    const verificationCodeHash = await bcrypt.hash(verificationCode, 10);
 
-    // Insertar usuario persistente en PostgreSQL con hash seguro en ambos campos
+    // Insertar usuario persistente en PostgreSQL con email_verified = FALSE hasta verificar código
     const userRes = await client.query(
-      `INSERT INTO users (game_id, username, email, password, password_hash, role, exp, rank, streak_days, provider)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 1, 'local')
-       RETURNING id, game_id, username, email, role, exp, rank, streak_days, provider, created_at`,
-      [assignedGameId, cleanUser, cleanEmail, passwordHash, passwordHash, userRole, userExp, userRank]
+      `INSERT INTO users (
+         game_id, username, email, password, password_hash, role, exp, rank, streak_days, provider,
+         email_verified, verification_code_hash, verification_expires_at, verification_attempts
+       )
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 1, 'local', FALSE, $9, NOW() + INTERVAL '15 minutes', 0)
+       RETURNING id, game_id, username, email, role, exp, rank, streak_days, provider, email_verified, created_at`,
+      [assignedGameId, cleanUser, cleanEmail, passwordHash, passwordHash, userRole, userExp, userRank, verificationCodeHash]
     );
     const newUser = userRes.rows[0];
 
@@ -629,6 +947,7 @@ const handleRegisterEndpoint = async (req, res) => {
 
     await client.query('COMMIT');
 
+    const delivery = await sendVerificationEmail(newUser.email, newUser.username, verificationCode);
     const token = generateToken(newUser, stats);
 
     broadcastWebSocketMessage({
@@ -650,11 +969,16 @@ const handleRegisterEndpoint = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: 'Usuario registrado exitosamente en PostgreSQL.',
+      requiresVerification: true,
+      verificationEmailDelivered: delivery.delivered,
+      message: delivery.delivered
+        ? 'Cuenta creada. Revisa tu correo e ingresa el código de 6 dígitos para verificarla.'
+        : 'Cuenta creada. Configura RESEND_API_KEY en el servidor o inicia sesión con Google para verificación instantánea.',
       token,
       role: newUser.role,
       exp: newUser.exp,
       rank: newUser.rank,
+      email_verified: false,
       user: {
         id: newUser.id,
         game_id: newUser.game_id,
@@ -667,6 +991,7 @@ const handleRegisterEndpoint = async (req, res) => {
         rank: newUser.rank,
         streak_days: newUser.streak_days,
         provider: newUser.provider,
+        email_verified: false,
         created_at: newUser.created_at
       },
       stats,
@@ -690,6 +1015,150 @@ const handleRegisterEndpoint = async (req, res) => {
 app.post('/api/auth/register', handleRegisterEndpoint);
 app.post('/api/register', handleRegisterEndpoint);
 
+// 2.1. POST /api/auth/verify-email — Verificación real mediante código de 6 dígitos
+app.post('/api/auth/verify-email', async (req, res) => {
+  try {
+    const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+    const code = String((req.body && req.body.code) || '').trim();
+    if (!email || !/^\d{6}$/.test(code)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Ingresa tu correo y el código de verificación de 6 dígitos.'
+      });
+    }
+
+    const uRes = await pool.query(
+      `SELECT id, game_id, username, email, role, exp, rank, streak_days, avatar_url, provider,
+              email_verified, verification_code_hash, verification_expires_at, verification_attempts, created_at
+       FROM users WHERE LOWER(email) = LOWER($1)`,
+      [email]
+    );
+    if (uRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: 'Cuenta no encontrada.' });
+    }
+
+    const user = uRes.rows[0];
+    if (user.email_verified) {
+      const token = generateToken(user, { exp: user.exp, rank: user.rank });
+      return res.json({
+        success: true,
+        alreadyVerified: true,
+        message: 'Tu cuenta ya está verificada.',
+        token,
+        user: {
+          id: user.id,
+          game_id: user.game_id,
+          gameId: user.game_id,
+          username: user.username,
+          email: user.email,
+          role: user.role,
+          exp: user.exp || 0,
+          rank: user.rank || 'Bronce',
+          streak_days: user.streak_days || 1,
+          email_verified: true
+        }
+      });
+    }
+
+    if ((user.verification_attempts || 0) >= 5) {
+      return res.status(429).json({
+        success: false,
+        error: 'Se superó el máximo de intentos. Solicita un nuevo código.'
+      });
+    }
+
+    if (!user.verification_code_hash || !user.verification_expires_at || new Date(user.verification_expires_at).getTime() < Date.now()) {
+      return res.status(400).json({
+        success: false,
+        error: 'El código expiró. Solicita un nuevo código de verificación.'
+      });
+    }
+
+    const isMatch = await bcrypt.compare(code, user.verification_code_hash);
+    if (!isMatch) {
+      await pool.query('UPDATE users SET verification_attempts = COALESCE(verification_attempts, 0) + 1 WHERE id = $1', [user.id]);
+      return res.status(401).json({
+        success: false,
+        error: 'Código incorrecto. Verifica tu correo e inténtalo de nuevo.'
+      });
+    }
+
+    await pool.query(
+      `UPDATE users
+       SET email_verified = TRUE,
+           verification_code_hash = NULL,
+           verification_expires_at = NULL,
+           verification_attempts = 0,
+           updated_at = NOW()
+       WHERE id = $1`,
+      [user.id]
+    );
+
+    const verifiedUser = { ...user, email_verified: true };
+    const token = generateToken(verifiedUser, { exp: user.exp, rank: user.rank });
+    return res.json({
+      success: true,
+      message: 'Cuenta verificada. Ya tienes acceso completo al Chat y Red Social.',
+      token,
+      user: {
+        id: verifiedUser.id,
+        game_id: verifiedUser.game_id,
+        gameId: verifiedUser.game_id,
+        username: verifiedUser.username,
+        email: verifiedUser.email,
+        role: verifiedUser.role,
+        avatar_url: verifiedUser.avatar_url,
+        exp: verifiedUser.exp || 0,
+        rank: verifiedUser.rank || 'Bronce',
+        streak_days: verifiedUser.streak_days || 1,
+        email_verified: true
+      }
+    });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error verificando la cuenta.');
+  }
+});
+
+// 2.2. POST /api/auth/resend-verification — Reenvía nuevo código de 6 dígitos
+app.post('/api/auth/resend-verification', async (req, res) => {
+  try {
+    const email = String((req.body && req.body.email) || '').trim().toLowerCase();
+    const check = await validateRealEmail(email);
+    if (!check.valid) {
+      return res.status(400).json({ success: false, error: check.error });
+    }
+    const uRes = await pool.query('SELECT id, username, email, email_verified FROM users WHERE LOWER(email) = LOWER($1)', [email]);
+    if (uRes.rows.length === 0) {
+      return res.status(404).json({ success: false, error: 'No existe una cuenta registrada con ese correo.' });
+    }
+    const user = uRes.rows[0];
+    if (user.email_verified) {
+      return res.json({ success: true, alreadyVerified: true, message: 'Tu cuenta ya está verificada.' });
+    }
+    const code = String(crypto.randomInt(100000, 1000000));
+    const codeHash = await bcrypt.hash(code, 10);
+    await pool.query(
+      `UPDATE users
+       SET verification_code_hash = $1,
+           verification_expires_at = NOW() + INTERVAL '15 minutes',
+           verification_attempts = 0,
+           updated_at = NOW()
+       WHERE id = $2`,
+      [codeHash, user.id]
+    );
+    const delivery = await sendVerificationEmail(user.email, user.username, code);
+    return res.json({
+      success: true,
+      verificationEmailDelivered: delivery.delivered,
+      message: delivery.delivered
+        ? 'Enviamos un nuevo código de 6 dígitos a tu correo.'
+        : 'Código regenerado. Requiere configurar RESEND_API_KEY en el servidor para el envío automático.'
+    });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error reenviando el código.');
+  }
+});
+
 // 3. POST /api/auth/login & POST /api/login
 const handleLoginEndpoint = async (req, res) => {
   try {
@@ -707,7 +1176,7 @@ const handleLoginEndpoint = async (req, res) => {
 
     // Comprobar obligatoriamente que el usuario o correo exista en la base de datos
     const userRes = await pool.query(
-      `SELECT id, game_id, username, email, password, password_hash, role, exp, rank, streak_days, avatar_url, onboarding_status, created_at
+      `SELECT id, game_id, username, email, password, password_hash, role, exp, rank, streak_days, avatar_url, onboarding_status, email_verified, created_at
        FROM users
        WHERE username = $1 OR (email IS NOT NULL AND LOWER(email) = LOWER($1))`,
       [userIdent]
@@ -716,7 +1185,7 @@ const handleLoginEndpoint = async (req, res) => {
     if (userRes.rows.length === 0) {
       return res.status(401).json({
         success: false,
-        error: 'Credenciales inválidas: el usuario o correo no está registrado en la base de datos.'
+        error: 'Credenciales inválidas. Verifica tu usuario/correo y contraseña.'
       });
     }
 
@@ -756,7 +1225,7 @@ const handleLoginEndpoint = async (req, res) => {
     if (!passwordMatch) {
       return res.status(401).json({
         success: false,
-        error: 'Credenciales inválidas: la contraseña no coincide.'
+        error: 'Credenciales inválidas. Verifica tu usuario/correo y contraseña.'
       });
     }
 
@@ -802,6 +1271,7 @@ const handleLoginEndpoint = async (req, res) => {
     // Generar token JWT con datos del usuario y estadísticas
     const token = generateToken(user, stats);
     const resolvedGameId = user.game_id || ('MENG-' + String(user.id).padStart(4, '0'));
+    const isVerified = Boolean(user.email_verified);
 
     return res.status(200).json({
       success: true,
@@ -810,6 +1280,8 @@ const handleLoginEndpoint = async (req, res) => {
       role: user.role,
       exp: stats.exp,
       rank: stats.rank,
+      email_verified: isVerified,
+      requiresVerification: !isVerified,
       user: {
         id: user.id,
         game_id: resolvedGameId,
@@ -822,6 +1294,7 @@ const handleLoginEndpoint = async (req, res) => {
         level: stats.level,
         rank: stats.rank,
         streak_days: stats.streak_days,
+        email_verified: isVerified,
         onboarding_status: user.onboarding_status || null,
         created_at: user.created_at
       },
@@ -838,25 +1311,25 @@ app.post('/api/auth/login', handleLoginEndpoint);
 app.post('/api/login', handleLoginEndpoint);
 
 // 3.1. POST /api/auth/google & POST /api/google-login
-// Maneja autenticación real con Google Identity Services (GIS)
+// Maneja autenticación real con Google Identity Services (ID Token y Access Token) + sincronización completa PostgreSQL
 const handleGoogleAuthEndpoint = async (req, res) => {
   let client = null;
   try {
-    const { credential, profile, email, name, picture, game_id, gameId } = req.body || {};
+    const { credential, accessToken, access_token, profile, email, name, picture, game_id, gameId } = req.body || {};
     let googleData = profile || {};
     let googleTokenVerified = false;
     if (email) {
       googleData.email = email;
-      googleData.name = name || email.split('@')[0];
+      googleData.name = name || String(email).split('@')[0];
       googleData.picture = picture;
     }
 
-    // Si se envió el token JWT de Google Identity Services, verificar integridad contra tokeninfo
+    // 1. Verificar ID Token JWT de Google Identity Services contra tokeninfo
     if (credential && typeof credential === 'string') {
       try {
         const tokenResp = await fetch(
           `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`,
-          { signal: AbortSignal.timeout(4000) }
+          { signal: AbortSignal.timeout(4500) }
         );
         if (tokenResp.ok) {
           const verified = await tokenResp.json();
@@ -878,37 +1351,56 @@ const handleGoogleAuthEndpoint = async (req, res) => {
           return res.status(401).json({ success: false, error: 'Credencial de Google inválida o expirada.' });
         }
       } catch (jwtErr) {
-        // Si no hay conectividad externa hacia oauth2.googleapis.com, validar al menos la estructura y expiración del JWT
-        try {
-          const parts = credential.split('.');
-          if (parts.length === 3) {
-            const payloadJson = Buffer.from(
-              parts[1].replace(/-/g, '+').replace(/_/g, '/'),
-              'base64'
-            ).toString('utf8');
-            const decoded = JSON.parse(payloadJson);
-            if (decoded && decoded.email && (!decoded.exp || decoded.exp >= Math.floor(Date.now() / 1000))) {
-              googleData = {
-                sub: decoded.sub,
-                email: decoded.email,
-                name: decoded.name || decoded.given_name || 'Google User',
-                picture: decoded.picture
-              };
-            }
+        console.warn('⚠️ [AUTH-GOOGLE] No se pudo verificar id_token contra Google:', jwtErr.message);
+      }
+    }
+
+    // 2. Verificar OAuth2 access_token si fue provisto
+    const rawAccessToken = accessToken || access_token;
+    if (!googleTokenVerified && rawAccessToken && typeof rawAccessToken === 'string') {
+      try {
+        const userInfoResp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${rawAccessToken}` },
+          signal: AbortSignal.timeout(4500)
+        });
+        if (userInfoResp.ok) {
+          const info = await userInfoResp.json();
+          if (info && info.email && info.email_verified !== false) {
+            googleTokenVerified = true;
+            googleData = {
+              sub: info.sub,
+              email: info.email,
+              name: info.name || info.given_name || 'Google User',
+              picture: info.picture
+            };
           }
-        } catch (_) {}
+        } else if (userInfoResp.status === 401) {
+          return res.status(401).json({ success: false, error: 'Token de acceso de Google inválido o expirado.' });
+        }
+      } catch (oauthErr) {
+        console.warn('⚠️ [AUTH-GOOGLE] No se pudo consultar userinfo de Google:', oauthErr.message);
       }
     }
 
     const googleEmail = (googleData.email || '').trim().toLowerCase();
     const googleName = (googleData.name || 'Google User').trim().slice(0, 80);
     const googleId = googleData.sub || null;
-    const avatarUrl = googleData.picture || null;
+    const avatarUrl = (googleData.picture && /^https:\/\//i.test(String(googleData.picture)))
+      ? String(googleData.picture).slice(0, 500)
+      : null;
 
-    if (!googleEmail || !isValidEmail(googleEmail)) {
+    if (!googleTokenVerified) {
+      return res.status(401).json({
+        success: false,
+        error: 'Se requiere autenticación real y verificada de Google para continuar.'
+      });
+    }
+
+    const emailCheck = await validateRealEmail(googleEmail);
+    if (!emailCheck.valid) {
       return res.status(400).json({
         success: false,
-        error: 'Datos de Google incompletos o formato de correo inválido.'
+        error: emailCheck.error
       });
     }
 
@@ -920,7 +1412,7 @@ const handleGoogleAuthEndpoint = async (req, res) => {
 
     // Protección contra Account Takeover / Suplantación por email
     const existingRes = await client.query(
-      'SELECT id, role, provider, username, game_id FROM users WHERE LOWER(email) = LOWER($1)',
+      'SELECT id, role, provider, username, game_id, exp, rank, streak_days FROM users WHERE LOWER(email) = LOWER($1)',
       [googleEmail]
     );
 
@@ -933,27 +1425,21 @@ const handleGoogleAuthEndpoint = async (req, res) => {
           error: 'Las cuentas administrativas deben autenticarse con clave maestra y dispositivo autorizado.'
         });
       }
-      if (existing.provider === 'local' && !googleTokenVerified) {
-        await safeRollback(client);
-        return res.status(409).json({
-          success: false,
-          error: 'Esta cuenta ya está registrada con contraseña. Inicia sesión con tu contraseña tradicional.'
-        });
-      }
     }
 
     const userGameId = await generateUniqueGameId(client, game_id || gameId);
 
     const upsertSql = `
-      INSERT INTO users (game_id, username, email, password, password_hash, role, avatar_url, google_id, provider, exp, rank, streak_days)
-      VALUES ($1, $2, $3, $4, $4, $5, $6, $7, 'google', 0, 'Bronce', 1)
+      INSERT INTO users (game_id, username, email, password, password_hash, role, avatar_url, google_id, provider, email_verified, exp, rank, streak_days)
+      VALUES ($1, $2, $3, $4, $4, $5, $6, $7, 'google', TRUE, 0, 'Bronce', 1)
       ON CONFLICT (email) DO UPDATE SET
         google_id = COALESCE(EXCLUDED.google_id, users.google_id),
         avatar_url = COALESCE(EXCLUDED.avatar_url, users.avatar_url),
         username = COALESCE(NULLIF(users.username, ''), EXCLUDED.username),
         game_id = COALESCE(users.game_id, EXCLUDED.game_id),
+        email_verified = TRUE,
         updated_at = NOW()
-      RETURNING id, game_id, username, email, role, avatar_url, exp, rank, streak_days, provider, created_at;
+      RETURNING id, game_id, username, email, role, avatar_url, exp, rank, streak_days, provider, email_verified, onboarding_status, created_at;
     `;
 
     const upsertRes = await client.query(upsertSql, [
@@ -966,20 +1452,23 @@ const handleGoogleAuthEndpoint = async (req, res) => {
       googleId
     ]);
     const user = upsertRes.rows[0];
+    const safeExp = Math.max(0, parseInt(user.exp, 10) || 0);
 
-    // Inicializar o actualizar estadísticas en user_stats
+    // Inicializar o sincronizar estadísticas en user_stats conservando el mayor EXP
     await client.query(
       `INSERT INTO user_stats (user_id, exp, level, rank, streak_days, last_login)
-       VALUES ($1, 0, 1, 'Bronce', 1, NOW())
-       ON CONFLICT (user_id) DO UPDATE SET last_login = NOW()`,
-      [user.id]
+       VALUES ($1, $2, $3, $4, $5, NOW())
+       ON CONFLICT (user_id) DO UPDATE SET
+         exp = GREATEST(user_stats.exp, $2),
+         last_login = NOW()`,
+      [user.id, safeExp, calculateLevel(safeExp), calculateRank(safeExp), Math.max(1, parseInt(user.streak_days, 10) || 1)]
     );
 
     // Inicializar módulos por defecto si no existen
     for (const modKey of DEFAULT_MODULE_KEYS) {
       await client.query(
-        `INSERT INTO module_progress (user_id, module_id, current_level, completed_nodes, updated_at)
-         VALUES ($1, $2, 1, '[]'::jsonb, NOW())
+        `INSERT INTO module_progress (user_id, module_key, module_id, level, current_level, completed_nodes, updated_at)
+         VALUES ($1, $2, $2, 1, 1, '[]'::jsonb, NOW())
          ON CONFLICT (user_id, module_id) DO NOTHING`,
         [user.id, modKey]
       );
@@ -987,19 +1476,16 @@ const handleGoogleAuthEndpoint = async (req, res) => {
 
     await client.query('COMMIT');
 
-    // Obtener estadísticas y módulos
-    const statsRes = await pool.query(
-      `SELECT exp, level, rank, streak_days, last_login FROM user_stats WHERE user_id = $1`,
-      [user.id]
-    );
-    const modulesRes = await pool.query(
-      `SELECT module_id, current_level, completed_nodes, updated_at FROM module_progress WHERE user_id = $1 ORDER BY module_id ASC`,
-      [user.id]
-    );
+    // Obtener estadísticas, módulos e historial TOEFL completos
+    const [statsRes, modulesRes, toeflRes] = await Promise.all([
+      pool.query(`SELECT exp, level, rank, streak_days, last_login FROM user_stats WHERE user_id = $1`, [user.id]),
+      pool.query(`SELECT module_id, current_level, completed_nodes, updated_at FROM module_progress WHERE user_id = $1 ORDER BY module_id ASC`, [user.id]),
+      pool.query(`SELECT id, score, total_questions, exam_type, completed_at FROM toefl_history WHERE user_id = $1 ORDER BY completed_at DESC LIMIT 10`, [user.id])
+    ]);
 
     const stats = statsRes.rows[0] || {
       exp: user.exp || 0,
-      level: 1,
+      level: calculateLevel(user.exp || 0),
       rank: user.rank || 'Bronce',
       streak_days: user.streak_days || 1,
       last_login: new Date()
@@ -1016,7 +1502,9 @@ const handleGoogleAuthEndpoint = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: 'Usuario de Google autenticado y persistido en PostgreSQL.',
+      message: 'Cuenta de Google verificada y conectada.',
+      verifiedByGoogle: true,
+      email_verified: true,
       token,
       role: user.role,
       exp: stats.exp,
@@ -1033,11 +1521,14 @@ const handleGoogleAuthEndpoint = async (req, res) => {
         level: stats.level,
         rank: stats.rank,
         streak_days: stats.streak_days,
+        email_verified: true,
+        onboarding_status: user.onboarding_status || null,
         provider: user.provider || 'google',
         created_at: user.created_at
       },
       stats,
-      modules: modulesRes.rows
+      modules: modulesRes.rows,
+      toeflHistory: toeflRes.rows
     });
   } catch (err) {
     await safeRollback(client);
@@ -1416,7 +1907,7 @@ app.get('/api/progress', async (req, res) => {
 });
 
 // 5. GET /api/user/profile/:username (protegido contra fuga de PII)
-app.get('/api/user/profile/:username', requireAuth, async (req, res) => {
+app.get('/api/user/profile/:username', requireVerifiedAuth, async (req, res) => {
   try {
     const { username } = req.params;
     if (!username) {
@@ -2234,7 +2725,7 @@ app.post('/api/pets/co-parent', requireAuth, async (req, res) => {
 // ========================================================
 // 4. POST /api/profile/update: Actualiza perfil real (sin datos hardcodeados)
 // ========================================================
-app.post('/api/profile/update', requireAuth, async (req, res) => {
+app.post('/api/profile/update', requireVerifiedAuth, async (req, res) => {
   let client = null;
   try {
     const authUser = req.authUser;
@@ -2390,7 +2881,7 @@ app.post('/api/profile/update', requireAuth, async (req, res) => {
 // ========================================================
 // 5. GET /api/profile/:username: Recupera perfil limpio con EXP real
 // ========================================================
-app.get('/api/profile/:username', async (req, res) => {
+app.get('/api/profile/:username', requireVerifiedAuth, async (req, res) => {
   try {
     const uname = (req.params.username || '').trim();
     if (!uname) return res.status(400).json({ error: 'Username requerido' });
@@ -2706,7 +3197,7 @@ app.post(['/api/pets/coop/join', '/api/coop/join'], requireAuth, async (req, res
 // ========================================================
 // 7. DIRECTORIO SOCIAL SIN PII, CÓDIGOS DE AMIGO, REPORTES Y SALAS JEST
 // ========================================================
-app.get('/api/users/directory', requireAuth, async (req, res) => {
+app.get('/api/users/directory', requireVerifiedAuth, async (req, res) => {
   try {
     const q = String(req.query.q || '').trim().toLowerCase();
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 50));
@@ -2729,6 +3220,8 @@ app.get('/api/users/directory', requireAuth, async (req, res) => {
       LEFT JOIN user_stats s ON u.id = s.user_id
       WHERE u.id <> $1
         AND u.role <> 'guest'
+        AND u.email_verified = TRUE
+        AND u.game_id IS NOT NULL
         AND NOT EXISTS (
           SELECT 1 FROM user_blocked_users ub
           WHERE (ub.blocker_user_id = $1 AND (ub.blocked_user_id = u.id OR LOWER(ub.blocked_username) = LOWER(u.username)))
@@ -2752,7 +3245,7 @@ app.get('/api/users/directory', requireAuth, async (req, res) => {
   }
 });
 
-app.post('/api/users/register-code', requireAuth, async (req, res) => {
+app.post('/api/users/register-code', requireVerifiedAuth, async (req, res) => {
   try {
     const authUser = req.authUser;
     let canonicalCode = authUser.game_id;
@@ -2788,7 +3281,7 @@ function normalizeReportReason(rawReason) {
   return SOCIAL_REPORT_REASONS.has(clean) ? clean : 'other';
 }
 
-app.post('/api/social/report', requireAuth, async (req, res) => {
+app.post('/api/social/report', requireVerifiedAuth, async (req, res) => {
   try {
     const authUser = req.authUser;
     const body = req.body || {};
@@ -2875,7 +3368,7 @@ async function syncBlockedUsersProfileJson(userId, username) {
   return blockedArr;
 }
 
-app.get('/api/social/blocked', requireAuth, async (req, res) => {
+app.get('/api/social/blocked', requireVerifiedAuth, async (req, res) => {
   try {
     const result = await pool.query(
       `SELECT id, blocked_user_id, blocked_username, blocked_game_id, created_at
@@ -2890,7 +3383,7 @@ app.get('/api/social/blocked', requireAuth, async (req, res) => {
   }
 });
 
-app.post('/api/social/block', requireAuth, async (req, res) => {
+app.post('/api/social/block', requireVerifiedAuth, async (req, res) => {
   try {
     const authUser = req.authUser;
     const body = req.body || {};
@@ -2929,7 +3422,7 @@ app.post('/api/social/block', requireAuth, async (req, res) => {
   }
 });
 
-app.delete('/api/social/block/:target', requireAuth, async (req, res) => {
+app.delete('/api/social/block/:target', requireVerifiedAuth, async (req, res) => {
   try {
     const authUser = req.authUser;
     const target = decodeURIComponent(String(req.params.target || '')).trim();
@@ -3543,7 +4036,7 @@ wss.on('connection', async (ws, req) => {
     if (urlToken) {
       const decoded = verifyToken(urlToken);
       if (decoded && decoded.id) {
-        const uRes = await pool.query('SELECT id, username, role FROM users WHERE id = $1', [decoded.id]);
+        const uRes = await pool.query('SELECT id, game_id, username, role, email_verified FROM users WHERE id = $1', [decoded.id]);
         if (uRes.rows.length > 0) ws.authUser = uRes.rows[0];
       }
     }
@@ -3556,6 +4049,8 @@ wss.on('connection', async (ws, req) => {
       JSON.stringify({
         type: 'connected',
         authenticated: Boolean(ws.authUser),
+        verified: Boolean(ws.authUser && ws.authUser.email_verified && ws.authUser.game_id),
+        game_id: ws.authUser ? ws.authUser.game_id : null,
         message: 'Conectado al servidor WebSocket en tiempo real de English App.',
         serverTime: new Date().toISOString()
       })
@@ -3574,10 +4069,15 @@ wss.on('connection', async (ws, req) => {
         case 'auth': {
           const decoded = verifyToken(data.token);
           if (decoded && decoded.id) {
-            const uRes = await pool.query('SELECT id, username, role FROM users WHERE id = $1', [decoded.id]);
+            const uRes = await pool.query('SELECT id, game_id, username, role, email_verified FROM users WHERE id = $1', [decoded.id]);
             if (uRes.rows.length > 0) {
               ws.authUser = uRes.rows[0];
-              ws.send(JSON.stringify({ type: 'auth_ok', username: ws.authUser.username }));
+              ws.send(JSON.stringify({
+                type: 'auth_ok',
+                username: ws.authUser.username,
+                game_id: ws.authUser.game_id,
+                verified: Boolean(ws.authUser.email_verified)
+              }));
               break;
             }
           }

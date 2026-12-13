@@ -3,21 +3,12 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 require('dotenv').config();
 
-// URLs oficiales de la base de datos Render
-const RENDER_INTERNAL_URL =
-  'postgresql://english_app_r0ka_user:gpIJ8uplBBX4BoFTg7kjJ6fcMIdoOxfS@dpg-db8rh2ss728c73aqmsc0-a/english_app_r0ka';
-const RENDER_EXTERNAL_URL =
-  'postgresql://english_app_r0ka_user:gpIJ8uplBBX4BoFTg7kjJ6fcMIdoOxfS@dpg-db8rh2ss728c73aqmsc0-a.oregon-postgres.render.com/english_app_r0ka';
-
 /**
- * Determina dinámicamente la URL de conexión según el entorno:
- * - Render (Producción): Internal Database URL
- * - Desarrollo Local: External Database URL
+ * Determina dinámicamente la URL de conexión según las variables de entorno:
+ * - DATABASE_URL / INTERNAL_DATABASE_URL (Render / Producción)
+ * - DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME (Configuración granular)
  */
 function getDatabaseUrl() {
-  if (process.env.DATABASE_URL) {
-    return process.env.DATABASE_URL;
-  }
   const isProduction = Boolean(
     process.env.RENDER ||
     process.env.NODE_ENV === 'production' ||
@@ -26,7 +17,18 @@ function getDatabaseUrl() {
   if (isProduction && process.env.INTERNAL_DATABASE_URL) {
     return process.env.INTERNAL_DATABASE_URL;
   }
-  return isProduction ? RENDER_INTERNAL_URL : RENDER_EXTERNAL_URL;
+  if (process.env.DATABASE_URL) {
+    return process.env.DATABASE_URL;
+  }
+  if (process.env.DB_HOST && process.env.DB_NAME && process.env.DB_USER) {
+    const host = encodeURIComponent(process.env.DB_HOST);
+    const port = process.env.DB_PORT || '5432';
+    const user = encodeURIComponent(process.env.DB_USER);
+    const pass = process.env.DB_PASSWORD ? ':' + encodeURIComponent(process.env.DB_PASSWORD) : '';
+    const name = encodeURIComponent(process.env.DB_NAME);
+    return `postgresql://${user}${pass}@${host}:${port}/${name}`;
+  }
+  return '';
 }
 
 const isRenderEnvironment = Boolean(
@@ -36,35 +38,42 @@ const isRenderEnvironment = Boolean(
 );
 const connectionString = getDatabaseUrl();
 
-console.log(`🔌 [PostgreSQL Render] Modo detectado: ${isRenderEnvironment ? 'Producción (Render Internal)' : 'Desarrollo Local (Render External)'}`);
+if (!connectionString) {
+  console.warn('⚠️ [PostgreSQL] DATABASE_URL no configurado en variables de entorno. Configura DATABASE_URL o DB_* en el entorno.');
+} else {
+  console.log(`🔌 [PostgreSQL] Modo detectado: ${isRenderEnvironment ? 'Producción (SSL)' : 'Desarrollo Local'}`);
+}
 
-// Configuración del Pool con SSL obligatorio
+const useSsl = Boolean(
+  isRenderEnvironment ||
+  (connectionString && !connectionString.includes('localhost') && !connectionString.includes('127.0.0.1'))
+);
+
+// Configuración del Pool con SSL en entornos remotos
 const pool = new Pool({
-  connectionString,
-  ssl: {
-    rejectUnauthorized: false
-  },
+  ...(connectionString ? { connectionString } : {}),
+  ssl: useSsl ? { rejectUnauthorized: false } : false,
   max: 20,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000
 });
 
 pool.on('error', (err) => {
-  console.error('❌ [PostgreSQL Render] Error inesperado en el pool:', err.message);
+  console.error('❌ [PostgreSQL] Error inesperado en el pool:', err.message);
 });
 
 /**
- * Inicializa automáticamente el esquema y las tablas en PostgreSQL Render
+ * Inicializa automáticamente el esquema y las tablas en PostgreSQL
  */
 async function initializeDatabase() {
-  console.log('🔄 [PostgreSQL Render] Iniciando verificación y creación de tablas...');
+  console.log('🔄 [PostgreSQL] Iniciando verificación y creación de tablas...');
   const client = await pool.connect();
 
   try {
     // 1. Consulta de prueba inicial
     const testRes = await client.query('SELECT NOW() as now, current_database() as db');
-    const currentDb = testRes.rows[0].db || 'english_app_r0ka';
-    console.log(`[PostgreSQL Render] Conexión establecida con éxito a ${currentDb}`);
+    const currentDb = testRes.rows[0].db || 'english_app';
+    console.log(`[PostgreSQL] Conexión establecida con éxito a ${currentDb}`);
 
     // 2. DDL: Creación y verificación de tablas requeridas
     const ddl = `
@@ -83,7 +92,7 @@ async function initializeDatabase() {
           created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
       );
 
-      -- Migraciones seguras para compatibilidad si la tabla users ya existía en Render
+      -- Migraciones seguras para compatibilidad si la tabla users ya existía
       ALTER TABLE users ADD COLUMN IF NOT EXISTS game_id VARCHAR(32);
       ALTER TABLE users ADD COLUMN IF NOT EXISTS password VARCHAR(255);
       ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255);
@@ -95,11 +104,21 @@ async function initializeDatabase() {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS google_id VARCHAR(255);
       ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS onboarding_status VARCHAR(32);
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN DEFAULT FALSE;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_code_hash VARCHAR(255);
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_expires_at TIMESTAMP WITH TIME ZONE;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_attempts INT DEFAULT 0;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
 
       -- Garantizar que password y password_hash permitan nulos para OAuth o hashes
       ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
       ALTER TABLE users ALTER COLUMN password DROP NOT NULL;
+
+      -- Marcar como verificadas cuentas administrativas, de evaluación y cuentas Google autenticadas con google_id
+      UPDATE users
+      SET email_verified = TRUE
+      WHERE email_verified IS NOT TRUE
+        AND (role IN ('admin', 'reviewer') OR (provider = 'google' AND google_id IS NOT NULL AND google_id <> ''));
 
       -- Asignar game_id a cualquier usuario existente que no lo posea
       UPDATE users SET game_id = 'MENG-' || LPAD(id::text, 4, '0') WHERE game_id IS NULL OR game_id = '';
@@ -131,7 +150,7 @@ async function initializeDatabase() {
 
       UPDATE user_stats s
       SET exp = GREATEST(COALESCE(s.exp, 0), COALESCE(u.exp, 0)),
-          streak_days = GREATEST(COALESCE(u.streak_days, 1), COALESCE(s.streak_days, 1))
+          streak_days = GREATEST(COALESCE(s.streak_days, 1), COALESCE(u.streak_days, 1))
       FROM users u
       WHERE u.id = s.user_id AND (COALESCE(u.exp, 0) > COALESCE(s.exp, 0) OR COALESCE(u.streak_days, 1) > COALESCE(s.streak_days, 1));
 
@@ -159,8 +178,6 @@ async function initializeDatabase() {
           completed_at TIMESTAMP DEFAULT NOW()
       );
 
-      -- 5. Tabla de Feedbacks / Comentarios Anti-Spam
-      
       -- 6. Tabla de Mascotas (MasterPet Sanctuary)
       CREATE TABLE IF NOT EXISTS user_pets (
           id VARCHAR(64) PRIMARY KEY,
@@ -279,6 +296,7 @@ async function initializeDatabase() {
       CREATE INDEX IF NOT EXISTS idx_processed_sync_user ON processed_sync_events(user_id, created_at DESC);
       DELETE FROM processed_sync_events WHERE created_at < NOW() - INTERVAL '30 days';
 
+      -- 5. Tabla de Feedbacks / Comentarios Anti-Spam
       CREATE TABLE IF NOT EXISTS feedbacks (
           id SERIAL PRIMARY KEY,
           user_id INT REFERENCES users(id) ON DELETE SET NULL,
@@ -346,17 +364,18 @@ async function initializeDatabase() {
 
     const bcrypt = require('bcryptjs');
 
-    // 3. Crear o verificar usuario administrador principal ('admin' / 'admin@antigravity.com' / 'Admin2026!Master')
+    // 3. Crear o verificar usuario administrador principal únicamente si ADMIN_PASSWORD está definido en entorno
+    const adminPasswordEnv = process.env.ADMIN_PASSWORD || '';
     const checkMainAdmin = await client.query(
-      'SELECT id, role, password_hash, password FROM users WHERE username = $1 OR email = $2',
+      'SELECT id, role FROM users WHERE username = $1 OR email = $2',
       ['admin', 'admin@antigravity.com']
     );
 
-    if (checkMainAdmin.rows.length === 0) {
-      const mainHash = await bcrypt.hash('Admin2026!Master', 10);
+    if (checkMainAdmin.rows.length === 0 && adminPasswordEnv.length >= 8) {
+      const mainHash = await bcrypt.hash(adminPasswordEnv, 12);
       const insertAdminRes = await client.query(
-        `INSERT INTO users (game_id, username, email, password, password_hash, role, exp, rank, streak_days, provider)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        `INSERT INTO users (game_id, username, email, password, password_hash, role, exp, rank, streak_days, provider, email_verified)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, TRUE)
          RETURNING id`,
         ['MENG-0001', 'admin', 'admin@antigravity.com', mainHash, mainHash, 'admin', 1250, 'Diamante', 14, 'local']
       );
@@ -367,28 +386,21 @@ async function initializeDatabase() {
          ON CONFLICT (user_id) DO UPDATE SET exp = GREATEST(user_stats.exp, 1250), rank = 'Diamante'`,
         [adminId]
       );
-      console.log('👑 [PostgreSQL Render] Usuario administrador principal creado: "admin" (admin@antigravity.com).');
-    } else {
-      const existingAdmin = checkMainAdmin.rows[0];
-      const matchPass = await bcrypt.compare('Admin2026!Master', existingAdmin.password_hash || existingAdmin.password || '');
-      if (existingAdmin.role !== 'admin' || !matchPass) {
-        const newHash = await bcrypt.hash('Admin2026!Master', 10);
-        await client.query(
-          "UPDATE users SET role = 'admin', password = $1, password_hash = $1 WHERE id = $2",
-          [newHash, existingAdmin.id]
-        );
-      }
+      console.log('👑 [PostgreSQL] Usuario administrador principal inicializado desde entorno.');
+    } else if (checkMainAdmin.rows.length > 0 && checkMainAdmin.rows[0].role !== 'admin') {
+      await client.query("UPDATE users SET role = 'admin', email_verified = TRUE WHERE id = $1", [checkMainAdmin.rows[0].id]);
     }
 
-    // 3.1 Crear o verificar usuario administrador desarrollador
+    // 3.1 Crear o verificar usuario administrador desarrollador únicamente si DEV_ADMIN_PASSWORD está definido
     const devUser = 'Wilberth Alessandro Molina Cutz';
+    const devPasswordEnv = process.env.DEV_ADMIN_PASSWORD || '';
     const checkDev = await client.query('SELECT id, role FROM users WHERE username = $1', [devUser]);
-    if (checkDev.rows.length === 0) {
-      const hash = await bcrypt.hash('master-admin-2026', 10);
+    if (checkDev.rows.length === 0 && devPasswordEnv.length >= 8) {
+      const hash = await bcrypt.hash(devPasswordEnv, 12);
       const devEmail = 'wilberth.admin@englishapp.com';
       const insertDevRes = await client.query(
-        `INSERT INTO users (game_id, username, email, password, password_hash, role, exp, rank, streak_days, provider)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        `INSERT INTO users (game_id, username, email, password, password_hash, role, exp, rank, streak_days, provider, email_verified)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, TRUE)
          RETURNING id`,
         ['MENG-0002', devUser, devEmail, hash, hash, 'admin', 1250, 'Diamante', 14, 'local']
       );
@@ -397,36 +409,35 @@ async function initializeDatabase() {
         "INSERT INTO user_stats (user_id, exp, level, rank, streak_days, last_login) VALUES ($1, 1250, 5, 'Diamante', 14, NOW()) ON CONFLICT (user_id) DO NOTHING",
         [devId]
       );
-      console.log(`👑 [PostgreSQL Render] Usuario desarrollador creado: "${devUser}".`);
-    } else if (checkDev.rows[0].role !== 'admin') {
-      await client.query("UPDATE users SET role = 'admin' WHERE id = $1", [checkDev.rows[0].id]);
+      console.log('👑 [PostgreSQL] Usuario desarrollador inicializado desde entorno.');
+    } else if (checkDev.rows.length > 0 && checkDev.rows[0].role !== 'admin') {
+      await client.query("UPDATE users SET role = 'admin', email_verified = TRUE WHERE id = $1", [checkDev.rows[0].id]);
     }
 
-    // 3.2 Crear o verificar cuenta Demo / Revisor para Google Play Console ('reviewer@mastereng.com')
-    // Acceso completo a aprendizaje, 3D, música, tutor IA y chats, SIN privilegios de administrador
+    // 3.2 Crear o verificar cuenta Demo / Revisor para Google Play Console únicamente si PLAY_REVIEWER_PASSWORD está definido
     const reviewerEmail = 'reviewer@mastereng.com';
     const reviewerUsername = 'GooglePlayReviewer';
-    const reviewerPass = process.env.PLAY_REVIEWER_PASSWORD || 'PlayReview2026!Demo';
+    const reviewerPass = process.env.PLAY_REVIEWER_PASSWORD || '';
     const checkReviewer = await client.query(
       'SELECT id, role FROM users WHERE LOWER(email) = LOWER($1) OR LOWER(username) = LOWER($2)',
       [reviewerEmail, reviewerUsername]
     );
 
     let reviewerId = null;
-    if (checkReviewer.rows.length === 0) {
-      const revHash = await bcrypt.hash(reviewerPass, 10);
+    if (checkReviewer.rows.length === 0 && reviewerPass.length >= 8) {
+      const revHash = await bcrypt.hash(reviewerPass, 12);
       const insertRevRes = await client.query(
-        `INSERT INTO users (game_id, username, email, password, password_hash, role, exp, rank, streak_days, provider)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        `INSERT INTO users (game_id, username, email, password, password_hash, role, exp, rank, streak_days, provider, email_verified)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, TRUE)
          RETURNING id`,
         ['MENG-9001', reviewerUsername, reviewerEmail, revHash, revHash, 'reviewer', 850, 'Oro', 7, 'local']
       );
       reviewerId = insertRevRes.rows[0].id;
-      console.log('🧪 [PostgreSQL Render] Cuenta Revisor Google Play creada: "reviewer@mastereng.com" (rol: reviewer).');
-    } else {
+      console.log('🧪 [PostgreSQL] Cuenta Revisor Google Play inicializada desde entorno.');
+    } else if (checkReviewer.rows.length > 0) {
       reviewerId = checkReviewer.rows[0].id;
       if (checkReviewer.rows[0].role !== 'reviewer') {
-        await client.query("UPDATE users SET role = 'reviewer' WHERE id = $1", [reviewerId]);
+        await client.query("UPDATE users SET role = 'reviewer', email_verified = TRUE WHERE id = $1", [reviewerId]);
       }
     }
 
@@ -458,10 +469,10 @@ async function initializeDatabase() {
       }
     }
 
-    console.log('✅ [PostgreSQL Render] Tablas e índices inicializados correctamente.');
+    console.log('✅ [PostgreSQL] Tablas e índices inicializados correctamente.');
     return true;
   } catch (err) {
-    console.error('❌ [PostgreSQL Render] Error durante la inicialización:', err.message);
+    console.error('❌ [PostgreSQL] Error durante la inicialización:', err.message);
     throw err;
   } finally {
     client.release();
@@ -472,11 +483,11 @@ async function initializeDatabase() {
 if (require.main === module) {
   initializeDatabase()
     .then(() => {
-      console.log('🚀 [PostgreSQL Render] Proceso de inicialización finalizado.');
+      console.log('🚀 [PostgreSQL] Proceso de inicialización finalizado.');
       process.exit(0);
     })
     .catch((err) => {
-      console.error('❌ [PostgreSQL Render] Fallo en la inicialización:', err.message);
+      console.error('❌ [PostgreSQL] Fallo en la inicialización:', err.message);
       process.exit(1);
     });
 }
@@ -484,7 +495,5 @@ if (require.main === module) {
 module.exports = {
   pool,
   initializeDatabase,
-  getDatabaseUrl,
-  RENDER_INTERNAL_URL,
-  RENDER_EXTERNAL_URL
+  getDatabaseUrl
 };

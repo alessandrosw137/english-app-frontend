@@ -14,14 +14,18 @@ import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
+import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.print.PrintAttributes
 import android.print.PrintDocumentAdapter
 import android.print.PrintManager
@@ -33,13 +37,19 @@ import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.ServiceWorkerClient
+import android.webkit.ServiceWorkerController
+import android.webkit.SslErrorHandler
 import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import java.io.ByteArrayInputStream
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -74,8 +84,20 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     // Pending permission request for WebChromeClient (Speaking Coach / Microphone capture)
     private var pendingPermissionRequest: PermissionRequest? = null
 
-    // Track offline fallback state to avoid infinite reload loops
+    // Track offline fallback state, first paint commit, and render process recoveries
     private var isOfflineFallbackLoaded: Boolean = false
+    private var renderProcessRecoveryCount: Int = 0
+    private var hasPageCommittedVisible: Boolean = false
+    private var hasPageFinished: Boolean = false
+    private var startupFallbackAttempted: Boolean = false
+
+    // Native splash/loading overlay views and startup recovery watchdog
+    private var loadingOverlay: View? = null
+    private var loadingStatusText: TextView? = null
+    private var retryLoadButton: Button? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var startupWatchdogRunnable: Runnable? = null
+    private var startupTimeoutRunnable: Runnable? = null
 
     // State flag for mandatory in-app force update
     private var isForceUpdateActive: Boolean = false
@@ -93,9 +115,312 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     companion object {
         private const val PREFS_NAME = "phrasal_verbs_offline_prefs"
+        const val PRODUCTION_HOST = "english-app-frontend-3j9w.onrender.com"
         const val PRODUCTION_URL = "https://english-app-frontend-3j9w.onrender.com"
         const val LOCAL_ASSET_URL = "file:///android_asset/index.html"
         const val CURRENT_APP_VERSION = 1
+
+        // Application-level HTTPS domain firewall allowlist for WebView subresources
+        private val ALLOWED_HTTPS_SUFFIXES = listOf(
+            "english-app-frontend-3j9w.onrender.com",
+            "accounts.google.com",
+            "apis.google.com",
+            "oauth2.googleapis.com",
+            "www.googleapis.com",
+            "fonts.googleapis.com",
+            "fonts.gstatic.com",
+            "gstatic.com",
+            "googleusercontent.com",
+            "google.com",
+            "youtube.com",
+            "youtube-nocookie.com",
+            "ytimg.com",
+            "googlevideo.com",
+            "cdn.tailwindcss.com",
+            "cdn.jsdelivr.net",
+            "cdnjs.cloudflare.com",
+            "ui-avatars.com",
+            "play.google.com"
+        )
+    }
+
+    internal fun isRunningOnEmulator(): Boolean {
+        val fingerprint = (Build.FINGERPRINT ?: "").lowercase(Locale.ROOT)
+        val model = (Build.MODEL ?: "").lowercase(Locale.ROOT)
+        val manufacturer = (Build.MANUFACTURER ?: "").lowercase(Locale.ROOT)
+        val brand = (Build.BRAND ?: "").lowercase(Locale.ROOT)
+        val device = (Build.DEVICE ?: "").lowercase(Locale.ROOT)
+        val product = (Build.PRODUCT ?: "").lowercase(Locale.ROOT)
+        val hardware = (Build.HARDWARE ?: "").lowercase(Locale.ROOT)
+        val board = (Build.BOARD ?: "").lowercase(Locale.ROOT)
+        return fingerprint.startsWith("generic") ||
+            fingerprint.startsWith("unknown") ||
+            fingerprint.contains("emulator") ||
+            fingerprint.contains("sdk_gphone") ||
+            fingerprint.contains("cuttlefish") ||
+            fingerprint.contains("aosp_cf_") ||
+            model.contains("google_sdk") ||
+            model.contains("emulator") ||
+            model.contains("android sdk built for") ||
+            model.contains("sdk_gphone") ||
+            model.contains("cuttlefish") ||
+            manufacturer.contains("genymotion") ||
+            hardware.contains("goldfish") ||
+            hardware.contains("ranchu") ||
+            hardware.contains("cutf_cvm") ||
+            hardware.contains("vbox") ||
+            product.contains("sdk_gphone") ||
+            product.contains("sdk_phone") ||
+            product.contains("sdk_x86") ||
+            product.contains("emulator") ||
+            product.contains("simulator") ||
+            product.contains("cuttlefish") ||
+            product.startsWith("cf_") ||
+            product.contains("vbox") ||
+            device.startsWith("emu") ||
+            device.startsWith("vsoc_") ||
+            board.contains("goldfish") ||
+            board.contains("ranchu") ||
+            board.contains("cutf") ||
+            (brand.startsWith("generic") && device.startsWith("generic"))
+    }
+
+    private fun isAllowedHttpsHost(host: String?): Boolean {
+        if (host.isNullOrBlank()) return false
+        val normalized = host.lowercase(Locale.ROOT).trim()
+        return ALLOWED_HTTPS_SUFFIXES.any { suffix ->
+            normalized == suffix || normalized.endsWith(".$suffix")
+        }
+    }
+
+    private fun guessAssetMimeType(assetPath: String): String {
+        return when (assetPath.substringAfterLast('.', "").lowercase(Locale.ROOT)) {
+            "html", "htm" -> "text/html"
+            "js", "mjs" -> "application/javascript"
+            "css" -> "text/css"
+            "json" -> "application/json"
+            "svg" -> "image/svg+xml"
+            "png" -> "image/png"
+            "jpg", "jpeg" -> "image/jpeg"
+            "webp" -> "image/webp"
+            "ico" -> "image/x-icon"
+            "glb" -> "model/gltf-binary"
+            "gltf" -> "model/gltf+json"
+            "bin" -> "application/octet-stream"
+            "wasm" -> "application/wasm"
+            "woff2" -> "font/woff2"
+            "woff" -> "font/woff"
+            "ttf" -> "font/ttf"
+            "mp3" -> "audio/mpeg"
+            "wav" -> "audio/wav"
+            else -> "application/octet-stream"
+        }
+    }
+
+    private fun serveBundledAssetIfPresent(uri: Uri): WebResourceResponse? {
+        val rawPath = uri.path ?: "/"
+        // Never intercept live API routes or remote streamed audio
+        if (rawPath.startsWith("/api/") || rawPath == "/api" || rawPath.startsWith("/audio/")) {
+            return null
+        }
+
+        val normalizedPath = when {
+            rawPath == "/" || rawPath.isBlank() -> "index.html"
+            rawPath == "/privacy" || rawPath == "/privacy-policy" -> "privacy.html"
+            rawPath == "/terms" || rawPath == "/terms-of-use" -> "terms.html"
+            rawPath == "/delete-account" -> "delete-account.html"
+            else -> rawPath.trimStart('/')
+        }
+
+        // Reject any path traversal or null-byte attempts
+        if (normalizedPath.contains("..") || normalizedPath.contains("\\") || normalizedPath.contains('\u0000')) {
+            return WebResourceResponse(
+                "text/plain",
+                "UTF-8",
+                403,
+                "Forbidden",
+                mapOf("X-Content-Type-Options" to "nosniff"),
+                ByteArrayInputStream("Forbidden".toByteArray(Charsets.UTF_8))
+            )
+        }
+
+        // Inside native Android WebView, bundled assets are already served instantaneously via shouldInterceptRequest.
+        // Return a self-unregistering worker for /sw.js so stale cached Service Workers never stall or blank navigation.
+        if (normalizedPath == "sw.js") {
+            val unregisterSw = (
+                "self.addEventListener('install',function(){self.skipWaiting();});" +
+                "self.addEventListener('activate',function(e){e.waitUntil(" +
+                "caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));})" +
+                ".then(function(){return self.registration.unregister();}));});"
+            ).toByteArray(Charsets.UTF_8)
+            val swHeaders = mapOf(
+                "Cache-Control" to "no-store, no-cache, must-revalidate",
+                "X-Content-Type-Options" to "nosniff"
+            )
+            return WebResourceResponse("application/javascript", "UTF-8", 200, "OK", swHeaders, ByteArrayInputStream(unregisterSw))
+        }
+
+        return try {
+            val stream = applicationContext.assets.open(normalizedPath)
+            val mimeType = guessAssetMimeType(normalizedPath)
+            val encoding = if (mimeType.startsWith("text/") || mimeType.contains("javascript") || mimeType.contains("json") || mimeType.contains("svg")) "UTF-8" else null
+            val headers = mapOf(
+                "Access-Control-Allow-Origin" to PRODUCTION_URL,
+                "X-Content-Type-Options" to "nosniff",
+                "Referrer-Policy" to "strict-origin-when-cross-origin",
+                "Cache-Control" to "public, max-age=86400"
+            )
+            WebResourceResponse(mimeType, encoding, 200, "OK", headers, stream)
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun interceptHttpsWebRequest(request: WebResourceRequest?): WebResourceResponse? {
+        val uri = request?.url ?: return null
+        val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return null
+
+        // Allow data/blob URIs handled internally by Chromium
+        if (scheme == "data" || scheme == "blob") {
+            return null
+        }
+
+        // Block any cleartext HTTP or untrusted schemes at the WebView firewall layer
+        if (scheme != "https") {
+            android.util.Log.w("AppFirewall", "Blocked non-HTTPS request: $uri")
+            return WebResourceResponse(
+                "text/plain",
+                "UTF-8",
+                403,
+                "Blocked by Security Firewall",
+                mapOf("X-Content-Type-Options" to "nosniff"),
+                ByteArrayInputStream(ByteArray(0))
+            )
+        }
+
+        val host = uri.host?.lowercase(Locale.ROOT) ?: ""
+
+        // Serve bundled app assets directly over the official HTTPS origin (instant load + full API/WebGL compatibility)
+        if (host == PRODUCTION_HOST && request.method?.equals("GET", ignoreCase = true) == true) {
+            val localAssetResponse = serveBundledAssetIfPresent(uri)
+            if (localAssetResponse != null) {
+                return localAssetResponse
+            }
+        }
+
+        // Firewall allowlist check for external third-party hosts
+        if (!isAllowedHttpsHost(host)) {
+            android.util.Log.w("AppFirewall", "Blocked untrusted host request: $host")
+            return WebResourceResponse(
+                "text/plain",
+                "UTF-8",
+                403,
+                "Blocked by Domain Firewall",
+                mapOf("X-Content-Type-Options" to "nosniff"),
+                ByteArrayInputStream(ByteArray(0))
+            )
+        }
+
+        return null
+    }
+
+    private fun configureServiceWorkerInterception() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                val controller = ServiceWorkerController.getInstance()
+                controller.serviceWorkerWebSettings.apply {
+                    allowFileAccess = false
+                    allowContentAccess = false
+                    cacheMode = WebSettings.LOAD_DEFAULT
+                }
+                controller.setServiceWorkerClient(object : ServiceWorkerClient() {
+                    override fun shouldInterceptRequest(request: WebResourceRequest?): WebResourceResponse? {
+                        return interceptHttpsWebRequest(request)
+                    }
+                })
+            } catch (_: Throwable) {}
+        }
+    }
+
+    private fun cancelStartupWatchdogs() {
+        startupWatchdogRunnable?.let { mainHandler.removeCallbacks(it) }
+        startupWatchdogRunnable = null
+        startupTimeoutRunnable?.let { mainHandler.removeCallbacks(it) }
+        startupTimeoutRunnable = null
+    }
+
+    private fun hideLoadingOverlay() {
+        cancelStartupWatchdogs()
+        runOnUiThread {
+            val overlay = loadingOverlay ?: return@runOnUiThread
+            if (overlay.visibility == View.VISIBLE) {
+                overlay.animate().cancel()
+                overlay.visibility = View.GONE
+            }
+        }
+    }
+
+    private fun showLoadingOverlay(status: String, showRetry: Boolean = false) {
+        runOnUiThread {
+            loadingStatusText?.text = status
+            retryLoadButton?.visibility = if (showRetry) View.VISIBLE else View.GONE
+            loadingOverlay?.apply {
+                alpha = 1f
+                visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun startInitialWebLoad(forceBundledFallback: Boolean = false) {
+        cancelStartupWatchdogs()
+        hasPageCommittedVisible = false
+        hasPageFinished = false
+        isOfflineFallbackLoaded = false
+        startupFallbackAttempted = forceBundledFallback
+        showLoadingOverlay(
+            if (forceBundledFallback) "Cargando modo directo..." else "Cargando MasterENG...",
+            showRetry = false
+        )
+
+        if (forceBundledFallback) {
+            loadBundledHtmlFallback(webView)
+        } else {
+            webView.loadUrl("$PRODUCTION_URL/")
+        }
+
+        // Stage 1 watchdog: if main HTTPS navigation hasn't committed visually within 2.8s, inject bundled HTML directly
+        val watchdog = Runnable {
+            if (!isFinishing && !isDestroyed && !hasPageCommittedVisible && !hasPageFinished && !startupFallbackAttempted) {
+                startupFallbackAttempted = true
+                android.util.Log.w("WebViewStartup", "Initial load did not commit within 2.8s, switching to bundled HTML loadDataWithBaseURL")
+                showLoadingOverlay("Preparando interfaz...", showRetry = false)
+                loadBundledHtmlFallback(webView)
+            }
+        }
+        startupWatchdogRunnable = watchdog
+        mainHandler.postDelayed(watchdog, 2800L)
+
+        // Stage 2 timeout: never leave the user stuck without feedback or a retry control
+        val timeout = Runnable {
+            if (!isFinishing && !isDestroyed && !hasPageCommittedVisible && !hasPageFinished) {
+                android.util.Log.w("WebViewStartup", "WebView still pending after 8s, showing retry button")
+                showLoadingOverlay("La carga está tardando más de lo normal.", showRetry = true)
+            }
+        }
+        startupTimeoutRunnable = timeout
+        mainHandler.postDelayed(timeout, 8000L)
+    }
+
+    private fun loadBundledHtmlFallback(targetWebView: WebView?) {
+        val view = targetWebView ?: return
+        try {
+            val html = applicationContext.assets.open("index.html").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val baseOrigin = "$PRODUCTION_URL/"
+            view.loadDataWithBaseURL(baseOrigin, html, "text/html", "UTF-8", baseOrigin)
+        } catch (e: Throwable) {
+            android.util.Log.e("WebViewFallback", "Failed to load bundled index.html fallback: ${e.message}", e)
+            showLoadingOverlay("No se pudo iniciar la interfaz. Toca Reintentar.", showRetry = true)
+        }
     }
 
     // Permission launcher for Android 13+ (POST_NOTIFICATIONS)
@@ -129,39 +454,24 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Enable hardware acceleration at Window level for high-performance WebGL and 3D Canvas
-        if (hardwareAccelerated) {
+        // Enable hardware acceleration at Window level on physical devices for high-performance WebGL;
+        // on Android Emulators (SwiftShader/Goldfish/Ranchu/Cuttlefish), WebView uses software rasterization
+        // to avoid blank/black GPU-composited frames while DOM & touch input remain active.
+        if (hardwareAccelerated && !isRunningOnEmulator()) {
             window.setFlags(
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
             )
         }
 
-        // Clean up any corrupt or misconfigured WebView cache directories and ensure structure exists
-        try {
-            val defaultWebViewDir = File(cacheDir, "WebView/Default")
-            val httpCacheDir = File(defaultWebViewDir, "HTTP Cache")
-            val badNestedCodeCache = File(httpCacheDir, "Code Cache")
-            if (badNestedCodeCache.exists()) {
-                httpCacheDir.deleteRecursively()
-            }
-            // Ensure proper code cache directories exist at both valid and expected Chromium fallback paths
-            File(defaultWebViewDir, "Code Cache/wasm").mkdirs()
-            File(defaultWebViewDir, "Code Cache/js").mkdirs()
-            File(httpCacheDir, "Code Cache/wasm").mkdirs()
-            File(httpCacheDir, "Code Cache/js").mkdirs()
-        } catch (_: Throwable) {}
-
         setContentView(R.layout.activity_main)
 
-        // Pre-warm Android native TextToSpeech engine in en-US
-        tts = TextToSpeech(applicationContext, this)
-
         webView = findViewById(R.id.webView)
-
-        // Enable hardware layer on WebView for accelerated WebGL 3D rendering
-        if (hardwareAccelerated) {
-            webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+        loadingOverlay = findViewById(R.id.loadingOverlay)
+        loadingStatusText = findViewById(R.id.loadingStatusText)
+        retryLoadButton = findViewById(R.id.retryLoadButton)
+        retryLoadButton?.setOnClickListener {
+            startInitialWebLoad(forceBundledFallback = true)
         }
 
         // Handle window insets gracefully for system status bar & navigation bar
@@ -171,39 +481,125 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             insets
         }
 
-        // Configure WebView settings with strict NO_CACHE to ensure always querying live Render app
+        configureWebView(webView)
+        configureServiceWorkerInterception()
+
+        // Register download complete broadcast receiver
+        val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(downloadCompleteReceiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            registerReceiver(downloadCompleteReceiver, filter)
+        }
+
+        // Intercept Android Back Button so user can navigate back in WebView history if canGoBack() is true
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (isForceUpdateActive) {
+                    // Prevent leaving the force update screen
+                    return
+                }
+                if (webView.canGoBack()) {
+                    webView.goBack()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
+
+        // Always start menus & login strictly in Portrait (vertical) orientation
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+
+        // Resilient loading: bundled assets are served directly via HTTPS interceptor with automatic fallback watchdog
+        if (savedInstanceState != null) {
+            webView.restoreState(savedInstanceState)
+            hideLoadingOverlay()
+        } else {
+            startInitialWebLoad(forceBundledFallback = false)
+        }
+
+        // Defer non-critical startup work (TTS engine, update check, notification permission) so WebView renders first
+        webView.postDelayed({
+            if (!isFinishing && !isDestroyed) {
+                try {
+                    if (tts == null) {
+                        tts = TextToSpeech(applicationContext, this)
+                    }
+                } catch (_: Throwable) {}
+                checkForAppUpdate()
+                checkAndRequestAppPermissions()
+            }
+        }, 1200L)
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun configureWebView(targetWebView: WebView) {
+        // On physical devices use LAYER_TYPE_NONE (full GPU hardware acceleration & WebGL).
+        // On Android Emulators (Goldfish/Ranchu/Cuttlefish SwiftShader), Chromium's hardware DrawGLFunctor
+        // can output a solid blank frame even though DOM & touch events work; LAYER_TYPE_SOFTWARE forces
+        // Chromium's CPU Skia rasterizer to paint directly to Canvas so the entire UI renders visibly.
+        val emulatorMode = isRunningOnEmulator()
+        targetWebView.setLayerType(
+            if (emulatorMode) View.LAYER_TYPE_SOFTWARE else View.LAYER_TYPE_NONE,
+            null
+        )
+        android.util.Log.i("WebViewRender", "Configured WebView layerType=${if (emulatorMode) "SOFTWARE (emulator)" else "NONE (hardware)"}")
+        targetWebView.setBackgroundColor(Color.parseColor("#0E1015"))
+        targetWebView.visibility = View.VISIBLE
+        targetWebView.isFocusable = true
+        targetWebView.isFocusableInTouchMode = true
+        targetWebView.requestFocus()
+
+        try {
+            CookieManager.getInstance().setAcceptCookie(true)
+            CookieManager.getInstance().setAcceptThirdPartyCookies(targetWebView, true)
+        } catch (_: Throwable) {}
+
+        // Configure hardened WebView settings (HTTPS-only, no unsafe file URI universal access)
         @Suppress("DEPRECATION")
-        webView.settings.apply {
+        targetWebView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
             databaseEnabled = true
-            cacheMode = WebSettings.LOAD_NO_CACHE
+            cacheMode = WebSettings.LOAD_DEFAULT
             mediaPlaybackRequiresUserGesture = false
 
             // WebGL & Rendering configurations
             loadsImagesAutomatically = true
-            javaScriptCanOpenWindowsAutomatically = true
+            javaScriptCanOpenWindowsAutomatically = false
             loadWithOverviewMode = true
             useWideViewPort = true
             displayZoomControls = false
             builtInZoomControls = false
             setSupportZoom(false)
 
-            allowFileAccess = true
-            allowContentAccess = true
-            allowFileAccessFromFileURLs = true
-            allowUniversalAccessFromFileURLs = true
+            // Security hardening: HTTPS-only domain allowlist firewall handles transport & host validation;
+            // disable GMS SafeBrowsing IPC to avoid navigation stalls on emulators without synced GMS DBs.
+            allowFileAccess = false
+            allowContentAccess = false
+            allowFileAccessFromFileURLs = false
+            allowUniversalAccessFromFileURLs = false
+            saveFormData = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                safeBrowsingEnabled = false
+            }
         }
 
-        // Strictly clear cache to guarantee loading latest deployed changes
-        webView.clearCache(true)
+        // Only clear WebView cache when app asset revision changes (preserves V8 JS bytecode & HTTP cache for instant startup)
+        val cachePrefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val currentAssetRev = 54
+        if (cachePrefs.getInt("webview_asset_rev", 0) != currentAssetRev) {
+            targetWebView.clearCache(true)
+            cachePrefs.edit().putInt("webview_asset_rev", currentAssetRev).apply()
+        }
 
         val isAppDebuggable = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
         android.webkit.WebView.setWebContentsDebuggingEnabled(isAppDebuggable)
 
         // Native Android Download listener for Blobs, Base64 data URIs, and HTTP/HTTPS PDFs
-        webView.setDownloadListener { url, userAgent, contentDisposition, mimetype, _ ->
+        targetWebView.setDownloadListener { url, userAgent, contentDisposition, mimetype, _ ->
             try {
                 if (url.startsWith("blob:") || url.startsWith("data:")) {
                     handleBlobOrDataDownload(url, mimetype, contentDisposition)
@@ -216,16 +612,8 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             }
         }
 
-        // Register download complete broadcast receiver
-        val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(downloadCompleteReceiver, filter, Context.RECEIVER_EXPORTED)
-        } else {
-            registerReceiver(downloadCompleteReceiver, filter)
-        }
-
         // WebChromeClient with automatic microphone permissions for Cuentos Speaking Coach
-        webView.webChromeClient = object : WebChromeClient() {
+        targetWebView.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest?) {
                 if (request == null) return
                 runOnUiThread {
@@ -252,41 +640,125 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 }
             }
 
+            override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                super.onProgressChanged(view, newProgress)
+                if (newProgress >= 90 && (hasPageCommittedVisible || hasPageFinished)) {
+                    hideLoadingOverlay()
+                }
+            }
+
             override fun onConsoleMessage(consoleMessage: android.webkit.ConsoleMessage?): Boolean {
-                android.util.Log.e("WebConsole", "${consoleMessage?.message()} [line ${consoleMessage?.lineNumber()} of ${consoleMessage?.sourceId()}]")
+                val raw = consoleMessage?.message() ?: return true
+                // Filter noisy third-party library dev notices while preserving real errors
+                if (raw.contains("cdn.tailwindcss.com should not be used in production") ||
+                    raw.contains("meshopt_decoder is using experimental SIMD")) {
+                    return true
+                }
+                val msg = "$raw [line ${consoleMessage.lineNumber()} of ${consoleMessage.sourceId()}]"
+                when (consoleMessage.messageLevel()) {
+                    android.webkit.ConsoleMessage.MessageLevel.ERROR -> android.util.Log.e("WebConsole", msg)
+                    android.webkit.ConsoleMessage.MessageLevel.WARNING -> android.util.Log.w("WebConsole", msg)
+                    android.webkit.ConsoleMessage.MessageLevel.DEBUG -> android.util.Log.d("WebConsole", msg)
+                    else -> android.util.Log.i("WebConsole", msg)
+                }
                 return true
             }
         }
 
-        // WebViewClient to keep all navigation inside WebView, inject environment config, and fallback to local assets on error
-        webView.webViewClient = object : WebViewClient() {
+        // WebViewClient with HTTPS local asset serving, domain firewall, render recovery, and secure external navigation
+        targetWebView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? {
+                return interceptHttpsWebRequest(request) ?: super.shouldInterceptRequest(view, request)
+            }
+
+            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                if (!hasPageCommittedVisible) {
+                    loadingStatusText?.text = "Cargando MasterENG..."
+                }
+            }
+
+            override fun onPageCommitVisible(view: WebView?, url: String?) {
+                super.onPageCommitVisible(view, url)
+                hasPageCommittedVisible = true
+                hideLoadingOverlay()
+            }
+
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                hasPageFinished = true
+                hideLoadingOverlay()
                 val apiKey = BuildConfig.GEMINI_API_KEY
-                view?.evaluateJavascript("window.GEMINI_API_KEY = '$apiKey';", null)
+                if (apiKey.isNotBlank() && apiKey != "your_api_key_here") {
+                    val quotedKey = JSONObject.quote(apiKey)
+                    view?.evaluateJavascript("window.GEMINI_API_KEY = $quotedKey;", null)
+                }
+                // Verify DOM actually mounted; auto-fallback if an empty error document loaded
+                view?.evaluateJavascript(
+                    "(function(){return Boolean(document.getElementById('view-auth')||document.getElementById('view-home'));})()"
+                ) { result ->
+                    if (result == "false" && !startupFallbackAttempted) {
+                        startupFallbackAttempted = true
+                        showLoadingOverlay("Preparando interfaz...", showRetry = false)
+                        loadBundledHtmlFallback(view)
+                    }
+                }
+            }
+
+            override fun onReceivedHttpError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                errorResponse: WebResourceResponse?
+            ) {
+                super.onReceivedHttpError(view, request, errorResponse)
+                if (request?.isForMainFrame == true && !startupFallbackAttempted) {
+                    android.util.Log.w("WebViewHttp", "Main frame HTTP ${errorResponse?.statusCode} for ${request.url}, falling back to bundled HTML")
+                    startupFallbackAttempted = true
+                    view?.post { loadBundledHtmlFallback(view) }
+                }
+            }
+
+            override fun onReceivedSslError(
+                view: WebView?,
+                handler: SslErrorHandler?,
+                error: SslError?
+            ) {
+                handler?.cancel()
+                android.util.Log.w("WebViewSsl", "SSL error on ${error?.url}: ${error?.primaryError}")
+                if (!hasPageCommittedVisible && !startupFallbackAttempted) {
+                    startupFallbackAttempted = true
+                    view?.post { loadBundledHtmlFallback(view) }
+                }
             }
 
             private fun handleShouldOverrideUrl(url: String): Boolean {
                 if (url.isBlank()) return false
 
-                // Recursos internos que permanecen dentro del WebView
-                if (url.startsWith("file:///android_asset/") ||
-                    url.startsWith("data:") ||
-                    url.startsWith("blob:")
-                ) {
+                val parsed = try { Uri.parse(url) } catch (_: Throwable) { return true }
+                val scheme = parsed.scheme?.lowercase(Locale.ROOT) ?: ""
+
+                // Block dangerous schemes (javascript:, file:, content:, intent:, http:)
+                if (scheme != "https") {
+                    android.util.Log.w("AppFirewall", "Blocked unsafe navigation scheme: $scheme")
+                    return true
+                }
+
+                val host = parsed.host?.lowercase(Locale.ROOT) ?: ""
+                if (host == PRODUCTION_HOST) {
                     return false
                 }
 
-                // Interceptar URLs de autenticación de Google (OAuth) o enlaces externos
-                val isGoogleAuth = url.contains("accounts.google.com") || url.contains("cuentas.google.com")
-                val isAppHost = url.startsWith("https://english-app-frontend-3j9w.onrender.com")
-
-                if (isGoogleAuth || !isAppHost) {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                // Open trusted external HTTPS links (Google OAuth, Play Store, etc.) in external browser
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW, parsed)
                     startActivity(intent)
-                    return true
+                } catch (e: Throwable) {
+                    android.util.Log.w("AppFirewall", "Could not open external URL: ${e.message}")
                 }
-                return false
+                return true
             }
 
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
@@ -299,18 +771,59 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 return handleShouldOverrideUrl(url ?: "")
             }
 
+            override fun onRenderProcessGone(
+                view: WebView?,
+                detail: RenderProcessGoneDetail?
+            ): Boolean {
+                val didCrash = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    detail?.didCrash() == true
+                } else {
+                    true
+                }
+                android.util.Log.e("WebViewRender", "Render process gone (didCrash=$didCrash), recovering...")
+                if (renderProcessRecoveryCount >= 2 || isFinishing || isDestroyed) {
+                    return false
+                }
+                renderProcessRecoveryCount++
+                runOnUiThread {
+                    try {
+                        val rootLayout = findViewById<FrameLayout>(R.id.rootLayout) ?: return@runOnUiThread
+                        val crashedView = view ?: webView
+                        rootLayout.removeView(crashedView)
+                        crashedView.destroy()
+
+                        val freshWebView = WebView(this@MainActivity).apply {
+                            id = R.id.webView
+                            layoutParams = FrameLayout.LayoutParams(
+                                FrameLayout.LayoutParams.MATCH_PARENT,
+                                FrameLayout.LayoutParams.MATCH_PARENT
+                            )
+                        }
+                        rootLayout.addView(freshWebView, 0)
+                        webView = freshWebView
+                        configureWebView(freshWebView)
+                        startInitialWebLoad(forceBundledFallback = true)
+                    } catch (e: Throwable) {
+                        android.util.Log.e("WebViewRender", "Failed to recover WebView: ${e.message}", e)
+                    }
+                }
+                return true
+            }
+
             override fun onReceivedError(
                 view: WebView?,
                 request: WebResourceRequest?,
                 error: WebResourceError?
             ) {
                 super.onReceivedError(view, request, error)
-                if (request?.isForMainFrame == true) {
+                if (request?.isForMainFrame == true && !isOfflineFallbackLoaded) {
+                    isOfflineFallbackLoaded = true
                     val failingUrl = request.url?.toString() ?: ""
-                    if (!failingUrl.startsWith("file:///android_asset/") && !isOfflineFallbackLoaded) {
-                        isOfflineFallbackLoaded = true
-                        view?.post {
-                            view.loadUrl(LOCAL_ASSET_URL)
+                    view?.post {
+                        if (!failingUrl.startsWith(PRODUCTION_URL)) {
+                            view.loadUrl(PRODUCTION_URL)
+                        } else {
+                            loadBundledHtmlFallback(view)
                         }
                     }
                 }
@@ -324,52 +837,22 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 failingUrl: String?
             ) {
                 super.onReceivedError(view, errorCode, description, failingUrl)
-                if (failingUrl != null && !failingUrl.startsWith("file:///android_asset/") && !isOfflineFallbackLoaded) {
+                if (failingUrl != null && !isOfflineFallbackLoaded) {
                     isOfflineFallbackLoaded = true
                     view?.post {
-                        view.loadUrl(LOCAL_ASSET_URL)
+                        if (!failingUrl.startsWith(PRODUCTION_URL)) {
+                            view.loadUrl(PRODUCTION_URL)
+                        } else {
+                            loadBundledHtmlFallback(view)
+                        }
                     }
                 }
             }
         }
 
         // Expose native TextToSpeech, SharedPreferences, File Downloads, and Notification bridge to JavaScript
-        webView.addJavascriptInterface(AndroidNativeBridge(), "AndroidBridge")
-        webView.addJavascriptInterface(AndroidNativeBridge(), "AndroidInterface")
-
-        // Intercept Android Back Button so user can navigate back in WebView history if canGoBack() is true
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (isForceUpdateActive) {
-                    // Prevent leaving the force update screen
-                    return
-                }
-                if (webView.canGoBack()) {
-                    webView.goBack()
-                } else {
-                    isEnabled = false
-                    onBackPressedDispatcher.onBackPressed()
-                }
-            }
-        })
-
-        // Request runtime permissions and schedule daily study reminder
-        checkAndRequestAppPermissions()
-
-        // Asynchronous check for mandatory in-app force update
-        checkForAppUpdate()
-
-        // Resilient loading: if savedInstanceState is present, restore WebView state without reloading; otherwise load URL
-        if (savedInstanceState != null) {
-            webView.restoreState(savedInstanceState)
-        } else {
-            if (isNetworkAvailable()) {
-                webView.loadUrl(PRODUCTION_URL)
-            } else {
-                isOfflineFallbackLoaded = true
-                webView.loadUrl(LOCAL_ASSET_URL)
-            }
-        }
+        targetWebView.addJavascriptInterface(AndroidNativeBridge(), "AndroidBridge")
+        targetWebView.addJavascriptInterface(AndroidNativeBridge(), "AndroidInterface")
     }
 
     private fun handleBlobOrDataDownload(url: String, mimetype: String, contentDisposition: String) {
@@ -642,7 +1125,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun checkAndRequestAppPermissions() {
-        // Notification permission for Android 13+ (TIRAMISU)
+        // Notification permission for Android 13+ (TIRAMISU); microphone is requested on-demand when Speaking Coach opens
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -651,11 +1134,6 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             }
         } else {
             scheduleDailyStudyReminder(21, 0)
-        }
-
-        // Microphone permission for Speaking Coach
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
     }
 
@@ -743,25 +1221,35 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             }
         }
 
-        // Screen orientation controller for 3D world and user toggle
+        // Screen orientation controller: mandatory Landscape for 3D worlds, automatic Portrait for menus
         @JavascriptInterface
         fun setScreenOrientation(mode: String) {
             runOnUiThread {
                 try {
                     when (mode.lowercase().trim()) {
                         "landscape" -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                        "portrait" -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                        "portrait" -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                         "reverse_landscape" -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
                         "reverse_portrait" -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT
-                        "sensor" -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR
-                        "unspecified" -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                        "sensor" -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                        "unspecified" -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                         "toggle" -> toggleScreenOrientation()
-                        else -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                        else -> requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                     }
                 } catch (e: Throwable) {
                     android.util.Log.e("Orientation", "Error setting orientation: ${e.message}")
                 }
             }
+        }
+
+        @JavascriptInterface
+        fun lockPortrait() {
+            setScreenOrientation("portrait")
+        }
+
+        @JavascriptInterface
+        fun lockLandscape() {
+            setScreenOrientation("landscape")
         }
 
         @JavascriptInterface
@@ -771,7 +1259,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             runOnUiThread {
                 try {
                     requestedOrientation = if (isLandscape) {
-                        ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                        ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                     } else {
                         ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                     }
@@ -887,6 +1375,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     }
 
     override fun onDestroy() {
+        cancelStartupWatchdogs()
         try {
             unregisterReceiver(downloadCompleteReceiver)
         } catch (_: Throwable) {}

@@ -1,5 +1,5 @@
-// mastereng-pwa-v50 Service Worker Network-First with Offline App Shell & Branded Fallback
-const CACHE_NAME = 'mastereng-pwa-v50-' + Date.now();
+// mastereng-pwa-v52 Service Worker Stale-While-Revalidate + Offline App Shell
+const CACHE_NAME = 'mastereng-pwa-v52';
 const OFFLINE_FALLBACK_URL = './offline.html';
 const CORE_ASSETS = [
   './',
@@ -106,29 +106,32 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // Activos estáticos (JS, CSS, imágenes, fuentes): Cache-First / Stale-While-Revalidate para arranque instantáneo
   e.respondWith(
-    fetch(e.request)
-      .then((netRes) => {
-        if (netRes && netRes.ok && (netRes.type === 'basic' || netRes.type === 'cors')) {
-          const clone = netRes.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
-        }
-        return netRes;
-      })
-      .catch(async () => {
-        const cached = await caches.match(e.request);
-        if (cached) return cached;
-        if (e.request.destination === 'image') {
-          const fallbackImg = await caches.match('./images/app_hero_logo.svg');
-          if (fallbackImg) return fallbackImg;
-        }
-        if (e.request.destination === 'style' || e.request.destination === 'script' || e.request.destination === 'font') {
-          return new Response('', { status: 200, headers: { 'Content-Type': e.request.destination === 'style' ? 'text/css' : 'text/plain' } });
-        }
-        if (e.request.destination === 'audio' || e.request.url.endsWith('.wav') || e.request.url.endsWith('.mp3')) {
-          return new Response('', { status: 404 });
-        }
-        return caches.match(OFFLINE_FALLBACK_URL) || new Response('', { status: 503 });
-      })
+    caches.match(e.request).then((cached) => {
+      const networkFetch = fetch(e.request)
+        .then((netRes) => {
+          if (netRes && netRes.ok && (netRes.type === 'basic' || netRes.type === 'cors')) {
+            const clone = netRes.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+          }
+          return netRes;
+        })
+        .catch(async () => {
+          if (cached) return cached;
+          if (e.request.destination === 'image') {
+            const fallbackImg = await caches.match('./images/app_hero_logo.svg');
+            if (fallbackImg) return fallbackImg;
+          }
+          if (e.request.destination === 'style' || e.request.destination === 'script' || e.request.destination === 'font') {
+            return new Response('', { status: 200, headers: { 'Content-Type': e.request.destination === 'style' ? 'text/css' : 'text/plain' } });
+          }
+          if (e.request.destination === 'audio' || e.request.url.endsWith('.wav') || e.request.url.endsWith('.mp3')) {
+            return new Response('', { status: 404 });
+          }
+          return (await caches.match(OFFLINE_FALLBACK_URL)) || new Response('', { status: 503 });
+        });
+      return cached || networkFetch;
+    })
   );
 });

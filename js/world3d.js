@@ -6217,6 +6217,13 @@ ensureOrbitControls();
 
   let portraitWarningDismissed = false;
 
+  function isWorld3DLobbyVisible() {
+    if (typeof document === 'undefined') return false;
+    const lobbyEl = document.getElementById('world3d-selection-hub');
+    if (!lobbyEl) return false;
+    return !lobbyEl.classList.contains('hidden') && lobbyEl.style.display !== 'none';
+  }
+
   function ensurePortraitWarningOverlay() {
     if (typeof document === 'undefined') return null;
     let overlay = document.getElementById('world3dPortraitWarningOverlay');
@@ -6227,12 +6234,12 @@ ensureOrbitControls();
     overlay.id = 'world3dPortraitWarningOverlay';
     overlay.setAttribute('role', 'alertdialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', 'Advertencia de orientación vertical en Entorno 3D');
+    overlay.setAttribute('aria-label', 'Modo horizontal obligatorio en Mundos 3D');
     overlay.style.cssText = [
       'position: fixed',
       'inset: 0',
-      'z-index: 99990',
-      'background: rgba(15, 18, 26, 0.94)',
+      'z-index: 99995',
+      'background: rgba(7, 11, 20, 0.97)',
       'backdrop-filter: none !important',
       '-webkit-backdrop-filter: none !important',
       'display: none',
@@ -6245,27 +6252,27 @@ ensureOrbitControls();
     ].join('; ');
 
     overlay.innerHTML = `
-      <div style="max-width: 390px; width: 100%; background: linear-gradient(145deg, rgba(15,23,42,0.98), rgba(30,27,75,0.96)); border: 2px solid rgba(168,85,247,0.75); border-radius: 24px; padding: 24px 20px; box-shadow: 0 25px 60px rgba(0,0,0,0.85), 0 0 35px rgba(168,85,247,0.35); color: #f8fafc;">
-        <div style="width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 20px; background: rgba(168,85,247,0.2); border: 1.5px solid rgba(192,132,252,0.6); display: flex; align-items: center; justify-content: center; font-size: 34px; animation: world3dRotatePhonePulse 1.8s ease-in-out infinite;">
+      <div style="max-width: 390px; width: 100%; background: linear-gradient(145deg, rgba(15,23,42,0.99), rgba(22,33,62,0.98)); border: 2px solid rgba(245,158,11,0.75); border-radius: 24px; padding: 26px 22px; box-shadow: 0 25px 60px rgba(0,0,0,0.88), 0 0 36px rgba(245,158,11,0.22); color: #f8fafc;">
+        <div style="width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 20px; background: rgba(245,158,11,0.16); border: 1.5px solid rgba(251,191,36,0.65); display: flex; align-items: center; justify-content: center; font-size: 36px; animation: world3dRotatePhonePulse 1.8s ease-in-out infinite;">
           📲
         </div>
-        <div style="display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(245,158,11,0.2); border: 1px solid rgba(251,191,36,0.6); color: #fcd34d; font-size: 10px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px;">
-          ⚠️ Orientación Vertical Detectada (Portrait)
+        <div style="display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(239,68,68,0.18); border: 1px solid rgba(248,113,113,0.65); color: #fca5a5; font-size: 10px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px;">
+          🔒 Modo Horizontal Obligatorio
         </div>
         <h3 style="font-size: 18px; font-weight: 900; color: #ffffff; margin: 0 0 8px; line-height: 1.25;">
-          Gira tu pantalla a Modo Horizontal (Landscape)
+          Gira tu celular en Horizontal para explorar los Mundos 3D
         </h3>
         <p style="font-size: 12.5px; color: #cbd5e1; line-height: 1.5; margin: 0 0 18px;">
-          El portal <strong>Entorno 3D</strong> está diseñado en formato panorámico <strong>Landscape</strong> para evitar que los controles cubran los objetos 3D interactivos.
+          Todos los <strong>Mundos 3D</strong> requieren pantalla panorámica <strong>Horizontal (Landscape)</strong> para jugar cómodamente. Al salir, el menú volverá automáticamente a vertical.
         </p>
         <div style="display: flex; flex-direction: column; gap: 10px;">
           <button type="button" onclick="window.forceWorldTourLandscapeNow()"
-            style="width: 100%; padding: 12px 16px; border-radius: 14px; background: linear-gradient(90deg, #9333ea, #4f46e5); color: #ffffff; font-weight: 800; font-size: 13px; border: 1px solid rgba(192,132,252,0.7); cursor: pointer; box-shadow: 0 8px 20px rgba(147,51,234,0.45);">
-            🔄 Rotar a Horizontal Automáticamente
+            style="width: 100%; padding: 12px 16px; border-radius: 14px; background: linear-gradient(90deg, #f59e0b, #ea580c); color: #0f172a; font-weight: 900; font-size: 13px; border: 1px solid rgba(253,224,71,0.8); cursor: pointer; box-shadow: 0 8px 20px rgba(245,158,11,0.35);">
+            🔄 Activar Modo Horizontal Ahora
           </button>
-          <button type="button" onclick="window.dismissWorldTourPortraitWarning()"
-            style="width: 100%; padding: 9px 14px; border-radius: 12px; background: rgba(30,41,59,0.85); color: #94a3b8; font-weight: 700; font-size: 11.5px; border: 1px solid rgba(100,116,139,0.4); cursor: pointer;">
-            Continuar en vertical de todos modos
+          <button type="button" onclick="if(typeof window.returnToMainPortals==='function'){ window.returnToMainPortals(event); } else if(window.MasterRouter){ window.MasterRouter.returnToPortals(event); }"
+            style="width: 100%; padding: 10px 14px; border-radius: 12px; background: rgba(30,41,59,0.9); color: #cbd5e1; font-weight: 700; font-size: 12px; border: 1px solid rgba(148,163,184,0.35); cursor: pointer;">
+            ← Volver al Menú Vertical
           </button>
         </div>
       </div>
@@ -6283,6 +6290,7 @@ ensureOrbitControls();
 
   function isWorldTourViewVisible() {
     if (typeof document === 'undefined') return false;
+    if (isWorld3DLobbyVisible()) return false;
     const viewEl = document.getElementById('view-worldtour');
     if (!viewEl) return Boolean(isWorldTourActive);
     const hasHiddenClass = viewEl.classList.contains('hidden');
@@ -6302,17 +6310,13 @@ ensureOrbitControls();
 
     const isPortrait = window.innerHeight > window.innerWidth;
     if (!isPortrait) {
-      // En cuanto el usuario está en horizontal, ocultar advertencia y reactivar detector para futuros giros
       overlay.style.display = 'none';
       portraitWarningDismissed = false;
       return;
     }
 
-    if (!portraitWarningDismissed) {
-      overlay.style.display = 'flex';
-    } else {
-      overlay.style.display = 'none';
-    }
+    // Modo horizontal estrictamente obligatorio en todos los mundos 3D
+    overlay.style.display = 'flex';
   }
   global.checkWorldTourOrientationWarning = checkWorldTourOrientationWarning;
   if (typeof window !== 'undefined') window.checkWorldTourOrientationWarning = checkWorldTourOrientationWarning;
@@ -6320,8 +6324,15 @@ ensureOrbitControls();
   function enforceWorldTourLandscape() {
     portraitWarningDismissed = false;
     try {
-      if (typeof window !== 'undefined' && window.AndroidBridge && typeof window.AndroidBridge.setScreenOrientation === 'function') {
-        window.AndroidBridge.setScreenOrientation('landscape');
+      if (typeof window !== 'undefined' && window.AndroidBridge) {
+        if (typeof window.AndroidBridge.lockLandscape === 'function') {
+          window.AndroidBridge.lockLandscape();
+        } else if (typeof window.AndroidBridge.setScreenOrientation === 'function') {
+          window.AndroidBridge.setScreenOrientation('landscape');
+        }
+      }
+      if (typeof window !== 'undefined' && window.AndroidInterface && typeof window.AndroidInterface.setScreenOrientation === 'function') {
+        window.AndroidInterface.setScreenOrientation('landscape');
       }
     } catch (_) {}
     try {
@@ -6340,11 +6351,14 @@ ensureOrbitControls();
     portraitWarningDismissed = false;
     try {
       if (typeof window !== 'undefined' && window.AndroidBridge) {
-        if (typeof window.AndroidBridge.setScreenOrientation === 'function') {
+        if (typeof window.AndroidBridge.lockLandscape === 'function') {
+          window.AndroidBridge.lockLandscape();
+        } else if (typeof window.AndroidBridge.setScreenOrientation === 'function') {
           window.AndroidBridge.setScreenOrientation('landscape');
-        } else if (typeof window.AndroidBridge.toggleScreenOrientation === 'function') {
-          window.AndroidBridge.toggleScreenOrientation();
         }
+      }
+      if (typeof window !== 'undefined' && window.AndroidInterface && typeof window.AndroidInterface.setScreenOrientation === 'function') {
+        window.AndroidInterface.setScreenOrientation('landscape');
       }
     } catch (_) {}
     try {
@@ -6361,16 +6375,11 @@ ensureOrbitControls();
 
     setTimeout(function () {
       if (window.innerHeight > window.innerWidth) {
-        // Si el navegador web bloquea el giro automático sin sensor físico, permitir usar la vista pero avisar
-        portraitWarningDismissed = true;
-        const overlay = document.getElementById('world3dPortraitWarningOverlay');
-        if (overlay) overlay.style.display = 'none';
         if (typeof showFloatingToast === 'function') {
-          showFloatingToast('🔄 Desbloquea el giro automático de tu teléfono y colócalo en horizontal', '📱');
+          showFloatingToast('🔒 Gira tu celular en posición horizontal para entrar al Mundo 3D', '📱');
         }
-      } else {
-        checkWorldTourOrientationWarning();
       }
+      checkWorldTourOrientationWarning();
       onWindowResize();
     }, 260);
   }
@@ -6378,38 +6387,22 @@ ensureOrbitControls();
   if (typeof window !== 'undefined') window.forceWorldTourLandscapeNow = forceWorldTourLandscapeNow;
 
   function dismissWorldTourPortraitWarning() {
-    portraitWarningDismissed = true;
-    const overlay = typeof document !== 'undefined' ? document.getElementById('world3dPortraitWarningOverlay') : null;
-    if (overlay) overlay.style.display = 'none';
+    // Orientación horizontal obligatoria en mundos 3D: volver a comprobar en lugar de permitir modo vertical
+    forceWorldTourLandscapeNow();
   }
   global.dismissWorldTourPortraitWarning = dismissWorldTourPortraitWarning;
   if (typeof window !== 'undefined') window.dismissWorldTourPortraitWarning = dismissWorldTourPortraitWarning;
 
   function toggleScreenOrientation() {
-    if (typeof window !== 'undefined' && window.AndroidBridge && typeof window.AndroidBridge.toggleScreenOrientation === 'function') {
-      const mode = window.AndroidBridge.toggleScreenOrientation();
-      if (mode === 'portrait') {
-        portraitWarningDismissed = true;
-      } else {
-        portraitWarningDismissed = false;
-      }
-      setTimeout(checkWorldTourOrientationWarning, 200);
+    if (isWorldTourViewVisible()) {
+      enforceWorldTourLandscape();
       if (typeof showFloatingToast === 'function') {
-        showFloatingToast(mode === 'landscape' ? '🔄 Modo Horizontal Activado' : '🔄 Modo Vertical Activado', '📱');
+        showFloatingToast('🔒 Los Mundos 3D requieren orientación horizontal obligatoria', '📱');
       }
       return;
     }
-    try {
-      if (typeof screen !== 'undefined' && screen.orientation) {
-        if (window.innerWidth < window.innerHeight && screen.orientation.lock) {
-          screen.orientation.lock('landscape').catch(() => {});
-        } else if (screen.orientation.unlock) {
-          screen.orientation.unlock();
-        }
-      }
-    } catch (_) {}
-    if (typeof showFloatingToast === 'function') {
-      showFloatingToast('🔄 Gira tu dispositivo para alternar orientación', '📱');
+    if (typeof window !== 'undefined' && typeof window.enforceAppPortraitOrientation === 'function') {
+      window.enforceAppPortraitOrientation();
     }
   }
   global.toggleScreenOrientation = toggleScreenOrientation;
@@ -9618,110 +9611,246 @@ ensureOrbitControls();
   const WORLD3D_LOBBY_META = [
     {
       id: 'house',
-      icon: '🏠',
+      image: 'images/world_house.jpg',
       titleEs: 'Casa y Jardín',
       nameEn: 'House & Garden',
       nameEs: 'Casa y Jardín',
       level: 'A1 - B1',
       zoneTag: 'Sala • Cocina • Estudio',
       accentHex: '#a855f7',
-      glowRgba: 'rgba(168, 85, 247, 0.42)',
-      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(168,85,247,0.34) 0%, rgba(17,24,39,0.96) 65%, #070b14 100%)',
+      glowRgba: 'rgba(168, 85, 247, 0.48)',
+      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(168,85,247,0.32) 0%, rgba(15,23,42,0.96) 65%, #070b14 100%)',
       loadingThemeBg: 'radial-gradient(circle at center, #111827 0%, #06080f 100%)'
     },
     {
       id: 'supermarket',
-      icon: '🛒',
+      image: 'images/world_supermarket.jpg',
       titleEs: 'Supermercado',
       nameEn: 'Supermarket',
       nameEs: 'Supermercado',
       level: 'A1 - B1',
       zoneTag: 'Pasillos • Frutas • Caja',
       accentHex: '#0ea5e9',
-      glowRgba: 'rgba(14, 165, 233, 0.42)',
-      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(14,165,233,0.34) 0%, rgba(17,24,39,0.96) 65%, #070b14 100%)',
+      glowRgba: 'rgba(14, 165, 233, 0.48)',
+      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(14,165,233,0.32) 0%, rgba(15,23,42,0.96) 65%, #070b14 100%)',
       loadingThemeBg: 'radial-gradient(circle at center, #111827 0%, #06080f 100%)'
     },
     {
       id: 'restaurant',
-      icon: '🍽️',
+      image: 'images/world_restaurant.jpg',
       titleEs: 'Restaurante',
       nameEn: 'Restaurant',
       nameEs: 'Restaurante',
       level: 'A2 - B2',
       zoneTag: 'Mesas • Menú • Cocina',
       accentHex: '#f59e0b',
-      glowRgba: 'rgba(245, 158, 11, 0.42)',
-      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(245,158,11,0.34) 0%, rgba(17,24,39,0.96) 65%, #070b14 100%)',
+      glowRgba: 'rgba(245, 158, 11, 0.48)',
+      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(245,158,11,0.32) 0%, rgba(15,23,42,0.96) 65%, #070b14 100%)',
       loadingThemeBg: 'radial-gradient(circle at center, #111827 0%, #06080f 100%)'
     },
     {
       id: 'hotel',
-      icon: '🏨',
+      image: 'images/world_hotel.jpg',
       titleEs: 'Hotel',
       nameEn: 'Grand Hotel',
       nameEs: 'Hotel',
       level: 'A2 - B2',
       zoneTag: 'Recepción • Lobby • Suite',
       accentHex: '#eab308',
-      glowRgba: 'rgba(234, 179, 8, 0.42)',
-      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(234,179,8,0.34) 0%, rgba(17,24,39,0.96) 65%, #070b14 100%)',
+      glowRgba: 'rgba(234, 179, 8, 0.48)',
+      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(234,179,8,0.32) 0%, rgba(15,23,42,0.96) 65%, #070b14 100%)',
       loadingThemeBg: 'radial-gradient(circle at center, #111827 0%, #06080f 100%)'
     },
     {
       id: 'dating',
-      icon: '🕯️',
+      image: 'images/world_dating.jpg',
       titleEs: 'Cita Romántica',
       nameEn: 'Romantic Date',
       nameEs: 'Cita Romántica',
       level: 'B1 - B2',
       zoneTag: 'Terraza • Conversación • Mesero',
       accentHex: '#f43f5e',
-      glowRgba: 'rgba(244, 63, 94, 0.42)',
-      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(244,63,94,0.34) 0%, rgba(17,24,39,0.96) 65%, #070b14 100%)',
+      glowRgba: 'rgba(244, 63, 94, 0.48)',
+      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(244,63,94,0.32) 0%, rgba(15,23,42,0.96) 65%, #070b14 100%)',
       loadingThemeBg: 'radial-gradient(circle at center, #111827 0%, #06080f 100%)'
     },
     {
       id: 'garden',
-      icon: '🌿',
+      image: 'images/world_garden.jpg',
       titleEs: 'Jardín Botánico',
       nameEn: 'Botanical Garden',
       nameEs: 'Jardín Botánico',
       level: 'A1 - B1',
       zoneTag: 'Flora • Invernadero • Fuente',
       accentHex: '#10b981',
-      glowRgba: 'rgba(16, 185, 129, 0.42)',
-      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(16,185,129,0.34) 0%, rgba(17,24,39,0.96) 65%, #070b14 100%)',
+      glowRgba: 'rgba(16, 185, 129, 0.48)',
+      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(16,185,129,0.32) 0%, rgba(15,23,42,0.96) 65%, #070b14 100%)',
       loadingThemeBg: 'radial-gradient(circle at center, #111827 0%, #06080f 100%)'
     },
     {
       id: 'space',
-      icon: '🚀',
+      image: 'images/world_space.jpg',
       titleEs: 'Estación Espacial',
       nameEn: 'Space Station',
       nameEs: 'Estación Espacial',
       level: 'B1 - B2',
       zoneTag: 'Laboratorio • Esclusa • Órbita',
       accentHex: '#38bdf8',
-      glowRgba: 'rgba(56, 189, 248, 0.45)',
-      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(56,189,248,0.36) 0%, rgba(17,24,39,0.96) 65%, #070b14 100%)',
+      glowRgba: 'rgba(56, 189, 248, 0.50)',
+      gradientBg: 'radial-gradient(circle at 50% 24%, rgba(56,189,248,0.34) 0%, rgba(15,23,42,0.96) 65%, #070b14 100%)',
       loadingThemeBg: 'radial-gradient(circle at center, #111827 0%, #06080f 100%)'
     }
   ];
 
   const FREE_FIRE_STYLE_TIPS = [
-    '💡 CONSEJO: Toca cualquier objeto dentro del escenario para escuchar su pronunciación nativa y ver su fonética.',
-    '💡 CONSEJO: Arrastra con un dedo o clic izquierdo para girar la cámara 360° y acércate con pellizco o rueda.',
-    '💡 CONSEJO: En el Supermercado y Restaurante, explora cada estante y mesa para descubrir vocabulario real.',
-    '💡 CONSEJO: Repite en voz alta cada palabra que selecciones para ganar puntos de experiencia.',
-    '💡 CONSEJO: Usa las vistas rápidas de la barra superior para moverte al instante entre zonas del mapa.',
-    '💡 CONSEJO: Abre el Catálogo en cualquier mundo para repasar todos los objetos y frases aprendidas.'
+    'Toca cualquier objeto para escuchar su pronunciación y ver su fonética.',
+    'Arrastra para girar la cámara 360° y pellizca para acercar.',
+    'Usa las vistas rápidas superiores para cambiar de zona al instante.',
+    'Abre el Catálogo para repasar todo el vocabulario descubierto.'
   ];
 
   let _loadingTipIntervalId = null;
   let _isPrecompilingWorld = false;
   let _activeLoadToken = 0;
   let _activeLoadTimers = [];
+  let _world3DCarouselIndex = 0;
+  let _world3DParticlesRafId = null;
+  let _world3DParticleAccent = '#a855f7';
+
+  function stopWorld3DPortalParticles() {
+    if (_world3DParticlesRafId) {
+      try { cancelAnimationFrame(_world3DParticlesRafId); } catch (_) {}
+      _world3DParticlesRafId = null;
+    }
+  }
+
+  function startWorld3DPortalParticles(accentHex) {
+    if (typeof document === 'undefined') return;
+    _world3DParticleAccent = accentHex || '#a855f7';
+    const canvas = document.getElementById('world3dPortalParticlesCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    stopWorld3DPortalParticles();
+
+    const resize = () => {
+      canvas.width = window.innerWidth || 1024;
+      canvas.height = window.innerHeight || 768;
+    };
+    resize();
+
+    const particles = Array.from({ length: 42 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 1.2 + Math.random() * 2.6,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: -0.25 - Math.random() * 0.55,
+      alpha: 0.25 + Math.random() * 0.65,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    const tick = () => {
+      const lobbyEl = document.getElementById('world3d-selection-hub');
+      if (!lobbyEl || lobbyEl.classList.contains('hidden') || lobbyEl.style.display === 'none') {
+        _world3DParticlesRafId = null;
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const color = _world3DParticleAccent || '#6366f1';
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.phase += 0.03;
+        if (p.y < -12) { p.y = canvas.height + 12; p.x = Math.random() * canvas.width; }
+        if (p.x < -12) p.x = canvas.width + 12;
+        if (p.x > canvas.width + 12) p.x = -12;
+        const glowAlpha = Math.max(0.12, p.alpha * (0.65 + 0.35 * Math.sin(p.phase)));
+        ctx.save();
+        ctx.globalAlpha = glowAlpha;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      _world3DParticlesRafId = requestAnimationFrame(tick);
+    };
+    _world3DParticlesRafId = requestAnimationFrame(tick);
+  }
+
+  function updateWorld3DCarouselUI(targetIndex) {
+    const total = WORLD3D_LOBBY_META.length;
+    if (!total) return;
+    _world3DCarouselIndex = ((targetIndex % total) + total) % total;
+    const activeMeta = WORLD3D_LOBBY_META[_world3DCarouselIndex];
+    _world3DParticleAccent = activeMeta.accentHex;
+
+    const lobbyEl = document.getElementById('world3d-selection-hub');
+    if (lobbyEl) {
+      lobbyEl.style.setProperty('--active-world-accent', activeMeta.accentHex);
+      lobbyEl.style.setProperty('--active-world-glow', activeMeta.glowRgba);
+    }
+
+    const cards = document.querySelectorAll('.world3d-carousel-card');
+    cards.forEach((card, i) => {
+      card.classList.remove('is-center', 'is-left', 'is-right', 'is-hidden');
+      const prevIdx = (_world3DCarouselIndex - 1 + total) % total;
+      const nextIdx = (_world3DCarouselIndex + 1) % total;
+      if (i === _world3DCarouselIndex) {
+        card.classList.add('is-center');
+      } else if (i === prevIdx) {
+        card.classList.add('is-left');
+      } else if (i === nextIdx) {
+        card.classList.add('is-right');
+      } else {
+        card.classList.add('is-hidden');
+      }
+    });
+
+    const dots = document.querySelectorAll('.world3d-carousel-dot');
+    dots.forEach((dot, i) => {
+      if (i === _world3DCarouselIndex) {
+        dot.classList.add('active');
+        dot.style.background = activeMeta.accentHex;
+        dot.style.boxShadow = `0 0 12px ${activeMeta.accentHex}`;
+      } else {
+        dot.classList.remove('active');
+        dot.style.background = 'rgba(148, 163, 184, 0.35)';
+        dot.style.boxShadow = 'none';
+      }
+    });
+  }
+
+  function enterWorld3DPortalWithEffect(worldId) {
+    const meta = WORLD3D_LOBBY_META.find(w => w.id === worldId) || WORLD3D_LOBBY_META[0];
+    stopWorld3DPortalParticles();
+    if (typeof window !== 'undefined' && typeof window.playPortalWarpTransition === 'function') {
+      window.playPortalWarpTransition(meta.accentHex, meta.image, meta.titleEs, () => {
+        window.openWorld3DScenario(meta.id);
+      });
+    } else {
+      window.openWorld3DScenario(meta.id);
+    }
+  }
+
+  function handleWorld3DCardClick(index, worldId) {
+    if (index === _world3DCarouselIndex) {
+      enterWorld3DPortalWithEffect(worldId);
+    } else {
+      updateWorld3DCarouselUI(index);
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    window.prevWorld3DPortal = () => updateWorld3DCarouselUI(_world3DCarouselIndex - 1);
+    window.nextWorld3DPortal = () => updateWorld3DCarouselUI(_world3DCarouselIndex + 1);
+    window.goToWorld3DPortal = (idx) => updateWorld3DCarouselUI(idx);
+    window.enterWorld3DPortalWithEffect = enterWorld3DPortalWithEffect;
+    window.handleWorld3DCardClick = handleWorld3DCardClick;
+  }
 
   function clearActiveLoadTimers() {
     while (_activeLoadTimers.length > 0) {
@@ -9809,11 +9938,11 @@ ensureOrbitControls();
       <div class="world3d-loader-top-bar">
         <button type="button" onclick="window.cancelWorld3DLoad(event)"
           class="world3d-loader-cancel-btn" data-testid="btn-loader-back-portals">
-          <span>✕ Cancelar y Salir</span>
+          <span>&larr; Cancelar</span>
         </button>
         <button type="button" onclick="if(typeof window.returnToMainPortals==='function') window.returnToMainPortals(event); else window.navigateTo('view-home');"
           class="world3d-loader-close-btn" data-testid="btn-loader-cancel">
-          <span>🏠 Volver a Portales</span>
+          <span>Portales</span>
         </button>
       </div>
 
@@ -9822,8 +9951,8 @@ ensureOrbitControls();
           <div class="world3d-loader-orbital-ring ring-outer"></div>
           <div class="world3d-loader-orbital-ring ring-middle"></div>
           <div class="world3d-loader-orbital-ring ring-inner"></div>
-          <div class="world3d-loader-portal-core">
-            <span id="world3dLoaderIcon" class="world3d-loader-icon-3d">🌍</span>
+          <div class="world3d-loader-portal-core overflow-hidden">
+            <span id="world3dLoaderIcon" class="world3d-loader-icon-3d w-full h-full flex items-center justify-center"></span>
           </div>
         </div>
 
@@ -9833,28 +9962,18 @@ ensureOrbitControls();
 
         <div class="world3d-loader-progress-card">
           <div class="flex items-center justify-between text-xs font-bold mb-2">
-            <span id="world3dLoaderStepLabel" class="text-sky-300 tracking-wide">Abriendo portal dimensional...</span>
+            <span id="world3dLoaderStepLabel" class="text-sky-300 tracking-wide">Abriendo portal...</span>
             <span id="world3dLoaderPercent" class="font-mono text-amber-300 text-sm font-black">0%</span>
           </div>
           <div class="world3d-loader-bar-track">
             <div id="world3dLoaderBarFill" class="world3d-loader-bar-fill" style="width: 0%;"></div>
-          </div>
-          <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2 flex-wrap">
-            <button type="button" onclick="window.cancelWorld3DLoad(event)"
-              class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-600/70 text-[11px] font-extrabold cursor-pointer transition flex items-center gap-1.5">
-              <span>✕ Cancelar y Salir</span>
-            </button>
-            <button type="button" onclick="if(typeof window.returnToMainPortals==='function') window.returnToMainPortals(event); else window.navigateTo('view-home');"
-              class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 border border-rose-500/40 text-[11px] font-extrabold cursor-pointer transition flex items-center gap-1.5">
-              <span>🏠 Salir a Portales</span>
-            </button>
           </div>
         </div>
       </div>
 
       <div class="world3d-loader-tip-bar">
         <span id="world3dLoaderTipText" class="world3d-loader-tip-text">
-          💡 CONSEJO: Toca cualquier objeto dentro del escenario para escuchar su pronunciación nativa y ver su fonética.
+          Toca cualquier objeto para escuchar su pronunciación y ver su fonética.
         </span>
       </div>
     `;
@@ -9865,7 +9984,12 @@ ensureOrbitControls();
     const lobbyEl = document.getElementById('world3d-selection-hub');
     if (!lobbyEl) return;
 
-    const cardsHtml = WORLD3D_LOBBY_META.map(meta => {
+    const currentIdx = WORLD3D_LOBBY_META.findIndex(m => m.id === currentScenarioKey);
+    if (currentIdx >= 0 && isEngineInitialized) {
+      _world3DCarouselIndex = currentIdx;
+    }
+
+    const cardsHtml = WORLD3D_LOBBY_META.map((meta, idx) => {
       const scen = WORLD_TOUR_SCENARIOS[meta.id];
       const totalItems = (scen && Array.isArray(scen.objects)) ? scen.objects.length : 50;
       const discoveredInWorld = (scen && Array.isArray(scen.objects))
@@ -9875,96 +9999,122 @@ ensureOrbitControls();
       const isCurrent = (currentScenarioKey === meta.id && isEngineInitialized);
 
       return `
-        <article class="world3d-lobby-card world3d-hub-card group"
-          style="--world-accent: ${meta.accentHex}; --world-glow: ${meta.glowRgba}; background: ${meta.gradientBg};"
-          onmousemove="window.handlePortalCardParallax && window.handlePortalCardParallax(event, this)"
-          onmouseleave="window.resetPortalCardParallax && window.resetPortalCardParallax(this)"
-          onclick="window.openWorld3DScenario('${meta.id}')">
+        <article class="world3d-carousel-card world3d-lobby-card world3d-hub-card group"
+          data-world-index="${idx}"
+          data-world-id="${meta.id}"
+          style="--world-accent: ${meta.accentHex}; --card-accent: ${meta.accentHex}; --world-glow: ${meta.glowRgba}; background: ${meta.gradientBg};"
+          onclick="window.handleWorld3DCardClick(${idx}, '${meta.id}')">
 
-          <div class="portal-arch-header">
-            <span class="portal-level-pill" style="border-color: ${meta.accentHex}88;">
+          <div class="w-full flex items-center justify-between mb-2">
+            <span class="portal-tag-pill" style="border-color: ${meta.accentHex}66; color: ${meta.accentHex};">
               ${meta.level}
             </span>
-            ${isCurrent ? '<span class="portal-active-pill">Activo</span>' : ''}
+            ${isCurrent ? '<span class="portal-active-pill">Activo</span>' : `<span class="portal-exp-pill">${discoveredInWorld}/${totalItems}</span>`}
           </div>
 
-          <div class="portal-dimensional-stage">
-            <div class="portal-energy-ring portal-energy-ring-outer" style="border-color: ${meta.accentHex}88; box-shadow: 0 0 28px ${meta.glowRgba};"></div>
-            <div class="portal-energy-ring portal-energy-ring-inner" style="border-color: ${meta.accentHex}cc;"></div>
-            <div class="portal-scene-parallax">
-              <span class="portal-world-icon">${meta.icon}</span>
+          <div class="portal-vortex-stage world3d-vortex-stage my-1">
+            <div class="portal-vortex-aura"></div>
+            <div class="portal-vortex-ring-outer"></div>
+            <div class="portal-vortex-ring-inner"></div>
+            <span class="portal-spark-dot s1"></span>
+            <span class="portal-spark-dot s2"></span>
+            <span class="portal-spark-dot s3"></span>
+            <span class="portal-spark-dot s4"></span>
+            <div class="portal-core-frame">
+              <img class="portal-core-img" src="${meta.image}" alt="${meta.titleEs}" loading="${idx < 3 ? 'eager' : 'lazy'}" />
             </div>
           </div>
 
-          <div class="portal-card-identity">
-            <h3 class="portal-title-es">${meta.titleEs}</h3>
-            <p class="portal-title-en">${meta.nameEn} • ${meta.zoneTag}</p>
+          <div class="w-full text-center mt-2">
+            <h3 class="text-xl font-extrabold text-white tracking-tight">${meta.titleEs}</h3>
+            <p class="text-[11px] font-medium text-slate-400 mt-0.5">${meta.zoneTag}</p>
           </div>
 
-          <div class="portal-card-footer">
-            <div class="portal-progress-row">
-              <span>Descubiertos</span>
-              <span class="font-mono" style="color: ${meta.accentHex};">${discoveredInWorld}/${totalItems} (${pct}%)</span>
-            </div>
+          <div class="w-full mt-3 space-y-2.5">
             <div class="portal-progress-track">
               <div class="portal-progress-fill" style="width: ${pct}%; background: ${meta.accentHex};"></div>
             </div>
-
-            <button type="button" onclick="event.stopPropagation(); window.openWorld3DScenario('${meta.id}')"
-              class="world3d-lobby-explore-btn portal-enter-btn"
-              style="background: linear-gradient(135deg, ${meta.accentHex}, #4f46e5);">
-              <span>Entrar al Portal</span>
-              <span>→</span>
+            <button type="button"
+              onclick="event.stopPropagation(); window.enterWorld3DPortalWithEffect('${meta.id}')"
+              class="world3d-lobby-explore-btn portal-enter-action w-full py-3 rounded-xl font-extrabold text-xs cursor-pointer transition active:scale-95"
+              style="background: linear-gradient(135deg, ${meta.accentHex}, #4f46e5); color: #ffffff;">
+              Entrar al Mundo &rarr;
             </button>
           </div>
         </article>
       `;
     }).join('');
 
-    lobbyEl.innerHTML = `
-      <div class="world3d-lobby-container">
-        <div role="banner" class="world3d-lobby-header">
-          <div class="flex items-center gap-3 flex-wrap">
-            <button type="button" onclick="if(typeof window.returnToMainPortals==='function') window.returnToMainPortals(event); else window.navigateTo('view-home');"
-              class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-sky-500/50 text-xs font-black flex items-center gap-2 cursor-pointer transition active:scale-95 shadow-lg">
-              <span>← Volver a Portales</span>
-            </button>
-            <div>
-              <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">
-                Portales Dimensionales 3D
-              </h1>
-              <p class="text-xs font-semibold text-slate-400">
-                Elige un escenario interactivo para explorar y practicar vocabulario en contexto
-              </p>
-            </div>
-          </div>
+    const dotsHtml = WORLD3D_LOBBY_META.map((meta, idx) => `
+      <button type="button" class="world3d-carousel-dot" aria-label="${meta.titleEs}" onclick="window.goToWorld3DPortal(${idx})"></button>
+    `).join('');
 
-          <div class="flex items-center gap-2 flex-wrap">
+    lobbyEl.innerHTML = `
+      <canvas id="world3dPortalParticlesCanvas" class="world3d-particles-canvas"></canvas>
+      <div class="world3d-carousel-shell">
+        <div role="banner" class="world3d-carousel-topbar">
+          <button type="button" onclick="if(typeof window.returnToMainPortals==='function') window.returnToMainPortals(event); else window.navigateTo('view-home');"
+            class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white border border-white/15 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition active:scale-95">
+            <span>&larr; Portales</span>
+          </button>
+
+          <h1 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">Mundos 3D</h1>
+
+          <div class="flex items-center gap-2">
             ${isEngineInitialized ? `
               <button type="button" onclick="window.closeWorld3DLobbyAndResume()"
-                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs shadow-lg cursor-pointer transition active:scale-95 flex items-center gap-1.5">
-                <span>▶ Volver al Escenario Activo</span>
+                class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs cursor-pointer transition active:scale-95">
+                Reanudar
               </button>
-            ` : ''}
-            <button type="button" onclick="if(typeof window.returnToMainPortals==='function') window.returnToMainPortals(event); else window.navigateTo('view-home');"
-              class="px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 border border-rose-500/40 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition active:scale-95 shadow-lg">
-              <span>🏠 Menú Principal</span>
-            </button>
+            ` : '<span class="px-2.5 py-1 rounded-lg bg-white/[0.05] border border-white/10 text-[10px] font-semibold text-slate-300">Horizontal</span>'}
           </div>
         </div>
 
-        <div class="world3d-lobby-grid">
-          ${cardsHtml}
+        <div id="world3dCarouselViewport" class="world3d-carousel-viewport">
+          <button type="button" onclick="window.prevWorld3DPortal()" aria-label="Mundo anterior"
+            class="world3d-carousel-nav world3d-carousel-prev">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+          </button>
+
+          <div id="world3dCarouselTrack" class="world3d-carousel-track">
+            ${cardsHtml}
+          </div>
+
+          <button type="button" onclick="window.nextWorld3DPortal()" aria-label="Mundo siguiente"
+            class="world3d-carousel-nav world3d-carousel-next">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
         </div>
 
-        <div class="flex items-center justify-center pt-2 pb-4">
-          <button type="button" onclick="if(typeof window.returnToMainPortals==='function') window.returnToMainPortals(event); else window.navigateTo('view-home');"
-            class="px-5 py-2.5 rounded-xl bg-slate-900/95 hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-700 text-xs font-black flex items-center gap-2 cursor-pointer transition active:scale-95 shadow-xl">
-            <span>← Regresar al Menú de Portales</span>
-          </button>
+        <div class="world3d-carousel-dots">
+          ${dotsHtml}
         </div>
       </div>
     `;
+
+    // Soporte de deslizamiento táctil horizontal en el carrusel 3D
+    const viewport = document.getElementById('world3dCarouselViewport');
+    if (viewport) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      viewport.addEventListener('touchstart', (ev) => {
+        if (!ev.touches || !ev.touches.length) return;
+        touchStartX = ev.touches[0].clientX;
+        touchStartY = ev.touches[0].clientY;
+      }, { passive: true });
+      viewport.addEventListener('touchend', (ev) => {
+        if (!ev.changedTouches || !ev.changedTouches.length) return;
+        const dx = ev.changedTouches[0].clientX - touchStartX;
+        const dy = ev.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) window.nextWorld3DPortal();
+          else window.prevWorld3DPortal();
+        }
+      }, { passive: true });
+    }
+
+    updateWorld3DCarouselUI(_world3DCarouselIndex);
+    startWorld3DPortalParticles(WORLD3D_LOBBY_META[_world3DCarouselIndex].accentHex);
   }
 
   function openWorld3DLobby() {
@@ -10033,12 +10183,22 @@ ensureOrbitControls();
       lobbyEl.style.setProperty('display', 'flex', 'important');
       lobbyEl.style.opacity = '1';
     }
+    // Al volver a la galería de portales 3D, restaurar orientación vertical del menú
+    const portraitOverlay = document.getElementById('world3dPortraitWarningOverlay');
+    if (portraitOverlay) portraitOverlay.style.display = 'none';
+    if (typeof window !== 'undefined' && typeof window.enforceAppPortraitOrientation === 'function') {
+      window.enforceAppPortraitOrientation();
+    } else if (typeof window !== 'undefined' && window.AndroidBridge && typeof window.AndroidBridge.setScreenOrientation === 'function') {
+      try { window.AndroidBridge.setScreenOrientation('portrait'); } catch (_) {}
+    }
+
     if (typeof window !== 'undefined' && window.AssetDownloadManager && typeof window.AssetDownloadManager.updateLobbyBadges === 'function') {
       try { window.AssetDownloadManager.updateLobbyBadges(); } catch (_) {}
     }
   }
 
   function closeWorld3DLobbyAndResume() {
+    stopWorld3DPortalParticles();
     const lobbyEl = typeof document !== 'undefined' ? document.getElementById('world3d-selection-hub') : null;
     if (lobbyEl) {
       lobbyEl.classList.add('hidden');
@@ -10638,6 +10798,9 @@ ensureOrbitControls();
     // 2. Mostrar #world3d-container con los estilos obligatorios
     enforceWorld3DContainerStyle();
 
+    // 2b. Orientación horizontal obligatoria al entrar a cualquier Mundo 3D
+    enforceWorldTourLandscape();
+
     // 3. Asegurar boton "<- Volver a Portales" en la esquina superior izquierda
     ensureWorld3DTopBackButton();
 
@@ -10693,7 +10856,11 @@ ensureOrbitControls();
     const tipTextEl = document.getElementById('world3dLoaderTipText');
 
     if (backdropEl) backdropEl.style.background = meta.loadingThemeBg;
-    if (iconEl) iconEl.textContent = meta.icon;
+    if (iconEl) {
+      iconEl.innerHTML = meta.image
+        ? `<img src="${meta.image}" alt="${meta.titleEs || ''}" class="w-full h-full object-cover rounded-full" />`
+        : '';
+    }
     if (iconRingEl) iconRingEl.style.setProperty('--loader-accent', meta.accentHex);
     if (titleEsEl) titleEsEl.textContent = meta.titleEs || meta.nameEs;
     if (titleEnEl) titleEnEl.textContent = `${meta.nameEn} • ${meta.zoneTag}`;
