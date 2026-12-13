@@ -1103,6 +1103,11 @@
               class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer transition">
               <span>Agregar</span>
             </button>
+            <button type="button" onclick="window.SocialChat.openShareFriendLinkModal()"
+              class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer transition shadow-sm shadow-cyan-500/30"
+              title="Compartir tu enlace de amistad en redes sociales">
+              <span>🔗 Compartir</span>
+            </button>
             <button type="button" onclick="window.SocialChat.openCreateGroupModal()"
               class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer transition">
               <span>Grupo</span>
@@ -1131,9 +1136,10 @@
                   class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold cursor-pointer transition">
                   Buscar amigo
                 </button>
-                <button type="button" onclick="window.SocialChat.openRanksGuideModal()"
-                  class="py-1.5 px-2.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[11px] font-bold cursor-pointer transition">
-                  Rangos
+                <button type="button" onclick="window.SocialChat.openShareFriendLinkModal()"
+                  class="py-1.5 px-2.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold cursor-pointer transition"
+                  title="Compartir enlace de amistad">
+                  🔗 Compartir
                 </button>
                 <button type="button" onclick="window.SocialChat.openChatSettingsModal()"
                   class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-[11px] font-bold cursor-pointer transition">
@@ -1164,6 +1170,10 @@
                     class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md cursor-pointer transition">
                     Agregar amigo
                   </button>
+                  <button type="button" onclick="window.SocialChat.openShareFriendLinkModal()"
+                    class="w-full py-2 px-3 rounded-xl bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-400/40 text-cyan-200 text-xs font-bold cursor-pointer transition">
+                    🔗 Compartir enlace de amistad
+                  </button>
                 </div>
               ` : filteredContacts.map(c => renderSidebarContactItem(c)).join('')}
             </div>
@@ -1175,7 +1185,7 @@
                 <div class="max-w-md p-6 rounded-2xl bg-slate-900/85 border border-slate-800 shadow-2xl space-y-4">
                   <h3 class="text-base font-extrabold text-white">Chat verificado</h3>
                   <p class="text-xs text-slate-400 leading-relaxed">
-                    Comparte tu ID o agrega amigos verificados para comenzar.
+                    Comparte tu enlace de amistad en redes sociales o agrega amigos verificados para comenzar.
                   </p>
                   <div class="p-3 rounded-xl bg-slate-950 border border-cyan-500/30 flex items-center justify-between gap-2">
                     <div class="text-left">
@@ -1188,6 +1198,10 @@
                     </button>
                   </div>
                   <div class="flex items-center justify-center gap-2.5 flex-wrap pt-1">
+                    <button type="button" onclick="window.SocialChat.openShareFriendLinkModal()"
+                      class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black shadow-lg cursor-pointer transition">
+                      🔗 Compartir Enlace de Amistad
+                    </button>
                     <button type="button" onclick="window.SocialChat.openAddFriendModal()"
                       class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-lg cursor-pointer transition">
                       🔍 Buscar / Agregar Amigo
@@ -1432,6 +1446,9 @@
 
         <!-- Modal para 🛡️ Normas de Convivencia (Primera Entrada) -->
         <div id="waGuidelinesModal" class="wa-modal-backdrop hidden"></div>
+
+        <!-- Modal para 🔗 Compartir Enlace de Amistad (con control Habilitar/Deshabilitar) -->
+        <div id="waShareFriendLinkModal" class="wa-modal-backdrop hidden"></div>
       </div>
     `;
   }
@@ -3057,7 +3074,8 @@
       'waReportModal',
       'waChatSettingsModal',
       'waContactProfileModal',
-      'waGuidelinesModal'
+      'waGuidelinesModal',
+      'waShareFriendLinkModal'
     ].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
@@ -3411,6 +3429,514 @@
     showSocialToast('🛡️ ¡Bienvenido al Hub Social de EnglishMexa-TutorIA!');
   }
 
+  // ============================================================================
+  // 13.2 ENLACE DE AMISTAD COMPARTIBLE EN REDES SOCIALES (CON CONTROL PRIVADO)
+  // ============================================================================
+  const SHARE_LINK_BASE_URL = 'https://english-app-frontend-3j9w.onrender.com';
+  const PENDING_INVITE_STORAGE_KEY = 'em_pending_friend_invite_token';
+  const shareInviteState = {
+    enabled: true,
+    token: '',
+    inviteUrl: '',
+    loading: false,
+    loadedOnce: false
+  };
+
+  function getShareInviteStorageKey() {
+    const user = getCurrentSessionUser();
+    const idPart = (user && (user.email || user.username || user.gameId)) ? String(user.email || user.username || user.gameId).toLowerCase() : 'default';
+    return 'em_friend_invite_cfg_' + idPart;
+  }
+
+  function loadShareInviteLocalFallback() {
+    try {
+      const raw = localStorage.getItem(getShareInviteStorageKey());
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.token === 'string' && parsed.token.length >= 8) {
+          shareInviteState.enabled = parsed.enabled !== false;
+          shareInviteState.token = parsed.token;
+          shareInviteState.inviteUrl = parsed.inviteUrl || `${SHARE_LINK_BASE_URL}/?addFriend=${encodeURIComponent(parsed.token)}`;
+          return;
+        }
+      }
+    } catch (_) {}
+    const code = ensureUserUniqueGameId() || 'MENG1000';
+    const cleanSeed = code.replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+    const randomPart = Math.random().toString(36).slice(2, 10);
+    const localToken = (cleanSeed + randomPart).slice(0, 20);
+    shareInviteState.enabled = true;
+    shareInviteState.token = localToken;
+    shareInviteState.inviteUrl = `${SHARE_LINK_BASE_URL}/?addFriend=${encodeURIComponent(localToken)}`;
+    saveShareInviteLocalFallback();
+  }
+
+  function saveShareInviteLocalFallback() {
+    try {
+      localStorage.setItem(getShareInviteStorageKey(), JSON.stringify({
+        enabled: Boolean(shareInviteState.enabled),
+        token: shareInviteState.token,
+        inviteUrl: shareInviteState.inviteUrl
+      }));
+    } catch (_) {}
+  }
+
+  function resolveSocialApiUrl(pathSuffix) {
+    if (global.BackendSync && typeof global.BackendSync.resolveUrl === 'function') {
+      return global.BackendSync.resolveUrl(pathSuffix);
+    }
+    const clean = pathSuffix.startsWith('/') ? pathSuffix : `/${pathSuffix}`;
+    return `/api${clean}`;
+  }
+
+  function buildSocialAuthHeaders(includeJson = true) {
+    const user = getCurrentSessionUser();
+    const base = (global.BackendSync && typeof global.BackendSync.getAuthHeaders === 'function')
+      ? global.BackendSync.getAuthHeaders()
+      : ((user && user.token) ? { Authorization: `Bearer ${user.token}` } : {});
+    return includeJson ? { 'Content-Type': 'application/json', ...base } : { ...base };
+  }
+
+  async function fetchShareInviteFromServer() {
+    const user = getCurrentSessionUser();
+    if (typeof fetch !== 'function' || !user || user.role === 'guest') {
+      loadShareInviteLocalFallback();
+      return;
+    }
+    try {
+      const res = await fetch(resolveSocialApiUrl('/social/invite-link'), {
+        method: 'GET',
+        headers: buildSocialAuthHeaders(false)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.success && data.token) {
+          shareInviteState.enabled = Boolean(data.enabled);
+          shareInviteState.token = String(data.token);
+          shareInviteState.inviteUrl = String(data.inviteUrl || `${SHARE_LINK_BASE_URL}/?addFriend=${encodeURIComponent(data.token)}`);
+          shareInviteState.loadedOnce = true;
+          saveShareInviteLocalFallback();
+          return;
+        }
+      }
+    } catch (_) {}
+    if (!shareInviteState.token) {
+      loadShareInviteLocalFallback();
+    }
+  }
+
+  function renderShareFriendLinkModalBody() {
+    const modal = document.getElementById('waShareFriendLinkModal');
+    if (!modal) return;
+    const enabled = Boolean(shareInviteState.enabled);
+    const inviteUrl = shareInviteState.inviteUrl || `${SHARE_LINK_BASE_URL}/?addFriend=${encodeURIComponent(shareInviteState.token || '')}`;
+    const loading = Boolean(shareInviteState.loading);
+    const disabledBtnCls = enabled ? 'cursor-pointer opacity-100 hover:brightness-110' : 'opacity-40 cursor-not-allowed pointer-events-none';
+
+    modal.innerHTML = `
+      <div class="wa-modal-card" style="max-width: 490px;">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-lg">🔗</span>
+            <div>
+              <h3 class="text-base font-black text-white leading-tight">Compartir enlace de amistad</h3>
+              <p class="text-[11px] text-slate-400">Quien abra este enlace podrá agregarte directamente como amigo.</p>
+            </div>
+          </div>
+          <button type="button" onclick="window.SocialChat.closeModals()" class="text-slate-400 hover:text-white text-lg font-bold cursor-pointer px-1">✕</button>
+        </div>
+
+        <!-- Interruptor Habilitar / Deshabilitar enlace -->
+        <div class="p-3.5 rounded-2xl border ${enabled ? 'bg-emerald-500/10 border-emerald-400/35' : 'bg-rose-500/10 border-rose-400/35'} mb-3.5 transition">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="inline-block w-2.5 h-2.5 rounded-full ${enabled ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-rose-400'}"></span>
+                <span class="text-xs font-black ${enabled ? 'text-emerald-200' : 'text-rose-200'}">
+                  ${enabled ? 'Enlace habilitado (activo)' : 'Enlace deshabilitado (bloqueado)'}
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
+                ${enabled
+                  ? 'Cualquier persona con tu enlace puede enviarte y aceptarte como amigo al instante. Desactívalo cuando ya no quieras recibir nuevos amigos.'
+                  : 'Tu enlace está apagado. Aunque alguien lo comparta o reenvíe, nadie podrá agregarte hasta que lo vuelvas a habilitar.'}
+              </p>
+            </div>
+            <button type="button"
+              ${loading ? 'disabled' : ''}
+              onclick="window.SocialChat.toggleShareFriendLink(${enabled ? 'false' : 'true'})"
+              aria-pressed="${enabled ? 'true' : 'false'}"
+              aria-label="${enabled ? 'Deshabilitar enlace de amistad' : 'Habilitar enlace de amistad'}"
+              class="shrink-0 relative inline-flex items-center w-14 h-8 rounded-full transition-colors cursor-pointer border ${enabled ? 'bg-emerald-500 border-emerald-300/60' : 'bg-slate-700 border-slate-500'}">
+              <span class="inline-block w-6 h-6 rounded-full bg-white shadow-md transform transition-transform ${enabled ? 'translate-x-7' : 'translate-x-1'}"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Campo de enlace + Copiar / Renovar -->
+        <div class="mb-3.5">
+          <label class="block text-[11px] font-bold text-slate-300 mb-1.5">Tu enlace personal de invitación</label>
+          <div class="flex items-center gap-2">
+            <input id="waShareFriendLinkInput" type="text" readonly
+              value="${escapeHtml(inviteUrl)}"
+              class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border ${enabled ? 'border-cyan-500/40 text-cyan-200' : 'border-slate-700 text-slate-500 line-through'} text-xs font-mono outline-none select-all" />
+            <button type="button"
+              onclick="window.SocialChat.copyShareFriendLink()"
+              class="shrink-0 px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black transition ${disabledBtnCls}">
+              📋 Copiar
+            </button>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-2">
+            <span class="text-[10px] text-slate-400">¿Alguien reenvió tu link? Puedes generar uno nuevo para anular el anterior.</span>
+            <button type="button"
+              ${loading ? 'disabled' : ''}
+              onclick="window.SocialChat.regenerateShareFriendLink()"
+              class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-[11px] font-bold cursor-pointer transition">
+              🔄 Nuevo enlace
+            </button>
+          </div>
+        </div>
+
+        <!-- Botones de Redes Sociales -->
+        <div class="mb-4">
+          <div class="text-[11px] font-bold text-slate-300 mb-2">Compartir directamente en tus redes sociales</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="window.SocialChat.shareFriendLinkToNetwork('whatsapp')"
+              class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow transition ${disabledBtnCls}">
+              <span>💬</span><span>WhatsApp</span>
+            </button>
+            <button type="button" onclick="window.SocialChat.shareFriendLinkToNetwork('facebook')"
+              class="py-2.5 px-3 rounded-xl bg-blue-600 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow transition ${disabledBtnCls}">
+              <span>📘</span><span>Facebook</span>
+            </button>
+            <button type="button" onclick="window.SocialChat.shareFriendLinkToNetwork('twitter')"
+              class="py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-600 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow transition ${disabledBtnCls}">
+              <span>𝕏</span><span>X / Twitter</span>
+            </button>
+            <button type="button" onclick="window.SocialChat.shareFriendLinkToNetwork('telegram')"
+              class="py-2.5 px-3 rounded-xl bg-sky-600 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow transition ${disabledBtnCls}">
+              <span>✈️</span><span>Telegram</span>
+            </button>
+            <button type="button" onclick="window.SocialChat.shareFriendLinkToNetwork('native')"
+              class="col-span-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow transition ${disabledBtnCls}">
+              <span>📲</span><span>Compartir en otra app / Instagram / Messenger</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex items-center justify-end">
+          <button type="button" onclick="window.SocialChat.closeModals()"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold cursor-pointer">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function openShareFriendLinkModal() {
+    if (typeof document === 'undefined') return;
+    const modal = document.getElementById('waShareFriendLinkModal');
+    if (!modal) return;
+    closeModals();
+    loadShareInviteLocalFallback();
+    shareInviteState.loading = true;
+    renderShareFriendLinkModalBody();
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+
+    await fetchShareInviteFromServer();
+    shareInviteState.loading = false;
+    renderShareFriendLinkModalBody();
+  }
+
+  async function toggleShareFriendLink(nextEnabled) {
+    const targetEnabled = Boolean(nextEnabled);
+    shareInviteState.loading = true;
+    shareInviteState.enabled = targetEnabled;
+    saveShareInviteLocalFallback();
+    renderShareFriendLinkModalBody();
+
+    const user = getCurrentSessionUser();
+    if (typeof fetch === 'function' && user && user.role !== 'guest') {
+      try {
+        const res = await fetch(resolveSocialApiUrl('/social/invite-link/toggle'), {
+          method: 'POST',
+          headers: buildSocialAuthHeaders(true),
+          body: JSON.stringify({ enabled: targetEnabled })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.success) {
+            shareInviteState.enabled = Boolean(data.enabled);
+            if (data.token) shareInviteState.token = String(data.token);
+            if (data.inviteUrl) shareInviteState.inviteUrl = String(data.inviteUrl);
+            saveShareInviteLocalFallback();
+          }
+        }
+      } catch (_) {}
+    }
+
+    shareInviteState.loading = false;
+    renderShareFriendLinkModalBody();
+    showSocialToast(shareInviteState.enabled
+      ? '🔓 Enlace de amistad habilitado. Ya puedes compartirlo.'
+      : '🔒 Enlace de amistad deshabilitado. Nadie podrá agregarte con él.');
+  }
+
+  async function regenerateShareFriendLink() {
+    shareInviteState.loading = true;
+    renderShareFriendLinkModalBody();
+
+    let updatedFromServer = false;
+    const user = getCurrentSessionUser();
+    if (typeof fetch === 'function' && user && user.role !== 'guest') {
+      try {
+        const res = await fetch(resolveSocialApiUrl('/social/invite-link/toggle'), {
+          method: 'POST',
+          headers: buildSocialAuthHeaders(true),
+          body: JSON.stringify({ regenerate: true, enabled: shareInviteState.enabled })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.success && data.token) {
+            shareInviteState.enabled = Boolean(data.enabled);
+            shareInviteState.token = String(data.token);
+            shareInviteState.inviteUrl = String(data.inviteUrl || `${SHARE_LINK_BASE_URL}/?addFriend=${encodeURIComponent(data.token)}`);
+            updatedFromServer = true;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (!updatedFromServer) {
+      const freshToken = 'mx' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      shareInviteState.token = freshToken;
+      shareInviteState.inviteUrl = `${SHARE_LINK_BASE_URL}/?addFriend=${encodeURIComponent(freshToken)}`;
+    }
+    saveShareInviteLocalFallback();
+    shareInviteState.loading = false;
+    renderShareFriendLinkModalBody();
+    showSocialToast('🔄 Nuevo enlace creado. El enlace anterior quedó desactivado.');
+  }
+
+  function copyShareFriendLink() {
+    if (!shareInviteState.enabled) {
+      showSocialToast('🔒 Primero habilita tu enlace de amistad para poder compartirlo.');
+      return;
+    }
+    const url = shareInviteState.inviteUrl;
+    if (!url) return;
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        showSocialToast('📋 ¡Enlace de amistad copiado! Compártelo con quien quieras.');
+      }).catch(() => {
+        const inp = document.getElementById('waShareFriendLinkInput');
+        if (inp) { inp.select(); document.execCommand('copy'); }
+        showSocialToast('📋 ¡Enlace de amistad copiado!');
+      });
+    } else {
+      const inp = document.getElementById('waShareFriendLinkInput');
+      if (inp) { inp.select(); try { document.execCommand('copy'); } catch (_) {} }
+      showSocialToast('📋 ¡Enlace de amistad copiado!');
+    }
+  }
+
+  async function shareFriendLinkToNetwork(network) {
+    if (!shareInviteState.enabled) {
+      showSocialToast('🔒 Habilita primero tu enlace de amistad para compartirlo.');
+      return;
+    }
+    const url = shareInviteState.inviteUrl;
+    if (!url) return;
+    const user = getCurrentSessionUser();
+    const myName = (user && user.username) ? user.username : 'un amigo';
+    const shareText = `¡Agrégame como amigo en EnglishMexa-TutorIA! Practiquemos inglés juntos (${myName}):`;
+    const fullText = `${shareText} ${url}`;
+
+    if (network === 'native') {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({
+            title: 'Agrégame en EnglishMexa-TutorIA',
+            text: shareText,
+            url: url
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyShareFriendLink();
+      return;
+    }
+
+    let targetUrl = '';
+    if (network === 'whatsapp') {
+      targetUrl = `https://wa.me/?text=${encodeURIComponent(fullText)}`;
+    } else if (network === 'facebook') {
+      targetUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(shareText)}`;
+    } else if (network === 'twitter') {
+      targetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`;
+    } else if (network === 'telegram') {
+      targetUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(shareText)}`;
+    }
+
+    if (targetUrl && typeof window !== 'undefined') {
+      const win = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        copyShareFriendLink();
+      }
+    }
+  }
+
+  function captureFriendInviteFromUrl() {
+    if (typeof window === 'undefined' || !window.location) return null;
+    try {
+      const params = new URLSearchParams(window.location.search || '');
+      let token = String(params.get('addFriend') || '').trim();
+      if (!token && window.location.hash && window.location.hash.includes('addFriend=')) {
+        const hashParams = new URLSearchParams(window.location.hash.split('?')[1] || '');
+        token = String(hashParams.get('addFriend') || '').trim();
+      }
+      if (/^[a-zA-Z0-9_-]{8,64}$/.test(token)) {
+        try { sessionStorage.setItem(PENDING_INVITE_STORAGE_KEY, token); } catch (_) {}
+        params.delete('addFriend');
+        const nextSearch = params.toString();
+        const cleanUrl = window.location.pathname + (nextSearch ? `?${nextSearch}` : '') + (window.location.hash || '');
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState({}, document.title, cleanUrl);
+        }
+        return token;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function dismissPendingFriendInviteOverlay() {
+    if (typeof document === 'undefined') return;
+    const el = document.getElementById('waAcceptFriendInviteOverlay');
+    if (el) el.remove();
+    try { sessionStorage.removeItem(PENDING_INVITE_STORAGE_KEY); } catch (_) {}
+  }
+
+  function showIncomingFriendInviteOverlay(token, hostUser) {
+    if (typeof document === 'undefined' || !document.body) return;
+    const existing = document.getElementById('waAcceptFriendInviteOverlay');
+    if (existing) existing.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'waAcceptFriendInviteOverlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:100050;background:rgba(2,6,23,0.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;';
+    overlay.innerHTML = `
+      <div style="width:100%;max-width:420px;background:#0f172a;border:1px solid rgba(56,189,248,0.45);border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.75);color:#f8fafc;text-align:center;">
+        <div style="width:60px;height:60px;margin:0 auto 12px;border-radius:18px;background:linear-gradient(135deg,#06b6d4,#2563eb);display:flex;align-items:center;justify-content:center;font-size:28px;">🤝</div>
+        <h3 style="font-size:18px;font-weight:900;margin:0 0 6px;">Invitación de Amistad</h3>
+        <p style="font-size:12px;color:#94a3b8;margin:0 0 14px;line-height:1.5;">
+          <b style="color:#ffffff;">${escapeHtml(hostUser.username)}</b> compartió su enlace para agregarte directamente en EnglishMexa-TutorIA.
+        </p>
+        <div style="padding:12px;border-radius:14px;background:rgba(15,23,42,0.9);border:1px solid rgba(148,163,184,0.22);margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-family:monospace;font-size:12px;font-weight:800;color:#67e8f9;background:rgba(6,182,212,0.16);padding:4px 10px;border-radius:8px;">${escapeHtml(hostUser.gameId || 'MENG')}</span>
+          <span style="font-size:12px;font-weight:800;color:#fcd34d;background:rgba(245,158,11,0.16);padding:4px 10px;border-radius:8px;">🏅 ${escapeHtml(hostUser.rank || 'Bronce')}</span>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;">
+          <button type="button" id="waDeclineIncomingInviteBtn"
+            style="flex:1;padding:11px 14px;border-radius:12px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#cbd5e1;font-size:12px;font-weight:800;cursor:pointer;">
+            Ahora no
+          </button>
+          <button type="button" id="waAcceptIncomingInviteBtn"
+            style="flex:1.4;padding:11px 14px;border-radius:12px;border:none;background:linear-gradient(135deg,#10b981,#06b6d4);color:#ffffff;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(16,185,129,0.35);">
+            ✅ Agregar como amigo
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    const declineBtn = document.getElementById('waDeclineIncomingInviteBtn');
+    const acceptBtn = document.getElementById('waAcceptIncomingInviteBtn');
+    if (declineBtn) declineBtn.onclick = dismissPendingFriendInviteOverlay;
+    if (acceptBtn) acceptBtn.onclick = () => acceptPendingFriendInvite(token);
+  }
+
+  async function acceptPendingFriendInvite(token) {
+    const cleanToken = String(token || '').trim();
+    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(cleanToken)) {
+      dismissPendingFriendInviteOverlay();
+      return;
+    }
+    const acceptBtn = document.getElementById('waAcceptIncomingInviteBtn');
+    if (acceptBtn) {
+      acceptBtn.disabled = true;
+      acceptBtn.textContent = 'Conectando...';
+    }
+    try {
+      const res = await fetch(resolveSocialApiUrl('/social/invite-link/accept'), {
+        method: 'POST',
+        headers: buildSocialAuthHeaders(true),
+        body: JSON.stringify({ token: cleanToken })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.friend) {
+        dismissPendingFriendInviteOverlay();
+        showSocialToast(data.error || '🔒 No se pudo aceptar este enlace de amistad.');
+        return;
+      }
+      dismissPendingFriendInviteOverlay();
+      if (typeof openCommunityHubView === 'function') {
+        openCommunityHubView();
+      }
+      addRealUserAndChat(
+        data.friend.username,
+        '',
+        data.friend.gameId || '',
+        data.friend.rank || 'Bronce'
+      );
+      showSocialToast(`🎉 ¡${data.friend.username} ahora es tu amigo!`);
+    } catch (_) {
+      dismissPendingFriendInviteOverlay();
+      showSocialToast('⚠️ No se pudo conectar con el servidor para agregar a tu amigo.');
+    }
+  }
+
+  let _checkingInvitePromise = false;
+  async function checkPendingFriendInviteLink() {
+    captureFriendInviteFromUrl();
+    if (_checkingInvitePromise) return;
+    let token = '';
+    try { token = String(sessionStorage.getItem(PENDING_INVITE_STORAGE_KEY) || '').trim(); } catch (_) {}
+    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(token)) return;
+
+    const user = getCurrentSessionUser();
+    if (!user || user.role === 'guest') {
+      showSocialToast('🔐 Inicia sesión con tu cuenta para aceptar la invitación de amistad.');
+      return;
+    }
+
+    _checkingInvitePromise = true;
+    try {
+      const res = await fetch(resolveSocialApiUrl(`/social/invite-link/resolve/${encodeURIComponent(token)}`), {
+        method: 'GET',
+        headers: buildSocialAuthHeaders(false)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success || !data.user) {
+        try { sessionStorage.removeItem(PENDING_INVITE_STORAGE_KEY); } catch (_) {}
+        showSocialToast(data.error || '🔒 Este enlace de amistad está deshabilitado o ya no existe.');
+        return;
+      }
+      if (user.username && data.user.username && user.username.toLowerCase() === data.user.username.toLowerCase()) {
+        try { sessionStorage.removeItem(PENDING_INVITE_STORAGE_KEY); } catch (_) {}
+        showSocialToast('ℹ️ Abriste tu propio enlace de amistad.');
+        return;
+      }
+      showIncomingFriendInviteOverlay(token, data.user);
+    } catch (_) {
+      // Conservar token pendiente si hubo fallo temporal de red
+    } finally {
+      _checkingInvitePromise = false;
+    }
+  }
+
   function returnToHub() {
     if (document.body && document.body.classList) {
       document.body.classList.remove('view-community-active', 'in-immersive-portal');
@@ -3489,6 +4015,7 @@
     loadSocialState();
     updateInboxBadgeCount();
     setupGlobalInvitesChannel();
+    captureFriendInviteFromUrl();
     if (typeof document !== 'undefined') {
       const existingView = document.getElementById('view-community');
       if (existingView) {
@@ -3501,6 +4028,9 @@
         document.body.classList.remove('view-community-active');
       }
     }
+    setTimeout(() => {
+      checkPendingFriendInviteLink();
+    }, 900);
   }
 
   if (typeof document !== 'undefined') {
@@ -3568,6 +4098,13 @@
     openChatSettingsModal,
     openCommunityGuidelinesModal,
     acceptCommunityGuidelines,
+    openShareFriendLinkModal,
+    toggleShareFriendLink,
+    regenerateShareFriendLink,
+    copyShareFriendLink,
+    shareFriendLinkToNetwork,
+    checkPendingFriendInviteLink,
+    acceptPendingFriendInvite,
     isUserBlocked,
     getBlockedUsers: () => state.blockedUsers,
     getSocialBonds: () => state.bonds,

@@ -237,7 +237,7 @@ app.use([
   '/api/auth/verify-email',
   '/api/auth/resend-verification'
 ], authStrictLimiter);
-app.use(['/api/account', '/api/feedback', '/api/reports', '/api/ai-tutor'], sensitiveWriteLimiter);
+app.use(['/api/account', '/api/feedback', '/api/reports', '/api/ai-tutor', '/api/pancho/translate', '/api/social/invite-link'], sensitiveWriteLimiter);
 
 // Servir frontend directamente desde app/src/main/assets (habilitando /.well-known/assetlinks.json para TWA) y rutas legales públicas
 const assetsDir = path.join(__dirname, '..', 'app', 'src', 'main', 'assets');
@@ -2486,6 +2486,89 @@ Strict rules you must follow:
 });
 
 // ========================================================
+// PANCHO — TRADUCTOR CONTEXTUAL MULTI-SIGNIFICADO (/api/pancho/translate)
+// ========================================================
+app.post('/api/pancho/translate', async (req, res) => {
+  try {
+    const rawQuery = String((req.body && req.body.query) || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 140);
+    const rawContext = String((req.body && req.body.context) || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 80);
+    if (!rawQuery) {
+      return res.status(400).json({ success: false, error: 'Escribe una palabra o frase para traducir.' });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
+    if (apiKey) {
+      try {
+        const promptText = `You are Pancho, an expert bilingual English-Spanish contextual translator for Mexican and Latin American English learners.
+Analyze the word or phrase: "${rawQuery}"${rawContext ? ` with special focus on the context "${rawContext}"` : ''}.
+Return ONLY valid JSON (no markdown fences) with this exact shape:
+{
+  "englishWord": "main English word or phrase",
+  "spanishSummary": "short Spanish summary",
+  "ipa": "/IPA/",
+  "tip": "brief helpful nuance tip in Spanish",
+  "contexts": [
+    {
+      "tag": "emoji + context label in Spanish (e.g. 💼 Negocios, 🗣️ Cotidiano, 🔥 Slang, ⚡ Verbo, 🏷️ Sustantivo)",
+      "color": "#38bdf8",
+      "meaning": "translation in this specific context",
+      "usage": "1-sentence explanation in Spanish of when to use it",
+      "exampleEn": "natural English example sentence",
+      "exampleEs": "Spanish translation of the example"
+    }
+  ]
+}
+Provide 3 to 4 distinct contexts whenever the word has multiple meanings.`;
+
+        const geminiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: promptText }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.35 }
+            })
+          }
+        );
+
+        if (geminiRes.ok) {
+          const data = await geminiRes.json();
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+          const parsed = JSON.parse(cleaned);
+          if (parsed && Array.isArray(parsed.contexts) && parsed.contexts.length > 0) {
+            return res.json({
+              success: true,
+              englishWord: String(parsed.englishWord || rawQuery).slice(0, 140),
+              spanishSummary: String(parsed.spanishSummary || '').slice(0, 220),
+              ipa: String(parsed.ipa || '').slice(0, 80),
+              tip: String(parsed.tip || '').slice(0, 240),
+              contexts: parsed.contexts.slice(0, 5).map((c) => ({
+                tag: String(c.tag || '📘 Contexto').slice(0, 60),
+                color: /^#[0-9a-fA-F]{3,8}$/.test(String(c.color || '')) ? c.color : '#38bdf8',
+                meaning: String(c.meaning || '').slice(0, 140),
+                usage: String(c.usage || '').slice(0, 240),
+                exampleEn: String(c.exampleEn || '').slice(0, 240),
+                exampleEs: String(c.exampleEs || '').slice(0, 240)
+              }))
+            });
+          }
+        }
+      } catch (panchoErr) {
+        console.warn('⚠️ [PANCHO] Fallback contextual activo:', panchoErr.message);
+      }
+    }
+
+    // Si no hay GEMINI_API_KEY o falló la llamada remota, devolver respuesta limpia para que el cliente enriquezca con diccionario multi-acepción
+    return res.json({ success: false, fallbackClient: true });
+  } catch (err) {
+    console.error('❌ [PANCHO] Error:', err.message);
+    return res.status(500).json({ success: false, error: 'Error interno al traducir con Pancho.' });
+  }
+});
+
+// ========================================================
 // SISTEMA DE COMENTARIOS ANTI-SPAM (/api/feedback)
 // ========================================================
 app.post('/api/feedback', async (req, res) => {
@@ -3534,6 +3617,179 @@ app.delete('/api/social/block/:target', requireVerifiedAuth, async (req, res) =>
     return res.status(200).json({ success: true, blocked, message: 'Usuario desbloqueado correctamente.' });
   } catch (err) {
     return handleDatabaseError(res, err, 'Error desbloqueando usuario.');
+  }
+});
+
+// ========================================================
+// ENLACE COMPARTIBLE DE AMISTAD (HABILITAR / DESHABILITAR / ROTAR / AGREGAR)
+// ========================================================
+async function ensureUserInviteTokenRow(userId) {
+  const existing = await pool.query(
+    'SELECT id, username, game_id, rank, invite_token, COALESCE(invite_link_enabled, TRUE) AS invite_link_enabled FROM users WHERE id = $1 LIMIT 1',
+    [userId]
+  );
+  if (existing.rows.length === 0) return null;
+  let row = existing.rows[0];
+  if (!row.invite_token) {
+    const newToken = crypto.randomBytes(10).toString('hex');
+    const updated = await pool.query(
+      'UPDATE users SET invite_token = $1, invite_link_enabled = COALESCE(invite_link_enabled, TRUE), updated_at = NOW() WHERE id = $2 RETURNING id, username, game_id, rank, invite_token, COALESCE(invite_link_enabled, TRUE) AS invite_link_enabled',
+      [newToken, userId]
+    );
+    row = updated.rows[0] || row;
+  }
+  return row;
+}
+
+function buildPublicFriendInviteUrl(req, token) {
+  const configuredOrigin = String(process.env.PUBLIC_APP_URL || '').trim().replace(/\/+$/, '');
+  const baseOrigin = configuredOrigin || 'https://english-app-frontend-3j9w.onrender.com';
+  return `${baseOrigin}/?addFriend=${encodeURIComponent(token)}`;
+}
+
+app.get('/api/social/invite-link', requireVerifiedAuth, async (req, res) => {
+  try {
+    const row = await ensureUserInviteTokenRow(req.authUser.id);
+    if (!row) {
+      return res.status(404).json({ success: false, error: 'Usuario no encontrado.' });
+    }
+    return res.json({
+      success: true,
+      enabled: Boolean(row.invite_link_enabled),
+      token: row.invite_token,
+      inviteUrl: buildPublicFriendInviteUrl(req, row.invite_token),
+      username: row.username,
+      gameId: row.game_id
+    });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error obteniendo tu enlace de amistad.');
+  }
+});
+
+app.post('/api/social/invite-link/toggle', requireVerifiedAuth, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const regenerate = Boolean(body.regenerate);
+    const hasEnabledFlag = typeof body.enabled === 'boolean';
+    const current = await ensureUserInviteTokenRow(req.authUser.id);
+    if (!current) {
+      return res.status(404).json({ success: false, error: 'Usuario no encontrado.' });
+    }
+
+    const nextEnabled = hasEnabledFlag ? body.enabled : Boolean(current.invite_link_enabled);
+    const nextToken = regenerate ? crypto.randomBytes(10).toString('hex') : current.invite_token;
+
+    const updated = await pool.query(
+      'UPDATE users SET invite_link_enabled = $1, invite_token = $2, updated_at = NOW() WHERE id = $3 RETURNING id, username, game_id, invite_token, invite_link_enabled',
+      [nextEnabled, nextToken, req.authUser.id]
+    );
+    const row = updated.rows[0];
+    return res.json({
+      success: true,
+      enabled: Boolean(row.invite_link_enabled),
+      token: row.invite_token,
+      inviteUrl: buildPublicFriendInviteUrl(req, row.invite_token),
+      message: regenerate
+        ? 'Se generó un nuevo enlace privado. El enlace anterior dejó de funcionar.'
+        : (row.invite_link_enabled ? 'Tu enlace de amistad está habilitado.' : 'Tu enlace de amistad fue deshabilitado.')
+    });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error actualizando la configuración de tu enlace.');
+  }
+});
+
+app.get('/api/social/invite-link/resolve/:token', async (req, res) => {
+  try {
+    const token = String(req.params.token || '').trim();
+    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(token)) {
+      return res.status(400).json({ success: false, error: 'Enlace de invitación inválido.' });
+    }
+    const result = await pool.query(
+      'SELECT id, username, game_id, rank, COALESCE(invite_link_enabled, TRUE) AS invite_link_enabled FROM users WHERE invite_token = $1 LIMIT 1',
+      [token]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ success: false, code: 'INVITE_NOT_FOUND', error: 'Este enlace de amistad no existe o fue renovado.' });
+    }
+    const host = result.rows[0];
+    if (!host.invite_link_enabled) {
+      return res.status(403).json({
+        success: false,
+        code: 'INVITE_DISABLED',
+        error: 'Este usuario deshabilitó su enlace de invitación para proteger su privacidad.'
+      });
+    }
+    return res.json({
+      success: true,
+      user: {
+        username: host.username,
+        gameId: host.game_id,
+        rank: host.rank || 'Bronce'
+      }
+    });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error validando el enlace de amistad.');
+  }
+});
+
+app.post('/api/social/invite-link/accept', requireVerifiedAuth, async (req, res) => {
+  try {
+    const authUser = req.authUser;
+    const token = String((req.body && req.body.token) || '').trim();
+    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(token)) {
+      return res.status(400).json({ success: false, error: 'Token de invitación inválido.' });
+    }
+
+    const result = await pool.query(
+      'SELECT id, username, game_id, rank, COALESCE(invite_link_enabled, TRUE) AS invite_link_enabled FROM users WHERE invite_token = $1 LIMIT 1',
+      [token]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ success: false, code: 'INVITE_NOT_FOUND', error: 'Este enlace de amistad no existe o ya fue reemplazado.' });
+    }
+    const host = result.rows[0];
+    if (!host.invite_link_enabled) {
+      return res.status(403).json({
+        success: false,
+        code: 'INVITE_DISABLED',
+        error: 'Este enlace de amistad está deshabilitado por su propietario.'
+      });
+    }
+    if (Number(host.id) === Number(authUser.id)) {
+      return res.status(400).json({ success: false, code: 'SELF_INVITE', error: 'Este es tu propio enlace de amistad.' });
+    }
+
+    // Verificar si alguno de los dos usuarios bloqueó al otro
+    const blockCheck = await pool.query(
+      `SELECT 1 FROM user_blocked_users
+       WHERE (blocker_user_id = $1 AND (blocked_user_id = $2 OR LOWER(blocked_username) = LOWER($3)))
+          OR (blocker_user_id = $2 AND (blocked_user_id = $1 OR LOWER(blocked_username) = LOWER($4)))
+       LIMIT 1`,
+      [host.id, authUser.id, authUser.username, host.username]
+    );
+    if (blockCheck.rows.length > 0) {
+      return res.status(403).json({ success: false, error: 'No es posible agregar a este usuario en este momento.' });
+    }
+
+    // Registrar amistad bidireccional en PostgreSQL
+    await pool.query(
+      `INSERT INTO user_friends (user_id, friend_user_id)
+       VALUES ($1, $2), ($2, $1)
+       ON CONFLICT (user_id, friend_user_id) DO NOTHING`,
+      [authUser.id, host.id]
+    );
+
+    return res.json({
+      success: true,
+      message: `¡Ahora eres amigo de ${host.username}!`,
+      friend: {
+        username: host.username,
+        gameId: host.game_id,
+        rank: host.rank || 'Bronce'
+      }
+    });
+  } catch (err) {
+    return handleDatabaseError(res, err, 'Error al aceptar la invitación de amistad.');
   }
 });
 

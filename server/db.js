@@ -108,7 +108,20 @@ async function initializeDatabase() {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_code_hash VARCHAR(255);
       ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_expires_at TIMESTAMP WITH TIME ZONE;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_attempts INT DEFAULT 0;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token VARCHAR(64);
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_link_enabled BOOLEAN DEFAULT TRUE;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
+
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_users_invite_token ON users(invite_token) WHERE invite_token IS NOT NULL;
+
+      CREATE TABLE IF NOT EXISTS user_friends (
+          id SERIAL PRIMARY KEY,
+          user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          friend_user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE (user_id, friend_user_id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_user_friends_user_id ON user_friends(user_id);
 
       -- Garantizar que password y password_hash permitan nulos para OAuth o hashes
       ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;

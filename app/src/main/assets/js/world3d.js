@@ -6746,9 +6746,9 @@ ensureOrbitControls();
 
         <!-- SECCIÓN CENTRO: Controles de Cámara Rápida -->
         <div class="w3d-hud-cam-group flex items-center gap-1.5 flex-wrap justify-center overflow-x-auto max-w-full">
-          <button type="button" id="world3dCamBtnOverview" onclick="window.focusWorld3DZone('overview')"
-            class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-purple-600 text-slate-200 hover:text-white border border-slate-700 text-xs font-bold shadow cursor-pointer transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
-            <span id="world3dCamLabelOverview">🎥 Vista General</span>
+          <button type="button" id="world3dCamBtnOverview" onclick="window.activateWorld3DPanoramicOverview ? window.activateWorld3DPanoramicOverview() : window.focusWorld3DZone('overview')"
+            class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white border border-sky-400/60 text-xs font-black shadow cursor-pointer transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
+            <span id="world3dCamLabelOverview">🗺️ Vista General</span>
           </button>
           <button type="button" id="world3dCamBtnZone1" onclick="window.focusWorld3DZone('zone1')"
             class="px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-purple-600 text-slate-200 hover:text-white border border-slate-700 text-xs font-bold shadow cursor-pointer transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
@@ -9841,6 +9841,30 @@ ensureOrbitControls();
     });
   }
 
+  let _pendingWorld3DOverview = false;
+
+  function activateWorld3DPanoramicOverview() {
+    try {
+      if (typeof focusWorld3DZone === 'function') {
+        focusWorld3DZone('overview');
+      }
+      if (controls) {
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 1.15;
+        if (typeof controls.update === 'function') controls.update();
+      }
+      const meta = WORLD3D_LOBBY_META.find(w => w.id === currentScenarioKey);
+      if (typeof window !== 'undefined' && typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast(`🗺️ Vista general de ${meta ? meta.titleEs : 'este mundo 3D'} activada (gira 360°).`, 'info');
+      }
+    } catch (_) {}
+  }
+
+  function openWorld3DOverview(worldId) {
+    _pendingWorld3DOverview = true;
+    enterWorld3DPortalWithEffect(worldId);
+  }
+
   function enterWorld3DPortalWithEffect(worldId) {
     const meta = WORLD3D_LOBBY_META.find(w => w.id === worldId) || WORLD3D_LOBBY_META[0];
     stopWorld3DPortalParticles();
@@ -9866,6 +9890,8 @@ ensureOrbitControls();
     window.nextWorld3DPortal = () => updateWorld3DCarouselUI(_world3DCarouselIndex + 1);
     window.goToWorld3DPortal = (idx) => updateWorld3DCarouselUI(idx);
     window.enterWorld3DPortalWithEffect = enterWorld3DPortalWithEffect;
+    window.openWorld3DOverview = openWorld3DOverview;
+    window.activateWorld3DPanoramicOverview = activateWorld3DPanoramicOverview;
     window.handleWorld3DCardClick = handleWorld3DCardClick;
   }
 
@@ -10047,16 +10073,24 @@ ensureOrbitControls();
             <p class="text-[11px] font-medium text-slate-400 mt-0.5">${meta.zoneTag}</p>
           </div>
 
-          <div class="w-full mt-3 space-y-2.5">
+          <div class="w-full mt-3 space-y-2">
             <div class="portal-progress-track">
               <div class="portal-progress-fill" style="width: ${pct}%; background: ${meta.accentHex};"></div>
             </div>
-            <button type="button"
-              onclick="event.stopPropagation(); window.enterWorld3DPortalWithEffect('${meta.id}')"
-              class="world3d-lobby-explore-btn portal-enter-action w-full py-3 rounded-xl font-extrabold text-xs cursor-pointer transition active:scale-95"
-              style="background: linear-gradient(135deg, ${meta.accentHex}, #4f46e5); color: #ffffff;">
-              Entrar al Mundo &rarr;
-            </button>
+            <div class="flex items-center gap-2 w-full">
+              <button type="button"
+                onclick="event.stopPropagation(); window.enterWorld3DPortalWithEffect('${meta.id}')"
+                class="world3d-lobby-explore-btn portal-enter-action flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs cursor-pointer transition active:scale-95"
+                style="background: linear-gradient(135deg, ${meta.accentHex}, #4f46e5); color: #ffffff;">
+                Entrar &rarr;
+              </button>
+              <button type="button"
+                onclick="event.stopPropagation(); window.openWorld3DOverview('${meta.id}')"
+                title="Abrir ${meta.titleEs} en Vista general 360°"
+                class="world3d-lobby-overview-btn py-2.5 px-3 rounded-xl font-extrabold text-xs cursor-pointer transition active:scale-95 bg-slate-900/90 hover:bg-slate-800 text-sky-300 hover:text-white border border-sky-400/45 whitespace-nowrap">
+                🗺️ Vista general
+              </button>
+            </div>
           </div>
         </article>
       `;
@@ -10960,6 +10994,12 @@ ensureOrbitControls();
           _isPrecompilingWorld = false;
         }
         resumeLoop();
+        if (_pendingWorld3DOverview) {
+          _pendingWorld3DOverview = false;
+          setTimeout(() => {
+            activateWorld3DPanoramicOverview();
+          }, 180);
+        }
       }, 90);
       _activeLoadTimers.push(tFade);
     };

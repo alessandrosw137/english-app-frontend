@@ -559,7 +559,7 @@ window._realWorld3DEngine = (typeof window !== 'undefined' && window.World3D && 
       titleEs: "El pastorcito mentiroso",
       level: "Nivel B1",
       category: "Fábula Moral",
-      coverImage: "images/story_boy_cried_wolf.svg",
+      coverImage: "images/story_boy_cried_wolf.jpg",
       moralEn: "A reputation for honesty is priceless; when a liar speaks the truth, no one will believe him.",
       moralEs: "La reputación de honestidad no tiene precio; cuando un mentiroso dice la verdad, nadie le cree.",
       acts: ["Act I: The Beginning", "Act II: The Challenge", "Act III: The Resolution"],
@@ -3100,8 +3100,13 @@ window.logout = function() {
             }));
           } catch (_) {}
         } else {
-          // Clic corto (< 6px) -> abre el asistente
+          // Clic corto (< 6px) -> abre el asistente (evita doble disparo con onclick)
           if (el.id === 'floating-word-robot-btn') {
+            el.setAttribute('data-dragged', 'true');
+            setTimeout(() => el.removeAttribute('data-dragged'), 220);
+            el.classList.remove('pancho-clicked');
+            void el.offsetWidth;
+            el.classList.add('pancho-clicked');
             if (typeof window.toggleWordHelperModal === 'function') window.toggleWordHelperModal();
           } else if (el.id === 'draggableRobotWidget' || el.id === 'ai-tutor-btn') {
             if (typeof window.handleRobotWidgetClick === 'function') {
@@ -15810,71 +15815,574 @@ window.injectTranslateButtonsInChat = function() {
 };
 
 // ========================================================
-// PASO 4: ROBOT DE AYUDA FLOTANTE (🤖) PARA CONSULTAR PALABRAS
+// PASO 4: PANCHO — MASCOTA ROBOT 2D ANIMADA (TRADUCTOR CONTEXTUAL)
+// Visible EXCLUSIVAMENTE en los Portales Principales (#view-home)
 // ========================================================
+function escapePanchoHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function isMainPortalsViewVisible() {
+  if (typeof document === 'undefined' || !document.body) return false;
+  const viewHome = document.getElementById('view-home');
+  if (!viewHome) return false;
+  const homeHidden = viewHome.classList.contains('hidden') || viewHome.style.display === 'none';
+  if (homeHidden) return false;
+
+  const viewAuth = document.getElementById('view-auth');
+  if (viewAuth && !viewAuth.classList.contains('hidden') && viewAuth.style.display !== 'none') {
+    return false;
+  }
+
+  const secondaryViewIds = [
+    'view-path',
+    'view-stories',
+    'view-music',
+    'view-worldtour',
+    'view-community-hub',
+    'view-jest-game',
+    'ai-tutor-view',
+    'view-soccer-3d',
+    'view-pets',
+    'view-culinary-studio'
+  ];
+  for (let i = 0; i < secondaryViewIds.length; i++) {
+    const el = document.getElementById(secondaryViewIds[i]);
+    if (el && !el.classList.contains('hidden') && el.style.display !== 'none') {
+      return false;
+    }
+  }
+  if (
+    document.body.classList.contains('view-worldtour-active') ||
+    document.body.classList.contains('view-community-active') ||
+    document.body.classList.contains('hedbanz-3d-active') ||
+    document.body.classList.contains('soccer-active')
+  ) {
+    return false;
+  }
+  return true;
+}
+window.isMainPortalsViewVisible = isMainPortalsViewVisible;
+
+const PANCHO_CONTEXT_DICTIONARY = {
+  run: {
+    term: 'run',
+    ipa: '/rʌn/',
+    direction: 'en-es',
+    contexts: [
+      { tag: '🏃 Físico / Cotidiano', color: '#38bdf8', meaning: 'Correr / trotar', usage: 'Desplazarse rápido a pie.', exampleEn: 'I run in the park every morning.', exampleEs: 'Corro en el parque todas las mañanas.' },
+      { tag: '💼 Negocios / Liderazgo', color: '#fbbf24', meaning: 'Dirigir / administrar', usage: 'Manejar una empresa, proyecto o negocio.', exampleEn: 'She runs her own design studio.', exampleEs: 'Ella dirige su propio estudio de diseño.' },
+      { tag: '💻 Tecnología', color: '#a78bfa', meaning: 'Ejecutar / funcionar', usage: 'Correr un programa o aplicación.', exampleEn: 'This app runs smoothly on Android.', exampleEs: 'Esta app funciona fluido en Android.' },
+      { tag: '⏱️ Tiempo / Suministros', color: '#34d399', meaning: 'Quedarse sin (run out)', usage: 'Expresión muy común cuando algo se acaba.', exampleEn: 'We ran out of coffee today.', exampleEs: 'Hoy nos quedamos sin café.' }
+    ]
+  },
+  get: {
+    term: 'get',
+    ipa: '/ɡɛt/',
+    direction: 'en-es',
+    contexts: [
+      { tag: '📦 Posesión / Compras', color: '#38bdf8', meaning: 'Conseguir / comprar / recibir', usage: 'Adquirir u obtener algo.', exampleEn: 'Did you get my message?', exampleEs: '¿Recibiste mi mensaje?' },
+      { tag: '🧠 Comprensión (Informal)', color: '#fbbf24', meaning: 'Entender / captar', usage: 'Muy usado en conversación diaria.', exampleEn: 'Oh, now I get what you mean!', exampleEs: '¡Ah, ahora entiendo a qué te refieres!' },
+      { tag: '📍 Destino / Viajes', color: '#34d399', meaning: 'Llegar a un lugar', usage: 'Indicar arribo a un destino.', exampleEn: 'What time did you get home?', exampleEs: '¿A qué hora llegaste a casa?' },
+      { tag: '🔄 Cambio de estado', color: '#f472b6', meaning: 'Ponerse / volverse', usage: 'Antes de adjetivos (tired, dark, angry).', exampleEn: 'It is getting late.', exampleEs: 'Se está haciendo tarde.' }
+    ]
+  },
+  break: {
+    term: 'break',
+    ipa: '/breɪk/',
+    direction: 'en-es',
+    contexts: [
+      { tag: '💥 Acción física', color: '#f87171', meaning: 'Romper / quebrar', usage: 'Dañar o dividir un objeto.', exampleEn: 'Be careful not to break the glass.', exampleEs: 'Ten cuidado de no romper el vaso.' },
+      { tag: '☕ Trabajo / Estudio', color: '#34d399', meaning: 'Descanso / pausa', usage: 'Tomar un respiro temporal.', exampleEn: 'Let’s take a 10-minute break.', exampleEs: 'Tomemos un descanso de 10 minutos.' },
+      { tag: '⚖️ Reglas / Promesas', color: '#fbbf24', meaning: 'Incumplir / romper una regla', usage: 'No respetar una norma o acuerdo.', exampleEn: 'Never break a promise.', exampleEs: 'Nunca rompas una promesa.' },
+      { tag: '🍀 Slang / Suerte', color: '#a78bfa', meaning: 'Oportunidad / golpe de suerte', usage: 'Expresión como "big break" o "give me a break".', exampleEn: 'Give me a break, I just woke up!', exampleEs: '¡Dame un respiro, apenas desperté!' }
+    ]
+  },
+  right: {
+    term: 'right',
+    ipa: '/raɪt/',
+    direction: 'en-es',
+    contexts: [
+      { tag: '✅ Exactitud / Opinión', color: '#34d399', meaning: 'Correcto / tener razón', usage: 'Confirmar que algo es verdadero.', exampleEn: 'You are completely right.', exampleEs: 'Tienes toda la razón.' },
+      { tag: '🧭 Dirección', color: '#38bdf8', meaning: 'Derecha (lado derecho)', usage: 'Indicaciones de mapa o movimiento.', exampleEn: 'Turn right at the corner.', exampleEs: 'Gira a la derecha en la esquina.' },
+      { tag: '⚖️ Legal / Social', color: '#fbbf24', meaning: 'Derecho (garantía)', usage: 'Como sustantivo legal o humano.', exampleEn: 'Everyone has the right to learn.', exampleEs: 'Todos tienen derecho a aprender.' },
+      { tag: '⚡ Inmediatez', color: '#f472b6', meaning: 'Justo / ahora mismo', usage: 'En expresiones como "right now" o "right here".', exampleEn: 'I will call you right now.', exampleEs: 'Te llamaré ahora mismo.' }
+    ]
+  },
+  cool: {
+    term: 'cool',
+    ipa: '/kuːl/',
+    direction: 'en-es',
+    contexts: [
+      { tag: '🔥 Slang / Cotidiano', color: '#a78bfa', meaning: 'Genial / chido / padre', usage: 'Aprobar algo con entusiasmo.', exampleEn: 'Your new 3D world looks so cool!', exampleEs: '¡Tu nuevo mundo 3D se ve súper genial!' },
+      { tag: '🌬️ Clima / Temperatura', color: '#38bdf8', meaning: 'Fresco / ligeramente frío', usage: 'Temperatura agradable, no helada.', exampleEn: 'The evening breeze feels cool.', exampleEs: 'La brisa de la tarde se siente fresca.' },
+      { tag: '🧘 Actitud / Emoción', color: '#34d399', meaning: 'Tranquilo / sereno', usage: 'Mantener la calma bajo presión.', exampleEn: 'Stay cool during the interview.', exampleEs: 'Mantén la calma durante la entrevista.' }
+    ]
+  },
+  charge: {
+    term: 'charge',
+    ipa: '/tʃɑːrdʒ/',
+    direction: 'en-es',
+    contexts: [
+      { tag: '💳 Pagos / Finanzas', color: '#fbbf24', meaning: 'Cobrar / cargo', usage: 'Pedir dinero por un servicio o producto.', exampleEn: 'How much do they charge for delivery?', exampleEs: '¿Cuánto cobran por el envío?' },
+      { tag: '🔋 Tecnología', color: '#38bdf8', meaning: 'Cargar (batería)', usage: 'Conectar un celular o dispositivo.', exampleEn: 'I need to charge my phone.', exampleEs: 'Necesito cargar mi teléfono.' },
+      { tag: '👔 Liderazgo', color: '#34d399', meaning: 'Estar a cargo (in charge)', usage: 'Tener responsabilidad de un equipo.', exampleEn: 'Who is in charge of the kitchen?', exampleEs: '¿Quién está a cargo de la cocina?' },
+      { tag: '⚖️ Legal', color: '#f87171', meaning: 'Cargo / acusación formal', usage: 'Contexto judicial o policial.', exampleEn: 'The charges were dropped.', exampleEs: 'Los cargos fueron retirados.' }
+    ]
+  },
+  bank: {
+    term: 'bank',
+    ipa: '/bæŋk/',
+    direction: 'en-es',
+    contexts: [
+      { tag: '🏦 Finanzas', color: '#fbbf24', meaning: 'Banco (institución financiera)', usage: 'Guardar dinero o hacer transferencias.', exampleEn: 'I went to the bank this morning.', exampleEs: 'Fui al banco esta mañana.' },
+      { tag: '🌊 Naturaleza', color: '#34d399', meaning: 'Orilla / ribera de un río', usage: 'Terreno junto al agua.', exampleEn: 'We had a picnic on the river bank.', exampleEs: 'Hicimos un picnic en la orilla del río.' },
+      { tag: '🤝 Confianza (Phrasal)', color: '#38bdf8', meaning: 'Contar con / confiar (bank on)', usage: 'Expresión idiomática de respaldo.', exampleEn: 'You can bank on my support.', exampleEs: 'Puedes contar con mi apoyo.' }
+    ]
+  },
+  light: {
+    term: 'light',
+    ipa: '/laɪt/',
+    direction: 'en-es',
+    contexts: [
+      { tag: '💡 Física / Iluminación', color: '#fbbf24', meaning: 'Luz / lámpara', usage: 'Sustantivo de claridad o foco.', exampleEn: 'Please turn on the light.', exampleEs: 'Por favor enciende la luz.' },
+      { tag: '🪶 Peso / Comida', color: '#34d399', meaning: 'Ligero / liviano', usage: 'Poco peso o comida suave.', exampleEn: 'This backpack is very light.', exampleEs: 'Esta mochila es muy ligera.' },
+      { tag: '🎨 Colores', color: '#38bdf8', meaning: 'Claro (tono suave)', usage: 'Describir tonos como light blue.', exampleEn: 'She painted the wall light blue.', exampleEs: 'Ella pintó la pared de azul claro.' },
+      { tag: '🔥 Verbo', color: '#f87171', meaning: 'Encender / prender fuego', usage: 'Prender una vela o fogata.', exampleEn: 'Let’s light the birthday candles.', exampleEs: 'Encendamos las velas de cumpleaños.' }
+    ]
+  },
+  banco: {
+    term: 'banco',
+    ipa: '/bæŋk/ · /bɛntʃ/ · /stuːl/',
+    direction: 'es-en',
+    contexts: [
+      { tag: '🏦 Finanzas', color: '#fbbf24', meaning: 'bank', usage: 'Institución financiera.', exampleEn: 'I need to visit the bank.', exampleEs: 'Necesito ir al banco.' },
+      { tag: '🌳 Parque / Jardín', color: '#34d399', meaning: 'bench', usage: 'Asiento largo en una plaza o parque.', exampleEn: 'Let’s sit on that park bench.', exampleEs: 'Sentémonos en ese banco del parque.' },
+      { tag: '🪑 Cocina / Bar', color: '#38bdf8', meaning: 'stool', usage: 'Asiento alto sin respaldo.', exampleEn: 'Pull up a stool at the bar.', exampleEs: 'Acerca un banco en la barra.' }
+    ]
+  },
+  llave: {
+    term: 'llave',
+    ipa: '/kiː/ · /ˈfɔːsɪt/ · /rɛntʃ/',
+    direction: 'es-en',
+    contexts: [
+      { tag: '🔑 Puertas / Autos', color: '#fbbf24', meaning: 'key', usage: 'Para abrir cerraduras.', exampleEn: 'Where are my house keys?', exampleEs: '¿Dónde están las llaves de mi casa?' },
+      { tag: '🚿 Agua / Baño', color: '#38bdf8', meaning: 'faucet / tap', usage: 'Grifo del lavabo o fregadero.', exampleEn: 'Turn off the faucet, please.', exampleEs: 'Cierra la llave del agua, por favor.' },
+      { tag: '🔧 Herramienta', color: '#a78bfa', meaning: 'wrench', usage: 'Llave mecánica inglesa.', exampleEn: 'Hand me the wrench.', exampleEs: 'Pásame la llave inglesa.' }
+    ]
+  },
+  gato: {
+    term: 'gato',
+    ipa: '/kæt/ · /dʒæk/',
+    direction: 'es-en',
+    contexts: [
+      { tag: '🐱 Mascota / Animal', color: '#34d399', meaning: 'cat', usage: 'El animal doméstico.', exampleEn: 'My cat loves sleeping by the window.', exampleEs: 'A mi gato le encanta dormir junto a la ventana.' },
+      { tag: '🚗 Mecánica / Auto', color: '#fbbf24', meaning: 'car jack', usage: 'Herramienta para levantar un coche.', exampleEn: 'Use the car jack to change the tire.', exampleEs: 'Usa el gato hidráulico para cambiar la llanta.' },
+      { tag: '❌ Juego (México)', color: '#38bdf8', meaning: 'tic-tac-toe', usage: 'El juego de tres en raya.', exampleEn: 'Want to play tic-tac-toe?', exampleEs: '¿Quieres jugar al gato?' }
+    ]
+  },
+  corriente: {
+    term: 'corriente',
+    ipa: '/ˈkɜːrənt/ · /ˈɔːrdəneri/',
+    direction: 'es-en',
+    contexts: [
+      { tag: '⚡ Electricidad / Río', color: '#38bdf8', meaning: 'current', usage: 'Flujo de agua o corriente eléctrica.', exampleEn: 'The river current is very strong.', exampleEs: 'La corriente del río es muy fuerte.' },
+      { tag: '🏷️ Calidad / Cotidiano', color: '#fbbf24', meaning: 'ordinary / cheap', usage: 'Algo común o de baja calidad.', exampleEn: 'It’s just an ordinary plastic cup.', exampleEs: 'Es solo un vaso de plástico corriente.' },
+      { tag: '📅 Al día (Expresión)', color: '#34d399', meaning: 'up to date (al corriente)', usage: 'Estar actualizado en pagos o temas.', exampleEn: 'Keep me up to date on the project.', exampleEs: 'Mantenme al corriente del proyecto.' }
+    ]
+  }
+};
+
+function getPanchoAnimatedSvgMarkup(sizePx = 76) {
+  return `
+    <svg width="${sizePx}" height="${sizePx}" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="panchoBodyGrad" x1="25" y1="30" x2="95" y2="105" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38BDF8"/>
+          <stop offset="55%" stop-color="#0284C7"/>
+          <stop offset="100%" stop-color="#1E3A8A"/>
+        </linearGradient>
+        <linearGradient id="panchoHeadGrad" x1="24" y1="22" x2="96" y2="74" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F8FAFC"/>
+          <stop offset="100%" stop-color="#CBD5E1"/>
+        </linearGradient>
+        <linearGradient id="panchoVisorGrad" x1="34" y1="34" x2="86" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0F172A"/>
+          <stop offset="100%" stop-color="#1E293B"/>
+        </linearGradient>
+        <linearGradient id="panchoGoldGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FDE047"/>
+          <stop offset="100%" stop-color="#F59E0B"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Destellos animados 2D -->
+      <path class="pancho-sparkle" d="M18 24 L20.5 18 L23 24 L29 26.5 L23 29 L20.5 35 L18 29 L12 26.5 Z" fill="#FDE047"/>
+      <path class="pancho-sparkle pancho-sparkle-delay" d="M101 18 L103 13 L105 18 L110 20 L105 22 L103 27 L101 22 L96 20 Z" fill="#38BDF8"/>
+
+      <!-- Antena luminosa -->
+      <line x1="60" y1="24" x2="60" y2="11" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+      <circle class="pancho-antenna-orb" cx="60" cy="9" r="5.5" fill="url(#panchoGoldGrad)" stroke="#FFFBEB" stroke-width="1.5"/>
+
+      <!-- Brazos 2D animados saludando -->
+      <g class="pancho-arm-left">
+        <path d="M31 77 C19 73 14 63 18 55" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round"/>
+        <circle cx="18" cy="54" r="5" fill="#FDE047" stroke="#0F172A" stroke-width="1.5"/>
+      </g>
+      <g class="pancho-arm-right">
+        <path d="M89 77 C100 79 105 88 99 95" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round"/>
+        <circle cx="99" cy="95" r="5" fill="#34D399" stroke="#0F172A" stroke-width="1.5"/>
+      </g>
+
+      <!-- Cuerpo redondeado 2D con propulsor -->
+      <rect x="34" y="68" width="52" height="34" rx="16" fill="url(#panchoBodyGrad)" stroke="#7DD3FC" stroke-width="2"/>
+      <!-- Corbatín tricolor mexicano-bilingüe de Pancho -->
+      <polygon points="49,71 60,76 49,81" fill="#10B981"/>
+      <polygon points="71,71 60,76 71,81" fill="#F43F5E"/>
+      <circle cx="60" cy="76" r="3.5" fill="#FDE047" stroke="#0F172A" stroke-width="1"/>
+      <!-- Núcleo traductor en el pecho -->
+      <rect x="46" y="84" width="28" height="10" rx="5" fill="#0F172A" stroke="#38BDF8" stroke-width="1.2"/>
+      <circle cx="53" cy="89" r="2.2" fill="#34D399"/>
+      <circle cx="60" cy="89" r="2.2" fill="#FDE047"/>
+      <circle cx="67" cy="89" r="2.2" fill="#38BDF8"/>
+
+      <!-- Propulsor inferior -->
+      <path d="M51 102 L69 102 L64 111 L56 111 Z" fill="#F59E0B" opacity="0.9"/>
+      <path d="M55 104 L65 104 L60 114 Z" fill="#FEF08A"/>
+
+      <!-- Cabeza 2D expresiva -->
+      <rect x="26" y="23" width="68" height="48" rx="20" fill="url(#panchoHeadGrad)" stroke="#38BDF8" stroke-width="2.4"/>
+      <!-- Audífonos laterales -->
+      <rect x="19" y="37" width="8" height="19" rx="4" fill="#F59E0B" stroke="#0F172A" stroke-width="1.2"/>
+      <rect x="93" y="37" width="8" height="19" rx="4" fill="#F59E0B" stroke="#0F172A" stroke-width="1.2"/>
+      <!-- Visor facial -->
+      <rect x="34" y="31" width="52" height="32" rx="12" fill="url(#panchoVisorGrad)" stroke="#38BDF8" stroke-width="1.5"/>
+      <!-- Ojos luminosos que parpadean -->
+      <g class="pancho-eye">
+        <ellipse cx="48" cy="45" rx="5.2" ry="6.2" fill="#38BDF8"/>
+        <circle cx="49.5" cy="43" r="2" fill="#FFFFFF"/>
+      </g>
+      <g class="pancho-eye">
+        <ellipse cx="72" cy="45" rx="5.2" ry="6.2" fill="#38BDF8"/>
+        <circle cx="73.5" cy="43" r="2" fill="#FFFFFF"/>
+      </g>
+      <!-- Mejillas sonrojadas y sonrisa amigable -->
+      <ellipse cx="41" cy="52" rx="3.2" ry="1.8" fill="#F472B6" opacity="0.55"/>
+      <ellipse cx="79" cy="52" rx="3.2" ry="1.8" fill="#F472B6" opacity="0.55"/>
+      <path d="M52 53 Q60 60 68 53" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    </svg>
+  `;
+}
+
+window.syncPanchoVisibility = function() {
+  const onMainPortals = isMainPortalsViewVisible();
+  if (document.body) {
+    document.body.classList.toggle('view-home-active', onMainPortals);
+  }
+  const voiceBar = document.getElementById('discreteVoicePlayerBar');
+  if (voiceBar && onMainPortals) {
+    voiceBar.classList.add('discrete-dimmed');
+    voiceBar.style.display = 'none';
+  }
+
+  const robotBtn = document.getElementById('floating-word-robot-btn');
+  const modal = document.getElementById('word-helper-robot-modal');
+  if (robotBtn) {
+    robotBtn.style.display = onMainPortals ? 'flex' : 'none';
+  }
+  if (modal && !onMainPortals) {
+    modal.style.display = 'none';
+  }
+};
+
 window.initWordHelperRobot = function() {
   let robotBtn = document.getElementById('floating-word-robot-btn');
   if (!robotBtn) {
     robotBtn = document.createElement('button');
     robotBtn.id = 'floating-word-robot-btn';
-    robotBtn.innerHTML = '🤖<span style="position:absolute; top:-4px; right:-4px; width:12px; height:12px; background:#10b981; border-radius:50%; border:2px solid #0b1120;"></span>';
-    robotBtn.title = 'Preguntar significado de una palabra';
-    robotBtn.style.cssText = 'position:fixed; bottom:78px; right:18px; width:56px; height:56px; border-radius:16px; background:#0f172a; border:2px solid #38bdf8; color:#fff; font-size:1.7rem; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:9990; box-shadow:0 8px 25px rgba(56,189,248,0.35); touch-action:none;';
+    robotBtn.type = 'button';
     document.body.appendChild(robotBtn);
   }
+
+  robotBtn.className = 'pancho-mascot-btn';
+  robotBtn.title = 'Hablar con Pancho — Traductor por contexto';
+  robotBtn.setAttribute('aria-label', 'Abrir chat con Pancho, traductor por contexto');
+  robotBtn.innerHTML = `
+    <span class="pancho-speech-hint">¡Pregúntame! ✨</span>
+    <div class="pancho-figure-wrap">
+      ${getPanchoAnimatedSvgMarkup(78)}
+    </div>
+    <div class="pancho-shadow-ellipse"></div>
+    <span class="pancho-name-pill">
+      <span class="pancho-online-dot"></span>
+      <span>Pancho</span>
+    </span>
+  `;
 
   if (typeof window.makeRobotAssistantDraggable === 'function') {
     window.makeRobotAssistantDraggable(robotBtn);
   }
 
-  // Mostrar si está logueado
-  const isLogged = Boolean(localStorage.getItem('mastereng_user'));
-  robotBtn.style.display = isLogged ? 'flex' : 'none';
-
   robotBtn.onclick = function(e) {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
     if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
-    if (!localStorage.getItem('mastereng_user')) {
-      if (typeof window.showFloatingToast === 'function') {
-        window.showFloatingToast('🔒 Inicia sesión para usar el Robot Ayudante de Vocabulario.', 'warning');
-      } else if (typeof window['ale' + 'rt'] === 'function') {
-        try { window['ale' + 'rt']('🔒 Inicia sesión para usar el Robot Ayudante de Vocabulario.'); } catch (_) {}
-      }
-      return;
-    }
+    if (robotBtn.getAttribute('data-dragged') === 'true') return;
+    robotBtn.classList.remove('pancho-clicked');
+    void robotBtn.offsetWidth;
+    robotBtn.classList.add('pancho-clicked');
     window.toggleWordHelperModal();
   };
+
+  // Observar cambios de vistas para mostrar a Pancho EXCLUSIVAMENTE en Portales Principales
+  if (!window.__panchoVisibilityObserver && typeof MutationObserver !== 'undefined') {
+    let rafPending = false;
+    const scheduleSync = () => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        window.syncPanchoVisibility();
+      });
+    };
+    const obs = new MutationObserver(scheduleSync);
+    ['view-home', 'view-auth', 'view-path', 'view-stories', 'view-music', 'view-worldtour', 'view-community-hub', 'view-jest-game', 'ai-tutor-view', 'view-soccer-3d'].forEach(id => {
+      const target = document.getElementById(id);
+      if (target) obs.observe(target, { attributes: true, attributeFilter: ['class', 'style'] });
+    });
+    if (document.body) {
+      obs.observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true });
+    }
+    window.__panchoVisibilityObserver = obs;
+  }
+
+  window.syncPanchoVisibility();
 };
+
+function buildPanchoContextLabel(posName, idx) {
+  const map = {
+    noun: { label: '🏷️ Sustantivo (Objeto / Concepto)', color: '#38bdf8' },
+    verb: { label: '⚡ Verbo (Acción)', color: '#34d399' },
+    adjective: { label: '🎨 Adjetivo (Descripción)', color: '#fbbf24' },
+    adverb: { label: '✨ Adverbio (Modo / Tiempo)', color: '#a78bfa' },
+    interjection: { label: '💬 Expresión / Exclamación', color: '#f472b6' },
+    preposition: { label: '🧭 Preposición / Ubicación', color: '#60a5fa' },
+    sustantivo: { label: '🏷️ Sustantivo', color: '#38bdf8' },
+    verbo: { label: '⚡ Verbo', color: '#34d399' },
+    adjetivo: { label: '🎨 Adjetivo', color: '#fbbf24' },
+    adverbio: { label: '✨ Adverbio', color: '#a78bfa' }
+  };
+  const key = String(posName || '').toLowerCase().trim();
+  if (map[key]) return map[key];
+  const palette = ['#38bdf8', '#fbbf24', '#34d399', '#a78bfa', '#f472b6'];
+  return { label: `📘 Contexto: ${posName || ('Uso ' + (idx + 1))}`, color: palette[idx % palette.length] };
+}
+
+async function queryPanchoContextualTranslation(rawQuery, contextHint) {
+  const cleanQuery = String(rawQuery || '').trim();
+  const normalized = cleanQuery.toLowerCase();
+  const cleanHint = String(contextHint || '').trim();
+
+  // 1. Intentar primero el endpoint contextual del servidor (/api/pancho/translate)
+  try {
+    const apiUrl = typeof getAuthApiUrl === 'function' ? getAuthApiUrl('/pancho/translate') : '/api/pancho/translate';
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 5500);
+    const res = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: cleanQuery, context: cleanHint }),
+      signal: ctrl.signal
+    });
+    clearTimeout(tid);
+    if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (data && data.success && Array.isArray(data.contexts) && data.contexts.length > 0) {
+        return {
+          query: cleanQuery,
+          englishWord: data.englishWord || cleanQuery,
+          spanishSummary: data.spanishSummary || '',
+          ipa: data.ipa || '',
+          contexts: data.contexts,
+          tip: data.tip || ''
+        };
+      }
+    }
+  } catch (_) {}
+
+  // 2. Diccionario integrado multi-contexto (respuesta instantánea y rica)
+  if (!cleanHint && PANCHO_CONTEXT_DICTIONARY[normalized]) {
+    const entry = PANCHO_CONTEXT_DICTIONARY[normalized];
+    const isEnToEs = entry.direction === 'en-es';
+    return {
+      query: cleanQuery,
+      englishWord: isEnToEs ? entry.term : (entry.contexts[0] ? entry.contexts[0].meaning : cleanQuery),
+      spanishSummary: isEnToEs
+        ? entry.contexts.map(c => c.meaning).slice(0, 3).join(' · ')
+        : entry.term,
+      ipa: entry.ipa || '',
+      contexts: entry.contexts,
+      tip: 'Esta palabra cambia mucho según el contexto. Revisa cada escenario para usarla como nativo.'
+    };
+  }
+
+  // 3. Enriquecimiento multi-acepción vía diccionario contextual bilingüe
+  const [resEs, resEn] = await Promise.all([
+    fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&dt=bd&dt=ex&dt=md&q=' + encodeURIComponent(cleanQuery)).then(r => r.json()).catch(() => null),
+    fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=es&tl=en&dt=t&dt=bd&dt=ex&q=' + encodeURIComponent(cleanQuery)).then(r => r.json()).catch(() => null)
+  ]);
+
+  const toEs = (resEs && Array.isArray(resEs[0])) ? resEs[0].map(x => x && x[0] ? x[0] : '').join('').trim() : '';
+  const toEn = (resEn && Array.isArray(resEn[0])) ? resEn[0].map(x => x && x[0] ? x[0] : '').join('').trim() : '';
+
+  const isEnglishInput = Boolean(toEs && toEs.toLowerCase() !== normalized);
+  const englishWord = isEnglishInput ? cleanQuery : (toEn || cleanQuery);
+  const spanishSummary = isEnglishInput ? (toEs || cleanQuery) : cleanQuery;
+
+  const contexts = [];
+  const dictSource = isEnglishInput ? (resEs && resEs[1]) : (resEn && resEn[1]);
+  if (Array.isArray(dictSource)) {
+    dictSource.slice(0, 5).forEach((posBlock, idx) => {
+      if (!Array.isArray(posBlock) || !posBlock[0]) return;
+      const meta = buildPanchoContextLabel(posBlock[0], idx);
+      const terms = Array.isArray(posBlock[1]) ? posBlock[1].slice(0, 5) : [];
+      const detailedRows = Array.isArray(posBlock[2]) ? posBlock[2].slice(0, 3) : [];
+      const nuanceParts = detailedRows
+        .map(row => (row && row[0] && Array.isArray(row[1]) && row[1].length)
+          ? `${row[0]} (${row[1].slice(0, 2).join(', ')})`
+          : (row && row[0] ? row[0] : ''))
+        .filter(Boolean);
+      if (terms.length > 0) {
+        contexts.push({
+          tag: meta.label,
+          color: meta.color,
+          meaning: terms.join(' · '),
+          usage: nuanceParts.length > 0
+            ? `Matices según la frase: ${nuanceParts.join(' / ')}.`
+            : `Uso frecuente como ${posBlock[0]} en conversación.`,
+          exampleEn: isEnglishInput ? `Context example with "${englishWord}".` : `In English: "${terms[0]}".`,
+          exampleEs: isEnglishInput ? `Traducción principal: ${terms[0]}.` : `Equivalente de "${cleanQuery}".`
+        });
+      }
+    });
+  }
+
+  // Agregar definiciones contextuales en inglés si vienen en dt=md (resEs[12])
+  if (isEnglishInput && resEs && Array.isArray(resEs[12])) {
+    resEs[12].slice(0, 2).forEach((defGroup, gIdx) => {
+      if (!Array.isArray(defGroup) || !Array.isArray(defGroup[1])) return;
+      defGroup[1].slice(0, 2).forEach((dRow) => {
+        if (!dRow || !dRow[0]) return;
+        const already = contexts.find(c => c.usage && c.usage.includes(dRow[0]));
+        if (!already && contexts.length < 6) {
+          const meta = buildPanchoContextLabel(defGroup[0], contexts.length + gIdx);
+          contexts.push({
+            tag: `${meta.label} · Matiz`,
+            color: meta.color,
+            meaning: spanishSummary,
+            usage: String(dRow[0]),
+            exampleEn: dRow[2] ? String(dRow[2]) : '',
+            exampleEs: ''
+          });
+        }
+      });
+    });
+  }
+
+  // Si aún no hay varios contextos (por ejemplo una frase), dar uso cotidiano + formal
+  if (contexts.length === 0) {
+    contexts.push({
+      tag: cleanHint ? `🎯 Contexto: ${cleanHint}` : '🗣️ Traducción General',
+      color: '#38bdf8',
+      meaning: isEnglishInput ? spanishSummary : englishWord,
+      usage: cleanHint
+        ? `Adaptado al contexto de ${cleanHint}.`
+        : 'Significado directo para conversación diaria.',
+      exampleEn: englishWord,
+      exampleEs: spanishSummary
+    });
+  }
+
+  // Si el usuario seleccionó un contexto específico, resaltar ese enfoque primero
+  if (cleanHint && PANCHO_CONTEXT_DICTIONARY[normalized]) {
+    const baseEntry = PANCHO_CONTEXT_DICTIONARY[normalized];
+    baseEntry.contexts.forEach(c => {
+      if (contexts.length < 5) contexts.push(c);
+    });
+  }
+
+  return {
+    query: cleanQuery,
+    englishWord,
+    spanishSummary,
+    ipa: '',
+    contexts,
+    tip: cleanHint
+      ? `Enfoque solicitado: ${cleanHint}.`
+      : 'Tip de Pancho: prueba palabras con varios sentidos como "run", "break", "charge" o "llave".'
+  };
+}
 
 window.toggleWordHelperModal = function() {
   let modal = document.getElementById('word-helper-robot-modal');
   if (modal) {
-    modal.style.display = modal.style.display === 'none' ? 'flex' : 'none';
+    const opening = modal.style.display === 'none';
+    modal.style.display = opening ? 'flex' : 'none';
+    if (opening) {
+      const inp = document.getElementById('word-robot-input');
+      if (inp) setTimeout(() => { try { inp.focus(); } catch (_) {} }, 60);
+    }
     return;
   }
 
   modal = document.createElement('div');
   modal.id = 'word-helper-robot-modal';
-  modal.style.cssText = 'position:fixed; bottom:92px; right:24px; width:340px; max-width:calc(100vw - 32px); background:#0f172a; border:1px solid rgba(56,189,248,0.45); border-radius:18px; padding:18px; color:#fff; z-index:99995; display:flex; flex-direction:column; gap:12px; box-shadow:0 20px 50px rgba(0,0,0,0.75); font-family:sans-serif;';
+  modal.style.cssText = 'position:fixed; bottom:116px; right:18px; width:372px; max-width:calc(100vw - 24px); max-height:min(76vh, 560px); background:linear-gradient(180deg, rgba(15,23,42,0.98) 0%, rgba(10,14,26,0.99) 100%); border:1.5px solid rgba(56,189,248,0.48); border-radius:22px; padding:14px; color:#fff; z-index:99995; display:flex; flex-direction:column; gap:10px; box-shadow:0 24px 60px rgba(0,0,0,0.82), 0 0 28px rgba(56,189,248,0.18); font-family:inherit;';
   modal.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px;">
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span style="font-size:1.4rem;">🤖</span>
-        <div>
-          <strong style="color:#38bdf8; font-size:0.95rem;">Robot Ayudante</strong>
-          <div style="font-size:0.72rem; color:#94a3b8;">Pregunta cualquier palabra o frase</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:10px; gap:8px;">
+      <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+        <div style="width:42px; height:42px; border-radius:14px; background:radial-gradient(circle at 50% 35%, rgba(56,189,248,0.28), rgba(15,23,42,0.95)); border:1px solid rgba(56,189,248,0.45); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          ${getPanchoAnimatedSvgMarkup(38)}
+        </div>
+        <div style="min-width:0;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <strong style="color:#38bdf8; font-size:0.96rem;">Pancho</strong>
+            <span style="padding:1px 7px; border-radius:999px; background:rgba(16,185,129,0.18); border:1px solid rgba(16,185,129,0.4); color:#6ee7b7; font-size:0.65rem; font-weight:800;">Traductor Contextual</span>
+          </div>
+          <div style="font-size:0.71rem; color:#94a3b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Significados según el contexto (EN ↔ ES)</div>
         </div>
       </div>
-      <button type="button" id="close-word-robot" style="background:none; border:none; color:#94a3b8; font-size:1.2rem; cursor:pointer;">✕</button>
+      <button type="button" id="close-word-robot" aria-label="Cerrar chat de Pancho" style="width:32px; height:32px; border-radius:10px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:#cbd5e1; font-size:1rem; cursor:pointer; flex-shrink:0;">✕</button>
     </div>
 
-    <div id="word-robot-results" style="max-height:220px; overflow-y:auto; font-size:0.88rem; color:#e2e8f0; background:rgba(30,41,59,0.6); padding:12px; border-radius:10px; line-height:1.45;">
-      👋 ¡Hola! Escribe cualquier palabra en <b>inglés</b> o <b>español</b> que no entiendas y te daré su significado, traducción y cómo pronunciarla.
+    <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+      <span style="font-size:0.68rem; color:#94a3b8; font-weight:700;">Prueba:</span>
+      <button type="button" class="pancho-quick-chip" data-word="run" style="padding:3px 9px; border-radius:999px; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.35); color:#bae6fd; font-size:0.72rem; font-weight:700; cursor:pointer;">run</button>
+      <button type="button" class="pancho-quick-chip" data-word="break" style="padding:3px 9px; border-radius:999px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.35); color:#fde68a; font-size:0.72rem; font-weight:700; cursor:pointer;">break</button>
+      <button type="button" class="pancho-quick-chip" data-word="charge" style="padding:3px 9px; border-radius:999px; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); color:#a7f3d0; font-size:0.72rem; font-weight:700; cursor:pointer;">charge</button>
+      <button type="button" class="pancho-quick-chip" data-word="right" style="padding:3px 9px; border-radius:999px; background:rgba(168,85,247,0.16); border:1px solid rgba(168,85,247,0.35); color:#e9d5ff; font-size:0.72rem; font-weight:700; cursor:pointer;">right</button>
+      <button type="button" class="pancho-quick-chip" data-word="llave" style="padding:3px 9px; border-radius:999px; background:rgba(244,63,94,0.14); border:1px solid rgba(244,63,94,0.35); color:#fecdd3; font-size:0.72rem; font-weight:700; cursor:pointer;">llave</button>
     </div>
 
-    <div style="display:flex; gap:8px;">
-      <input type="text" id="word-robot-input" placeholder="Ej: overwhelmed, awkward, lograr..." style="flex:1; padding:10px 12px; border-radius:10px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.88rem;">
-      <button type="button" id="word-robot-ask-btn" style="background:#38bdf8; color:#0b1120; border:none; border-radius:10px; padding:0 14px; font-weight:bold; cursor:pointer;">Consultar</button>
+    <div id="word-robot-results" style="flex:1; min-height:170px; max-height:310px; overflow-y:auto; font-size:0.84rem; color:#e2e8f0; background:rgba(15,23,42,0.55); border:1px solid rgba(255,255,255,0.07); padding:11px; border-radius:14px; line-height:1.45; display:flex; flex-direction:column; gap:10px;">
+      <div style="background:rgba(30,41,59,0.85); border:1px solid rgba(56,189,248,0.25); border-radius:14px 14px 14px 4px; padding:10px 12px;">
+        <div style="font-weight:800; color:#38bdf8; font-size:0.8rem; margin-bottom:3px;">👋 ¡Hola! Soy Pancho</div>
+        <div style="color:#e2e8f0; font-size:0.82rem;">
+          Escríbeme cualquier palabra o frase en <b>inglés</b> o <b>español</b> y te mostraré sus <b>distintos significados según el contexto</b> (cotidiano, formal, slang, negocios y más) con ejemplos y audio.
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <input type="text" id="word-robot-context-input" placeholder="Contexto opcional (ej. negocios, slang, medicina, viajes)..." style="width:100%; padding:7px 11px; border-radius:10px; border:1px solid rgba(148,163,184,0.22); background:rgba(15,23,42,0.9); color:#cbd5e1; font-size:0.76rem; outline:none;">
+      <div style="display:flex; gap:7px;">
+        <input type="text" id="word-robot-input" placeholder="Escribe una palabra o frase..." style="flex:1; min-width:0; padding:10px 12px; border-radius:12px; border:1px solid #334155; background:#1e293b; color:#fff; font-size:0.86rem; outline:none;">
+        <button type="button" id="word-robot-ask-btn" style="background:linear-gradient(135deg,#38bdf8,#0284c7); color:#ffffff; border:none; border-radius:12px; padding:0 15px; font-weight:800; font-size:0.82rem; cursor:pointer; white-space:nowrap;">Traducir</button>
+      </div>
     </div>
   `;
   document.body.appendChild(modal);
@@ -15882,54 +16390,95 @@ window.toggleWordHelperModal = function() {
   const closeBtn = document.getElementById('close-word-robot');
   if (closeBtn) closeBtn.onclick = () => { modal.style.display = 'none'; };
 
-  const askRobot = async () => {
+  const askPancho = async (overrideWord) => {
     const input = document.getElementById('word-robot-input');
+    const ctxInput = document.getElementById('word-robot-context-input');
     const resultsBox = document.getElementById('word-robot-results');
-    const query = (input ? input.value : '').trim();
+    const query = String(overrideWord !== undefined ? overrideWord : (input ? input.value : '')).trim();
+    const contextHint = ctxInput ? ctxInput.value.trim() : '';
     if (!query || !resultsBox) return;
 
-    resultsBox.innerHTML = '⏳ Consultando significado de <b>"' + query + '"</b>...';
+    // Burbuja del usuario
+    const userBubble = document.createElement('div');
+    userBubble.style.cssText = 'align-self:flex-end; max-width:85%; background:linear-gradient(135deg,#0284c7,#2563eb); color:#fff; padding:8px 12px; border-radius:14px 14px 4px 14px; font-size:0.82rem; font-weight:600;';
+    userBubble.innerHTML = escapePanchoHtml(query) + (contextHint ? `<div style="font-size:0.7rem; opacity:0.85; margin-top:2px;">Contexto: ${escapePanchoHtml(contextHint)}</div>` : '');
+    resultsBox.appendChild(userBubble);
+
+    const loadingBubble = document.createElement('div');
+    loadingBubble.style.cssText = 'align-self:flex-start; background:rgba(30,41,59,0.85); border:1px solid rgba(56,189,248,0.22); border-radius:14px 14px 14px 4px; padding:9px 12px; font-size:0.8rem; color:#bae6fd;';
+    loadingBubble.textContent = `⏳ Pancho está analizando los contextos de "${query}"...`;
+    resultsBox.appendChild(loadingBubble);
+    resultsBox.scrollTop = resultsBox.scrollHeight;
+    if (input && overrideWord === undefined) input.value = '';
+
     try {
-      const [resEs, resEn] = await Promise.all([
-        fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=es&dt=t&dt=bd&q=' + encodeURIComponent(query)).then(r => r.json()),
-        fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=es&tl=en&dt=t&q=' + encodeURIComponent(query)).then(r => r.json())
-      ]);
+      const result = await queryPanchoContextualTranslation(query, contextHint);
+      const safeEn = escapePanchoHtml(result.englishWord);
+      const safeEs = escapePanchoHtml(result.spanishSummary);
+      const safeIpa = result.ipa ? `<span style="font-family:monospace; font-size:0.74rem; color:#94a3b8; margin-left:4px;">${escapePanchoHtml(result.ipa)}</span>` : '';
 
-      const toEs = (resEs && resEs[0]) ? resEs[0].map(x => x[0]).join('') : query;
-      const toEn = (resEn && resEn[0]) ? resEn[0].map(x => x[0]).join('') : query;
-      const isEnglishInput = toEs.toLowerCase() !== query.toLowerCase();
-      const englishWord = isEnglishInput ? query : toEn;
-      const spanishMeaning = isEnglishInput ? toEs : query;
+      const cardsHtml = (result.contexts || []).map((c) => {
+        const badgeColor = /^#[0-9a-fA-F]{3,8}$/.test(String(c.color || '')) ? c.color : '#38bdf8';
+        const exEnSafe = escapePanchoHtml(c.exampleEn || '');
+        const exEsSafe = escapePanchoHtml(c.exampleEs || '');
+        return `
+          <div class="pancho-context-card">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+              <span class="pancho-context-badge" style="background:${badgeColor}22; border:1px solid ${badgeColor}55; color:${badgeColor};">${escapePanchoHtml(c.tag || 'Contexto')}</span>
+              <strong style="color:#f8fafc; font-size:0.84rem;">${escapePanchoHtml(c.meaning || '')}</strong>
+            </div>
+            ${c.usage ? `<div style="font-size:0.76rem; color:#cbd5e1; margin-bottom:4px;">${escapePanchoHtml(c.usage)}</div>` : ''}
+            ${exEnSafe ? `
+              <div style="font-size:0.75rem; color:#7dd3fc; display:flex; align-items:center; justify-content:space-between; gap:6px; background:rgba(2,6,23,0.45); padding:5px 7px; border-radius:8px; margin-top:3px;">
+                <span>🇺🇸 ${exEnSafe}${exEsSafe ? `<br><span style="color:#94a3b8;">🇪🇸 ${exEsSafe}</span>` : ''}</span>
+                <button type="button" class="pancho-speak-btn" data-speak="${exEnSafe}" style="background:#1e293b; color:#38bdf8; border:1px solid rgba(56,189,248,0.35); border-radius:7px; padding:3px 7px; cursor:pointer; font-size:0.72rem; flex-shrink:0;">🔊</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
 
-      let extraMeanings = '';
-      if (resEs && Array.isArray(resEs[1])) {
-        extraMeanings = resEs[1].map(pos => `<div style="margin-top:6px;"><em style="color:#38bdf8;">${pos[0]}:</em> ${pos[1].slice(0, 4).join(', ')}</div>`).join('');
-      }
-
-      resultsBox.innerHTML = `
-        <div style="margin-bottom:8px;">
-          <span style="color:#94a3b8; font-size:0.78rem;">🇺🇸 Inglés:</span>
-          <strong style="color:#fff; font-size:1rem;"> ${englishWord}</strong>
-          <button type="button" onclick="window.speakSynthesisText && window.speakSynthesisText('${englishWord.replace(/'/g, "\\'")}')" style="margin-left:6px; background:#334155; color:#38bdf8; border:none; border-radius:6px; padding:2px 8px; cursor:pointer; font-size:0.8rem;">🔊 Escuchar</button>
+      loadingBubble.style.cssText = 'align-self:flex-start; width:100%; background:rgba(30,41,59,0.88); border:1px solid rgba(56,189,248,0.32); border-radius:14px 14px 14px 4px; padding:10px 12px; font-size:0.82rem; color:#e2e8f0;';
+      loadingBubble.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div>
+            <span style="color:#38bdf8; font-weight:800; font-size:0.94rem;">${safeEn}</span>${safeIpa}
+            ${safeEs ? `<div style="font-size:0.76rem; color:#cbd5e1; margin-top:2px;">Traducción base: <strong style="color:#fde68a;">${safeEs}</strong></div>` : ''}
+          </div>
+          <button type="button" class="pancho-speak-btn" data-speak="${safeEn}" style="background:rgba(56,189,248,0.18); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4); border-radius:8px; padding:4px 9px; cursor:pointer; font-size:0.74rem; font-weight:700;">🔊 Escuchar</button>
         </div>
-        <div>
-          <span style="color:#94a3b8; font-size:0.78rem;">🇪🇸 Español:</span>
-          <strong style="color:#38bdf8; font-size:1rem;"> ${spanishMeaning}</strong>
-        </div>
-        ${extraMeanings}
+        <div style="margin-top:6px; font-size:0.72rem; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:0.04em;">Significados según el contexto:</div>
+        ${cardsHtml}
+        ${result.tip ? `<div style="margin-top:8px; font-size:0.73rem; color:#94a3b8; border-top:1px solid rgba(255,255,255,0.08); padding-top:6px;">💡 ${escapePanchoHtml(result.tip)}</div>` : ''}
       `;
-      input.value = '';
-    } catch (e) {
-      resultsBox.innerHTML = '❌ No se pudo consultar la palabra en este momento. Verifica tu conexión.';
+
+      loadingBubble.querySelectorAll('.pancho-speak-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const textToSpeak = btn.getAttribute('data-speak') || '';
+          if (textToSpeak && typeof window.speakSynthesisText === 'function') {
+            window.speakSynthesisText(textToSpeak);
+          }
+        });
+      });
+    } catch (_) {
+      loadingBubble.innerHTML = '❌ Pancho no pudo consultar esa palabra ahora. Verifica tu conexión e inténtalo de nuevo.';
     }
+    resultsBox.scrollTop = resultsBox.scrollHeight;
   };
 
+  modal.querySelectorAll('.pancho-quick-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const w = chip.getAttribute('data-word');
+      if (w) askPancho(w);
+    });
+  });
+
   const askBtn = document.getElementById('word-robot-ask-btn');
-  if (askBtn) askBtn.onclick = askRobot;
+  if (askBtn) askBtn.onclick = () => askPancho();
   const inputEl = document.getElementById('word-robot-input');
   if (inputEl) {
     inputEl.addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.preventDefault(); askRobot(); }
+      if (e.key === 'Enter') { e.preventDefault(); askPancho(); }
     });
   }
 };
@@ -18056,9 +18605,13 @@ if (window._musicStageGuardInterval) {
     return bar;
   }
 
-  // 3. Mostrar la barra con el texto adecuado
+  // 3. Mostrar la barra con el texto adecuado (NUNCA en el menú principal / Portales)
   function showDiscreteVoicePlayer(text) {
     if (window.isVoiceMuted) return;
+    if (typeof window.isMainPortalsViewVisible === 'function' && window.isMainPortalsViewVisible()) {
+      hideDiscreteVoicePlayer(true);
+      return;
+    }
     const bar = ensureDiscreteVoicePlayerDOM();
     if (!bar) return;
 
@@ -18089,6 +18642,11 @@ if (window._musicStageGuardInterval) {
   function updateDiscreteVoiceState(state, text) {
     const bar = document.getElementById('discreteVoicePlayerBar');
     if (!bar) return;
+
+    if (typeof window.isMainPortalsViewVisible === 'function' && window.isMainPortalsViewVisible()) {
+      hideDiscreteVoicePlayer(true);
+      return;
+    }
 
     const label = document.getElementById('discreteVoiceText');
     const pauseIcon = document.getElementById('discreteVoicePauseIcon');
@@ -19319,6 +19877,17 @@ if (window._musicStageGuardInterval) {
     });
 
     window.MasterRouter.returnToPortals(e);
+    const voiceBar = document.getElementById('discreteVoicePlayerBar');
+    if (voiceBar) {
+      voiceBar.classList.add('discrete-dimmed');
+      voiceBar.style.display = 'none';
+    }
+    if (typeof window.syncPanchoVisibility === 'function') {
+      window.syncPanchoVisibility();
+    }
+    if (window.SocialChat && typeof window.SocialChat.checkPendingFriendInviteLink === 'function') {
+      window.SocialChat.checkPendingFriendInviteLink();
+    }
     if ((!opts || !opts.fromPopstate) && window.MasterHistory && typeof window.MasterHistory.syncBackFromUI === 'function') {
       window.MasterHistory.syncBackFromUI('portal');
     }
