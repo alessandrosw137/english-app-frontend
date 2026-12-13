@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">EnglishMexa-TutorIA</string>
+    <string name="default_web_client_id" translatable="false">896790960009-5hog4cujuo4ee9vt4eg0nu06tharkiec.apps.googleusercontent.com</string>
 </resources>

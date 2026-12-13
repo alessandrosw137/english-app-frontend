@@ -108,10 +108,59 @@ async function initializeDatabase() {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_code_hash VARCHAR(255);
       ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_expires_at TIMESTAMP WITH TIME ZONE;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_attempts INT DEFAULT 0;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS verification_last_sent_at TIMESTAMP WITH TIME ZONE;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS canonical_email VARCHAR(255);
       ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_token VARCHAR(64);
       ALTER TABLE users ADD COLUMN IF NOT EXISTS invite_link_enabled BOOLEAN DEFAULT TRUE;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP;
 
+      -- Normalizar correos existentes a minúsculas sin espacios y calcular canonical_email
+      -- Si por versiones anteriores existieran filas con correo repetido, conservar la cuenta principal y aislar duplicados
+      WITH ranked_emails AS (
+        SELECT id,
+               LOWER(TRIM(email)) AS norm_email,
+               ROW_NUMBER() OVER (
+                 PARTITION BY LOWER(TRIM(email))
+                 ORDER BY (CASE WHEN email_verified IS TRUE THEN 0 ELSE 1 END), COALESCE(exp, 0) DESC, id ASC
+               ) AS rn
+        FROM users
+        WHERE email IS NOT NULL
+      )
+      UPDATE users u
+      SET email = CASE
+            WHEN r.rn = 1 THEN r.norm_email
+            ELSE 'archived_dup_' || u.id || '_' || r.norm_email
+          END,
+          canonical_email = CASE
+            WHEN r.rn = 1 THEN
+              CASE
+                WHEN SPLIT_PART(r.norm_email, '@', 2) IN ('gmail.com', 'googlemail.com')
+                  THEN REPLACE(SPLIT_PART(SPLIT_PART(r.norm_email, '@', 1), '+', 1), '.', '') || '@gmail.com'
+                ELSE SPLIT_PART(SPLIT_PART(r.norm_email, '@', 1), '+', 1) || '@' || SPLIT_PART(r.norm_email, '@', 2)
+              END
+            ELSE NULL
+          END
+      FROM ranked_emails r
+      WHERE u.id = r.id;
+
+      -- Resolver también posibles colisiones previas de alias canónicos (ej. puntos/alias + en Gmail)
+      WITH ranked_canon AS (
+        SELECT id,
+               canonical_email,
+               ROW_NUMBER() OVER (
+                 PARTITION BY canonical_email
+                 ORDER BY (CASE WHEN email_verified IS TRUE THEN 0 ELSE 1 END), COALESCE(exp, 0) DESC, id ASC
+               ) AS rn
+        FROM users
+        WHERE canonical_email IS NOT NULL
+      )
+      UPDATE users u
+      SET canonical_email = NULL
+      FROM ranked_canon r
+      WHERE u.id = r.id AND r.rn > 1;
+
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(TRIM(email)));
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_users_canonical_email ON users (canonical_email) WHERE canonical_email IS NOT NULL;
       CREATE UNIQUE INDEX IF NOT EXISTS idx_users_invite_token ON users(invite_token) WHERE invite_token IS NOT NULL;
 
       CREATE TABLE IF NOT EXISTS user_friends (

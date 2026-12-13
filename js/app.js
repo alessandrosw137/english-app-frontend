@@ -3444,7 +3444,7 @@ window.logout = function() {
           confirmPassContainer.classList.remove('hidden');
         }
         if (regSubmitBtn) {
-          regSubmitBtn.innerHTML = '<span class="sr-only hidden">Crear Cuenta</span><span>Crear cuenta</span>';
+          regSubmitBtn.innerHTML = '<span class="sr-only hidden">Crear Cuenta</span><span>Enviar código y crear cuenta</span>';
         }
       }
     };
@@ -3630,14 +3630,47 @@ window.logout = function() {
       return { valid: true };
     };
 
+    window.canonicalizeClientEmail = function(email) {
+      const trimmed = String(email || '').trim().toLowerCase();
+      const atIdx = trimmed.indexOf('@');
+      if (atIdx <= 0) return trimmed;
+      let local = trimmed.slice(0, atIdx);
+      let domain = trimmed.slice(atIdx + 1);
+      if (domain === 'googlemail.com') domain = 'gmail.com';
+      const plusIdx = local.indexOf('+');
+      if (plusIdx > 0) local = local.slice(0, plusIdx);
+      if (domain === 'gmail.com') local = local.replace(/\./g, '');
+      return `${local}@${domain}`;
+    };
+
+    window.isEmailAlreadyRegisteredLocally = function(email) {
+      const targetCanon = window.canonicalizeClientEmail(email);
+      if (!targetCanon || !targetCanon.includes('@')) return false;
+      try {
+        const candidates = [];
+        const reg = JSON.parse(localStorage.getItem('mastereng_registered_users') || '[]');
+        if (Array.isArray(reg)) candidates.push(...reg);
+        const goog = JSON.parse(localStorage.getItem('mastereng_google_accounts') || '[]');
+        if (Array.isArray(goog)) candidates.push(...goog);
+        const cur = typeof getStoredUser === 'function' ? getStoredUser() : null;
+        if (cur && cur.email && cur.role !== 'guest') candidates.push(cur);
+        return candidates.some(u => u && u.email && window.canonicalizeClientEmail(u.email) === targetCanon);
+      } catch (_) {
+        return false;
+      }
+    };
+
     window.openEmailVerificationStep = function(email, gameId, infoMsg) {
       window._pendingVerificationEmail = String(email || '').trim().toLowerCase();
       const emailEl = document.getElementById('authVerifyEmailTarget');
       const idEl = document.getElementById('authVerifyGameIdTarget');
       const codeEl = document.getElementById('authVerifyCodeInput');
       if (emailEl) emailEl.textContent = window._pendingVerificationEmail;
-      if (idEl) idEl.textContent = gameId ? String(gameId) : '';
-      if (codeEl) codeEl.value = '';
+      if (idEl) idEl.textContent = gameId ? `ID asignado: ${String(gameId)}` : '';
+      if (codeEl) {
+        codeEl.value = '';
+        setTimeout(() => { try { codeEl.focus(); } catch (_) {} }, 120);
+      }
       if (typeof window.switchAuthTab === 'function') window.switchAuthTab('verify');
       if (infoMsg) showAuthAlert(infoMsg, 'success');
     };
@@ -3648,14 +3681,21 @@ window.logout = function() {
       const email = (window._pendingVerificationEmail || (storedUser && storedUser.email) || '').trim().toLowerCase();
       const inputEl = document.getElementById(customInputId || 'authVerifyCodeInput');
       const errEl = customErrorId ? document.getElementById(customErrorId) : null;
-      const code = inputEl ? inputEl.value.trim() : '';
+      const submitBtn = document.getElementById('authVerifySubmitBtn');
+      const origBtnText = submitBtn ? submitBtn.textContent : '';
+      const code = inputEl ? inputEl.value.replace(/\D/g, '').trim() : '';
 
       if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
       if (!email || !/^\d{6}$/.test(code)) {
-        const msg = 'Ingresa el código de 6 dígitos enviado a tu correo.';
+        const msg = 'Ingresa el código real de 6 dígitos enviado a tu correo.';
         if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
         else showAuthAlert(msg, 'error');
         return false;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Verificando código...';
       }
 
       try {
@@ -3665,26 +3705,51 @@ window.logout = function() {
           body: JSON.stringify({ email, code })
         });
         const data = await res.json().catch(() => null);
-        if (!res.ok || !data || !data.success) {
-          const msg = (data && data.error) || 'Código inválido o expirado.';
+        if (!res.ok || !data || !data.success || !data.token || !data.user) {
+          const msg = (data && data.error) || 'Código incorrecto o expirado. Revisa tu correo.';
           if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
           else showAuthAlert(msg, 'error');
           return false;
         }
 
-        const baseUser = storedUser || {};
+        const serverUser = data.user;
+        const finalGameId = serverUser.game_id || serverUser.gameId || (window.generateOrGetGameId ? window.generateOrGetGameId({ username: serverUser.username, email: serverUser.email }) : 'MENG-0000');
         const verifiedUser = {
-          ...baseUser,
-          ...(data.user || {}),
+          ...serverUser,
+          gameId: finalGameId,
+          game_id: finalGameId,
           email_verified: true,
-          token: data.token || baseUser.token || null
+          token: data.token
         };
+        if (window._pendingVerificationPassword) {
+          await saveOfflineCredentialVerifier(verifiedUser.email, verifiedUser.username, window._pendingVerificationPassword);
+          window._pendingVerificationPassword = '';
+        }
+        if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
         saveStoredAuthUser(verifiedUser);
         localStorage.setItem('mastereng_user', JSON.stringify(verifiedUser));
+        localStorage.setItem('mastereng_user_email', verifiedUser.email || '');
+        localStorage.setItem('mastereng_user_name', verifiedUser.username || '');
         localStorage.setItem('english_app_user_session', JSON.stringify(verifiedUser));
+        localStorage.setItem('user_role', verifiedUser.role || 'user');
         window.currentUser = verifiedUser;
+        window._pendingVerificationEmail = '';
 
-        showFloatingToast('Cuenta verificada correctamente.', '');
+        try {
+          const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || '[]');
+          const canon = window.canonicalizeClientEmail(verifiedUser.email);
+          if (!localUsers.some(u => u && u.email && window.canonicalizeClientEmail(u.email) === canon)) {
+            localUsers.push({ id: verifiedUser.id, gameId: finalGameId, username: verifiedUser.username, email: verifiedUser.email, role: verifiedUser.role, exp: verifiedUser.exp || 0, rank: verifiedUser.rank || 'Bronce' });
+            localStorage.setItem('mastereng_registered_users', JSON.stringify(localUsers));
+          }
+        } catch (_) {}
+
+        if (window.BackendSync) {
+          window.BackendSync.hydrateUserStateFromServer(data);
+          window.BackendSync.initWebSocket();
+        }
+
+        showFloatingToast(`¡Correo verificado! Bienvenido, ${verifiedUser.username}`, '🎉');
         if (refreshSocialOnSuccess && window.SocialChat && typeof window.SocialChat.openCommunityHubView === 'function') {
           window.SocialChat.openCommunityHubView();
         } else {
@@ -3694,10 +3759,15 @@ window.logout = function() {
         }
         return true;
       } catch (_) {
-        const msg = 'No se pudo conectar con el servidor para verificar tu cuenta.';
+        const msg = 'No se pudo conectar con el servidor para verificar tu código.';
         if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
         else showAuthAlert(msg, 'error');
         return false;
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origBtnText || 'Verificar código y entrar';
+        }
       }
     };
 
@@ -3705,6 +3775,12 @@ window.logout = function() {
       const storedUser = typeof getStoredUser === 'function' ? getStoredUser() : null;
       const email = String(emailOverride || window._pendingVerificationEmail || (storedUser && storedUser.email) || '').trim().toLowerCase();
       if (!email) return false;
+      const resendBtn = document.getElementById('authResendCodeBtn');
+      if (resendBtn && resendBtn.disabled) return false;
+      if (resendBtn) {
+        resendBtn.disabled = true;
+        resendBtn.textContent = 'Enviando código...';
+      }
       try {
         const res = await fetch(getAuthApiUrl('/auth/resend-verification'), {
           method: 'POST',
@@ -3713,12 +3789,29 @@ window.logout = function() {
         });
         const data = await res.json().catch(() => null);
         if (res.ok && data && data.success) {
-          showFloatingToast(data.message || 'Nuevo código enviado a tu correo.', '');
+          showAuthAlert(data.message || 'Nuevo código real enviado a tu correo.', 'success');
+          if (resendBtn) {
+            let secs = 60;
+            const timer = setInterval(() => {
+              secs--;
+              if (secs <= 0) {
+                clearInterval(timer);
+                resendBtn.disabled = false;
+                resendBtn.textContent = 'Reenviar código';
+              } else {
+                resendBtn.textContent = `Reenviar (${secs}s)`;
+              }
+            }, 1000);
+          }
           return true;
         }
-        showFloatingToast((data && data.error) || 'No se pudo reenviar el código.', '');
+        showAuthAlert((data && data.error) || 'No se pudo reenviar el código de verificación.', 'error');
       } catch (_) {
-        showFloatingToast('Sin conexión con el servidor.', '');
+        showAuthAlert('Sin conexión con el servidor para reenviar el código.', 'error');
+      }
+      if (resendBtn) {
+        resendBtn.disabled = false;
+        resendBtn.textContent = 'Reenviar código';
       }
       return false;
     };
@@ -3767,120 +3860,53 @@ window.logout = function() {
       const check = window.validateCredentials(email, password);
       if (!check.valid) { triggerAppAlert(check.msg); return false; }
       if (!name) { triggerAppAlert("❌ Debes ingresar un nombre."); return false; }
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (window.isEmailAlreadyRegisteredLocally && window.isEmailAlreadyRegisteredLocally(cleanEmail)) {
+        triggerAppAlert("❌ Ya existe una cuenta registrada con este correo electrónico. Inicia sesión con tu cuenta.");
+        return false;
+      }
 
-      const uGameId = window.generateOrGetGameId ? window.generateOrGetGameId({ username: name, email }) : ('MENG-' + Math.floor(1000 + Math.random() * 9000));
+      const uGameId = window.generateOrGetGameId ? window.generateOrGetGameId({ username: name, email: cleanEmail }) : ('MENG-' + Math.floor(1000 + Math.random() * 9000));
 
       let response = null;
       try {
-        const registerUrl = typeof getAuthApiUrl === 'function' ? getAuthApiUrl('/register') : 'https://english-app-frontend-3j9w.onrender.com/api/register';
+        const registerUrl = typeof getAuthApiUrl === 'function' ? getAuthApiUrl('/auth/register') : 'https://english-app-frontend-3j9w.onrender.com/api/auth/register';
         response = await fetch(registerUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             username: name,
             name: name,
-            email: email,
+            email: cleanEmail,
             password: password,
             game_id: uGameId,
             gameId: uGameId
           })
         });
       } catch (netErr) {
-        console.warn('Network error reaching cloud backend on Render, saving encrypted verifier for offline use:', netErr);
-      }
-
-      if (response && response.ok) {
-        const resData = await response.json().catch(() => null);
-        const serverUser = (resData && resData.user) ? resData.user : {};
-        const finalGameId = serverUser.game_id || serverUser.gameId || uGameId;
-
-        const userObj = {
-          id: serverUser.id || Date.now(),
-          username: serverUser.username || name,
-          email: serverUser.email || email,
-          gameId: finalGameId,
-          game_id: finalGameId,
-          role: serverUser.role || 'user',
-          exp: serverUser.exp !== undefined ? serverUser.exp : 0,
-          rank: serverUser.rank || 'Bronce',
-          streak_days: serverUser.streak_days || 1
-        };
-        if (resData && resData.token) userObj.token = resData.token;
-
-        await saveOfflineCredentialVerifier(userObj.email, userObj.username, password);
-        if (typeof window.ensureUserGameId === 'function') window.ensureUserGameId(userObj);
-        if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
-        localStorage.setItem('mastereng_user', JSON.stringify(userObj));
-        localStorage.setItem('mastereng_user_name', userObj.username);
-        localStorage.setItem('mastereng_user_email', userObj.email);
-        localStorage.setItem('english_app_user_session', JSON.stringify(userObj));
-        localStorage.setItem('user_role', userObj.role);
-        window.currentUser = userObj;
-
-        try {
-          const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || '[]');
-          if (!localUsers.some(u => u.email === userObj.email)) {
-            localUsers.push({ id: userObj.id, gameId: finalGameId, username: userObj.username, email: userObj.email, role: userObj.role, exp: userObj.exp, rank: userObj.rank });
-            localStorage.setItem('mastereng_registered_users', JSON.stringify(localUsers));
-          }
-        } catch (_) {}
-
-        if (window.BackendSync) {
-          window.BackendSync.hydrateUserStateFromServer(resData);
-          window.BackendSync.initWebSocket();
-        }
-        triggerAppAlert("✅ ¡Cuenta creada y registrada en la base de datos central!");
-        if (typeof showFloatingToast === 'function') {
-          showFloatingToast("¡Cuenta sincronizada en PostgreSQL Render!", "✅");
-        }
-        if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
-        return true;
-      }
-
-      if (response && !response.ok) {
-        const errData = await response.json().catch(() => null);
-        const errMsg = (errData && errData.error) ? errData.error : "Error al conectar con la base de datos central en Render.";
-        triggerAppAlert(`❌ ${errMsg}`);
+        triggerAppAlert("❌ Se requiere conexión a internet para validar que tu correo sea único y enviarte el código real de verificación.");
         return false;
       }
 
-      // Modo offline (solo si falló la red): no guardar contraseña en texto plano
-      const offlineUser = {
-        id: Date.now(),
-        username: name,
-        email: email,
-        gameId: uGameId,
-        game_id: uGameId,
-        role: 'user',
-        exp: 0,
-        rank: 'Bronce',
-        offlinePendingRegistration: true
-      };
-      await saveOfflineCredentialVerifier(email, name, password);
-      if (window.BackendSync && typeof window.BackendSync.setTransientRegistrationSecret === 'function') {
-        window.BackendSync.setTransientRegistrationSecret(email, { username: name, email, password, game_id: uGameId });
-      }
-      localStorage.setItem('mastereng_user', JSON.stringify(offlineUser));
-      localStorage.setItem('mastereng_user_name', offlineUser.username);
-      localStorage.setItem('mastereng_user_email', offlineUser.email);
-      localStorage.setItem('english_app_user_session', JSON.stringify(offlineUser));
-      localStorage.setItem('user_role', offlineUser.role);
-      window.currentUser = offlineUser;
-
-      try {
-        const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || '[]');
-        if (!localUsers.some(u => u.email === offlineUser.email)) {
-          localUsers.push(offlineUser);
-          localStorage.setItem('mastereng_registered_users', JSON.stringify(localUsers));
+      const resData = await response.json().catch(() => null);
+      if (response && (response.ok || response.status === 201)) {
+        if (resData && resData.requiresVerification) {
+          window._pendingVerificationPassword = password;
+          window.openEmailVerificationStep(resData.email || cleanEmail, resData.gameId || uGameId, resData.message || 'Ingresa el código de 6 dígitos enviado a tu correo.');
+          return true;
         }
-      } catch (_) {}
-
-      triggerAppAlert("✅ ¡Cuenta creada sin conexión! Se sincronizará con la nube al reconectar.");
-      if (typeof showFloatingToast === 'function') {
-        showFloatingToast("¡Cuenta activa en modo offline!", "✅");
+        triggerAppAlert("❌ El servidor no pudo iniciar la verificación de correo. Intenta de nuevo o inicia sesión con Google.");
+        return false;
       }
-      if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
-      return true;
+
+      if (resData && resData.code === 'EMAIL_PENDING_VERIFICATION') {
+        window.openEmailVerificationStep(resData.email || cleanEmail, resData.gameId || '', resData.error);
+        return false;
+      }
+
+      const errMsg = (resData && resData.error) ? resData.error : "No se pudo completar el registro.";
+      triggerAppAlert(`❌ ${errMsg}`);
+      return false;
     };
 
     window.handleTraditionalLogin = async function(email, password) {
@@ -4048,51 +4074,37 @@ window.logout = function() {
     // ========================================================
     // INTEGRACIÓN REAL DE GOOGLE IDENTITY SERVICES
     // ========================================================
-    window.onload = function () {
-  try {
-    // Inicialización de Google Auth segura
-    if (typeof google !== 'undefined' && google.accounts && typeof window.GOOGLE_CLIENT_ID === 'string' && !window.GOOGLE_CLIENT_ID.includes('PON_TU')) {
-      google.accounts.id.initialize({
-        client_id: window.GOOGLE_CLIENT_ID,
-        callback: window.handleGoogleCallback
-      });
-      const googleBtnContainer = document.getElementById('google-login-button-container');
-      if (googleBtnContainer) {
-        google.accounts.id.renderButton(googleBtnContainer, { theme: "filled_blue", size: "large", width: "100%" });
+    function ensureGoogleLoginButtonReady() {
+      try {
+        const googleBtnContainer = document.getElementById('google-login-button-container');
+        if (googleBtnContainer && !googleBtnContainer.querySelector('button') && !googleBtnContainer.querySelector('iframe')) {
+          googleBtnContainer.innerHTML = `
+            <button type="button" id="btn-google-custom" onclick="window.handleGoogleSignInClick ? window.handleGoogleSignInClick(event) : window.openGoogleAccountSelector(event)" class="btn-google-auth w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 font-bold text-xs sm:text-sm transition-all duration-150 flex items-center justify-between gap-3 shadow-[0_10px_28px_rgba(255,255,255,0.14)] border border-slate-200/90 active:scale-[0.985] cursor-pointer group">
+              <span class="flex items-center gap-3 min-w-0">
+                <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                </svg>
+                <span class="truncate">Elegir cuenta de Google</span>
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold shrink-0 group-hover:bg-emerald-100 transition">Rápido</span>
+            </button>
+          `;
+        }
+      } catch (_) {}
+      if (typeof window.initGoogleIdentityServices === 'function') {
+        window.initGoogleIdentityServices();
       }
     }
-  } catch(e) { 
-    console.warn("Error cargando Google Auth. La app continuará funcionando:", e); 
-  }
 
-  try {
-    const googleBtnContainer = document.getElementById('google-login-button-container');
-    if (googleBtnContainer && !googleBtnContainer.querySelector('button') && !googleBtnContainer.querySelector('iframe')) {
-      googleBtnContainer.innerHTML = `
-        <button type="button" onclick="handleGoogleSignInClick(event)" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-semibold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-3 shadow-md hover:shadow-lg border border-slate-200 active:scale-[0.99] cursor-pointer">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-          </svg>
-          <span>Acceder con Google</span>
-        </button>
-      `;
-    }
-  } catch(_) {}
-};
-
-    let _gisOnloadRan = false;
-    const _runGisOnloadOnce = function() {
-      if (_gisOnloadRan) return;
-      _gisOnloadRan = true;
-      if (typeof window !== 'undefined' && typeof window.onload === 'function') window.onload();
-    };
-    if (typeof document !== 'undefined' && document.readyState === 'complete') {
-      setTimeout(_runGisOnloadOnce, 50);
-    } else if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-      window.addEventListener('load', _runGisOnloadOnce, { once: true });
+    if (typeof document !== 'undefined') {
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        setTimeout(ensureGoogleLoginButtonReady, 30);
+      } else {
+        document.addEventListener('DOMContentLoaded', ensureGoogleLoginButtonReady, { once: true });
+      }
     }
 
     window.handleGoogleCallback = async function(response) {
@@ -4200,15 +4212,6 @@ window.logout = function() {
     };
     window.handleGoogleCredentialResponse = window.handleGoogleCallback;
 
-    window.handleGoogleAuth = function(e) {
-      if (e && typeof e.preventDefault === 'function') e.preventDefault();
-      if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
-        google.accounts.id.prompt();
-      } else if (typeof window.openGoogleAccountSelector === 'function') {
-        window.openGoogleAccountSelector(e);
-      }
-    };
-
     async function handleAuthLoginSubmit(e) {
       if (e && typeof e.preventDefault === 'function') e.preventDefault();
       if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
@@ -4274,6 +4277,15 @@ window.logout = function() {
 
         if (res.status === 403) {
           serverExplicitReject = true;
+          if (data && (data.code === 'EMAIL_NOT_VERIFIED' || data.requiresVerification)) {
+            window._pendingVerificationPassword = password;
+            window.openEmailVerificationStep(
+              data.email || identifier,
+              data.gameId || '',
+              data.error || 'Tu correo aún no está verificado. Ingresa el código de 6 dígitos enviado a tu correo.'
+            );
+            return false;
+          }
           const blockedMessage = (data && data.error) || 'Acceso restringido: Esta cuenta solo puede gestionarse desde la terminal autorizada.';
           showAuthAlert(blockedMessage, 'error');
           showFloatingToast(blockedMessage, '🚫');
@@ -4446,9 +4458,29 @@ window.logout = function() {
 
       const regBtn = document.getElementById('authRegisterSubmitBtn') || (e && e.target && e.target.querySelector ? e.target.querySelector('button[type="submit"]') : null);
       const originalBtnText = regBtn ? regBtn.innerHTML : '';
+
+      // 2. Bloqueo inmediato contra duplicado local conocido (antes de tocar la red)
+      if (window.isEmailAlreadyRegisteredLocally && window.isEmailAlreadyRegisteredLocally(email)) {
+        showAuthAlert(
+          'No se puede crear la cuenta: ya existe una cuenta registrada con este correo electrónico. Solo se permite 1 cuenta por correo.',
+          'error',
+          {
+            actionLabel: 'Iniciar sesión con este correo →',
+            onAction: () => {
+              if (typeof window.switchAuthTab === 'function') window.switchAuthTab('login');
+              const loginIdent = document.getElementById('authLoginIdentifier');
+              const loginPass = document.getElementById('authLoginPassword');
+              if (loginIdent) loginIdent.value = email;
+              if (loginPass) { loginPass.value = ''; loginPass.focus(); }
+            }
+          }
+        );
+        return false;
+      }
+
       if (regBtn) {
         regBtn.disabled = true;
-        regBtn.textContent = 'Validando correo y creando cuenta...';
+        regBtn.textContent = 'Verificando correo único y enviando código...';
       }
 
       let serverExplicitError = null;
@@ -4457,81 +4489,90 @@ window.logout = function() {
       const uGameId = window.generateOrGetGameId ? window.generateOrGetGameId({ username, email }) : ('MENG-' + Math.floor(1000 + Math.random() * 9000));
 
       try {
-        const ctrl = new AbortController();
-        const timeoutId = setTimeout(() => ctrl.abort(), 15000);
-        const registerUrl = getAuthApiUrl('/auth/register');
-
-        const res = await fetch(registerUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username,
-            name: username,
-            email,
-            password,
-            game_id: uGameId,
-            gameId: uGameId
-          }),
-          signal: ctrl.signal
-        });
-        clearTimeout(timeoutId);
-
-        let data = null;
-        try { data = await res.json(); } catch (err) {}
-
-        if (res.ok || res.status === 201) {
-          const serverUser = (data && data.user) ? data.user : {};
-          const finalGameId = serverUser.game_id || serverUser.gameId || uGameId;
-          const userObj = {
-            id: serverUser.id || Date.now(),
-            uid: serverUser.id || serverUser.uid || ('usr_' + Date.now()),
-            gameId: finalGameId,
-            game_id: finalGameId,
-            username: serverUser.username || username,
-            email: serverUser.email || email,
-            role: serverUser.role || 'user',
-            email_verified: true,
-            exp: serverUser.exp !== undefined ? serverUser.exp : 0,
-            rank: serverUser.rank || 'Bronce',
-            streak_days: 1,
-            created_at: serverUser.created_at || new Date().toISOString()
-          };
-          if (data && data.token) userObj.token = data.token;
-
-          await saveOfflineCredentialVerifier(userObj.email, userObj.username, password);
-          if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
-          saveStoredAuthUser(userObj);
-          window.currentUser = userObj;
-
-          try {
-            const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || '[]');
-            if (!localUsers.some(u => u.email && u.email.toLowerCase() === userObj.email.toLowerCase())) {
-              localUsers.push({ id: userObj.id, gameId: finalGameId, username: userObj.username, email: userObj.email, role: userObj.role, exp: userObj.exp, rank: userObj.rank });
-              localStorage.setItem('mastereng_registered_users', JSON.stringify(localUsers));
+        // 3. Verificación estricta previa de unicidad de correo en la base de datos central
+        try {
+          const checkCtrl = new AbortController();
+          const checkTid = setTimeout(() => checkCtrl.abort(), 8000);
+          const checkRes = await fetch(getAuthApiUrl('/auth/check-email'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email }),
+            signal: checkCtrl.signal
+          });
+          clearTimeout(checkTid);
+          const checkData = await checkRes.json().catch(() => null);
+          if (checkRes.status === 409 && checkData) {
+            if (checkData.code === 'EMAIL_PENDING_VERIFICATION' || checkData.requiresVerification) {
+              window._pendingVerificationPassword = password;
+              window.openEmailVerificationStep(email, '', checkData.error || 'Ya existe un registro pendiente con este correo. Ingresa el código enviado a tu correo.');
+              return false;
             }
-          } catch (_) {}
-
-          if (window.BackendSync) {
-            window.BackendSync.hydrateUserStateFromServer(data);
-            window.BackendSync.initWebSocket();
-          }
-
-          showFloatingToast(`¡Bienvenido a EnglishMexa-TutorIA, ${userObj.username}!`, '🎉');
-          if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
-          return true;
-        } else {
-          const errCode = data && data.code ? String(data.code) : '';
-          const rawMsg = (data && data.error) ? String(data.error) : `Error al registrar (${res.status}).`;
-          if (res.status === 409 && errCode === 'EMAIL_ALREADY_EXISTS' || rawMsg.toLowerCase().includes('correo electrónico ya está registrado') || rawMsg.toLowerCase().includes('ya existe una cuenta registrada con este correo')) {
             isDuplicateEmail = true;
-            serverExplicitError = 'No se puede crear la cuenta: ya existe una cuenta registrada con este correo electrónico. Inicia sesión con tu cuenta existente.';
-          } else {
-            serverExplicitError = rawMsg;
+            serverExplicitError = checkData.error || 'Ya existe una cuenta registrada con este correo electrónico. No se permite crear otra cuenta con el mismo correo.';
+          } else if (checkRes.status === 400 && checkData) {
+            serverExplicitError = checkData.error || 'Usa un correo electrónico real.';
+            if (checkData.suggestion) emailSuggestion = checkData.suggestion;
           }
-          if (data && data.suggestion) emailSuggestion = data.suggestion;
+        } catch (_) {}
+
+        if (!serverExplicitError) {
+          const ctrl = new AbortController();
+          const timeoutId = setTimeout(() => ctrl.abort(), 15000);
+          const registerUrl = getAuthApiUrl('/auth/register');
+
+          const res = await fetch(registerUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username,
+              name: username,
+              email,
+              password,
+              game_id: uGameId,
+              gameId: uGameId
+            }),
+            signal: ctrl.signal
+          });
+          clearTimeout(timeoutId);
+
+          let data = null;
+          try { data = await res.json(); } catch (err) {}
+
+          if (res.ok || res.status === 201) {
+            if (data && data.requiresVerification) {
+              window._pendingVerificationPassword = password;
+              window.openEmailVerificationStep(
+                data.email || email,
+                data.gameId || uGameId,
+                data.message || `Enviamos un código real de 6 dígitos a ${email}. Ingrésalo para activar tu cuenta.`
+              );
+              return true;
+            }
+            // Si el backend remoto aún no exigió verificación, impedir duplicados locales pero exigir verificación o avisar
+            serverExplicitError = 'El servidor no inició la verificación por código de correo. Intenta de nuevo en unos momentos o inicia sesión con Google.';
+          } else {
+            const errCode = data && data.code ? String(data.code) : '';
+            const rawMsg = (data && data.error) ? String(data.error) : `Error al registrar (${res.status}).`;
+            if (res.status === 409 && (errCode === 'EMAIL_PENDING_VERIFICATION' || (data && data.requiresVerification))) {
+              window._pendingVerificationPassword = password;
+              window.openEmailVerificationStep(
+                (data && data.email) || email,
+                (data && data.gameId) || '',
+                rawMsg
+              );
+              return false;
+            }
+            if (res.status === 409 && errCode === 'EMAIL_ALREADY_EXISTS' || rawMsg.toLowerCase().includes('correo electrónico ya está registrado') || rawMsg.toLowerCase().includes('ya existe una cuenta registrada con este correo')) {
+              isDuplicateEmail = true;
+              serverExplicitError = 'No se puede crear la cuenta: ya existe una cuenta registrada con este correo electrónico. Solo se permite 1 cuenta por correo; inicia sesión con tu cuenta existente.';
+            } else {
+              serverExplicitError = rawMsg;
+            }
+            if (data && data.suggestion) emailSuggestion = data.suggestion;
+          }
         }
       } catch (fetchErr) {
-        serverExplicitError = 'No se pudo conectar con la base de datos para validar tu correo real. Verifica tu conexión e inténtalo de nuevo.';
+        serverExplicitError = 'No se pudo conectar con la base de datos para validar tu correo real y enviar el código de verificación. Verifica tu conexión e inténtalo de nuevo.';
       } finally {
         if (regBtn) {
           regBtn.disabled = false;
@@ -9869,26 +9910,98 @@ window.logout = function() {
       }
     };
 
-    function initGoogleIdentityServices() {
+    const DEFAULT_GOOGLE_WEB_CLIENT_ID = '896790960009-5hog4cujuo4ee9vt4eg0nu06tharkiec.apps.googleusercontent.com';
+
+    function isValidGoogleClientId(val) {
+      const s = String(val || '').trim();
+      return Boolean(
+        s.length > 20 &&
+        s.includes('.apps.googleusercontent.com') &&
+        !s.includes('PON_TU') &&
+        !s.includes('mockdevclientid') &&
+        !s.includes('your_google_client_id')
+      );
+    }
+
+    function getResolvedGoogleClientId() {
+      if (isValidGoogleClientId(window.GOOGLE_CLIENT_ID)) {
+        return String(window.GOOGLE_CLIENT_ID).trim();
+      }
+      if (window.AndroidBridge && typeof window.AndroidBridge.getGoogleClientId === 'function') {
+        try {
+          const nativeId = String(window.AndroidBridge.getGoogleClientId() || '').trim();
+          if (isValidGoogleClientId(nativeId)) {
+            window.GOOGLE_CLIENT_ID = nativeId;
+            return nativeId;
+          }
+        } catch (_) {}
+      }
+      window.GOOGLE_CLIENT_ID = DEFAULT_GOOGLE_WEB_CLIENT_ID;
+      return DEFAULT_GOOGLE_WEB_CLIENT_ID;
+    }
+
+    let _gisRetryCount = 0;
+    let _gisRetryTimer = null;
+
+    function initGoogleIdentityServices(forcePrompt = false) {
       try {
-        const hasRealClientId = typeof window.GOOGLE_CLIENT_ID === 'string' &&
-          window.GOOGLE_CLIENT_ID.length > 20 &&
-          !window.GOOGLE_CLIENT_ID.includes('PON_TU') &&
-          !window.GOOGLE_CLIENT_ID.includes('mockdevclientid');
-        if (hasRealClientId && typeof window !== 'undefined' && window.google && window.google.accounts && window.google.accounts.id) {
+        const clientId = getResolvedGoogleClientId();
+        if (!isValidGoogleClientId(clientId)) return false;
+
+        if (typeof window === 'undefined' || !window.google || !window.google.accounts || !window.google.accounts.id) {
+          if (_gisRetryCount < 20 && !_gisRetryTimer) {
+            _gisRetryCount++;
+            _gisRetryTimer = setTimeout(() => {
+              _gisRetryTimer = null;
+              initGoogleIdentityServices(forcePrompt);
+            }, 300);
+          }
+          return false;
+        }
+
+        if (window._gisInitializedClientId !== clientId) {
           window.google.accounts.id.initialize({
-            client_id: window.GOOGLE_CLIENT_ID,
+            client_id: clientId,
             callback: window.handleGoogleCallback || window.handleGoogleCredentialResponse || (() => {}),
             auto_select: false,
-            cancel_on_tap_outside: true
+            cancel_on_tap_outside: true,
+            context: 'signin',
+            ux_mode: 'popup',
+            itp_support: true,
+            use_fedcm_for_prompt: true
           });
           window._gisInitialized = true;
+          window._gisInitializedClientId = clientId;
         }
+
+        // En navegador web (sin AndroidBridge): mostrar el selector rápido de credenciales GIS si está en el login
+        const isNativeAndroid = Boolean(window.AndroidBridge && typeof window.AndroidBridge.signInWithGoogle === 'function');
+        const authViewEl = typeof document !== 'undefined' ? document.getElementById('view-auth') : null;
+        const isAuthVisible = Boolean(authViewEl && !authViewEl.classList.contains('hidden') && authViewEl.style.display !== 'none');
+        const alreadyAuthed = Boolean(typeof window.getAuthenticatedUser === 'function' && window.getAuthenticatedUser());
+
+        if (!isNativeAndroid && !alreadyAuthed && (forcePrompt || (isAuthVisible && !window._gisPromptedThisSession))) {
+          window._gisPromptedThisSession = true;
+          try {
+            window.google.accounts.id.prompt((notification) => {
+              if (notification && typeof notification.isNotDisplayed === 'function' && notification.isNotDisplayed()) {
+                window._gisPromptSkippedReason = typeof notification.getNotDisplayedReason === 'function'
+                  ? notification.getNotDisplayedReason()
+                  : 'not_displayed';
+              }
+            });
+          } catch (_) {}
+        }
+        return true;
       } catch (err) {
         console.warn('[GIS] Warning initializing Google Identity Services:', err);
+        return false;
       }
     }
     window.initGoogleIdentityServices = initGoogleIdentityServices;
+    window.onGsiScriptLoaded = function() {
+      initGoogleIdentityServices(false);
+    };
 
     async function fetchAuthConfigFromServer() {
       try {
@@ -9896,9 +10009,9 @@ window.logout = function() {
         const res = await fetch(cfgUrl, { method: 'GET', cache: 'no-store' });
         if (!res.ok) return null;
         const data = await res.json().catch(() => null);
-        if (data && data.googleClientId && String(data.googleClientId).includes('.apps.googleusercontent.com')) {
+        if (data && isValidGoogleClientId(data.googleClientId)) {
           window.GOOGLE_CLIENT_ID = String(data.googleClientId).trim();
-          if (typeof initGoogleIdentityServices === 'function') initGoogleIdentityServices();
+          initGoogleIdentityServices(false);
         }
         return data;
       } catch (_) {
@@ -9967,13 +10080,39 @@ window.logout = function() {
           if (!val) { emailHint.classList.add('hidden'); return; }
           const check = window.checkStrictEmailDetails(val);
           emailHint.classList.remove('hidden');
-          if (check.valid) {
-            emailHint.textContent = '✓ Correo real válido listo para registro';
-            emailHint.className = 'text-[10.5px] mt-1 text-emerald-400 font-medium';
-          } else {
+          if (!check.valid) {
             emailHint.textContent = check.error;
             emailHint.className = 'text-[10.5px] mt-1 text-amber-300 font-medium';
+          } else if (window.isEmailAlreadyRegisteredLocally && window.isEmailAlreadyRegisteredLocally(val)) {
+            emailHint.textContent = '⚠️ Ya existe una cuenta registrada con este correo. Inicia sesión.';
+            emailHint.className = 'text-[10.5px] mt-1 text-rose-400 font-semibold';
+          } else {
+            emailHint.textContent = '✓ Formato válido · se enviará un código real de 6 dígitos';
+            emailHint.className = 'text-[10.5px] mt-1 text-emerald-400 font-medium';
           }
+        });
+        emailEl.addEventListener('blur', async () => {
+          const val = emailEl.value.trim().toLowerCase();
+          if (!val) return;
+          const check = window.checkStrictEmailDetails(val);
+          if (!check.valid) return;
+          try {
+            const res = await fetch(getAuthApiUrl('/auth/check-email'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: val })
+            });
+            const data = await res.json().catch(() => null);
+            if (res.status === 409 && data) {
+              emailHint.classList.remove('hidden');
+              emailHint.textContent = '❌ ' + (data.error || 'Ya existe una cuenta registrada con este correo.');
+              emailHint.className = 'text-[10.5px] mt-1 text-rose-400 font-semibold';
+            } else if (res.ok && data && data.available) {
+              emailHint.classList.remove('hidden');
+              emailHint.textContent = '✓ Correo real disponible · listo para recibir código de verificación';
+              emailHint.className = 'text-[10.5px] mt-1 text-emerald-400 font-medium';
+            }
+          } catch (_) {}
         });
       }
       if (passEl && confirmEl && passHint) {
@@ -10187,22 +10326,63 @@ window.logout = function() {
       window.openGoogleAccountSelector();
     };
 
-    window.openGoogleAccountSelector = async function(e) {
-      if (e && typeof e.preventDefault === 'function') e.preventDefault();
-      if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+    window.onNativeGoogleSignInResult = async function(idToken, errorMsg) {
+      if (idToken && typeof idToken === 'string' && idToken.split('.').length === 3) {
+        await window.handleGoogleCallback({ credential: idToken });
+        return true;
+      }
+      if (errorMsg === 'NO_GOOGLE_ACCOUNT') {
+        showAuthAlert('No hay ninguna cuenta de Google agregada en este dispositivo/emulador. Agrega una cuenta en Ajustes de Android o entra con tu correo real.', 'error');
+        return false;
+      }
+      if (errorMsg === 'FALLBACK_WEB_OAUTH') {
+        const isNativeAndroid = Boolean(window.AndroidBridge && typeof window.AndroidBridge.signInWithGoogle === 'function');
+        if (isNativeAndroid) {
+          showAuthAlert('Google Play Services no pudo abrir el selector nativo en este dispositivo. Verifica tu cuenta de Google en Android o inicia sesión con tu correo real.', 'error');
+          return false;
+        }
+        await window.launchWebGoogleAccountSelector();
+        return false;
+      }
+      if (errorMsg && errorMsg !== 'CANCELLED') {
+        showAuthAlert(String(errorMsg), 'error');
+      }
+      return false;
+    };
 
-      // 1. Obtener GOOGLE_CLIENT_ID en vivo desde el servidor si aún no está cargado
-      let clientId = typeof window.GOOGLE_CLIENT_ID === 'string' ? window.GOOGLE_CLIENT_ID.trim() : '';
-      if (!clientId || clientId.includes('PON_TU') || !clientId.includes('.apps.googleusercontent.com')) {
+    window.launchWebGoogleAccountSelector = async function() {
+      let clientId = getResolvedGoogleClientId();
+      if (!isValidGoogleClientId(clientId)) {
         const cfg = await fetchAuthConfigFromServer();
-        if (cfg && cfg.googleClientId) {
+        if (cfg && isValidGoogleClientId(cfg.googleClientId)) {
           clientId = String(cfg.googleClientId).trim();
         }
       }
-      const hasValidClientId = Boolean(clientId && !clientId.includes('PON_TU') && clientId.includes('.apps.googleusercontent.com'));
+      if (!isValidGoogleClientId(clientId)) {
+        showAuthAlert('Configura GOOGLE_CLIENT_ID (ID de cliente Web OAuth de Google Cloud) para activar el selector de cuentas de Google.', 'error');
+        return false;
+      }
 
-      // 2. Selector oficial y rápido de cuentas de Google (prompt: select_account)
-      if (hasValidClientId && window.google && window.google.accounts && window.google.accounts.oauth2 && typeof window.google.accounts.oauth2.initTokenClient === 'function') {
+      const startOAuthRedirect = () => {
+        if (window.location && /^https?:/i.test(window.location.protocol)) {
+          const redirectUri = `${window.location.origin}${window.location.pathname}`;
+          const oauthUrl =
+            'https://accounts.google.com/o/oauth2/v2/auth' +
+            `?client_id=${encodeURIComponent(clientId)}` +
+            `&redirect_uri=${encodeURIComponent(redirectUri)}` +
+            '&response_type=token' +
+            '&scope=openid%20email%20profile' +
+            '&prompt=select_account';
+          window.location.href = oauthUrl;
+          return true;
+        }
+        return false;
+      };
+
+      initGoogleIdentityServices(false);
+
+      // Selector oficial rápido de cuentas reales de Google (OAuth2 select_account) con fallback automático si el navegador bloquea popups
+      if (window.google && window.google.accounts && window.google.accounts.oauth2 && typeof window.google.accounts.oauth2.initTokenClient === 'function') {
         try {
           const tokenClient = window.google.accounts.oauth2.initTokenClient({
             client_id: clientId,
@@ -10211,31 +10391,43 @@ window.logout = function() {
             callback: async (tokenResp) => {
               if (!tokenResp || !tokenResp.access_token) return;
               await completeGoogleAccessTokenExchange(tokenResp.access_token);
+            },
+            error_callback: (err) => {
+              if (err && (err.type === 'popup_failed_to_open' || err.type === 'unknown')) {
+                startOAuthRedirect();
+              }
             }
           });
           tokenClient.requestAccessToken({ prompt: 'select_account' });
+          return true;
+        } catch (_) {}
+      }
+
+      // Redirección directa oficial al selector de cuentas reales de Google
+      if (startOAuthRedirect()) {
+        return true;
+      }
+
+      showAuthAlert('No se pudo abrir el selector web de Google desde este origen. Usa tu correo real o abre la app en navegador HTTPS.', 'error');
+      return false;
+    };
+
+    window.openGoogleAccountSelector = async function(e) {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+
+      const clientId = getResolvedGoogleClientId();
+
+      // 1. En Android: abrir el selector NATIVO oficial de cuentas reales de Google (Jetpack Credential Manager)
+      if (window.AndroidBridge && typeof window.AndroidBridge.signInWithGoogle === 'function') {
+        try {
+          window.AndroidBridge.signInWithGoogle(clientId || '');
           return false;
         } catch (_) {}
       }
 
-      // 3. Fallback oficial por redirección directa al selector de cuentas de Google (funciona incluso si bloquean popups o en WebView)
-      if (hasValidClientId && window.location && /^https?:/i.test(window.location.protocol)) {
-        const redirectUri = `${window.location.origin}${window.location.pathname}`;
-        const oauthUrl =
-          'https://accounts.google.com/o/oauth2/v2/auth' +
-          `?client_id=${encodeURIComponent(clientId)}` +
-          `&redirect_uri=${encodeURIComponent(redirectUri)}` +
-          '&response_type=token' +
-          '&scope=openid%20email%20profile' +
-          '&prompt=select_account';
-        window.location.href = oauthUrl;
-        return false;
-      }
-
-      // 4. Si GOOGLE_CLIENT_ID no está configurado en el servidor, notificar claramente y facilitar registro con correo real
-      showAuthAlert('El selector de Google requiere configurar GOOGLE_CLIENT_ID en el servidor. Mientras tanto, crea tu cuenta con tu correo real en segundos.', 'error');
-      if (typeof window.switchAuthTab === 'function') window.switchAuthTab('register');
-      return false;
+      // 2. En navegador web: abrir el selector oficial de cuentas reales de Google (GIS + OAuth2 select_account)
+      return window.launchWebGoogleAccountSelector();
     };
 
     window.selectGooglePickerAccount = function() {
@@ -10246,164 +10438,9 @@ window.logout = function() {
       return window.openGoogleAccountSelector();
     };
 
-    window.completeGoogleAccountSignIn = async function(nameOrEmail, emailOrName, role = 'user') {
-      const isFirstEmail = String(nameOrEmail || '').includes('@') && !String(emailOrName || '').includes('@');
-      const finalEmail = (isFirstEmail ? String(nameOrEmail) : String(emailOrName || '')).trim().toLowerCase();
-      const finalName = (isFirstEmail ? String(emailOrName || finalEmail.split('@')[0]) : String(nameOrEmail || finalEmail.split('@')[0])).trim();
-
-      const submitBtn = document.getElementById('googlePickerSubmitBtn');
-      const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span class="inline-block animate-spin mr-1">⏳</span> Sincronizando con PostgreSQL...';
-      }
-
-      const existingStored = typeof getStoredUser === 'function' ? getStoredUser() : null;
-      const realExp = (existingStored && existingStored.email === finalEmail && typeof existingStored.exp === 'number') ? existingStored.exp : 0;
-      const uGameId = window.generateOrGetGameId ? window.generateOrGetGameId({ username: finalName, email: finalEmail }) : ('MENG-' + Math.random().toString(36).substring(2, 6).toUpperCase());
-      const pictureUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(finalName)}&background=0284c7&color=fff&bold=true`;
-
-      let serverUser = null;
-      let serverData = null;
-      let authToken = null;
-      let serverError = null;
-      let networkFailed = false;
-      try {
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 12000);
-        const googleApiUrl = typeof getAuthApiUrl === 'function' ? getAuthApiUrl('/auth/google') : '/api/auth/google';
-        const res = await fetch(googleApiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: finalEmail, name: finalName, picture: pictureUrl, game_id: uGameId, gameId: uGameId }),
-          signal: ctrl.signal
-        });
-        clearTimeout(tid);
-        const gData = await res.json().catch(() => null);
-        if (!res.ok) {
-          serverError = (gData && gData.error) || 'No se pudo autenticar con Google.';
-        } else if (gData && gData.success) {
-          serverData = gData;
-          serverUser = gData.user || null;
-          authToken = gData.token || null;
-        }
-      } catch (_) {
-        networkFailed = true;
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = origBtnHtml;
-        }
-      }
-
-      if (serverError) {
-        const errEl = document.getElementById('googlePickerErrorMsg');
-        if (errEl) {
-          errEl.textContent = serverError;
-          errEl.classList.remove('hidden');
-        }
-        if (typeof showFloatingToast === 'function') showFloatingToast('❌ ' + serverError, '❌');
-        return false;
-      }
-
-      if (networkFailed && !serverData) {
-        const errEl = document.getElementById('googlePickerErrorMsg');
-        const msg = 'No se pudo conectar con la base de datos. Revisa tu conexión o entra como Invitado.';
-        if (errEl) {
-          errEl.textContent = msg;
-          errEl.classList.remove('hidden');
-        }
-        if (typeof showFloatingToast === 'function') showFloatingToast('❌ ' + msg, '❌');
-        return false;
-      }
-
-      try {
-        const saved = JSON.parse(localStorage.getItem('mastereng_google_accounts') || '[]');
-        const idx = saved.findIndex(a => a.email && a.email.toLowerCase() === finalEmail);
-        const entry = { name: (serverUser && serverUser.username) || finalName, email: finalEmail, picture: pictureUrl, role: 'user' };
-        if (idx >= 0) saved[idx] = entry; else saved.unshift(entry);
-        localStorage.setItem('mastereng_google_accounts', JSON.stringify(saved.slice(0, 6)));
-      } catch (_) {}
-
-      const finalExp = (serverData && serverData.stats && serverData.stats.exp !== undefined)
-        ? serverData.stats.exp
-        : ((serverUser && serverUser.exp !== undefined) ? serverUser.exp : realExp);
-      const rankInfo = typeof calculateRankInfo === 'function' ? calculateRankInfo(finalExp) : { rank: 'Bronce' };
-      const finalGameId = (serverUser && (serverUser.game_id || serverUser.gameId)) || uGameId;
-
-      const googleUser = {
-        id: (serverUser && serverUser.id) || Date.now(),
-        username: (serverUser && serverUser.username) || finalName,
-        email: finalEmail,
-        gameId: finalGameId,
-        game_id: finalGameId,
-        picture: (serverUser && serverUser.avatar_url) || pictureUrl,
-        role: (serverUser && serverUser.role) || 'user',
-        provider: 'google',
-        exp: finalExp,
-        level: (serverData && serverData.stats && serverData.stats.level) || (serverUser && serverUser.level) || 1,
-        streak_days: (serverData && serverData.stats && serverData.stats.streak_days) || (serverUser && serverUser.streak_days) || 1,
-        rank: (serverData && serverData.stats && serverData.stats.rank) || rankInfo.rank
-      };
-      if (authToken) googleUser.token = authToken;
-      if (typeof window.ensureUserGameId === 'function') window.ensureUserGameId(googleUser);
-      if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
-
-      try {
-        saveStoredAuthUser(googleUser);
-        localStorage.setItem('user_role', googleUser.role || 'user');
-        localStorage.setItem('mastereng_user_email', googleUser.email);
-        localStorage.setItem('mastereng_user_name', googleUser.username);
-        localStorage.setItem('mastereng_user_pic', googleUser.picture);
-        window.currentUser = googleUser;
-        const regList = JSON.parse(localStorage.getItem('mastereng_registered_users') || localStorage.getItem('english_app_registered_users') || '[]');
-        const idx = regList.findIndex(u => u.email && u.email.toLowerCase() === finalEmail);
-        if (idx >= 0) regList[idx] = { ...regList[idx], ...googleUser };
-        else regList.push(googleUser);
-        localStorage.setItem('mastereng_registered_users', JSON.stringify(regList));
-        localStorage.setItem('english_app_registered_users', JSON.stringify(regList));
-      } catch (e) {}
-
-      if (window.BackendSync && serverData) {
-        window.BackendSync.hydrateUserStateFromServer(serverData);
-        window.BackendSync.flush();
-        window.BackendSync.initWebSocket();
-      }
-
-      const headerAdmin = document.getElementById('headerAdminBtn');
-      if (headerAdmin) {
-        headerAdmin.style.display = 'none';
-        headerAdmin.classList.add('hidden');
-      }
-
-      const pickerModal = document.getElementById('googleAccountPickerModal');
-      if (pickerModal) {
-        pickerModal.style.display = 'none';
-        pickerModal.style.pointerEvents = 'none';
-        pickerModal.classList.add('hidden');
-        pickerModal.classList.remove('active');
-      }
-      window.closeAllModals();
-
-      const viewAuthEl = document.getElementById('view-auth');
-      if (viewAuthEl) {
-        viewAuthEl.style.display = 'none';
-        viewAuthEl.style.pointerEvents = 'none';
-        viewAuthEl.style.visibility = 'hidden';
-        viewAuthEl.style.zIndex = '-1';
-        viewAuthEl.classList.add('hidden');
-      }
-
-      updateUserExpDisplay();
-
-      if (typeof window.updateUIForLoggedInUser === 'function') {
-        window.updateUIForLoggedInUser();
-      }
-
-      showFloatingToast(`¡Bienvenido, ${googleUser.username}! Cuenta Google conectada`, '🎉');
-      goToHomePortals();
-      updateFloatingWidgetsVisibility();
-      return true;
+    window.completeGoogleAccountSignIn = function() {
+      // Cero accesos de Google sin token real verificado: delegar siempre al selector real de cuentas de Google
+      return window.openGoogleAccountSelector();
     };
 
     window.handleGoogleAuth = function(e) {

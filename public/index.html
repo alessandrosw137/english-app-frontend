@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="author" content="Wilberth Alessandro Molina Cutz">
 <title>EnglishMexa-TutorIA - Academia Interactiva de Inglés</title>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer onload="window.onGsiScriptLoaded && window.onGsiScriptLoaded()"></script>
 <!-- YouTube Iframe API se carga bajo demanda únicamente al abrir Karaoke -->
 <script>
 (function(){
@@ -500,14 +500,18 @@ Preparando experiencia interactiva...
   </p>
 </form>
 
-<!-- Formulario Registro (solo correos reales, acceso inmediato sin códigos) -->
+<!-- Formulario Registro (1 cuenta por correo real + verificación obligatoria por código de 6 dígitos) -->
 <form id="authRegisterForm" onsubmit="event.preventDefault(); handleAuthRegisterSubmit(event); return false;" class="space-y-3 hidden" style="display: none;">
+  <div class="p-2.5 rounded-xl bg-sky-500/10 border border-sky-400/25 text-[11px] text-sky-200 flex items-center gap-2">
+    <span class="shrink-0">🛡️</span>
+    <span>Solo <b>1 cuenta por correo real</b>. Te enviaremos un código real de 6 dígitos para verificar tu identidad.</span>
+  </div>
   <div>
     <label for="authRegUsername" class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre de Usuario (Único)</label>
     <input type="text" id="authRegUsername" required minlength="2" maxlength="40" autocomplete="username" placeholder="ej. alessandro_26" class="w-full px-3.5 py-2.5 rounded-xl bg-[#080C16] border border-white/12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
   </div>
   <div>
-    <label for="authRegEmail" class="block text-[11px] font-semibold text-slate-300 mb-1">Correo Electrónico Real</label>
+    <label for="authRegEmail" class="block text-[11px] font-semibold text-slate-300 mb-1">Correo Electrónico Real (Único)</label>
     <input type="email" id="authRegEmail" required autocomplete="email" placeholder="tucorreo@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#080C16] border border-white/12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
     <p id="authRegEmailHint" class="text-[10.5px] mt-1 text-slate-400 hidden"></p>
   </div>
@@ -540,9 +544,38 @@ Preparando experiencia interactiva...
       de EnglishMexa-TutorIA.
     </label>
   </div>
-  <button type="submit" id="authRegisterSubmitBtn" onclick="event.preventDefault(); handleAuthRegisterSubmit(event);" title="Crear Cuenta" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#071310] font-extrabold text-sm transition shadow-lg shadow-emerald-500/20 cursor-pointer active:scale-[0.985]">
-    <span class="sr-only hidden">Crear Cuenta</span><span>Crear Cuenta y Entrar</span>
+  <button type="submit" id="authRegisterSubmitBtn" onclick="event.preventDefault(); handleAuthRegisterSubmit(event);" title="Enviar código y crear cuenta" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#071310] font-extrabold text-sm transition shadow-lg shadow-emerald-500/20 cursor-pointer active:scale-[0.985]">
+    <span class="sr-only hidden">Crear Cuenta</span><span>Enviar código y crear cuenta</span>
   </button>
+</form>
+
+<!-- Formulario Verificación Real de Correo por Código de 6 Dígitos -->
+<form id="authVerifyEmailForm" onsubmit="event.preventDefault(); handleVerifyEmailSubmit(event); return false;" class="space-y-3.5 hidden" style="display: none;">
+  <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-400/30 text-center space-y-1.5">
+    <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-xl mx-auto">✉️</div>
+    <h3 class="text-sm font-extrabold text-white">Verifica tu correo real</h3>
+    <p class="text-[11px] text-slate-300 leading-relaxed">
+      Ingresa el código de 6 dígitos que enviamos a:
+    </p>
+    <div id="authVerifyEmailTarget" class="text-xs font-mono font-bold text-sky-300 break-all"></div>
+    <div id="authVerifyGameIdTarget" class="text-[10px] font-mono text-slate-400"></div>
+  </div>
+  <div>
+    <label for="authVerifyCodeInput" class="block text-[11px] font-semibold text-slate-300 mb-1.5 text-center">Código de verificación (6 dígitos)</label>
+    <input type="text" id="authVerifyCodeInput" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" class="w-full px-4 py-3.5 rounded-xl bg-[#080C16] border border-sky-400/40 text-center font-mono text-xl font-black tracking-[0.45em] text-white placeholder-slate-600 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/25 transition">
+    <p class="text-[10.5px] text-slate-400 text-center mt-1.5">Válido por 10 minutos · Revisa también tu carpeta de spam.</p>
+  </div>
+  <button type="submit" id="authVerifySubmitBtn" onclick="event.preventDefault(); handleVerifyEmailSubmit(event);" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-[#06111B] font-extrabold text-sm transition shadow-lg shadow-sky-500/20 cursor-pointer active:scale-[0.985]">
+    Verificar código y entrar
+  </button>
+  <div class="flex items-center justify-between gap-2 pt-1">
+    <button type="button" id="authResendCodeBtn" onclick="handleResendVerificationCode()" class="flex-1 py-2.5 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-bold text-sky-300 transition cursor-pointer">
+      Reenviar código
+    </button>
+    <button type="button" onclick="switchAuthTab('login')" class="py-2.5 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-slate-300 transition cursor-pointer">
+      ← Iniciar sesión
+    </button>
+  </div>
 </form>
 
 <!-- Modo Invitado y Enlaces Legales -->
@@ -2536,9 +2569,15 @@ return;
 document.addEventListener('keydown', function(e) {
 if (e.key === 'Escape') window.closeAllModals();
 });
-window.handleAuthLoginSubmit = function(e) { if(typeof window.handleAdminLogin==='function') return window.handleAdminLogin(e); };
-window.handleGuestAccess = function(e) { if(typeof window.continueAsGuest==='function') return window.continueAsGuest(e); };
-window.handleGoogleSignInClick = function(e) { if(typeof window.handleGoogleAuth==='function') return window.handleGoogleAuth(e); };
+if (typeof window.handleAuthLoginSubmit !== 'function') {
+  window.handleAuthLoginSubmit = function(e) { if(typeof window.handleAdminLogin==='function') return window.handleAdminLogin(e); };
+}
+if (typeof window.handleGuestAccess !== 'function') {
+  window.handleGuestAccess = function(e) { if(typeof window.continueAsGuest==='function') return window.continueAsGuest(e); };
+}
+if (typeof window.handleGoogleSignInClick !== 'function') {
+  window.handleGoogleSignInClick = function(e) { if(typeof window.openGoogleAccountSelector==='function') return window.openGoogleAccountSelector(e); if(typeof window.handleGoogleAuth==='function') return window.handleGoogleAuth(e); };
+}
 // Compatibility references for test suites: navigateCoverFlow(1) updateCoverFlowVisuals() setupCoverFlowGestures() showView('view-home') window.openLearningPath()
 })();
 </script>

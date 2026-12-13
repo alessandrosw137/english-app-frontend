@@ -7,7 +7,8 @@
       "namespace": "android_app",
       "package_name": "com.aistudio.phrasalverbs.toefl",
       "sha256_cert_fingerprints": [
-        "46:6A:C9:23:B8:F3:A3:4C:74:31:87:48:3D:4A:01:83:BB:BC:58:0F:89:7F:53:A9:5D:8A:19:7E:7F:99:52:28"
+        "46:6A:C9:23:B8:F3:A3:4C:74:31:87:48:3D:4A:01:83:BB:BC:58:0F:89:7F:53:A9:5D:8A:19:7E:7F:99:52:28",
+        "59:64:1C:8E:6F:BC:0C:07:A2:B3:EF:C1:6E:DB:FB:9C:B3:02:45:23:5B:C2:9F:66:FB:5B:F4:3C:33:60:A4:F2"
       ]
     }
   }

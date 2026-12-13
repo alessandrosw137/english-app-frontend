@@ -1,9 +1,14 @@
 {
   "name": "english-learning-platform",
   "version": "1.0.0",
-  "description": "Plataforma de Aprendizaje de Inglés con Base de Datos PostgreSQL, WebSockets y Sincronización Offline",
+  "description": "Plataforma de Aprendizaje de Inglés EnglishMexa-TutorIA con Base de Datos PostgreSQL, WebSockets y Sincronización Offline",
   "main": "server/server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
+    "start": "node server/server.js",
+    "build": "npm install --prefix server",
     "start-server": "node scripts/start-server.js",
     "server": "node scripts/start-server.js",
     "migrate": "node server/init-db.js",
@@ -14,8 +19,10 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3",
     "pg": "^8.11.5",
-    "ws": "^8.17.0"
+    "ws": "^8.17.0",
+    "yt-search": "^2.13.1"
   },
   "author": "Wilberth Alessandro Molina Cutz",
   "license": "ISC"

@@ -61,6 +61,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
+import androidx.lifecycle.lifecycleScope
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -589,7 +598,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
         // Only clear WebView cache when app asset revision changes (preserves V8 JS bytecode & HTTP cache for instant startup)
         val cachePrefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val currentAssetRev = 56
+        val currentAssetRev = 58
         if (cachePrefs.getInt("webview_asset_rev", 0) != currentAssetRev) {
             targetWebView.clearCache(true)
             cachePrefs.edit().putInt("webview_asset_rev", currentAssetRev).apply()
@@ -695,6 +704,14 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 if (apiKey.isNotBlank() && apiKey != "your_api_key_here") {
                     val quotedKey = JSONObject.quote(apiKey)
                     view?.evaluateJavascript("window.GEMINI_API_KEY = $quotedKey;", null)
+                }
+                val googleClientId = resolveGoogleWebClientId()
+                if (googleClientId.isNotBlank()) {
+                    val quotedClientId = JSONObject.quote(googleClientId)
+                    view?.evaluateJavascript(
+                        "window.GOOGLE_CLIENT_ID = $quotedClientId; if (typeof window.initGoogleIdentityServices === 'function') { window.initGoogleIdentityServices(); }",
+                        null
+                    )
                 }
                 // Verify DOM actually mounted; auto-fallback if an empty error document loaded
                 view?.evaluateJavascript(
@@ -1183,9 +1200,94 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private fun resolveGoogleWebClientId(preferred: String = ""): String {
+        val candidates = listOf(
+            preferred.trim(),
+            BuildConfig.GOOGLE_CLIENT_ID.trim(),
+            runCatching { getString(R.string.default_web_client_id).trim() }.getOrDefault("")
+        )
+        return candidates.firstOrNull {
+            it.isNotBlank() &&
+                it.contains(".apps.googleusercontent.com") &&
+                !it.contains("your_google_client_id", ignoreCase = true)
+        } ?: ""
+    }
+
+    private fun dispatchNativeGoogleSignInResult(idToken: String?, errorCode: String?) {
+        runOnUiThread {
+            if (isFinishing || isDestroyed) return@runOnUiThread
+            val tokenArg = if (idToken != null) JSONObject.quote(idToken) else "null"
+            val errorArg = if (errorCode != null) JSONObject.quote(errorCode) else "null"
+            webView.evaluateJavascript(
+                "window.onNativeGoogleSignInResult && window.onNativeGoogleSignInResult($tokenArg, $errorArg);",
+                null
+            )
+        }
+    }
+
+    private fun launchNativeGoogleAccountPicker(rawClientId: String) {
+        val resolvedClientId = resolveGoogleWebClientId(rawClientId)
+        if (resolvedClientId.isBlank()) {
+            dispatchNativeGoogleSignInResult(null, "FALLBACK_WEB_OAUTH")
+            return
+        }
+
+        lifecycleScope.launch {
+            try {
+                val credentialManager = CredentialManager.create(this@MainActivity)
+                val signInWithGoogleOption = GetSignInWithGoogleOption.Builder(resolvedClientId)
+                    .build()
+                val request = GetCredentialRequest.Builder()
+                    .addCredentialOption(signInWithGoogleOption)
+                    .build()
+
+                val result = credentialManager.getCredential(
+                    context = this@MainActivity,
+                    request = request
+                )
+                val credential = result.credential
+                if (credential is CustomCredential &&
+                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                ) {
+                    val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                    val idToken = googleCredential.idToken.trim()
+                    if (idToken.isNotBlank()) {
+                        dispatchNativeGoogleSignInResult(idToken, null)
+                    } else {
+                        dispatchNativeGoogleSignInResult(null, "FALLBACK_WEB_OAUTH")
+                    }
+                } else {
+                    android.util.Log.w("GoogleAuth", "Unexpected credential type: ${credential.type}")
+                    dispatchNativeGoogleSignInResult(null, "FALLBACK_WEB_OAUTH")
+                }
+            } catch (_: GetCredentialCancellationException) {
+                dispatchNativeGoogleSignInResult(null, "CANCELLED")
+            } catch (e: NoCredentialException) {
+                android.util.Log.w("GoogleAuth", "No native Google credentials available on device: ${e.message}")
+                dispatchNativeGoogleSignInResult(null, "NO_GOOGLE_ACCOUNT")
+            } catch (e: GetCredentialException) {
+                android.util.Log.w("GoogleAuth", "CredentialManager sign-in error (${e.type}): ${e.message}")
+                dispatchNativeGoogleSignInResult(null, "FALLBACK_WEB_OAUTH")
+            } catch (e: Throwable) {
+                android.util.Log.e("GoogleAuth", "Unexpected Google Sign-In failure: ${e.message}", e)
+                dispatchNativeGoogleSignInResult(null, "FALLBACK_WEB_OAUTH")
+            }
+        }
+    }
+
     inner class AndroidNativeBridge {
         @JavascriptInterface
         fun getApiKey(): String = BuildConfig.GEMINI_API_KEY
+
+        @JavascriptInterface
+        fun getGoogleClientId(): String = resolveGoogleWebClientId()
+
+        @JavascriptInterface
+        fun signInWithGoogle(serverClientId: String?) {
+            runOnUiThread {
+                launchNativeGoogleAccountPicker(serverClientId ?: "")
+            }
+        }
 
         @JavascriptInterface
         fun isTTSReady(): Boolean = ttsReady
