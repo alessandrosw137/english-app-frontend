@@ -32,7 +32,7 @@ class DailyReminderReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("🔥 ¡Mantén tu Racha en English Master!")
+            .setContentTitle("🔥 ¡Mantén tu Racha en EnglishMexa-TutorIA!")
             .setContentText("Son las 9:00 PM: Tu reto diario de 5 minutos te espera. ¡No pierdas tu racha!")
             .setStyle(
                 NotificationCompat.BigTextStyle()

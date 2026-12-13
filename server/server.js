@@ -336,16 +336,40 @@ function calculateLevel(exp, explicitLevel) {
   return Math.max(1, Math.floor(currentExp / 250) + 1);
 }
 
-// Helper: Validación estricta de correos reales (formato, anti-desechables, anti-falsos y verificación DNS MX)
+// Helper: Validación estricta de correos reales (formato RFC, anti-desechables, anti-typos, anti-falsos y verificación DNS MX)
 const DISPOSABLE_EMAIL_DOMAINS = new Set([
-  'mailinator.com', 'tempmail.com', 'temp-mail.org', 'temp-mail.io', '10minutemail.com',
-  '10minutemail.net', 'guerrillamail.com', 'guerrillamail.org', 'guerrillamail.net',
-  'sharklasers.com', 'yopmail.com', 'yopmail.fr', 'yopmail.net', 'trashmail.com',
-  'trashmail.net', 'fakeinbox.com', 'getnada.com', 'maildrop.cc', 'dispostable.com',
-  'throwawaymail.com', 'mintemail.com', 'mohmal.com', 'emailondeck.com', 'mailnesia.com',
-  'mailcatch.com', 'mytemp.email', 'burnermail.io', 'tempail.com', 'example.com',
-  'example.org', 'example.net', 'test.com', 'fake.com', 'correo.com', 'localhost', 'invalid'
+  'mailinator.com', 'tempmail.com', 'temp-mail.org', 'temp-mail.io', 'tempmailo.com',
+  '10minutemail.com', '10minutemail.net', '10minutemail.org', 'guerrillamail.com',
+  'guerrillamail.org', 'guerrillamail.net', 'guerrillamailblock.com', 'grr.la',
+  'sharklasers.com', 'yopmail.com', 'yopmail.fr', 'yopmail.net', 'yopmail.es',
+  'trashmail.com', 'trashmail.net', 'trashmail.io', 'fakeinbox.com', 'getnada.com',
+  'maildrop.cc', 'dispostable.com', 'throwawaymail.com', 'mintemail.com', 'mohmal.com',
+  'emailondeck.com', 'mailnesia.com', 'mailcatch.com', 'mytemp.email', 'burnermail.io',
+  'tempail.com', 'emailfake.com', 'moakt.com', 'inboxbear.com', 'mail.tm', 'dropmail.me',
+  'mail7.io', 'minuteinbox.com', 'tempinbox.com', 'spamgourmet.com', 'mailnator.com',
+  'example.com', 'example.org', 'example.net', 'test.com', 'test.org', 'fake.com',
+  'falso.com', 'correo.com', 'mail.com.fake', 'localhost', 'invalid', 'none.com', 'null.com'
 ]);
+
+const EMAIL_DOMAIN_TYPO_SUGGESTIONS = {
+  'gmal.com': 'gmail.com',
+  'gmial.com': 'gmail.com',
+  'gamil.com': 'gmail.com',
+  'gnail.com': 'gmail.com',
+  'gmail.co': 'gmail.com',
+  'gmail.con': 'gmail.com',
+  'hotmal.com': 'hotmail.com',
+  'hotmial.com': 'hotmail.com',
+  'hotmail.con': 'hotmail.com',
+  'outlok.com': 'outlook.com',
+  'outllok.com': 'outlook.com',
+  'outlook.con': 'outlook.com',
+  'yaho.com': 'yahoo.com',
+  'yahooo.com': 'yahoo.com',
+  'iclod.com': 'icloud.com',
+  'icoud.com': 'icloud.com',
+  'protonmal.com': 'protonmail.com'
+};
 
 const TRUSTED_MAIL_PROVIDERS = new Set([
   'gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'hotmail.es',
@@ -354,6 +378,14 @@ const TRUSTED_MAIL_PROVIDERS = new Set([
 ]);
 
 const FAKE_LOCAL_PART_PATTERN = /^(test|testing|fake|falso|demo|asdf|asdfg|qwerty|abc|abcd|xyz|1234|12345|123456|aaa+|xxx+|zzz+|none|null|noreply|no-reply|prueba|usuario|user|guest|invitado|temp|temporal)\d*$/i;
+
+function sanitizeAuthText(value, maxLen = 60) {
+  return String(value || '')
+    .replace(/[\u0000-\u001F\u007F<>`"'\\;]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
 
 function isValidEmail(email) {
   if (!email || typeof email !== 'string') return false;
@@ -365,6 +397,7 @@ function isValidEmail(email) {
   if (trimmed.includes('..')) return false;
   const [localPart, domain] = trimmed.split('@');
   if (!localPart || localPart.length < 3 || !domain) return false;
+  if (EMAIL_DOMAIN_TYPO_SUGGESTIONS[domain]) return false;
   if (DISPOSABLE_EMAIL_DOMAINS.has(domain)) return false;
   for (const blocked of DISPOSABLE_EMAIL_DOMAINS) {
     if (domain.endsWith('.' + blocked)) return false;
@@ -376,10 +409,20 @@ function isValidEmail(email) {
 
 async function validateRealEmail(email) {
   const trimmed = String(email || '').trim().toLowerCase();
+  const domainPart = trimmed.includes('@') ? trimmed.split('@')[1] : '';
+  if (domainPart && EMAIL_DOMAIN_TYPO_SUGGESTIONS[domainPart]) {
+    return {
+      valid: false,
+      code: 'EMAIL_TYPO',
+      suggestion: `${trimmed.split('@')[0]}@${EMAIL_DOMAIN_TYPO_SUGGESTIONS[domainPart]}`,
+      error: `El dominio @${domainPart} parece tener un error de escritura. ¿Quisiste escribir @${EMAIL_DOMAIN_TYPO_SUGGESTIONS[domainPart]}?`
+    };
+  }
   if (!isValidEmail(trimmed)) {
     return {
       valid: false,
-      error: 'Usa un correo electrónico real y válido. No se permiten correos temporales, de prueba ni falsos.'
+      code: 'INVALID_EMAIL',
+      error: 'Usa un correo electrónico real y válido (ej. Gmail, Outlook, iCloud, Yahoo o corporativo). No se permiten correos temporales ni falsos.'
     };
   }
   const domain = trimmed.split('@')[1];
@@ -415,7 +458,7 @@ async function validateRealEmail(email) {
 
 async function sendVerificationEmail(toEmail, username, code) {
   const resendKey = process.env.RESEND_API_KEY || '';
-  const fromAddr = process.env.EMAIL_FROM || 'MasterENG <no-reply@mastereng.app>';
+  const fromAddr = process.env.EMAIL_FROM || 'EnglishMexa-TutorIA <no-reply@englishmexa.app>';
   if (resendKey) {
     try {
       const resp = await fetch('https://api.resend.com/emails', {
@@ -427,12 +470,12 @@ async function sendVerificationEmail(toEmail, username, code) {
         body: JSON.stringify({
           from: fromAddr,
           to: [toEmail],
-          subject: 'Código de verificación de tu cuenta MasterENG',
+          subject: 'Código de verificación de tu cuenta EnglishMexa-TutorIA',
           html: `<div style="font-family:Inter,Arial,sans-serif;background:#0b0f19;color:#f8fafc;padding:28px;border-radius:14px;max-width:460px;margin:auto;">
-            <h2 style="margin:0 0 12px;color:#38bdf8;">Verifica tu cuenta</h2>
-            <p style="margin:0 0 16px;color:#cbd5e1;">Hola ${String(username || '').replace(/[<>&"]/g, '')}, usa este código para verificar tu cuenta y activar el Chat y Red Social:</p>
+            <h2 style="margin:0 0 12px;color:#38bdf8;">EnglishMexa-TutorIA</h2>
+            <p style="margin:0 0 16px;color:#cbd5e1;">Hola ${String(username || '').replace(/[<>&"]/g, '')}, tu cuenta está lista:</p>
             <div style="font-size:30px;font-weight:800;letter-spacing:8px;text-align:center;padding:16px;background:#111827;border:1px solid #38bdf8;border-radius:10px;color:#ffffff;">${code}</div>
-            <p style="margin:16px 0 0;font-size:12px;color:#94a3b8;">El código vence en 15 minutos. Si no solicitaste este registro, ignora este correo.</p>
+            <p style="margin:16px 0 0;font-size:12px;color:#94a3b8;">Si no solicitaste este registro, ignora este correo.</p>
           </div>`
         }),
         signal: AbortSignal.timeout(8000)
@@ -539,22 +582,36 @@ async function requireVerifiedAuth(req, res, next) {
       return res.status(401).json({
         success: false,
         code: 'AUTH_REQUIRED',
-        error: 'Debes iniciar sesión con una cuenta verificada para usar el chat y la red social.'
+        error: 'Debes iniciar sesión con tu cuenta para usar el chat global y la red social.'
       });
     }
-    if (user.role === 'guest' || !user.email_verified || !user.game_id) {
+    if (user.role === 'guest' || String(user.username || '').toLowerCase() === 'invitado') {
       return res.status(403).json({
         success: false,
-        code: 'ACCOUNT_VERIFICATION_REQUIRED',
-        error: 'Tu cuenta debe estar verificada en la base de datos para acceder al chat y la red social.'
+        code: 'GUEST_FORBIDDEN',
+        error: 'El chat global está bloqueado en modo invitado. Inicia sesión o crea una cuenta para participar.'
       });
+    }
+    // Garantizar que cualquier cuenta registrada tenga ID único en BD sin requerir código por correo
+    if (!user.game_id) {
+      try {
+        const assignedId = await generateUniqueGameId(pool, null);
+        await pool.query('UPDATE users SET game_id = $1, email_verified = TRUE WHERE id = $2', [assignedId, user.id]);
+        user.game_id = assignedId;
+      } catch (_) {
+        user.game_id = 'MENG-' + String(user.id).padStart(4, '0');
+      }
+    }
+    if (!user.email_verified) {
+      pool.query('UPDATE users SET email_verified = TRUE WHERE id = $1', [user.id]).catch(() => {});
+      user.email_verified = true;
     }
     req.authUser = user;
     req.user = user;
     return next();
   } catch (err) {
     console.error('❌ [AUTH] Error en requireVerifiedAuth:', err.message);
-    return handleDatabaseError(res, err, 'Error validando verificación de cuenta.');
+    return handleDatabaseError(res, err, 'Error validando sesión de usuario.');
   }
 }
 
@@ -836,41 +893,67 @@ app.get('/api/app/version', (req, res) => {
   });
 });
 
+// 1.9. GET /api/auth/config — Configuración pública de autenticación OAuth (sin secretos)
+app.get('/api/auth/config', (req, res) => {
+  const googleClientId = String(process.env.GOOGLE_CLIENT_ID || '').trim();
+  return res.json({
+    success: true,
+    appName: 'EnglishMexa-TutorIA',
+    googleClientId,
+    googleOAuthEnabled: Boolean(googleClientId && googleClientId.includes('.apps.googleusercontent.com')),
+    requiresEmailCode: false
+  });
+});
+
 // 2. POST /api/auth/register & POST /api/register
 const handleRegisterEndpoint = async (req, res) => {
   let client = null;
   try {
     const { username, name, email, password, game_id, gameId } = req.body || {};
-    const cleanUser = String(username || name || (email ? email.split('@')[0] : '')).trim();
-    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanUser = sanitizeAuthText(username || name || (email ? String(email).split('@')[0] : ''), 40);
+    const cleanEmail = String(email || '').trim().toLowerCase().slice(0, 254);
     const cleanPass = password !== undefined && password !== null ? String(password) : '';
 
-    if (!cleanUser || cleanUser.length < 2 || cleanUser.length > 60) {
+    if (!cleanUser || cleanUser.length < 2 || cleanUser.length > 40) {
       return res.status(400).json({
         success: false,
-        error: 'El nombre de usuario es requerido (entre 2 y 60 caracteres).'
+        code: 'INVALID_USERNAME',
+        error: 'El nombre de usuario debe tener entre 2 y 40 caracteres.'
       });
     }
 
-    if (cleanUser.toLowerCase() === 'admin' || cleanUser.toLowerCase() === 'invitado') {
+    if (!/^[a-zA-Z0-9._\-\u00C0-\u024F ]{2,40}$/.test(cleanUser)) {
       return res.status(400).json({
         success: false,
+        code: 'INVALID_USERNAME_CHARS',
+        error: 'El nombre de usuario solo puede incluir letras, números, espacios, puntos o guiones.'
+      });
+    }
+
+    const reservedNames = new Set(['admin', 'administrator', 'administrador', 'invitado', 'guest', 'system', 'root', 'soporte', 'support', 'moderator']);
+    if (reservedNames.has(cleanUser.toLowerCase())) {
+      return res.status(400).json({
+        success: false,
+        code: 'RESERVED_USERNAME',
         error: 'Ese nombre de usuario está reservado por el sistema.'
       });
     }
 
-    if (!cleanPass || cleanPass.trim().length < 6) {
+    if (!cleanPass || cleanPass.trim().length < 6 || cleanPass.length > 128) {
       return res.status(400).json({
         success: false,
-        error: 'La contraseña es requerida y debe tener al menos 6 caracteres.'
+        code: 'WEAK_PASSWORD',
+        error: 'La contraseña es obligatoria y debe tener entre 6 y 128 caracteres.'
       });
     }
 
-    // Validación estricta de correo electrónico real (formato, anti-desechables y DNS MX)
+    // Validación estricta de correo electrónico real (formato RFC, anti-desechables, anti-typos y DNS MX)
     const emailCheck = await validateRealEmail(cleanEmail);
     if (!emailCheck.valid) {
       return res.status(400).json({
         success: false,
+        code: emailCheck.code || 'INVALID_EMAIL',
+        suggestion: emailCheck.suggestion || null,
         error: emailCheck.error
       });
     }
@@ -883,42 +966,42 @@ const handleRegisterEndpoint = async (req, res) => {
     client = await pool.connect();
     await client.query('BEGIN');
 
-    // Comprobar existencia por username (case-insensitive) - Rechazo estricto con código 400
-    const existingUser = await client.query('SELECT id FROM users WHERE LOWER(username) = LOWER($1)', [cleanUser]);
-    if (existingUser.rows.length > 0) {
-      await safeRollback(client);
-      return res.status(400).json({
-        success: false,
-        error: 'El nombre de usuario ya está registrado.'
-      });
-    }
-
-    // Comprobar existencia por email - Rechazo estricto con código 400
+    // Comprobar existencia por email primero para dar aviso claro de correo duplicado (HTTP 409)
     const existingEmail = await client.query('SELECT id FROM users WHERE LOWER(email) = LOWER($1)', [cleanEmail]);
     if (existingEmail.rows.length > 0) {
       await safeRollback(client);
-      return res.status(400).json({
+      return res.status(409).json({
         success: false,
-        error: 'El correo electrónico ya está registrado.'
+        code: 'EMAIL_ALREADY_EXISTS',
+        error: 'Ya existe una cuenta registrada con este correo electrónico. No se puede crear otra cuenta con el mismo correo; inicia sesión con tu cuenta.'
+      });
+    }
+
+    // Comprobar existencia por username (case-insensitive) - Rechazo con HTTP 409
+    const existingUser = await client.query('SELECT id FROM users WHERE LOWER(username) = LOWER($1)', [cleanUser]);
+    if (existingUser.rows.length > 0) {
+      await safeRollback(client);
+      return res.status(409).json({
+        success: false,
+        code: 'USERNAME_ALREADY_EXISTS',
+        error: 'Ese nombre de usuario ya está registrado. Elige otro nombre de usuario.'
       });
     }
 
     const assignedGameId = await generateUniqueGameId(client, game_id || gameId);
 
-    // Encriptar contraseña y código de verificación de 6 dígitos con bcryptjs
+    // Encriptar contraseña con bcryptjs (acceso inmediato sin código de 6 dígitos)
     const passwordHash = await bcrypt.hash(cleanPass, 10);
-    const verificationCode = String(crypto.randomInt(100000, 1000000));
-    const verificationCodeHash = await bcrypt.hash(verificationCode, 10);
 
-    // Insertar usuario persistente en PostgreSQL con email_verified = FALSE hasta verificar código
+    // Insertar usuario persistente en PostgreSQL listo para usar los portales y el Chat Global
     const userRes = await client.query(
       `INSERT INTO users (
          game_id, username, email, password, password_hash, role, exp, rank, streak_days, provider,
          email_verified, verification_code_hash, verification_expires_at, verification_attempts
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 1, 'local', FALSE, $9, NOW() + INTERVAL '15 minutes', 0)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 1, 'local', TRUE, NULL, NULL, 0)
        RETURNING id, game_id, username, email, role, exp, rank, streak_days, provider, email_verified, created_at`,
-      [assignedGameId, cleanUser, cleanEmail, passwordHash, passwordHash, userRole, userExp, userRank, verificationCodeHash]
+      [assignedGameId, cleanUser, cleanEmail, passwordHash, passwordHash, userRole, userExp, userRank]
     );
     const newUser = userRes.rows[0];
 
@@ -947,7 +1030,6 @@ const handleRegisterEndpoint = async (req, res) => {
 
     await client.query('COMMIT');
 
-    const delivery = await sendVerificationEmail(newUser.email, newUser.username, verificationCode);
     const token = generateToken(newUser, stats);
 
     broadcastWebSocketMessage({
@@ -969,16 +1051,13 @@ const handleRegisterEndpoint = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      requiresVerification: true,
-      verificationEmailDelivered: delivery.delivered,
-      message: delivery.delivered
-        ? 'Cuenta creada. Revisa tu correo e ingresa el código de 6 dígitos para verificarla.'
-        : 'Cuenta creada. Configura RESEND_API_KEY en el servidor o inicia sesión con Google para verificación instantánea.',
+      requiresVerification: false,
+      message: '¡Cuenta creada con éxito! Entrando a tus portales de EnglishMexa-TutorIA.',
       token,
       role: newUser.role,
       exp: newUser.exp,
       rank: newUser.rank,
-      email_verified: false,
+      email_verified: true,
       user: {
         id: newUser.id,
         game_id: newUser.game_id,
@@ -991,7 +1070,7 @@ const handleRegisterEndpoint = async (req, res) => {
         rank: newUser.rank,
         streak_days: newUser.streak_days,
         provider: newUser.provider,
-        email_verified: false,
+        email_verified: true,
         created_at: newUser.created_at
       },
       stats,
@@ -1001,10 +1080,14 @@ const handleRegisterEndpoint = async (req, res) => {
     await safeRollback(client);
     console.error('❌ [AUTH-REGISTER] Error registrando usuario:', err.message);
     if (err && err.code === '23505') {
-      return res.status(400).json({
+      const detail = String(err.detail || err.constraint || '').toLowerCase();
+      const isEmailDup = detail.includes('email');
+      return res.status(409).json({
         success: false,
-        error: 'El usuario o correo electrónico ya existe en la base de datos.',
-        code: err.code
+        code: isEmailDup ? 'EMAIL_ALREADY_EXISTS' : 'USERNAME_ALREADY_EXISTS',
+        error: isEmailDup
+          ? 'Ya existe una cuenta registrada con este correo electrónico. No se puede crear otra cuenta con el mismo correo; inicia sesión con tu cuenta.'
+          : 'El usuario o correo electrónico ya existe en la base de datos.'
       });
     }
     return handleDatabaseError(res, err, 'Error interno al registrar el usuario.');
@@ -1269,9 +1352,20 @@ const handleLoginEndpoint = async (req, res) => {
     );
 
     // Generar token JWT con datos del usuario y estadísticas
-    const token = generateToken(user, stats);
-    const resolvedGameId = user.game_id || ('MENG-' + String(user.id).padStart(4, '0'));
-    const isVerified = Boolean(user.email_verified);
+    let resolvedGameId = user.game_id;
+    if (!resolvedGameId) {
+      try {
+        resolvedGameId = await generateUniqueGameId(pool, null);
+        await pool.query('UPDATE users SET game_id = $1, email_verified = TRUE WHERE id = $2', [resolvedGameId, user.id]);
+      } catch (_) {
+        resolvedGameId = 'MENG-' + String(user.id).padStart(4, '0');
+      }
+    } else if (!user.email_verified) {
+      pool.query('UPDATE users SET email_verified = TRUE WHERE id = $1', [user.id]).catch(() => {});
+    }
+    const hydratedUser = { ...user, game_id: resolvedGameId, email_verified: true };
+    const token = generateToken(hydratedUser, stats);
+    const isVerified = user.role !== 'guest';
 
     return res.status(200).json({
       success: true,
@@ -1281,7 +1375,7 @@ const handleLoginEndpoint = async (req, res) => {
       exp: stats.exp,
       rank: stats.rank,
       email_verified: isVerified,
-      requiresVerification: !isVerified,
+      requiresVerification: false,
       user: {
         id: user.id,
         game_id: resolvedGameId,
@@ -2407,7 +2501,7 @@ app.post('/api/feedback', async (req, res) => {
     }
 
     const userEmail = (email || '').trim().toLowerCase();
-    const uname = (username || '').trim() || 'Estudiante MasterENG';
+    const uname = (username || '').trim() || 'Estudiante EnglishMexa-TutorIA';
 
     let client;
     try {
@@ -2688,7 +2782,7 @@ app.post('/api/pets/co-parent', requireAuth, async (req, res) => {
     const coUserRes = await client.query('SELECT id, username FROM users WHERE LOWER(username) = LOWER($1)', [coParent]);
     if (coUserRes.rows.length === 0) {
       await safeRollback(client);
-      return res.status(404).json({ success: false, error: `El usuario @${coParent} no existe en MasterENG.` });
+      return res.status(404).json({ success: false, error: `El usuario @${coParent} no existe en EnglishMexa-TutorIA.` });
     }
     const targetCoUser = coUserRes.rows[0];
     if (targetCoUser.id === authUser.id) {
@@ -3220,8 +3314,7 @@ app.get('/api/users/directory', requireVerifiedAuth, async (req, res) => {
       LEFT JOIN user_stats s ON u.id = s.user_id
       WHERE u.id <> $1
         AND u.role <> 'guest'
-        AND u.email_verified = TRUE
-        AND u.game_id IS NOT NULL
+        AND LOWER(COALESCE(u.username, '')) <> 'invitado'
         AND NOT EXISTS (
           SELECT 1 FROM user_blocked_users ub
           WHERE (ub.blocker_user_id = $1 AND (ub.blocked_user_id = u.id OR LOWER(ub.blocked_username) = LOWER(u.username)))
@@ -4049,9 +4142,9 @@ wss.on('connection', async (ws, req) => {
       JSON.stringify({
         type: 'connected',
         authenticated: Boolean(ws.authUser),
-        verified: Boolean(ws.authUser && ws.authUser.email_verified && ws.authUser.game_id),
+        verified: Boolean(ws.authUser && ws.authUser.role !== 'guest'),
         game_id: ws.authUser ? ws.authUser.game_id : null,
-        message: 'Conectado al servidor WebSocket en tiempo real de English App.',
+        message: 'Conectado al servidor WebSocket en tiempo real de EnglishMexa-TutorIA.',
         serverTime: new Date().toISOString()
       })
     );
@@ -4076,7 +4169,7 @@ wss.on('connection', async (ws, req) => {
                 type: 'auth_ok',
                 username: ws.authUser.username,
                 game_id: ws.authUser.game_id,
-                verified: Boolean(ws.authUser.email_verified)
+                verified: Boolean(ws.authUser.role !== 'guest')
               }));
               break;
             }

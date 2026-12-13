@@ -1,5 +1,5 @@
 /**
- * MasterENG - Social Chat & Realtime Relationship Gamification Hub (WhatsApp Web / Mobile Style)
+ * EnglishMexa-TutorIA - Social Chat & Realtime Relationship Gamification Hub (WhatsApp Web / Mobile Style)
  * Rol: Lead Realtime Social & Database Architect
  *
  * Características:
@@ -108,7 +108,7 @@
       ranks: [
         { level: 1, name: '💌 Crush', minDays: 0, req: 'Inicio del vínculo romántico', desc: 'Primeros mensajes e interés mutuo practicando inglés.' },
         { level: 2, name: '🌹 Salientes', minDays: 3, req: '3+ días de racha 🔥', desc: 'Citas casuales en el Bistro 3D y conversaciones diarias.' },
-        { level: 3, name: '👩‍❤️‍👨 Novios', minDays: 10, req: '10+ días de racha 🔥 + Citas 3D', desc: 'Relación formal en MasterENG con bonificación de EXP en citas.' },
+        { level: 3, name: '👩‍❤️‍👨 Novios', minDays: 10, req: '10+ días de racha 🔥 + Citas 3D', desc: 'Relación formal en EnglishMexa-TutorIA con bonificación de EXP en citas.' },
         { level: 4, name: '💍 Prometidos', minDays: 25, req: '25+ días de racha 🔥 + Misiones semanales', desc: 'Compromiso bilingüe de alto nivel y rachas inquebrantables.' },
         { level: 5, name: '👑 Esposos', minDays: 50, req: '50+ días de racha 🔥 + Citas y Jest', desc: 'Matrimonio oficial dentro de la comunidad con insignia real.' },
         { level: 6, name: '✨ Almas Gemelas', minDays: 100, req: '100+ días de racha 🔥', desc: 'Nivel legendario máximo de conexión y dominio conjunto del inglés.' }
@@ -869,11 +869,10 @@
       const raw = localStorage.getItem('mastereng_user') || localStorage.getItem('english_app_user_session');
       if (!raw) return false;
       const u = JSON.parse(raw);
-      if (!u || u.role === 'guest') return false;
-      const hasToken = Boolean(u.token && u.token !== 'MasterENG-Admin-OfflineMasterToken-2026');
-      const hasDbId = /^MENG-[A-Z0-9]{4,}$/i.test(String(u.game_id || u.gameId || ''));
-      const isVerified = Boolean(u.email_verified === true || u.role === 'admin' || u.role === 'reviewer');
-      return hasToken && hasDbId && isVerified;
+      if (!u) return false;
+      const uname = String(u.username || u.name || '').trim().toLowerCase();
+      if (u.role === 'guest' || uname === 'invitado' || uname === 'guest') return false;
+      return Boolean(u.email || u.id || u.token || uname);
     } catch (_) {
       return false;
     }
@@ -993,11 +992,8 @@
     if (!document.body.classList.contains('view-community-active') && (viewEl.classList.contains('hidden') || viewEl.style.display === 'none')) {
       return;
     }
-    // Bloqueo estricto: Chat y Red Social exclusivo para cuentas registradas y verificadas con ID único en BD
+    // Bloqueo exclusivo para modo invitado: cualquier usuario con sesión iniciada accede directo al Chat Global
     if (!isVerifiedSocialAccount()) {
-      const pendingUser = getSocialGateAccountSnapshot();
-      const pendingEmail = pendingUser && pendingUser.email ? String(pendingUser.email) : '';
-      const pendingId = pendingUser && (pendingUser.game_id || pendingUser.gameId) ? String(pendingUser.game_id || pendingUser.gameId) : '';
       viewEl.innerHTML = `
         <div class="wa-chat-wrapper min-h-screen flex flex-col">
           <div class="wa-top-SystemBar">
@@ -1016,39 +1012,17 @@
                 </svg>
               </div>
               <div class="space-y-1.5">
-                <h2 class="text-lg font-extrabold text-white tracking-tight">Acceso exclusivo para cuentas verificadas</h2>
+                <h2 class="text-lg font-extrabold text-white tracking-tight">Chat global exclusivo para usuarios registrados</h2>
                 <p class="text-xs text-slate-400 leading-relaxed">
-                  El chat y la red social requieren una cuenta real verificada con ID único en la base de datos.
+                  Estás navegando como invitado. Inicia sesión o crea tu cuenta en EnglishMexa-TutorIA para desbloquear el chat global y la comunidad al instante.
                 </p>
               </div>
-              ${pendingUser && pendingEmail ? `
-                <div class="p-3.5 rounded-2xl bg-[#0A0E18] border border-white/10 text-left space-y-3">
-                  <div class="flex items-center justify-between gap-2 text-[11px]">
-                    <span class="text-slate-400 truncate">${escapeHtml(pendingEmail)}</span>
-                    ${pendingId ? `<span class="font-mono text-cyan-300 font-bold shrink-0">${escapeHtml(pendingId)}</span>` : ''}
-                  </div>
-                  <div class="space-y-2">
-                    <input id="socialInlineVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="Código de 6 dígitos"
-                      class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-center font-mono tracking-[0.35em] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
-                    <p id="socialInlineVerifyError" class="text-[11px] text-rose-400 hidden"></p>
-                    <button type="button" onclick="window.handleVerifyEmailSubmit && window.handleVerifyEmailSubmit(null, 'socialInlineVerifyCode', 'socialInlineVerifyError', true)"
-                      class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs cursor-pointer transition">
-                      Verificar cuenta
-                    </button>
-                    <button type="button" onclick="window.handleResendVerificationCode && window.handleResendVerificationCode('${escapeHtml(pendingEmail)}')"
-                      class="w-full py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-300 font-semibold text-xs cursor-pointer transition">
-                      Reenviar código
-                    </button>
-                  </div>
-                </div>
-              ` : `
-                <div class="space-y-2.5">
-                  <button type="button" onclick="window.SocialChat.returnToHub(); if(typeof window.openAuthModal==='function') window.openAuthModal('login');"
-                    class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs cursor-pointer transition shadow-lg">
-                    Iniciar sesión o crear cuenta
-                  </button>
-                </div>
-              `}
+              <div class="space-y-2.5">
+                <button type="button" onclick="window.SocialChat.returnToHub(); if(typeof window.openAuthModal==='function') window.openAuthModal('login');"
+                  class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs cursor-pointer transition shadow-lg">
+                  Iniciar sesión o crear cuenta
+                </button>
+              </div>
               <button type="button" onclick="window.SocialChat.returnToHub()"
                 class="w-full py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 font-semibold text-xs cursor-pointer transition">
                 Volver a portales
@@ -2053,7 +2027,7 @@
         avatar: chosenRole === 'partner' ? '💖' : '🧑‍🎓',
         personalRank: personalRank || '🥉 Bronce',
         cefr: 'B1-B2',
-        statusText: `ID: ${cleanCode} • Jugador Real en MasterENG`,
+        statusText: `ID: ${cleanCode} • Jugador Real en EnglishMexa-TutorIA`,
         isOnline: true,
         isGroup: false
       };
@@ -2435,7 +2409,7 @@
       id: 'date3d_inv_' + Date.now(),
       sender: 'me',
       senderName: 'Tú',
-      text: `🕯️ He reservado una mesa para los dos en el Bistro 3D de MasterENG, ${contact.name}. ¡Vamos a nuestra Cita 3D en inglés!`,
+      text: `🕯️ He reservado una mesa para los dos en el Bistro 3D de EnglishMexa-TutorIA, ${contact.name}. ¡Vamos a nuestra Cita 3D en inglés!`,
       timestamp: getCurrentTimeStr(),
       type: 'date3d_invite'
     });
@@ -2730,7 +2704,7 @@
 
     if (inviteType === 'dating_3d') {
       inviteTitle = '🕯️ Cita Especial en el Bistro 3D';
-      inviteText = `¡He reservado una mesa íntima para nosotros dos en el Bistro 3D de MasterENG! Practiquemos inglés juntos frente a frente. (Mesa: ${roomCode})`;
+      inviteText = `¡He reservado una mesa íntima para nosotros dos en el Bistro 3D de EnglishMexa-TutorIA! Practiquemos inglés juntos frente a frente. (Mesa: ${roomCode})`;
     } else {
       inviteTitle = '🃏 Duelo Oficial 1vs1 • Jest / Jarz 3D';
       inviteText = `¡Te desafío a una partida 1vs1 en la mesa 3D de Jest / Jarz! Adivina la palabra en tu frente haciendo preguntas en inglés. (Sala: ${roomCode})`;
@@ -3235,7 +3209,7 @@
     } else {
       closeModals();
     }
-    showSocialToast('✅ Reporte enviado al equipo de seguridad de MasterENG.');
+    showSocialToast('✅ Reporte enviado al equipo de seguridad de EnglishMexa-TutorIA.');
   }
 
   function confirmBlockContact(contactId) {
@@ -3411,7 +3385,7 @@
           <span class="text-2xl">🛡️</span>
           <div>
             <h3 class="text-base font-black text-white">Normas de Convivencia del Hub Social</h3>
-            <p class="text-[11px] text-cyan-300 font-semibold">Comunidad segura para practicar inglés en MasterENG</p>
+            <p class="text-[11px] text-cyan-300 font-semibold">Comunidad segura para practicar inglés en EnglishMexa-TutorIA</p>
           </div>
         </div>
         <ul class="space-y-2 text-xs text-slate-200 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 mb-4">
@@ -3434,7 +3408,7 @@
       localStorage.setItem(getGuidelinesStorageKey(), '1');
     } catch (_) {}
     closeModals();
-    showSocialToast('🛡️ ¡Bienvenido al Hub Social de MasterENG!');
+    showSocialToast('🛡️ ¡Bienvenido al Hub Social de EnglishMexa-TutorIA!');
   }
 
   function returnToHub() {

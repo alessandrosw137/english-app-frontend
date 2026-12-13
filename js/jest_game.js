@@ -1015,11 +1015,14 @@
   function ensureJestDOM() {
     ensureJestStyles();
     let container = document.getElementById('view-jest-game');
-    if (container) return container;
+    if (container && container.querySelector('.jest-topbar')) return container;
 
-    container = document.createElement('section');
-    container.id = 'view-jest-game';
-    container.className = 'hidden';
+    const alreadyInDom = Boolean(container);
+    if (!container) {
+      container = document.createElement('section');
+      container.id = 'view-jest-game';
+      container.className = 'hidden';
+    }
     container.innerHTML = `
       <!-- OVERLAY DETECTOR DE ORIENTACIÓN VERTICAL EN MÓVILES -->
       <div id="jestRotateDeviceOverlay" class="jest-rotate-overlay" style="display:none;">
@@ -1199,7 +1202,9 @@
       </div>
     `;
 
-    document.body.appendChild(container);
+    if (!alreadyInDom) {
+      document.body.appendChild(container);
+    }
     bindJestEvents();
     return container;
   }
@@ -1323,7 +1328,26 @@
     camera.position.set(0, 2.35, 3.85);
     camera.lookAt(0, 1.45, -1.5);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    let renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    } catch (webglErr) {
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'default' });
+      } catch (webglErr2) {
+        console.warn('[Jest3D] WebGL no disponible, activando mesa 2D interactiva:', webglErr2);
+        stageEl.innerHTML = `
+          <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#1e293b,#090d16);gap:12px;padding:16px;text-align:center;">
+            <div style="padding:18px 28px;border-radius:20px;background:rgba(15,23,42,0.92);border:2px solid #38bdf8;box-shadow:0 16px 40px rgba(56,189,248,0.2);">
+              <div style="font-size:3rem;margin-bottom:6px;" id="jestFallbackRivalSprite">🦊 FOX</div>
+              <div style="font-size:0.8rem;color:#7dd3fc;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Carta del Rival</div>
+            </div>
+            <div style="font-size:0.85rem;color:#cbd5e1;">Mesa Headbanz activa • Pregunta al Juez IA para descubrir tu personaje</div>
+          </div>
+        `;
+        return;
+      }
+    }
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     if (renderer.shadowMap) {
@@ -2530,9 +2554,25 @@
       screen.orientation.lock('landscape').catch(() => {});
     }
 
+    ['view-auth', 'view-home', 'view-path', 'view-stories', 'view-music', 'view-worldtour', 'view-community'].forEach(vid => {
+      const el = document.getElementById(vid);
+      if (el) {
+        el.classList.add('hidden');
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+    if (document.body && document.body.classList) {
+      document.body.classList.add('hedbanz-3d-active', 'in-immersive-portal');
+      document.body.classList.remove('view-worldtour-active', 'world3d-lobby-open', 'view-community-active');
+    }
+
     const container = ensureJestDOM();
     container.classList.remove('hidden');
-    container.style.display = 'flex';
+    container.style.setProperty('display', 'flex', 'important');
+    container.style.setProperty('visibility', 'visible', 'important');
+    container.style.setProperty('opacity', '1', 'important');
+    container.style.setProperty('pointer-events', 'auto', 'important');
+    container.style.setProperty('z-index', '9600', 'important');
     jestState.isOpen = true;
     jestState.bypassOrientation = false;
 

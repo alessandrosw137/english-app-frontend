@@ -936,7 +936,7 @@ header, .top-bar, .navbar {
   display: block !important;
 }
 
-#view-worldtour canvas,
+#view-worldtour canvas:not(#world3dPortalParticlesCanvas):not(.world3d-particles-canvas),
 #view-worldtour #threeCanvasContainer canvas,
 #view-worldtour #threeWebGLMount canvas,
 #view-worldtour #world3d-canvas {
@@ -6026,6 +6026,77 @@ main,
     right: 4px;
   }
 }
+
+/* ==========================================================================
+   FIX UNIVERSAL DE SCROLL (RUEDA DEL MOUSE + TÁCTIL MÓVIL) Y CARRUSEL 3D
+   ========================================================================== */
+html {
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+  height: auto !important;
+  min-height: 100% !important;
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  touch-action: pan-y pinch-zoom;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Bloquear scroll del documento únicamente dentro de escenas WebGL a pantalla completa */
+body.view-worldtour-active:not(.world3d-lobby-open),
+body.hedbanz-3d-active,
+body.soccer-active {
+  overflow: hidden !important;
+  height: 100dvh !important;
+}
+
+/* Permitir scroll natural con rueda del mouse y dedo en login, portales y rutas */
+#view-auth:not(.hidden),
+#view-home:not(.hidden),
+#view-path:not(.hidden),
+#view-stories:not(.hidden),
+#view-music:not(.hidden) {
+  overflow-y: visible !important;
+  height: auto !important;
+}
+
+/* Garantizar que el Carrusel 3D de Mundos esté siempre arriba del canvas de partículas */
+#world3d-selection-hub:not(.hidden) {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: 9850 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+#world3dPortalParticlesCanvas,
+.world3d-particles-canvas {
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+
+.world3d-carousel-shell {
+  position: relative !important;
+  z-index: 25 !important;
+  pointer-events: auto !important;
+}
+
+/* Garantizar que Headbanz (#view-jest-game) siempre se pinte visible al abrirse */
+#view-jest-game:not(.hidden) {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 9600 !important;
+}
+
 
 
 

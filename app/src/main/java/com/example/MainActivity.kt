@@ -378,7 +378,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         isOfflineFallbackLoaded = false
         startupFallbackAttempted = forceBundledFallback
         showLoadingOverlay(
-            if (forceBundledFallback) "Cargando modo directo..." else "Cargando MasterENG...",
+            if (forceBundledFallback) "Cargando modo directo..." else "Cargando EnglishMexa-TutorIA...",
             showRetry = false
         )
 
@@ -589,7 +589,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
         // Only clear WebView cache when app asset revision changes (preserves V8 JS bytecode & HTTP cache for instant startup)
         val cachePrefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val currentAssetRev = 54
+        val currentAssetRev = 55
         if (cachePrefs.getInt("webview_asset_rev", 0) != currentAssetRev) {
             targetWebView.clearCache(true)
             cachePrefs.edit().putInt("webview_asset_rev", currentAssetRev).apply()
@@ -677,7 +677,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
                 if (!hasPageCommittedVisible) {
-                    loadingStatusText?.text = "Cargando MasterENG..."
+                    loadingStatusText?.text = "Cargando EnglishMexa-TutorIA..."
                 }
             }
 
@@ -911,7 +911,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun handleHttpDownload(url: String, userAgent: String, contentDisposition: String, mimetype: String) {
-        val fileName = "MasterENG_Glosario.pdf"
+        val fileName = "EnglishMexa_TutorIA_Glosario.pdf"
         val request = DownloadManager.Request(Uri.parse(url)).apply {
             setMimeType(if (mimetype.isNotBlank()) mimetype else "application/pdf")
             addRequestHeader("User-Agent", userAgent)
@@ -1066,7 +1066,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             addView(titleView)
 
             val msgView = TextView(this@MainActivity).apply {
-                text = "Hay una versión más reciente de MasterENG disponible para tu teléfono."
+                text = "Hay una versión más reciente de EnglishMexa-TutorIA disponible para tu teléfono."
                 setTextColor(Color.parseColor("#E2E8F0"))
                 textSize = 16f
                 gravity = Gravity.CENTER
@@ -1100,7 +1100,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         // 2. Present a non-dismissible modal AlertDialog
         val dialog = AlertDialog.Builder(this)
             .setTitle("Actualización Requerida")
-            .setMessage("Hay una versión más reciente de MasterENG disponible para tu teléfono.")
+            .setMessage("Hay una versión más reciente de EnglishMexa-TutorIA disponible para tu teléfono.")
             .setCancelable(false)
             .setPositiveButton("Actualizar") { _, _ ->
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(updateUrl)).apply {
@@ -1311,7 +1311,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
             val cleanName = if (filename.isNotBlank()) {
                 if (filename.endsWith(".pdf", ignoreCase = true)) filename else "$filename.pdf"
             } else {
-                "MasterENG_Glosario.pdf"
+                "EnglishMexa_TutorIA_Glosario.pdf"
             }
             saveBase64ToDownloads(base64Data, "application/pdf", cleanName)
         }

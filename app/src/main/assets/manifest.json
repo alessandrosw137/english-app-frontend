@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "MasterENG",
-  "short_name": "MasterENG",
+  "name": "EnglishMexa-TutorIA",
+  "short_name": "EnglishMexa",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

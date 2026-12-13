@@ -8,11 +8,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0B0D12">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="MasterENG">
+<meta name="apple-mobile-web-app-title" content="EnglishMexa-TutorIA">
 <link rel="apple-touch-icon" href="images/app_hero_logo.jpg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="author" content="Wilberth Alessandro Molina Cutz">
-<title>MasterENG - Desarrollado por: Wilberth Alessandro Molina Cutz</title>
+<title>EnglishMexa-TutorIA - Academia Interactiva de Inglés</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <!-- YouTube Iframe API se carga bajo demanda únicamente al abrir Karaoke -->
 <script>
@@ -57,13 +57,13 @@ if (window.tailwind) {
 .hidden{display:none !important;}
 #view-auth.hidden,#view-home.hidden,#view-path.hidden,#view-stories.hidden,#view-music.hidden,#view-worldtour.hidden,#view-soccer-3d.hidden,#ai-tutor-view.hidden{display:none !important;}
 body.user-guest #tutorRouletteDock,body.user-guest #draggableRobotWidget,body.user-guest #draggableRouletteWidget,body.user-guest #roulette-btn,body.user-guest #ai-tutor-btn,body.user-guest #ai-tutor-view,body.user-guest #chatbotWindow,body.user-guest #rouletteModal{display:none !important;visibility:hidden !important;pointer-events:none !important;}
-#authLoginForm.hidden,#authRegisterForm.hidden,#authVerifyEmailForm.hidden{display:none !important;}
+#authLoginForm.hidden,#authRegisterForm.hidden{display:none !important;}
 #glossaryModal.hidden,#learningMissionModal.hidden,#profileModal.hidden,#forceUpdateOverlay.hidden,#adminDashboardModal.hidden,#adminConfirmDeleteModal.hidden,#adminViewProgressModal.hidden,#headerAdminBtn.hidden,#rouletteModal.hidden,#musicWordModal.hidden,#settingsModal.hidden,#feedbackModal.hidden,#onboardingTourModal.hidden,#privacyPolicyModal.hidden,#termsOfUseModal.hidden,#deleteAccountModal.hidden{display:none !important;}
-#view-auth,.login-container,.login-card,#authLoginForm,#authRegisterForm,#authVerifyEmailForm{position:relative !important;z-index:10000 !important;pointer-events:auto !important;}
-#view-auth input,.login-card input,#authLoginIdentifier,#authLoginPassword,#authRegUsername,#authRegEmail,#authRegPassword,#authVerifyCodeInput,input[type="text"],input[type="password"],input[type="email"]{position:relative !important;z-index:10001 !important;pointer-events:auto !important;user-select:text !important;-webkit-user-select:text !important;}
-#view-auth button,.login-card button,#authLoginSubmitBtn,#authTabBtnLogin,#authTabBtnRegister,#authVerifySubmitBtn{position:relative !important;z-index:10001 !important;pointer-events:auto !important;cursor:pointer !important;}
-#portalStarsCanvas,.star-bg,.particle-overlay,.canvas-background{pointer-events:none !important;z-index:0 !important;}
-#view-worldtour canvas{pointer-events:auto !important;}
+#view-auth,.login-container,.login-card,#authLoginForm,#authRegisterForm{position:relative !important;z-index:10000 !important;pointer-events:auto !important;}
+#view-auth input,.login-card input,#authLoginIdentifier,#authLoginPassword,#authRegUsername,#authRegEmail,#authRegPassword,input[type="text"],input[type="password"],input[type="email"]{position:relative !important;z-index:10001 !important;pointer-events:auto !important;user-select:text !important;-webkit-user-select:text !important;}
+#view-auth button,.login-card button,#authLoginSubmitBtn,#authTabBtnLogin,#authTabBtnRegister{position:relative !important;z-index:10001 !important;pointer-events:auto !important;cursor:pointer !important;}
+#portalStarsCanvas,.star-bg,.particle-overlay,.canvas-background,#world3dPortalParticlesCanvas,.world3d-particles-canvas{pointer-events:none !important;z-index:0 !important;}
+#view-worldtour canvas:not(#world3dPortalParticlesCanvas):not(.world3d-particles-canvas){pointer-events:auto !important;}
 
 /* ========================================================
    ANIMACIONES Y LAYOUT 3D DE PORTALES ARCANOS Y VÓRTICES
@@ -205,9 +205,10 @@ body.view-worldtour-active header { display: none !important; }
 header, .top-bar, .navbar { position: fixed; top: 0; left: 0; width: 100%; z-index: 9999 !important; pointer-events: auto !important; }
 .floating-widget, #ai-tutor-btn, #roulette-btn, .bottom-widgets { z-index: 9999 !important; pointer-events: auto !important; }
 #portalStarsCanvas,.star-bg{position:fixed;inset:0;z-index:0 !important;pointer-events:none !important;}
-#view-worldtour:not(.hidden){position:relative !important;width:100vw !important;max-width:100vw !important;height:calc(100dvh - 56px) !important;margin:0 !important;padding:0 !important;overflow:hidden !important;}
+#view-worldtour:not(.hidden){position:relative !important;width:100vw !important;max-width:100vw !important;min-height:calc(100dvh - 56px) !important;margin:0 !important;padding:0 !important;overflow:hidden !important;}
 
-#world3d-view canvas,#view-worldtour canvas,#world3d-canvas{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;z-index:15 !important;display:block !important;pointer-events:auto !important;}
+#world3d-view canvas:not(#world3dPortalParticlesCanvas):not(.world3d-particles-canvas),#view-worldtour canvas:not(#world3dPortalParticlesCanvas):not(.world3d-particles-canvas),#world3d-canvas{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;z-index:15 !important;display:block !important;pointer-events:auto !important;}
+#world3dPortalParticlesCanvas,.world3d-particles-canvas{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;z-index:0 !important;pointer-events:none !important;}
 #portal-3d-master-view.hidden,body:not(.portal-3d-fallback-active) #portal-3d-master-view{display:none !important;}
 #world3dFloatingBackBtn.hidden,body:not(.view-worldtour-active) #world3dFloatingBackBtn{display:none !important;}
 .modal, .drawer { z-index: 100000 !important; }
@@ -231,10 +232,10 @@ button, [role="button"], .cursor-pointer { touch-action: manipulation; }
 </button>
 <div id="headerLogoWrapper" onclick="handleLogoClick()" class="flex items-center gap-2 sm:gap-2.5 cursor-pointer group flex-shrink-0">
 <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-amber-400/35 group-hover:border-amber-400/75 transition bg-[#0D1C39] flex-shrink-0 shadow-md shadow-amber-500/10">
-<img src="images/app_hero_logo.svg" alt="MasterENG Águila Universitaria" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='images/app_hero_logo.jpg';">
+<img src="images/app_hero_logo.svg" alt="EnglishMexa-TutorIA Logo" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='images/app_hero_logo.jpg';">
 </div>
 <div>
-<h1 class="text-xs sm:text-sm font-bold tracking-tight text-[#F8FAFC] flex items-center gap-1.5"><span>MasterENG</span><span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span></h1>
+<h1 class="text-xs sm:text-sm font-bold tracking-tight text-[#F8FAFC] flex items-center gap-1.5"><span>EnglishMexa-TutorIA</span><span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span></h1>
 </div>
 </div>
 </div>
@@ -394,9 +395,9 @@ Preparando experiencia interactiva...
 </button>
 </div>
 </div>
-<div id="view-auth" class="flex-1 flex items-center justify-center p-4 sm:p-6 relative z-10 login-container overflow-y-auto" style="position: relative; z-index: 10000 !important; pointer-events: auto !important; background: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(14, 165, 233, 0.12), transparent 65%), radial-gradient(ellipse 70% 50% at 85% 95%, rgba(16, 185, 129, 0.10), transparent 65%), radial-gradient(ellipse 65% 45% at 15% 90%, rgba(239, 68, 68, 0.08), transparent 65%), #090C14;">
-<div class="login-card w-full max-w-md bg-[#111624]/95 backdrop-blur-xl border border-white/[0.11] rounded-3xl p-6 sm:p-7 shadow-[0_24px_70px_rgba(0,0,0,0.65)] relative overflow-hidden" style="position: relative; z-index: 10000 !important; pointer-events: auto !important;">
-<!-- Barra superior de identidad bilingüe EE.UU. & México -->
+<div id="view-auth" class="flex-1 flex items-center justify-center p-4 sm:p-6 relative z-10 login-container" style="position: relative; z-index: 10000 !important; pointer-events: auto !important; background: radial-gradient(ellipse 90% 55% at 50% -5%, rgba(56, 189, 248, 0.16), transparent 62%), radial-gradient(ellipse 70% 50% at 90% 95%, rgba(16, 185, 129, 0.13), transparent 60%), radial-gradient(ellipse 65% 45% at 10% 90%, rgba(245, 158, 11, 0.10), transparent 60%), #070B14;">
+<div class="login-card w-full max-w-[430px] bg-gradient-to-b from-[#131A2C]/95 via-[#0F1525]/96 to-[#0B101E]/98 backdrop-blur-2xl border border-white/[0.12] rounded-[28px] p-6 sm:p-7 shadow-[0_28px_80px_rgba(0,0,0,0.72)] relative overflow-hidden" style="position: relative; z-index: 10000 !important; pointer-events: auto !important;">
+<!-- Barra superior de identidad bilingüe México & EE.UU. -->
 <div class="absolute top-0 left-0 right-0 h-1.5 flex">
   <span class="flex-1 bg-[#006847]"></span>
   <span class="flex-1 bg-white"></span>
@@ -407,27 +408,30 @@ Preparando experiencia interactiva...
   <span class="flex-1 bg-[#B22234]"></span>
 </div>
 
-<div class="text-center mb-5 pt-1">
-  <div class="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-3">
-    <div class="absolute -inset-1.5 rounded-3xl bg-gradient-to-tr from-[#006847]/45 via-amber-400/35 to-[#1E3A8A]/55 blur-md opacity-80 pointer-events-none"></div>
-    <div class="relative w-full h-full rounded-3xl p-1 bg-gradient-to-br from-amber-300/60 via-white/20 to-sky-400/50 shadow-xl">
-      <div class="w-full h-full rounded-[20px] bg-[#0D1C39] overflow-hidden flex items-center justify-center">
-        <img src="images/app_hero_logo.svg" alt="MasterENG Águila Universitaria Bilingüe" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='images/app_hero_logo.jpg';">
+<div class="text-center mb-5 pt-2">
+  <div class="relative w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-3">
+    <div class="absolute -inset-2 rounded-[26px] bg-gradient-to-tr from-[#006847]/45 via-amber-400/35 to-[#38bdf8]/50 blur-lg opacity-80 pointer-events-none"></div>
+    <div class="relative w-full h-full rounded-[24px] p-[3px] bg-gradient-to-br from-amber-300/75 via-white/25 to-sky-400/60 shadow-2xl">
+      <div class="w-full h-full rounded-[21px] bg-[#0D1C39] overflow-hidden flex items-center justify-center">
+        <img src="images/app_hero_logo.svg" alt="EnglishMexa-TutorIA Logo" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='images/app_hero_logo.jpg';">
       </div>
     </div>
   </div>
-  <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/10 text-[10px] font-semibold text-slate-300 mb-2">
-    <span id="authDbStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-    <span id="authDbStatusText">Base de datos activa</span>
+  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.1] text-[10.5px] font-semibold text-slate-300 mb-2.5">
+    <span id="authDbStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span id="authDbStatusText">Base de datos segura activa</span>
   </div>
-  <h2 class="text-2xl font-extrabold text-[#F8FAFC] tracking-tight">
-    <span class="text-amber-400">MasterENG</span>
+  <h2 class="text-2xl sm:text-[26px] font-extrabold text-[#F8FAFC] tracking-tight leading-tight">
+    <span class="bg-gradient-to-r from-amber-300 via-amber-400 to-sky-400 bg-clip-text text-transparent">EnglishMexa-TutorIA</span>
   </h2>
+  <p class="text-[11.5px] text-slate-400 mt-1 font-medium">
+    Aprende inglés con Mundos 3D, Tutor IA y Comunidad Global
+  </p>
 </div>
 
-<!-- Acceso con Google -->
-<div id="google-login-button-container" class="requires-network mb-4 w-full flex flex-col items-center gap-1.5 min-h-[48px]">
-  <button type="button" id="btn-google-custom" class="btn-google-auth w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 font-bold text-xs sm:text-sm transition-all duration-150 flex items-center justify-between gap-3 shadow-[0_6px_20px_rgba(255,255,255,0.12)] border border-slate-200/90 active:scale-[0.985] cursor-pointer group" onclick="window.handleGoogleSignInClick ? window.handleGoogleSignInClick(event) : window.openGoogleAccountSelector(event)">
+<!-- Acceso rápido con Google -->
+<div id="google-login-button-container" class="requires-network mb-4 w-full flex flex-col items-center gap-1.5 min-h-[50px]">
+  <button type="button" id="btn-google-custom" class="btn-google-auth w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 font-bold text-xs sm:text-sm transition-all duration-150 flex items-center justify-between gap-3 shadow-[0_10px_28px_rgba(255,255,255,0.14)] border border-slate-200/90 active:scale-[0.985] cursor-pointer group" onclick="window.handleGoogleSignInClick ? window.handleGoogleSignInClick(event) : window.openGoogleAccountSelector(event)">
     <span class="flex items-center gap-3 min-w-0">
       <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -435,20 +439,20 @@ Preparando experiencia interactiva...
         <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
         <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
       </svg>
-      <span class="truncate">Continuar con Google</span>
+      <span class="truncate">Elegir cuenta de Google</span>
     </span>
-    <span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold shrink-0 group-hover:bg-sky-100 transition">Verificado</span>
+    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold shrink-0 group-hover:bg-emerald-100 transition">Rápido</span>
   </button>
 </div>
 
 <div class="auth-divider my-4" style="display: flex; align-items: center; gap: 0.75rem; white-space: nowrap; width: 100%;">
   <div class="auth-divider-line border-t border-white/10 flex-1"></div>
-  <span class="auth-divider-text bg-transparent px-2 text-[11px] text-slate-400 font-medium whitespace-nowrap shrink-0">o con tu correo real</span>
+  <span class="auth-divider-text bg-transparent px-2 text-[11px] text-slate-400 font-medium whitespace-nowrap shrink-0">o entra con tu correo real</span>
   <div class="auth-divider-line border-t border-white/10 flex-1"></div>
 </div>
 
-<!-- Selector de pestaña Iniciar Sesión / Registrarse -->
-<div class="flex rounded-2xl bg-[#0A0E18] p-1 mb-4 border border-white/[0.08]">
+<!-- Selector de pestaña Iniciar Sesión / Crear Cuenta -->
+<div class="flex rounded-2xl bg-[#080C16] p-1 mb-4 border border-white/[0.09] shadow-inner">
   <button type="button" id="authTabBtnLogin" onclick="switchAuthTab('login')" style="pointer-events: auto;" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition bg-gradient-to-r from-sky-600 to-blue-600 text-white shadow-md">
     Iniciar Sesión
   </button>
@@ -457,20 +461,23 @@ Preparando experiencia interactiva...
   </button>
 </div>
 
-<div id="authAlertBanner" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold flex items-center gap-2 border transition" style="display: none;">
-  <span id="authAlertIcon" class="w-2 h-2 rounded-full bg-current shrink-0"></span>
-  <span id="authAlertText" class="leading-snug"></span>
+<div id="authAlertBanner" class="hidden mb-4 p-3.5 rounded-2xl text-xs font-semibold flex flex-col gap-2 border transition" style="display: none;">
+  <div class="flex items-start gap-2">
+    <span id="authAlertIcon" class="shrink-0 mt-0.5">⚠️</span>
+    <span id="authAlertText" class="leading-snug flex-1"></span>
+  </div>
+  <button type="button" id="authAlertActionBtn" class="hidden self-start px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-[11px] transition cursor-pointer"></button>
 </div>
 
 <!-- Formulario Iniciar Sesión -->
 <form id="authLoginForm" onsubmit="event.preventDefault(); handleAuthLoginSubmit(event); return false;" action="javascript:void(0);" method="dialog" class="space-y-3.5" style="pointer-events: auto;">
   <div>
-    <label for="authLoginIdentifier" class="block text-[11px] font-semibold text-slate-300 mb-1.5">Usuario o Correo Electrónico</label>
+    <label for="authLoginIdentifier" class="block text-[11px] font-semibold text-slate-300 mb-1.5">Correo Electrónico o Usuario</label>
     <div class="relative">
       <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
       </span>
-      <input type="text" id="authLoginIdentifier" name="authLoginIdentifier" autocomplete="username" placeholder="ej. usuario o correo@gmail.com" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#0A0E18] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition relative z-20 cursor-text" style="pointer-events: auto;">
+      <input type="text" id="authLoginIdentifier" name="authLoginIdentifier" autocomplete="username" placeholder="tucorreo@gmail.com o usuario" class="w-full pl-10 pr-3.5 py-3 rounded-xl bg-[#080C16] border border-white/12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition relative z-20 cursor-text" style="pointer-events: auto;">
     </div>
   </div>
   <div>
@@ -479,31 +486,35 @@ Preparando experiencia interactiva...
       <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </span>
-      <input type="password" id="authLoginPassword" name="authLoginPassword" autocomplete="current-password" placeholder="••••••••" class="w-full pl-10 pr-11 py-2.5 rounded-xl bg-[#0A0E18] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition relative z-20 cursor-text" style="pointer-events: auto;">
+      <input type="password" id="authLoginPassword" name="authLoginPassword" autocomplete="current-password" placeholder="••••••••" class="w-full pl-10 pr-11 py-3 rounded-xl bg-[#080C16] border border-white/12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 transition relative z-20 cursor-text" style="pointer-events: auto;">
       <button type="button" onclick="window.toggleAuthPasswordVisibility && window.toggleAuthPasswordVisibility('authLoginPassword', this)" aria-label="Mostrar u ocultar contraseña" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
   </div>
-  <button type="submit" id="authLoginSubmitBtn" onclick="event.preventDefault(); handleAuthLoginSubmit(event);" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-[#090C14] font-extrabold text-sm transition shadow-lg shadow-amber-500/20 cursor-pointer active:scale-[0.985]" style="position: relative; z-index: 10001 !important; pointer-events: auto !important;">
-    Entrar a mi Cuenta
+  <button type="submit" id="authLoginSubmitBtn" onclick="event.preventDefault(); handleAuthLoginSubmit(event);" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-[#090C14] font-extrabold text-sm transition shadow-lg shadow-amber-500/20 cursor-pointer active:scale-[0.985]" style="position: relative; z-index: 10001 !important; pointer-events: auto !important;">
+    Entrar a mis Portales
   </button>
+  <p class="text-[10.5px] text-slate-400 text-center">
+    Tu sesión se guarda automáticamente para entrar directo la próxima vez.
+  </p>
 </form>
 
-<!-- Formulario Registro -->
+<!-- Formulario Registro (solo correos reales, acceso inmediato sin códigos) -->
 <form id="authRegisterForm" onsubmit="event.preventDefault(); handleAuthRegisterSubmit(event); return false;" class="space-y-3 hidden" style="display: none;">
   <div>
     <label for="authRegUsername" class="block text-[11px] font-semibold text-slate-300 mb-1">Nombre de Usuario (Único)</label>
-    <input type="text" id="authRegUsername" required minlength="2" maxlength="40" autocomplete="username" placeholder="ej. alessandro_26" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E18] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
+    <input type="text" id="authRegUsername" required minlength="2" maxlength="40" autocomplete="username" placeholder="ej. alessandro_26" class="w-full px-3.5 py-2.5 rounded-xl bg-[#080C16] border border-white/12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
   </div>
   <div>
-    <label for="authRegEmail" class="block text-[11px] font-semibold text-slate-300 mb-1">Correo Electrónico</label>
-    <input type="email" id="authRegEmail" required autocomplete="email" placeholder="tucorreo@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0A0E18] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
+    <label for="authRegEmail" class="block text-[11px] font-semibold text-slate-300 mb-1">Correo Electrónico Real</label>
+    <input type="email" id="authRegEmail" required autocomplete="email" placeholder="tucorreo@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#080C16] border border-white/12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
+    <p id="authRegEmailHint" class="text-[10.5px] mt-1 text-slate-400 hidden"></p>
   </div>
   <div>
     <label for="authRegPassword" class="block text-[11px] font-semibold text-slate-300 mb-1">Contraseña</label>
     <div class="relative">
-      <input type="password" id="authRegPassword" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#0A0E18] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
+      <input type="password" id="authRegPassword" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="Mínimo 6 caracteres" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#080C16] border border-white/12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
       <button type="button" onclick="window.toggleAuthPasswordVisibility && window.toggleAuthPasswordVisibility('authRegPassword', this)" aria-label="Mostrar u ocultar contraseña" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
@@ -512,62 +523,36 @@ Preparando experiencia interactiva...
   <div id="authRegConfirmPasswordContainer">
     <label for="authRegConfirmPassword" class="block text-[11px] font-semibold text-slate-300 mb-1">Confirmar Contraseña</label>
     <div class="relative">
-      <input type="password" id="authRegConfirmPassword" required minlength="6" autocomplete="new-password" placeholder="Repite tu contraseña" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#0A0E18] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
+      <input type="password" id="authRegConfirmPassword" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="Repite tu contraseña" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-[#080C16] border border-white/12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
       <button type="button" onclick="window.toggleAuthPasswordVisibility && window.toggleAuthPasswordVisibility('authRegConfirmPassword', this)" aria-label="Mostrar u ocultar confirmación" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition cursor-pointer">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
       </button>
     </div>
+    <p id="authRegPassHint" class="text-[10.5px] mt-1 text-slate-400 hidden"></p>
   </div>
-  <div id="authRegAcceptTermsWrap" class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#0A0E18] border border-white/[0.08] text-[11px] text-slate-300 leading-snug">
+  <div id="authRegAcceptTermsWrap" class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#080C16] border border-white/[0.08] text-[11px] text-slate-300 leading-snug">
     <input type="checkbox" id="authRegAcceptTerms" checked class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0">
     <label for="authRegAcceptTerms" class="cursor-pointer select-none">
       Al registrarme acepto los
       <button type="button" onclick="event.preventDefault(); event.stopPropagation(); window.openTermsModal();" class="text-amber-400 hover:underline font-semibold bg-transparent border-0 p-0 cursor-pointer">Términos y Condiciones</button>
       y la
       <button type="button" onclick="event.preventDefault(); event.stopPropagation(); window.openPrivacyPolicyModal();" class="text-sky-400 hover:underline font-semibold bg-transparent border-0 p-0 cursor-pointer">Política de Privacidad</button>
-      de MasterENG.
+      de EnglishMexa-TutorIA.
     </label>
   </div>
-  <button type="submit" id="authRegisterSubmitBtn" onclick="event.preventDefault(); handleAuthRegisterSubmit(event);" title="Crear Cuenta" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#071310] font-extrabold text-sm transition shadow-lg shadow-emerald-500/20 cursor-pointer active:scale-[0.985]">
-    <span class="sr-only hidden">Crear Cuenta</span><span>Crear Cuenta</span>
+  <button type="submit" id="authRegisterSubmitBtn" onclick="event.preventDefault(); handleAuthRegisterSubmit(event);" title="Crear Cuenta" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#071310] font-extrabold text-sm transition shadow-lg shadow-emerald-500/20 cursor-pointer active:scale-[0.985]">
+    <span class="sr-only hidden">Crear Cuenta</span><span>Crear Cuenta y Entrar</span>
   </button>
-</form>
-
-<!-- Formulario Verificación de Correo Real (Código 6 Dígitos) -->
-<form id="authVerifyEmailForm" onsubmit="event.preventDefault(); window.handleVerifyEmailSubmit(event); return false;" class="space-y-3.5 hidden" style="display: none;">
-  <div class="p-3.5 rounded-2xl bg-[#0A0E18] border border-emerald-500/25 text-center space-y-1.5">
-    <p class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Verificación de Cuenta Real</p>
-    <p class="text-xs text-slate-300">Ingresa el código de 6 dígitos enviado a:</p>
-    <p id="authVerifyEmailTarget" class="text-xs font-mono font-bold text-white break-all"></p>
-    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[10px] font-mono text-amber-300">
-      <span>ID Único:</span>
-      <strong id="authVerifyGameIdTarget">MENG-XXXX</strong>
-    </div>
-  </div>
-  <div>
-    <label for="authVerifyCodeInput" class="block text-[11px] font-semibold text-slate-300 mb-1.5">Código de Verificación (6 dígitos)</label>
-    <input type="text" id="authVerifyCodeInput" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" class="w-full px-4 py-3 rounded-xl bg-[#0A0E18] border border-white/15 text-center font-mono text-lg tracking-[0.4em] font-bold text-white placeholder-slate-600 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition">
-  </div>
-  <button type="submit" id="authVerifySubmitBtn" onclick="event.preventDefault(); window.handleVerifyEmailSubmit(event);" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-[#071310] font-extrabold text-sm transition shadow-lg shadow-emerald-500/20 cursor-pointer active:scale-[0.985]">
-    Verificar y Activar Cuenta
-  </button>
-  <div class="flex items-center justify-between gap-2 pt-1">
-    <button type="button" onclick="window.handleResendVerificationCode()" class="text-xs font-semibold text-sky-400 hover:text-sky-300 bg-transparent border-0 p-0 cursor-pointer">
-      Reenviar código
-    </button>
-    <button type="button" onclick="switchAuthTab('login')" class="text-xs font-semibold text-slate-400 hover:text-white bg-transparent border-0 p-0 cursor-pointer">
-      Volver a iniciar sesión
-    </button>
-  </div>
 </form>
 
 <!-- Modo Invitado y Enlaces Legales -->
-<div class="mt-5 pt-4 border-t border-white/[0.08] text-center space-y-3">
+<div class="mt-5 pt-4 border-t border-white/[0.08] text-center space-y-2.5">
   <button type="button" id="authGuestContinueBtn" onclick="localStorage.setItem('mastereng_user', JSON.stringify({role:'guest', username:'Invitado'})); window.navigateTo('hub'); if(typeof window.continueAsGuest==='function') window.continueAsGuest(event);" style="position: relative; z-index: 10001 !important; pointer-events: auto !important;" class="w-full py-2.5 px-4 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 text-xs font-semibold text-slate-200 hover:text-white transition cursor-pointer flex items-center justify-center gap-2 active:scale-[0.99]">
     <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
     <span>Continuar como Invitado</span>
   </button>
-  <p class="text-[10.5px] text-slate-400 leading-relaxed">
+  <p class="text-[10px] text-slate-500">El modo invitado no incluye Chat Global ni Tutor IA.</p>
+  <p class="text-[10.5px] text-slate-400 leading-relaxed pt-0.5">
     <button type="button" onclick="window.openTermsModal();" class="text-amber-400 hover:underline font-medium bg-transparent border-0 p-0 cursor-pointer">Términos</button>
     &bull;
     <button type="button" onclick="window.openPrivacyPolicyModal();" class="text-sky-400 hover:underline font-medium bg-transparent border-0 p-0 cursor-pointer">Privacidad</button>
@@ -1534,7 +1519,7 @@ Continuar
 <button type="button" onclick="window.closeAllModals()" class="close-btn w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer text-base">&times;</button>
 </div>
 <div class="py-3 space-y-3 text-xs sm:text-sm">
-<p class="text-slate-400 text-xs">Tus opiniones y sugerencias nos ayudan a mejorar MasterENG.</p>
+<p class="text-slate-400 text-xs">Tus opiniones y sugerencias nos ayudan a mejorar EnglishMexa-TutorIA.</p>
 <div class="relative">
  <textarea id="feedbackTextInput" rows="4" maxlength="1200" oninput="window.updateFeedbackWordCount()" placeholder="Escribe tu comentario aquí (máximo 100 palabras)..." class="w-full p-3 rounded-xl bg-[#0B0D12] border border-white/10 focus:border-amber-400 focus:outline-none text-slate-100 text-xs sm:text-sm placeholder-slate-500 resize-none transition"></textarea>
  <div class="flex items-center justify-between mt-1.5 text-[11px] text-slate-400">
@@ -1555,13 +1540,13 @@ Continuar
   <div class="w-full max-w-2xl bg-[#13161F] border border-sky-500/30 rounded-2xl p-5 sm:p-6 shadow-2xl relative text-slate-100 max-h-[88vh] flex flex-col">
     <div class="flex items-center justify-between pb-3.5 border-b border-white/[0.08] shrink-0">
       <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-        <span>🔒 Política de Privacidad de MasterENG</span>
+        <span>🔒 Política de Privacidad de EnglishMexa-TutorIA</span>
       </h3>
       <button type="button" onclick="window.closeModal('privacyPolicyModal')" class="close-btn w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer text-base">&times;</button>
     </div>
     <div class="py-4 overflow-y-auto space-y-3.5 text-xs sm:text-sm text-slate-300 leading-relaxed pr-1">
-      <p class="text-[11px] text-slate-400">Última actualización: Diciembre de 2026 &bull; Responsable: MasterENG (Wilberth Alessandro Molina Cutz)</p>
-      <p>En <strong>MasterENG</strong> protegemos tu privacidad y detallamos con total transparencia cómo recopilamos, usamos y resguardamos tu información.</p>
+      <p class="text-[11px] text-slate-400">Última actualización: Diciembre de 2026 &bull; Responsable: EnglishMexa-TutorIA (Wilberth Alessandro Molina Cutz)</p>
+      <p>En <strong>EnglishMexa-TutorIA</strong> protegemos tu privacidad y detallamos con total transparencia cómo recopilamos, usamos y resguardamos tu información.</p>
       <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
         <h4 class="font-bold text-white mb-1">1. Datos que recopilamos</h4>
         <ul class="list-disc pl-5 space-y-1 text-slate-300">
@@ -1595,15 +1580,15 @@ Continuar
   <div class="w-full max-w-2xl bg-[#13161F] border border-amber-500/30 rounded-2xl p-5 sm:p-6 shadow-2xl relative text-slate-100 max-h-[88vh] flex flex-col">
     <div class="flex items-center justify-between pb-3.5 border-b border-white/[0.08] shrink-0">
       <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-        <span>📄 Términos y Condiciones de MasterENG</span>
+        <span>📄 Términos y Condiciones de EnglishMexa-TutorIA</span>
       </h3>
       <button type="button" onclick="window.closeModal('termsOfUseModal')" class="close-btn w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition cursor-pointer text-base">&times;</button>
     </div>
     <div class="py-4 overflow-y-auto space-y-3.5 text-xs sm:text-sm text-slate-300 leading-relaxed pr-1">
-      <p class="text-[11px] text-slate-400">Última actualización: Diciembre de 2026 &bull; Plataforma Educativa MasterENG</p>
+      <p class="text-[11px] text-slate-400">Última actualización: Diciembre de 2026 &bull; Plataforma Educativa EnglishMexa-TutorIA</p>
       <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
         <h4 class="font-bold text-white mb-1">1. Aceptación y Uso Educativo</h4>
-        <p>Al registrarte o usar MasterENG aceptas utilizar la plataforma únicamente con fines educativos para el aprendizaje del idioma inglés y cumplir estos Términos y nuestra <button type="button" onclick="window.closeModal('termsOfUseModal'); window.openPrivacyPolicyModal();" class="text-sky-400 underline bg-transparent border-0 p-0 cursor-pointer">Política de Privacidad</button>.</p>
+        <p>Al registrarte o usar EnglishMexa-TutorIA aceptas utilizar la plataforma únicamente con fines educativos para el aprendizaje del idioma inglés y cumplir estos Términos y nuestra <button type="button" onclick="window.closeModal('termsOfUseModal'); window.openPrivacyPolicyModal();" class="text-sky-400 underline bg-transparent border-0 p-0 cursor-pointer">Política de Privacidad</button>.</p>
       </div>
       <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
         <h4 class="font-bold text-white mb-1">2. Cuenta, Seguridad y Conducta</h4>
@@ -1611,7 +1596,7 @@ Continuar
       </div>
       <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
         <h4 class="font-bold text-white mb-1">3. Propiedad Intelectual y Contenido Multimedia</h4>
-        <p>Los módulos interactivos, guías PDF, código y diseño pertenecen a MasterENG. Los videos musicales se reproducen a través de las interfaces oficiales autorizadas de sus proveedores.</p>
+        <p>Los módulos interactivos, guías PDF, código y diseño pertenecen a EnglishMexa-TutorIA. Los videos musicales se reproducen a través de las interfaces oficiales autorizadas de sus proveedores.</p>
       </div>
       <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
         <h4 class="font-bold text-white mb-1">4. Eliminación Voluntaria</h4>
@@ -1648,7 +1633,7 @@ Continuar
       </div>
       <label class="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer select-none">
         <input type="checkbox" id="deleteAccConfirmCheck" class="mt-0.5 w-4 h-4 accent-rose-500 rounded shrink-0" />
-        <span>Entiendo que perderé definitivamente mi cuenta y todo mi progreso en MasterENG sin posibilidad de recuperación.</span>
+        <span>Entiendo que perderé definitivamente mi cuenta y todo mi progreso en EnglishMexa-TutorIA sin posibilidad de recuperación.</span>
       </label>
       <div id="deleteAccAlert" class="hidden p-2.5 rounded-xl text-xs font-semibold border"></div>
       <div class="flex gap-2.5 pt-1">
@@ -1999,11 +1984,20 @@ Cerrar
   function loadScriptOnce(src, optional) {
     if (loadedScripts[src]) return loadedScripts[src];
     loadedScripts[src] = new Promise(function(resolve) {
+      var settled = false;
+      var finish = function(ok) {
+        if (settled) return;
+        settled = true;
+        resolve(ok);
+      };
       var s = document.createElement('script');
       s.src = src;
       s.async = false;
-      s.onload = function() { resolve(true); };
-      s.onerror = function() { resolve(!optional); };
+      s.onload = function() { finish(true); };
+      s.onerror = function() { finish(!optional); };
+      if (optional) {
+        setTimeout(function() { finish(true); }, 2200);
+      }
       document.body.appendChild(s);
     });
     return loadedScripts[src];
@@ -2289,19 +2283,20 @@ var _p=document.getElementById('portal-3d-master-view');if(_p){_p.classList.add(
 var _e=document.getElementById('emergency-nav-bar');if(_e)_e.style.setProperty('display','none','important');
 var _f=document.getElementById('world3dFloatingBackBtn');if(_f)_f.style.setProperty('display','none','important');
 }else{
-if(document.body){document.body.classList.add('view-worldtour-active');document.body.classList.remove('portal-3d-fallback-active');}
-var _w=document.getElementById('view-worldtour');if(_w){_w.classList.remove('hidden');_w.style.setProperty('display','block','important');_w.style.setProperty('visibility','visible','important');}
-var _wv=document.getElementById('world3d-view');if(_wv){_wv.classList.remove('hidden');_wv.style.setProperty('display','block','important');_wv.style.setProperty('visibility','visible','important');}
+if(document.body){document.body.classList.add('view-worldtour-active','world3d-lobby-open');document.body.classList.remove('portal-3d-fallback-active');}
+var _w=document.getElementById('view-worldtour');if(_w){_w.classList.remove('hidden');_w.style.setProperty('display','flex','important');_w.style.setProperty('flex-direction','column','important');_w.style.setProperty('visibility','visible','important');_w.style.setProperty('opacity','1','important');_w.style.setProperty('z-index','9850','important');}
 var _p=document.getElementById('portal-3d-master-view');if(_p){_p.classList.add('hidden');_p.style.setProperty('display','none','important');}
 var _f=document.getElementById('world3dFloatingBackBtn');if(_f){_f.classList.add('hidden');_f.style.setProperty('display','none','important');}
-if(typeof window.ensureEmergencyBackBar==='function')window.ensureEmergencyBackBar(true);
-setTimeout(function(){
-if(typeof window.resizeWorld3DFullscreen==='function')window.resizeWorld3DFullscreen();
-if(window.World3D&&typeof window.World3D.initOrResumeWorld3D==='function')window.World3D.initOrResumeWorld3D();
-else if(typeof window.initOrResumeWorld3D==='function')window.initOrResumeWorld3D();
-else if(typeof window.initThreeWorldTour==='function')window.initThreeWorldTour();
-window.dispatchEvent(new Event('resize'));
-},40);
+if(window.MasterLazyLoader&&(!window.World3D||typeof window.World3D.openWorld3DLobby!=='function')){
+window.MasterLazyLoader.load('world3d').then(function(){
+if(window.World3D&&typeof window.World3D.openWorld3DLobby==='function'){window.World3D.openWorld3DLobby();}
+else if(typeof window.openWorld3DLobby==='function'){window.openWorld3DLobby();}
+});
+}else if(window.World3D&&typeof window.World3D.openWorld3DLobby==='function'){
+window.World3D.openWorld3DLobby();
+}else if(typeof window.openWorld3DLobby==='function'){
+window.openWorld3DLobby();
+}
 }
 if(targetId==='view-music'){
 if(typeof window.openMusicPortal==='function'){
@@ -2362,9 +2357,15 @@ localStorage.removeItem('mastereng_user');
 try {
 localStorage.removeItem('user_role');
 localStorage.removeItem('english_app_user_session');
+localStorage.removeItem('mastereng_user_email');
+localStorage.removeItem('mastereng_user_name');
 localStorage.removeItem('guest_user');
+window.currentUser = null;
+if (window.AndroidBridge && typeof window.AndroidBridge.saveData === 'function') {
+  window.AndroidBridge.saveData('mastereng_session_backup', '');
+}
 } catch(e) {}
-if (document.body) document.body.classList.remove('view-worldtour-active','portal-3d-fallback-active');
+if (document.body) document.body.classList.remove('view-worldtour-active','world3d-lobby-open','portal-3d-fallback-active');
 if (typeof window.pauseWorld3D === 'function') { try { window.pauseWorld3D(); } catch(_) {} }
 var _w = document.getElementById('view-worldtour'); if (_w) { _w.classList.add('hidden'); _w.style.setProperty('display','none','important'); }
 var _p = document.getElementById('portal-3d-master-view'); if (_p) { _p.classList.add('hidden'); _p.style.setProperty('display','none','important'); }

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Phrasal Verbs TOEFL"
+rootProject.name = "EnglishMexa-TutorIA"
 
 include(":app")

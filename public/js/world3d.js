@@ -8406,13 +8406,30 @@ ensureOrbitControls();
     camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 250);
     camera.position.set(CAMERA_ZONES.overview.pos.x, CAMERA_ZONES.overview.pos.y, CAMERA_ZONES.overview.pos.z);
 
-    // 3. THREE.WebGLRenderer con antialias, powerPreference: "high-performance", stencil: false y shadowMap desactivado
-    renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: 'high-performance',
-      stencil: false,
-      depth: true
-    });
+    // 3. THREE.WebGLRenderer con fallback seguro para emuladores o GPUs limitadas
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance',
+        stencil: false,
+        depth: true
+      });
+    } catch (webglErr) {
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: false,
+          powerPreference: 'default',
+          stencil: false,
+          depth: true
+        });
+      } catch (webglErr2) {
+        console.warn('[World3D] WebGL no disponible en este dispositivo/emulador:', webglErr2);
+        if (mountTarget) {
+          mountTarget.innerHTML = '<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#e2e8f0;background:radial-gradient(circle,#1e293b,#070b14);"><h3 style="font-size:1.15rem;font-weight:800;margin-bottom:8px;">Motor 3D requiere aceleración WebGL</h3><p style="font-size:0.85rem;color:#94a3b8;max-width:360px;margin-bottom:16px;">Tu mundo Blender está listo, pero este navegador/emulador tiene WebGL deshabilitado. Puedes explorar el glosario o abrirlo en tu celular.</p><button type="button" onclick="window.openWorld3DLobby && window.openWorld3DLobby()" style="padding:10px 18px;border-radius:12px;background:#38bdf8;color:#082f49;font-weight:800;border:none;cursor:pointer;">← Volver al Carrusel de Mundos 3D</button></div>';
+        }
+        return;
+      }
+    }
     renderer.setClearColor(initialSky, 1.0);
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2));
@@ -10159,7 +10176,7 @@ ensureOrbitControls();
     }
 
     if (document.body && document.body.classList) {
-      document.body.classList.add('view-worldtour-active', 'in-immersive-portal');
+      document.body.classList.add('view-worldtour-active', 'world3d-lobby-open', 'in-immersive-portal');
     }
     window._activeModule = 'world3d';
 
@@ -10170,6 +10187,11 @@ ensureOrbitControls();
     pauseLoop();
 
     renderWorld3DLobbyCards();
+    const particlesCanvas = document.getElementById('world3dPortalParticlesCanvas');
+    if (particlesCanvas) {
+      particlesCanvas.style.setProperty('z-index', '0', 'important');
+      particlesCanvas.style.setProperty('pointer-events', 'none', 'important');
+    }
     const lobbyEl = document.getElementById('world3d-selection-hub');
     if (lobbyEl) {
       lobbyEl.classList.remove('hidden');
@@ -10181,6 +10203,8 @@ ensureOrbitControls();
       lobbyEl.style.setProperty('background', '#070b14', 'important');
       lobbyEl.style.setProperty('overflow-y', 'auto', 'important');
       lobbyEl.style.setProperty('display', 'flex', 'important');
+      lobbyEl.style.setProperty('visibility', 'visible', 'important');
+      lobbyEl.style.setProperty('pointer-events', 'auto', 'important');
       lobbyEl.style.opacity = '1';
     }
     // Al volver a la galería de portales 3D, restaurar orientación vertical del menú
@@ -10199,6 +10223,9 @@ ensureOrbitControls();
 
   function closeWorld3DLobbyAndResume() {
     stopWorld3DPortalParticles();
+    if (document.body && document.body.classList) {
+      document.body.classList.remove('world3d-lobby-open');
+    }
     const lobbyEl = typeof document !== 'undefined' ? document.getElementById('world3d-selection-hub') : null;
     if (lobbyEl) {
       lobbyEl.classList.add('hidden');
@@ -10792,6 +10819,7 @@ ensureOrbitControls();
     });
     if (document.body && document.body.classList) {
       document.body.classList.add('view-worldtour-active', 'in-immersive-portal');
+      document.body.classList.remove('world3d-lobby-open');
     }
     window._activeModule = 'world3d';
 

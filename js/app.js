@@ -58,6 +58,35 @@ window._realWorld3DEngine = (typeof window !== 'undefined' && window.World3D && 
     }
     window.clearGuestSessionFlags = clearGuestSessionFlags;
 
+    function persistSessionBackup(userObj) {
+      try {
+        if (!userObj || userObj.role === 'guest' || String(userObj.username || '').toLowerCase() === 'invitado') return;
+        if (typeof window !== 'undefined' && window.AndroidBridge && typeof window.AndroidBridge.saveData === 'function') {
+          window.AndroidBridge.saveData('mastereng_session_backup', JSON.stringify(userObj));
+        }
+      } catch (_) {}
+    }
+
+    function restoreSessionBackup() {
+      try {
+        if (typeof window !== 'undefined' && window.AndroidBridge && typeof window.AndroidBridge.getData === 'function') {
+          const rawBackup = window.AndroidBridge.getData('mastereng_session_backup');
+          if (rawBackup && rawBackup.trim().startsWith('{')) {
+            const u = JSON.parse(rawBackup);
+            if (u && typeof u === 'object' && u.role !== 'guest' && String(u.username || '').toLowerCase() !== 'invitado' && (u.email || u.username || u.id)) {
+              localStorage.setItem('mastereng_user', JSON.stringify(u));
+              localStorage.setItem('english_app_user_session', JSON.stringify(u));
+              if (u.email) localStorage.setItem('mastereng_user_email', u.email);
+              if (u.username) localStorage.setItem('mastereng_user_name', u.username);
+              localStorage.setItem('user_role', u.role || 'user');
+              return u;
+            }
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
     window.getAuthenticatedUser = function() {
       try {
         if (window.currentUser && typeof window.currentUser === 'object') {
@@ -82,6 +111,12 @@ window._realWorld3DEngine = (typeof window !== 'undefined' && window.World3D && 
               return u;
             }
           }
+        }
+        const backedUp = restoreSessionBackup();
+        if (backedUp) {
+          clearGuestSessionFlags();
+          window.currentUser = backedUp;
+          return backedUp;
         }
         const email = (localStorage.getItem('mastereng_user_email') || localStorage.getItem('user_email') || '').trim();
         if (email && email.includes('@') && !email.toLowerCase().includes('guest') && !email.toLowerCase().includes('invitado')) {
@@ -108,11 +143,11 @@ window._realWorld3DEngine = (typeof window !== 'undefined' && window.World3D && 
 
     window.isUserVerified = function() {
       const u = typeof window.getAuthenticatedUser === 'function' ? window.getAuthenticatedUser() : null;
-      if (!u || u.role === 'guest') return false;
-      const hasRealToken = Boolean(u.token && u.token !== 'MasterENG-Admin-OfflineMasterToken-2026');
-      const hasDbGameId = /^MENG-[A-Z0-9]{4,}$/i.test(String(u.game_id || u.gameId || ''));
-      const verifiedFlag = Boolean(u.email_verified === true || u.role === 'admin' || u.role === 'reviewer');
-      return hasRealToken && hasDbGameId && verifiedFlag;
+      if (!u) return false;
+      const role = String(u.role || '').toLowerCase();
+      const uname = String(u.username || u.name || '').trim().toLowerCase();
+      if (role === 'guest' || uname === 'invitado' || uname === 'guest') return false;
+      return Boolean(u.email || u.id || u.token || uname);
     };
 
     
@@ -3325,9 +3360,17 @@ window.logout = function() {
           if (typeof window.ensureUserGameId === 'function') {
             window.ensureUserGameId(user);
           }
+          user.email_verified = true;
         }
         localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
         localStorage.setItem('mastereng_user', JSON.stringify(user));
+        localStorage.setItem('english_app_user_session', JSON.stringify(user));
+        if (user && user.role !== 'guest' && user.username !== 'Invitado') {
+          if (user.email) localStorage.setItem('mastereng_user_email', user.email);
+          if (user.username) localStorage.setItem('mastereng_user_name', user.username);
+          localStorage.setItem('user_role', user.role || 'user');
+          persistSessionBackup(user);
+        }
       } catch (e) { }
     }
 
@@ -3452,72 +3495,130 @@ window.logout = function() {
       return `https://english-app-frontend-3j9w.onrender.com/api${ep}`;
     }
 
-    function showAuthAlert(msg, type = 'error') {
+    function showAuthAlert(msg, type = 'error', opts = null) {
       const banner = document.getElementById('authAlertBanner');
       const txt = document.getElementById('authAlertText');
       const icn = document.getElementById('authAlertIcon');
+      const actionBtn = document.getElementById('authAlertActionBtn');
       if (banner && txt) {
         txt.textContent = msg;
         if (icn) icn.textContent = (type === 'error' ? '⚠️' : '✅');
         banner.className = (type === 'error')
-          ? 'mb-4 p-3.5 rounded-xl text-xs font-semibold flex items-center gap-2 bg-red-500/20 border border-red-500/50 text-red-200 shadow-lg'
-          : 'mb-4 p-3.5 rounded-xl text-xs font-semibold flex items-center gap-2 bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 shadow-lg';
+          ? 'mb-4 p-3.5 rounded-2xl text-xs font-semibold flex flex-col gap-2 bg-rose-500/20 border border-rose-500/50 text-rose-100 shadow-lg'
+          : 'mb-4 p-3.5 rounded-2xl text-xs font-semibold flex flex-col gap-2 bg-emerald-500/20 border border-emerald-500/50 text-emerald-100 shadow-lg';
         banner.classList.remove('hidden');
+        banner.style.display = 'flex';
+        if (actionBtn) {
+          if (opts && opts.actionLabel && typeof opts.onAction === 'function') {
+            actionBtn.textContent = opts.actionLabel;
+            actionBtn.onclick = function(ev) {
+              if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+              opts.onAction();
+            };
+            actionBtn.classList.remove('hidden');
+          } else {
+            actionBtn.classList.add('hidden');
+            actionBtn.onclick = null;
+          }
+        }
       }
       showFloatingToast(msg, type === 'error' ? '⚠️' : '🎉');
-      // Notificación visual integrada no bloqueante
     }
 
-    function triggerAppAlert(msg) {
+    function triggerAppAlert(msg, opts = null) {
       if (typeof window.showFloatingToast === 'function') {
         window.showFloatingToast(msg, msg.startsWith('❌') ? '❌' : '✅');
       }
       if (typeof showAuthAlert === 'function') {
-        showAuthAlert(msg, msg.startsWith('❌') ? 'error' : 'success');
-      }
-      if (typeof window['alert'] === 'function') {
-        try { window['alert'](msg); } catch (_) {}
+        showAuthAlert(msg, msg.startsWith('❌') ? 'error' : 'success', opts);
       }
     }
 
     // ========================================================
-    // VALIDACIÓN ESTRICTA DE CORREOS REALES Y VERIFICACIÓN EN BD
+    // VALIDACIÓN ESTRICTA DE CORREOS REALES (ANTI-DESECHABLES Y ANTI-TYPOS)
     // ========================================================
     const CLIENT_DISPOSABLE_DOMAINS = new Set([
-      'mailinator.com', 'tempmail.com', 'temp-mail.org', 'temp-mail.io', '10minutemail.com',
-      '10minutemail.net', 'guerrillamail.com', 'guerrillamail.org', 'guerrillamail.net',
-      'sharklasers.com', 'yopmail.com', 'yopmail.fr', 'yopmail.net', 'trashmail.com',
-      'trashmail.net', 'fakeinbox.com', 'getnada.com', 'maildrop.cc', 'dispostable.com',
-      'throwawaymail.com', 'mintemail.com', 'mohmal.com', 'emailondeck.com', 'mailnesia.com',
-      'mailcatch.com', 'mytemp.email', 'burnermail.io', 'tempail.com', 'example.com',
-      'example.org', 'example.net', 'test.com', 'fake.com', 'correo.com', 'localhost', 'invalid'
+      'mailinator.com', 'tempmail.com', 'temp-mail.org', 'temp-mail.io', 'tempmailo.com',
+      '10minutemail.com', '10minutemail.net', '10minutemail.org', 'guerrillamail.com',
+      'guerrillamail.org', 'guerrillamail.net', 'guerrillamailblock.com', 'grr.la',
+      'sharklasers.com', 'yopmail.com', 'yopmail.fr', 'yopmail.net', 'yopmail.es',
+      'trashmail.com', 'trashmail.net', 'trashmail.io', 'fakeinbox.com', 'getnada.com',
+      'maildrop.cc', 'dispostable.com', 'throwawaymail.com', 'mintemail.com', 'mohmal.com',
+      'emailondeck.com', 'mailnesia.com', 'mailcatch.com', 'mytemp.email', 'burnermail.io',
+      'tempail.com', 'emailfake.com', 'moakt.com', 'inboxbear.com', 'mail.tm', 'dropmail.me',
+      'mail7.io', 'minuteinbox.com', 'tempinbox.com', 'spamgourmet.com', 'mailnator.com',
+      'example.com', 'example.org', 'example.net', 'test.com', 'test.org', 'fake.com',
+      'falso.com', 'correo.com', 'mail.com.fake', 'localhost', 'invalid', 'none.com', 'null.com'
     ]);
+    const CLIENT_EMAIL_TYPO_SUGGESTIONS = {
+      'gmal.com': 'gmail.com',
+      'gmial.com': 'gmail.com',
+      'gamil.com': 'gmail.com',
+      'gnail.com': 'gmail.com',
+      'gmail.co': 'gmail.com',
+      'gmail.con': 'gmail.com',
+      'hotmal.com': 'hotmail.com',
+      'hotmial.com': 'hotmail.com',
+      'hotmail.con': 'hotmail.com',
+      'outlok.com': 'outlook.com',
+      'outllok.com': 'outlook.com',
+      'outlook.con': 'outlook.com',
+      'yaho.com': 'yahoo.com',
+      'yahooo.com': 'yahoo.com',
+      'iclod.com': 'icloud.com',
+      'icoud.com': 'icloud.com',
+      'protonmal.com': 'protonmail.com'
+    };
     const CLIENT_FAKE_LOCAL_REGEX = /^(test|testing|fake|falso|demo|asdf|asdfg|qwerty|abc|abcd|xyz|1234|12345|123456|aaa+|xxx+|zzz+|none|null|noreply|no-reply|prueba|usuario|user|guest|invitado|temp|temporal)\d*$/i;
 
-    window.isValidStrictEmail = function(email) {
-      if (!email || typeof email !== 'string') return false;
+    window.checkStrictEmailDetails = function(email) {
+      if (!email || typeof email !== 'string') {
+        return { valid: false, error: 'Ingresa un correo electrónico real.' };
+      }
       const trimmed = email.trim().toLowerCase();
-      if (trimmed.length < 6 || trimmed.length > 254 || trimmed.includes('..')) return false;
+      if (trimmed.length < 6 || trimmed.length > 254 || trimmed.includes('..')) {
+        return { valid: false, error: 'Formato de correo inválido.' };
+      }
       if (!/^[a-z0-9](?:[a-z0-9._%+-]{1,62}[a-z0-9])?@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z]{2,12})+$/i.test(trimmed)) {
-        return false;
+        return { valid: false, error: 'Usa un correo real con dominio válido (ej. @gmail.com, @outlook.com, @icloud.com).' };
       }
       const [localPart, domain] = trimmed.split('@');
-      if (!localPart || localPart.length < 3 || !domain) return false;
-      if (CLIENT_DISPOSABLE_DOMAINS.has(domain)) return false;
-      for (const blocked of CLIENT_DISPOSABLE_DOMAINS) {
-        if (domain.endsWith('.' + blocked)) return false;
+      if (!localPart || localPart.length < 3 || !domain) {
+        return { valid: false, error: 'Tu correo debe tener un nombre real antes del @.' };
       }
-      if (CLIENT_FAKE_LOCAL_REGEX.test(localPart)) return false;
-      if (/^(.)\1{4,}$/.test(localPart)) return false;
-      return true;
+      if (CLIENT_EMAIL_TYPO_SUGGESTIONS[domain]) {
+        const fixed = `${localPart}@${CLIENT_EMAIL_TYPO_SUGGESTIONS[domain]}`;
+        return {
+          valid: false,
+          suggestion: fixed,
+          error: `Revisa tu correo: parece que escribiste @${domain} en lugar de @${CLIENT_EMAIL_TYPO_SUGGESTIONS[domain]}.`
+        };
+      }
+      if (CLIENT_DISPOSABLE_DOMAINS.has(domain)) {
+        return { valid: false, error: 'No se permiten correos temporales, desechables ni de prueba.' };
+      }
+      for (const blocked of CLIENT_DISPOSABLE_DOMAINS) {
+        if (domain.endsWith('.' + blocked)) {
+          return { valid: false, error: 'No se permiten correos temporales ni desechables.' };
+        }
+      }
+      if (CLIENT_FAKE_LOCAL_REGEX.test(localPart) || /^(.)\1{4,}$/.test(localPart)) {
+        return { valid: false, error: 'Usa tu correo electrónico real; no se aceptan correos falsos o de prueba.' };
+      }
+      return { valid: true };
+    };
+
+    window.isValidStrictEmail = function(email) {
+      return window.checkStrictEmailDetails(email).valid;
     };
 
     window.validateCredentials = function(email, password) {
       if (!email || !password) return { valid: false, msg: "Completa todos los campos." };
-      if (!window.isValidStrictEmail(email)) {
+      const check = window.checkStrictEmailDetails(email);
+      if (!check.valid) {
         return {
           valid: false,
-          msg: "Ingresa un correo electrónico real. No se aceptan correos falsos ni temporales."
+          msg: check.error || "Ingresa un correo electrónico real. No se aceptan correos falsos ni temporales."
         };
       }
       if (password.length < 6) return { valid: false, msg: "La contraseña debe tener al menos 6 caracteres." };
@@ -4285,50 +4386,69 @@ window.logout = function() {
       const confirmInput = document.getElementById('authRegConfirmPassword');
 
       const username = usernameInput ? usernameInput.value.trim() : '';
-      const email = emailInput ? emailInput.value.trim() : '';
+      const email = emailInput ? emailInput.value.trim().toLowerCase() : '';
       const password = passwordInput ? passwordInput.value : '';
       const confirmPassword = confirmInput ? confirmInput.value : '';
 
-      // 1. Exigir correo electrónico real (bloquea correos desechables, temporales y falsos)
-      if (!email || !window.isValidStrictEmail(email)) {
-        showAuthAlert('Ingresa un correo electrónico real. No se permiten correos falsos ni temporales.', 'error');
+      // 1. Exigir correo electrónico real (bloquea correos desechables, temporales, typos y falsos)
+      const emailCheck = window.checkStrictEmailDetails ? window.checkStrictEmailDetails(email) : { valid: window.isValidStrictEmail(email) };
+      if (!email || !emailCheck.valid) {
+        showAuthAlert(
+          emailCheck.error || 'Ingresa un correo electrónico real. No se permiten correos falsos ni temporales.',
+          'error',
+          emailCheck.suggestion ? {
+            actionLabel: `Usar ${emailCheck.suggestion}`,
+            onAction: () => {
+              if (emailInput) { emailInput.value = emailCheck.suggestion; emailInput.focus(); }
+              if (banner) { banner.classList.add('hidden'); banner.style.display = 'none'; }
+            }
+          } : null
+        );
         if (emailInput && typeof emailInput.focus === 'function') emailInput.focus();
-        return;
+        return false;
       }
 
-      if (!username || username.length < 2) {
-        showAuthAlert('El nombre de usuario es obligatorio (mínimo 2 caracteres).', 'error');
+      if (!username || username.length < 2 || username.length > 40) {
+        showAuthAlert('El nombre de usuario es obligatorio (entre 2 y 40 caracteres).', 'error');
         if (usernameInput && typeof usernameInput.focus === 'function') usernameInput.focus();
-        return;
+        return false;
+      }
+
+      if (!/^[a-zA-Z0-9._\-\u00C0-\u024F ]{2,40}$/.test(username)) {
+        showAuthAlert('El nombre de usuario solo puede usar letras, números, espacios, puntos o guiones.', 'error');
+        if (usernameInput && typeof usernameInput.focus === 'function') usernameInput.focus();
+        return false;
       }
 
       if (!password || password.length < 6) {
         showAuthAlert('La contraseña debe tener al menos 6 caracteres.', 'error');
         if (passwordInput && typeof passwordInput.focus === 'function') passwordInput.focus();
-        return;
+        return false;
       }
 
       if (confirmInput && confirmPassword !== password) {
         showAuthAlert('Las contraseñas no coinciden.', 'error');
         if (typeof confirmInput.focus === 'function') confirmInput.focus();
-        return;
+        return false;
       }
 
       const termsCb1 = document.getElementById('authRegAcceptTerms');
       if (termsCb1 && !termsCb1.checked) {
         showAuthAlert('Acepta los Términos y la Política de Privacidad para continuar.', 'error');
         termsCb1.focus();
-        return;
+        return false;
       }
 
       const regBtn = document.getElementById('authRegisterSubmitBtn') || (e && e.target && e.target.querySelector ? e.target.querySelector('button[type="submit"]') : null);
       const originalBtnText = regBtn ? regBtn.innerHTML : '';
       if (regBtn) {
         regBtn.disabled = true;
-        regBtn.textContent = 'Verificando correo y creando cuenta...';
+        regBtn.textContent = 'Validando correo y creando cuenta...';
       }
 
       let serverExplicitError = null;
+      let isDuplicateEmail = false;
+      let emailSuggestion = null;
       const uGameId = window.generateOrGetGameId ? window.generateOrGetGameId({ username, email }) : ('MENG-' + Math.floor(1000 + Math.random() * 9000));
 
       try {
@@ -4357,7 +4477,6 @@ window.logout = function() {
         if (res.ok || res.status === 201) {
           const serverUser = (data && data.user) ? data.user : {};
           const finalGameId = serverUser.game_id || serverUser.gameId || uGameId;
-          const isEmailVerified = Boolean(serverUser.email_verified === true || (data && data.email_verified === true));
           const userObj = {
             id: serverUser.id || Date.now(),
             uid: serverUser.id || serverUser.uid || ('usr_' + Date.now()),
@@ -4366,7 +4485,7 @@ window.logout = function() {
             username: serverUser.username || username,
             email: serverUser.email || email,
             role: serverUser.role || 'user',
-            email_verified: isEmailVerified,
+            email_verified: true,
             exp: serverUser.exp !== undefined ? serverUser.exp : 0,
             rank: serverUser.rank || 'Bronce',
             streak_days: 1,
@@ -4376,31 +4495,38 @@ window.logout = function() {
 
           await saveOfflineCredentialVerifier(userObj.email, userObj.username, password);
           if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
-          localStorage.setItem('mastereng_user', JSON.stringify(userObj));
-          localStorage.setItem('mastereng_user_name', userObj.username);
-          localStorage.setItem('mastereng_user_email', userObj.email);
-          localStorage.setItem('english_app_user_session', JSON.stringify(userObj));
-          localStorage.setItem('user_role', userObj.role);
+          saveStoredAuthUser(userObj);
           window.currentUser = userObj;
+
+          try {
+            const localUsers = JSON.parse(localStorage.getItem('mastereng_registered_users') || '[]');
+            if (!localUsers.some(u => u.email && u.email.toLowerCase() === userObj.email.toLowerCase())) {
+              localUsers.push({ id: userObj.id, gameId: finalGameId, username: userObj.username, email: userObj.email, role: userObj.role, exp: userObj.exp, rank: userObj.rank });
+              localStorage.setItem('mastereng_registered_users', JSON.stringify(localUsers));
+            }
+          } catch (_) {}
 
           if (window.BackendSync) {
             window.BackendSync.hydrateUserStateFromServer(data);
             window.BackendSync.initWebSocket();
           }
 
-          if (!isEmailVerified && typeof window.openEmailVerificationStep === 'function') {
-            window.openEmailVerificationStep(userObj.email, finalGameId, (data && data.message) || 'Revisa tu correo e ingresa el código de 6 dígitos.');
-            return;
-          }
-
-          showFloatingToast('Cuenta creada y verificada.', '');
+          showFloatingToast(`¡Bienvenido a EnglishMexa-TutorIA, ${userObj.username}!`, '🎉');
           if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
-          return;
+          return true;
         } else {
-          serverExplicitError = (data && data.error) ? data.error : `Error al registrar (${res.status}).`;
+          const errCode = data && data.code ? String(data.code) : '';
+          const rawMsg = (data && data.error) ? String(data.error) : `Error al registrar (${res.status}).`;
+          if (res.status === 409 && errCode === 'EMAIL_ALREADY_EXISTS' || rawMsg.toLowerCase().includes('correo electrónico ya está registrado') || rawMsg.toLowerCase().includes('ya existe una cuenta registrada con este correo')) {
+            isDuplicateEmail = true;
+            serverExplicitError = 'No se puede crear la cuenta: ya existe una cuenta registrada con este correo electrónico. Inicia sesión con tu cuenta existente.';
+          } else {
+            serverExplicitError = rawMsg;
+          }
+          if (data && data.suggestion) emailSuggestion = data.suggestion;
         }
       } catch (fetchErr) {
-        serverExplicitError = 'Se requiere conexión con la base de datos para crear y verificar tu cuenta real.';
+        serverExplicitError = 'No se pudo conectar con la base de datos para validar tu correo real. Verifica tu conexión e inténtalo de nuevo.';
       } finally {
         if (regBtn) {
           regBtn.disabled = false;
@@ -4409,9 +4535,31 @@ window.logout = function() {
       }
 
       if (serverExplicitError) {
-        showAuthAlert(serverExplicitError, 'error');
-        return;
+        let actionOpts = null;
+        if (isDuplicateEmail) {
+          actionOpts = {
+            actionLabel: 'Iniciar sesión con este correo →',
+            onAction: () => {
+              if (typeof window.switchAuthTab === 'function') window.switchAuthTab('login');
+              const loginIdent = document.getElementById('authLoginIdentifier');
+              const loginPass = document.getElementById('authLoginPassword');
+              if (loginIdent) loginIdent.value = email;
+              if (loginPass) { loginPass.value = ''; loginPass.focus(); }
+            }
+          };
+        } else if (emailSuggestion) {
+          actionOpts = {
+            actionLabel: `Corregir a ${emailSuggestion}`,
+            onAction: () => {
+              if (emailInput) { emailInput.value = emailSuggestion; emailInput.focus(); }
+              if (banner) { banner.classList.add('hidden'); banner.style.display = 'none'; }
+            }
+          };
+        }
+        showAuthAlert(serverExplicitError, 'error', actionOpts);
+        return false;
       }
+      return false;
     }
 
     function handleGuestAccess(e) {
@@ -5667,7 +5815,7 @@ window.logout = function() {
         return sanitizeTextForPdf(str || '').replace(/[\\()]/g, '').replace(/[^\x20-\x7E]/g, ' ');
       }
       let stream = 'q\n0.059 0.090 0.165 rg\n0 760 595 82 re f\n0.961 0.620 0.043 rg\n0 756 595 4 re f\nQ\n';
-      stream += 'BT\n/F1 16 Tf\n40 785 Td\n(MasterENG - Official TOEFL & Fluency Dictionary) Tj\n';
+      stream += 'BT\n/F1 16 Tf\n40 785 Td\n(EnglishMexa-TutorIA - Official TOEFL & Fluency Dictionary) Tj\n';
       stream += '/F1 12 Tf\n0 -18 Td\n(' + escapePdf(title) + ') Tj\n';
       stream += '/F1 9 Tf\n0 -14 Td\n(Autor: ' + escapePdf(author) + ' | Diseno Editorial con Tabla y Categorias) Tj\n0 -16 Td\n';
 
@@ -5690,7 +5838,7 @@ window.logout = function() {
           y -= 11;
         }
       }
-      stream += '/F1 8 Tf\n0 -20 Td\n(MasterENG Official Dictionary - Pagina 1 de 1) Tj\nET\n';
+      stream += '/F1 8 Tf\n0 -20 Td\n(EnglishMexa-TutorIA Official Dictionary - Pagina 1 de 1) Tj\nET\n';
 
       const streamLen = (new TextEncoder().encode(stream)).length;
       const objs = [
@@ -5750,7 +5898,7 @@ window.logout = function() {
         : { title: MODULE_TITLES[activeGlossaryModuleKey] || 'Glosario_Ingles', items: [] };
 
       const modNumStr = String(modObj.id || 1).padStart(2, '0');
-      const filename = ('MasterENG_Diccionario_Modulo_' + modNumStr + '.pdf') || 'Glosario.pdf';
+      const filename = ('EnglishMexa-TutorIA_Diccionario_Modulo_' + modNumStr + '.pdf') || 'Glosario.pdf';
       const rawItems = modData.items || [];
       const items = [...rawItems].sort((a, b) =>
         (a.term || a.word || '').localeCompare((b.term || b.word || ''), 'en', { sensitivity: 'base' })
@@ -5775,7 +5923,7 @@ window.logout = function() {
             doc.setTextColor(251, 191, 36);
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(isFirstPage ? 13 : 10);
-            doc.text('MasterENG  •  Official TOEFL & Fluency Dictionary', 12, isFirstPage ? 11 : 9);
+            doc.text('EnglishMexa-TutorIA  •  Official TOEFL & Fluency Dictionary', 12, isFirstPage ? 11 : 9);
 
             // Título del módulo y nivel CEFR
             doc.setTextColor(255, 255, 255);
@@ -5894,7 +6042,7 @@ window.logout = function() {
             doc.setFont('helvetica', 'normal');
             doc.setFontSize(7.5);
             doc.setTextColor(100, 116, 139);
-            doc.text('MasterENG • Official TOEFL & Fluency Dictionary — Material Editorial de Estudio', 10, 288);
+            doc.text('EnglishMexa-TutorIA • Official TOEFL & Fluency Dictionary — Material Editorial de Estudio', 10, 288);
 
             doc.setFont('helvetica', 'bold');
             doc.setTextColor(15, 23, 42);
@@ -5911,7 +6059,7 @@ window.logout = function() {
 
       // 2. Generador nativo offline sin librerías externas
       const binaryBlob = generateSimplePdfBlob(
-        modData.title || 'MasterENG Dictionary',
+        modData.title || 'EnglishMexa-TutorIA Dictionary',
         'Wilberth Alessandro Molina Cutz',
         items
       );
@@ -9737,6 +9885,109 @@ window.logout = function() {
     }
     window.initGoogleIdentityServices = initGoogleIdentityServices;
 
+    async function fetchAuthConfigFromServer() {
+      try {
+        const cfgUrl = typeof getAuthApiUrl === 'function' ? getAuthApiUrl('/auth/config') : '/api/auth/config';
+        const res = await fetch(cfgUrl, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) return null;
+        const data = await res.json().catch(() => null);
+        if (data && data.googleClientId && String(data.googleClientId).includes('.apps.googleusercontent.com')) {
+          window.GOOGLE_CLIENT_ID = String(data.googleClientId).trim();
+          if (typeof initGoogleIdentityServices === 'function') initGoogleIdentityServices();
+        }
+        return data;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function completeGoogleAccessTokenExchange(accessToken) {
+      if (!accessToken) return false;
+      try {
+        const googleApiUrl = typeof getAuthApiUrl === 'function' ? getAuthApiUrl('/auth/google') : '/api/auth/google';
+        const res = await fetch(googleApiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken })
+        });
+        const gData = await res.json().catch(() => null);
+        if (!res.ok || !gData || !gData.success || !gData.user) {
+          showAuthAlert((gData && gData.error) || 'No se pudo verificar tu cuenta de Google.', 'error');
+          return false;
+        }
+        const u = { ...gData.user, token: gData.token || null, email_verified: true };
+        if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
+        saveStoredAuthUser(u);
+        window.currentUser = u;
+        if (window.BackendSync) {
+          window.BackendSync.hydrateUserStateFromServer(gData);
+          window.BackendSync.flush();
+          window.BackendSync.initWebSocket();
+        }
+        const authView = document.getElementById('view-auth');
+        if (authView) { authView.style.display = 'none'; authView.classList.add('hidden'); }
+        showFloatingToast(`¡Bienvenido, ${u.username}!`, '✅');
+        if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
+        return true;
+      } catch (_) {
+        showAuthAlert('Error conectando con el servidor para validar tu cuenta de Google.', 'error');
+        return false;
+      }
+    }
+
+    function consumeGoogleOAuthRedirectHash() {
+      try {
+        if (!window.location || !window.location.hash) return false;
+        if (window.location.hash.indexOf('access_token=') === -1) return false;
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        const token = hashParams.get('access_token');
+        if (!token) return false;
+        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+        completeGoogleAccessTokenExchange(token);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function bindLiveRegistrationHints() {
+      const emailEl = document.getElementById('authRegEmail');
+      const emailHint = document.getElementById('authRegEmailHint');
+      const passEl = document.getElementById('authRegPassword');
+      const confirmEl = document.getElementById('authRegConfirmPassword');
+      const passHint = document.getElementById('authRegPassHint');
+      if (emailEl && emailHint) {
+        emailEl.addEventListener('input', () => {
+          const val = emailEl.value.trim();
+          if (!val) { emailHint.classList.add('hidden'); return; }
+          const check = window.checkStrictEmailDetails(val);
+          emailHint.classList.remove('hidden');
+          if (check.valid) {
+            emailHint.textContent = '✓ Correo real válido listo para registro';
+            emailHint.className = 'text-[10.5px] mt-1 text-emerald-400 font-medium';
+          } else {
+            emailHint.textContent = check.error;
+            emailHint.className = 'text-[10.5px] mt-1 text-amber-300 font-medium';
+          }
+        });
+      }
+      if (passEl && confirmEl && passHint) {
+        const updatePassMatch = () => {
+          if (!confirmEl.value) { passHint.classList.add('hidden'); return; }
+          passHint.classList.remove('hidden');
+          if (passEl.value === confirmEl.value && passEl.value.length >= 6) {
+            passHint.textContent = '✓ Las contraseñas coinciden';
+            passHint.className = 'text-[10.5px] mt-1 text-emerald-400 font-medium';
+          } else {
+            passHint.textContent = 'Las contraseñas aún no coinciden';
+            passHint.className = 'text-[10.5px] mt-1 text-rose-400 font-medium';
+          }
+        };
+        passEl.addEventListener('input', updatePassMatch);
+        confirmEl.addEventListener('input', updatePassMatch);
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       if (typeof window.enforceAppPortraitOrientation === 'function') {
         window.enforceAppPortraitOrientation();
@@ -9744,6 +9995,8 @@ window.logout = function() {
       if (typeof window.checkAuthDatabaseStatus === 'function') {
         window.checkAuthDatabaseStatus();
       }
+      fetchAuthConfigFromServer();
+      bindLiveRegistrationHints();
       if (typeof window.stopAllAudioAndTimers === 'function') {
         window.stopAllAudioAndTimers();
       }
@@ -9806,9 +10059,12 @@ window.logout = function() {
       if (typeof window.updateNetworkStatus === 'function') {
         window.updateNetworkStatus();
       }
-      const isReg = (typeof window.isUserRegistered === 'function') ? window.isUserRegistered() : false;
-      const stored = getStoredUser();
-      if (isReg || (stored && stored.username && stored.role !== 'guest')) {
+      if (consumeGoogleOAuthRedirectHash()) {
+        return;
+      }
+      const authed = (typeof window.getAuthenticatedUser === 'function') ? window.getAuthenticatedUser() : null;
+      const stored = authed || getStoredUser();
+      if (stored && stored.username && stored.role !== 'guest' && String(stored.username).toLowerCase() !== 'invitado') {
         if (typeof window.updateUIForLoggedInUser === 'function') {
           window.updateUIForLoggedInUser();
         } else {
@@ -9926,67 +10182,53 @@ window.logout = function() {
       window.openGoogleAccountSelector();
     };
 
-    window.openGoogleAccountSelector = function(e) {
+    window.openGoogleAccountSelector = async function(e) {
       if (e && typeof e.preventDefault === 'function') e.preventDefault();
       if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
 
-      // 1. Priorizar flujo real oficial de Google Identity Services / OAuth2 (sin ingreso manual de correos falsos)
-      const clientId = typeof window.GOOGLE_CLIENT_ID === 'string' ? window.GOOGLE_CLIENT_ID.trim() : '';
-      const hasValidClientId = Boolean(clientId && !clientId.includes('PON_TU'));
-      if (hasValidClientId && window.google && window.google.accounts) {
-        if (window.google.accounts.oauth2 && typeof window.google.accounts.oauth2.initTokenClient === 'function') {
-          try {
-            const tokenClient = window.google.accounts.oauth2.initTokenClient({
-              client_id: clientId,
-              scope: 'openid email profile',
-              callback: async (tokenResp) => {
-                if (!tokenResp || !tokenResp.access_token) return;
-                try {
-                  const googleApiUrl = typeof getAuthApiUrl === 'function' ? getAuthApiUrl('/auth/google') : '/api/auth/google';
-                  const res = await fetch(googleApiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ accessToken: tokenResp.access_token })
-                  });
-                  const gData = await res.json().catch(() => null);
-                  if (!res.ok || !gData || !gData.success || !gData.user) {
-                    showAuthAlert((gData && gData.error) || 'No se pudo verificar tu cuenta de Google.', 'error');
-                    return;
-                  }
-                  const u = { ...gData.user, token: gData.token || null, email_verified: true };
-                  if (typeof clearGuestSessionFlags === 'function') clearGuestSessionFlags();
-                  saveStoredAuthUser(u);
-                  localStorage.setItem('mastereng_user', JSON.stringify(u));
-                  localStorage.setItem('english_app_user_session', JSON.stringify(u));
-                  localStorage.setItem('user_role', u.role || 'user');
-                  window.currentUser = u;
-                  if (window.BackendSync) {
-                    window.BackendSync.hydrateUserStateFromServer(gData);
-                    window.BackendSync.initWebSocket();
-                  }
-                  const authView = document.getElementById('view-auth');
-                  if (authView) { authView.style.display = 'none'; authView.classList.add('hidden'); }
-                  showFloatingToast(`Bienvenido, ${u.username}`, '');
-                  if (typeof window.updateUIForLoggedInUser === 'function') window.updateUIForLoggedInUser();
-                } catch (_) {
-                  showAuthAlert('Error conectando con el servidor para validar Google.', 'error');
-                }
-              }
-            });
-            tokenClient.requestAccessToken({ prompt: 'select_account' });
-            return false;
-          } catch (_) {}
-        }
-        if (window.google.accounts.id && typeof window.google.accounts.id.prompt === 'function') {
-          try {
-            window.google.accounts.id.prompt();
-            return false;
-          } catch (_) {}
+      // 1. Obtener GOOGLE_CLIENT_ID en vivo desde el servidor si aún no está cargado
+      let clientId = typeof window.GOOGLE_CLIENT_ID === 'string' ? window.GOOGLE_CLIENT_ID.trim() : '';
+      if (!clientId || clientId.includes('PON_TU') || !clientId.includes('.apps.googleusercontent.com')) {
+        const cfg = await fetchAuthConfigFromServer();
+        if (cfg && cfg.googleClientId) {
+          clientId = String(cfg.googleClientId).trim();
         }
       }
+      const hasValidClientId = Boolean(clientId && !clientId.includes('PON_TU') && clientId.includes('.apps.googleusercontent.com'));
 
-      // 2. Si Google OAuth no está disponible en el WebView actual, informar con transparencia y dirigir a registro real con verificación
-      showAuthAlert('El acceso con Google requiere el selector oficial de Google. Puedes crear o verificar tu cuenta con tu correo real.', 'error');
+      // 2. Selector oficial y rápido de cuentas de Google (prompt: select_account)
+      if (hasValidClientId && window.google && window.google.accounts && window.google.accounts.oauth2 && typeof window.google.accounts.oauth2.initTokenClient === 'function') {
+        try {
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'openid email profile',
+            prompt: 'select_account',
+            callback: async (tokenResp) => {
+              if (!tokenResp || !tokenResp.access_token) return;
+              await completeGoogleAccessTokenExchange(tokenResp.access_token);
+            }
+          });
+          tokenClient.requestAccessToken({ prompt: 'select_account' });
+          return false;
+        } catch (_) {}
+      }
+
+      // 3. Fallback oficial por redirección directa al selector de cuentas de Google (funciona incluso si bloquean popups o en WebView)
+      if (hasValidClientId && window.location && /^https?:/i.test(window.location.protocol)) {
+        const redirectUri = `${window.location.origin}${window.location.pathname}`;
+        const oauthUrl =
+          'https://accounts.google.com/o/oauth2/v2/auth' +
+          `?client_id=${encodeURIComponent(clientId)}` +
+          `&redirect_uri=${encodeURIComponent(redirectUri)}` +
+          '&response_type=token' +
+          '&scope=openid%20email%20profile' +
+          '&prompt=select_account';
+        window.location.href = oauthUrl;
+        return false;
+      }
+
+      // 4. Si GOOGLE_CLIENT_ID no está configurado en el servidor, notificar claramente y facilitar registro con correo real
+      showAuthAlert('El selector de Google requiere configurar GOOGLE_CLIENT_ID en el servidor. Mientras tanto, crea tu cuenta con tu correo real en segundos.', 'error');
       if (typeof window.switchAuthTab === 'function') window.switchAuthTab('register');
       return false;
     };
@@ -10236,48 +10478,7 @@ window.logout = function() {
   window.syncSettingsUiFromStorage = syncSettingsUiFromStorage;
   window.updateFloatingWidgetsVisibility = updateFloatingWidgetsVisibility;
 
-    window.handleAuthRegisterSubmit = function(e) {
-      return (async () => {
-        if (e && typeof e.preventDefault === 'function') e.preventDefault();
-        const uInput = document.getElementById('authRegUsername');
-        const eInput = document.getElementById('authRegEmail');
-        const pInput = document.getElementById('authRegPassword');
-        const cpInput = document.getElementById('authRegConfirmPassword');
-
-        const username = (uInput?.value || '').trim();
-        const email = (eInput?.value || '').trim();
-        const password = (pInput?.value || '').trim();
-        const confirmPassword = (cpInput?.value || '').trim();
-
-        if (cpInput && confirmPassword && password !== confirmPassword) {
-          triggerAppAlert('Las contraseñas no coinciden. Por favor verifícalas.');
-          return false;
-        }
-
-        const termsCb2 = document.getElementById('authRegAcceptTerms');
-        if (termsCb2 && !termsCb2.checked) {
-          triggerAppAlert('Debes aceptar la Política de Privacidad y los Términos y Condiciones para crear tu cuenta.');
-          if (typeof termsCb2.focus === 'function') termsCb2.focus();
-          return false;
-        }
-
-        const ok = await window.handleTraditionalRegister(username, email, password);
-        if (ok) {
-          if (typeof switchAuthTab === 'function') switchAuthTab('login');
-          const loginIdent = document.getElementById('authLoginIdentifier');
-          if (loginIdent) {
-            loginIdent.value = email || username;
-          }
-          const loginPass = document.getElementById('authLoginPassword');
-          if (loginPass) {
-            loginPass.value = '';
-            if (typeof loginPass.focus === 'function') loginPass.focus();
-          }
-        }
-        return ok;
-      })();
-    };
-    function handleAuthRegisterSubmit(e) { return window.handleAuthRegisterSubmit(e); }
+  window.handleAuthRegisterSubmit = handleAuthRegisterSubmit;
 
 
     /* ========================================================
@@ -14638,11 +14839,11 @@ window.logout = function() {
 
   window.isUserVerified = function() {
     const u = typeof window.getAuthenticatedUser === 'function' ? window.getAuthenticatedUser() : null;
-    if (!u || u.role === 'guest') return false;
-    const hasRealToken = Boolean(u.token && u.token !== 'MasterENG-Admin-OfflineMasterToken-2026');
-    const hasDbGameId = /^MENG-[A-Z0-9]{4,}$/i.test(String(u.game_id || u.gameId || ''));
-    const verifiedFlag = Boolean(u.email_verified === true || u.role === 'admin' || u.role === 'reviewer');
-    return hasRealToken && hasDbGameId && verifiedFlag;
+    if (!u) return false;
+    const role = String(u.role || '').toLowerCase();
+    const uname = String(u.username || u.name || '').trim().toLowerCase();
+    if (role === 'guest' || uname === 'invitado' || uname === 'guest') return false;
+    return Boolean(u.email || u.id || u.token || uname);
   };
 
   // ========================================================
@@ -15140,7 +15341,7 @@ window.logout = function() {
     }
 
     try {
-      window.saveToDatabase('/api/feedback', { comment: text, text, email: user.email, username: user.username || user.name || 'Estudiante MasterENG' });
+      window.saveToDatabase('/api/feedback', { comment: text, text, email: user.email, username: user.username || user.name || 'Estudiante EnglishMexa-TutorIA' });
       window.incrementFeedbackDailyCount();
       if (alertEl) {
         alertEl.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 block';
@@ -16717,7 +16918,7 @@ window.getTutorSmartFallbackReply = function(userText) {
     return "To express '" + query + "' in natural English, you can say: '" + query + "'. Let's try putting it into a sentence together!";
   }
   if (t.includes('what is your name') || t.includes('who are you')) {
-    return "I am your MasterENG AI English Tutor! I'm here 24/7 to practice conversations, teach you new vocabulary, and help you reach fluency.";
+    return "I am your EnglishMexa-TutorIA AI English Tutor! I'm here 24/7 to practice conversations, teach you new vocabulary, and help you reach fluency.";
   }
   if (t.includes('thank')) {
     return "You are very welcome! Great job practicing today. What other topic or question would you like to explore?";
@@ -17007,8 +17208,8 @@ window.initInstallShareButton = function() {
             <div style="background:#0f172a; border:2px solid #38bdf8; border-radius:18px; max-width:420px; width:100%; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,0.8); color:#fff; text-align:center; position:relative;">
               <button type="button" onclick="this.closest('#iosInstallGuideModal').remove()" style="position:absolute; top:12px; right:12px; background:rgba(255,255,255,0.1); border:none; color:#fff; width:30px; height:30px; border-radius:50%; font-size:16px; cursor:pointer;">✕</button>
               <div style="font-size:2.4rem; margin-bottom:12px;">📲</div>
-              <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:12px; color:#38bdf8;">Instalar MasterENG en tu iPhone</h3>
-              <p style="font-size:0.92rem; line-height:1.5; color:#e2e8f0; margin-bottom:18px; font-weight:500;">📲 Instalar MasterENG en tu iPhone: 1) Toca el ícono Compartir (⬆️) abajo en Safari. 2) Selecciona 'Agregar a pantalla de inicio' (➕) y pulsa Agregar.</p>
+              <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:12px; color:#38bdf8;">Instalar EnglishMexa-TutorIA en tu iPhone</h3>
+              <p style="font-size:0.92rem; line-height:1.5; color:#e2e8f0; margin-bottom:18px; font-weight:500;">📲 Instalar EnglishMexa-TutorIA en tu iPhone: 1) Toca el ícono Compartir (⬆️) abajo en Safari. 2) Selecciona 'Agregar a pantalla de inicio' (➕) y pulsa Agregar.</p>
               <button type="button" onclick="this.closest('#iosInstallGuideModal').remove()" style="background:#38bdf8; color:#0b1120; font-weight:700; border:none; padding:10px 24px; border-radius:24px; cursor:pointer; font-size:0.9rem;">Entendido</button>
             </div>
           `;
@@ -17026,7 +17227,7 @@ window.initInstallShareButton = function() {
           const choiceResult = await window.deferredPwaPrompt.userChoice;
           if (choiceResult && choiceResult.outcome === 'accepted') {
             if (typeof window.showFloatingToast === 'function') {
-              window.showFloatingToast('🎉 ¡Gracias por instalar MasterENG!');
+              window.showFloatingToast('🎉 ¡Gracias por instalar EnglishMexa-TutorIA!');
             }
           }
         } catch (_) {}
@@ -17034,14 +17235,14 @@ window.initInstallShareButton = function() {
       } else if (navigator.share) {
         try {
           await navigator.share({
-            title: 'MasterENG - Aprende Inglés con IA, 3D y Música',
-            text: '¡Prueba MasterENG! Aprende inglés con IA conversacional, música con subtítulos y mundo 3D interactivo.',
+            title: 'EnglishMexa-TutorIA - Aprende Inglés con IA, 3D y Música',
+            text: '¡Prueba EnglishMexa-TutorIA! Aprende inglés con IA conversacional, música con subtítulos y mundo 3D interactivo.',
             url: window.location.href
           });
         } catch (_) {}
       } else {
         const shareUrl = window.location.href;
-        const text = encodeURIComponent('¡Prueba MasterENG! Aprende inglés con IA, música con subtítulos y mundo 3D interactivo: ' + shareUrl);
+        const text = encodeURIComponent('¡Prueba EnglishMexa-TutorIA! Aprende inglés con IA, música con subtítulos y mundo 3D interactivo: ' + shareUrl);
         window.open('https://api.whatsapp.com/send?text=' + text, '_blank');
       }
     };
@@ -18714,9 +18915,12 @@ if (window._musicStageGuardInterval) {
   window.MasterRouter = {
     // ABRIR GALERÍA DE PORTALES 3D
     showWorld3DLobby: function () {
-      if (!window.World3D && window.MasterLazyLoader) {
+      if ((!window.World3D || typeof window.World3D.openWorld3DLobby !== 'function') && window.MasterLazyLoader) {
+        if (typeof window.showFloatingToast === 'function') {
+          window.showFloatingToast('Cargando Mundos 3D...', '🌍');
+        }
         window.MasterLazyLoader.load('world3d').then(() => {
-          if (window.MasterRouter && typeof window.MasterRouter.showWorld3DLobby === 'function') {
+          if (window.World3D && typeof window.World3D.openWorld3DLobby === 'function') {
             window.MasterRouter.showWorld3DLobby();
           }
         });
@@ -18728,7 +18932,7 @@ if (window._musicStageGuardInterval) {
         try { window.enforceAppPortraitOrientation(); } catch (_) {}
       }
 
-      document.body.classList.add("view-worldtour-active", "in-immersive-portal");
+      document.body.classList.add("view-worldtour-active", "world3d-lobby-open", "in-immersive-portal");
       document.body.classList.remove("hedbanz-3d-active", "culinary-studio-active", "soccer-active");
 
       const viewWorldTour = document.getElementById("view-worldtour");
@@ -18743,7 +18947,7 @@ if (window._musicStageGuardInterval) {
       }
 
       if (window.World3D && typeof window.World3D.openWorld3DLobby === "function") {
-        try { window.World3D.openWorld3DLobby(); } catch (_) {}
+        try { window.World3D.openWorld3DLobby(); } catch (err) { console.error('[World3D] Error opening lobby:', err); }
       } else if (typeof window.renderWorld3DLobbyCards === "function") {
         window.renderWorld3DLobbyCards();
       }
@@ -19504,16 +19708,29 @@ if (window._musicStageGuardInterval) {
 
   window.addEventListener("resize", fixHedbanz3DCanvasLayout);
 
-  // Hook al abrir Hedbanz 3D, Culinary Studio 2D y MasterGoal 3D
-  const origOpenHedbanz = window.openHedbanz3DGame || window.openHedbanz3DPortal;
+  // Hook al abrir Headbanz / Jest 3D (evita recursión infinita y carga JestGame3D + Three.js limpiamente)
+  let _jestLazyBooting = false;
   window.openHedbanz3DGame = function (opts) {
-    if ((!window.Hedbanz3D || typeof THREE === 'undefined') && window.MasterLazyLoader) {
+    const hasJestEngine = Boolean(window.JestGame3D && typeof window.JestGame3D.open === 'function');
+    if ((!hasJestEngine || typeof THREE === 'undefined') && window.MasterLazyLoader && !_jestLazyBooting) {
+      _jestLazyBooting = true;
+      if (typeof window.showFloatingToast === 'function') {
+        window.showFloatingToast('Cargando Headbanz 3D...', '🃏');
+      }
       const savedArgs = arguments;
       window.MasterLazyLoader.load('world3d')
         .then(() => window.MasterLazyLoader.load('jest'))
-        .then(() => {
-          if (typeof window.openHedbanz3DGame === 'function') {
-            window.openHedbanz3DGame.apply(this, savedArgs);
+        .finally(() => {
+          _jestLazyBooting = false;
+          if (window.JestGame3D && typeof window.JestGame3D.open === 'function') {
+            window.stopAllBackgroundAudioAndLoops("hedbanz");
+            hideHomeAndCarouselStrictly();
+            document.body.classList.add("hedbanz-3d-active", "in-immersive-portal");
+            window.JestGame3D.open.apply(window.JestGame3D, savedArgs);
+            requestAnimationFrame(() => {
+              fixHedbanz3DCanvasLayout();
+              setTimeout(fixHedbanz3DCanvasLayout, 120);
+            });
           }
         });
       return;
@@ -19522,10 +19739,10 @@ if (window._musicStageGuardInterval) {
     hideHomeAndCarouselStrictly();
     document.body.classList.add("hedbanz-3d-active", "in-immersive-portal");
     let res;
-    if (window.Hedbanz3D && typeof window.Hedbanz3D.open === "function") {
+    if (window.JestGame3D && typeof window.JestGame3D.open === "function") {
+      res = window.JestGame3D.open(opts);
+    } else if (window.Hedbanz3D && typeof window.Hedbanz3D.open === "function") {
       res = window.Hedbanz3D.open(opts);
-    } else if (origOpenHedbanz) {
-      res = origOpenHedbanz.apply(this, arguments);
     }
     requestAnimationFrame(() => {
       fixHedbanz3DCanvasLayout();
@@ -19626,16 +19843,16 @@ if (window._musicStageGuardInterval) {
     modal.style.cssText = 'position:fixed; inset:0; z-index:210000; background:rgba(11, 13, 18, 0.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; justify-content:center; padding:calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); font-family:var(--font-sans, sans-serif);';
 
     const subtitle = reason === 'boot-offline'
-      ? 'Abriste MasterENG sin conexión a internet. Tu progreso local, cuentos y el vocabulario guardado en caché están listos para estudiar.'
+      ? 'Abriste EnglishMexa-TutorIA sin conexión a internet. Tu progreso local, cuentos y el vocabulario guardado en caché están listos para estudiar.'
       : 'Se perdió la señal de internet en este momento. Puedes seguir estudiando el vocabulario y la guía en caché mientras vuelve la red.';
 
     modal.innerHTML = `
       <div style="width:100%; max-width:460px; background:#161922; border:1px solid rgba(245, 158, 11, 0.35); border-radius:24px; padding:24px; color:#F8FAFC; box-shadow:0 24px 60px rgba(0,0,0,0.75);">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
           <div style="display:flex; align-items:center; gap:10px;">
-            <img src="images/app_hero_logo.svg" alt="MasterENG" style="width:40px; height:40px; border-radius:12px; border:1px solid rgba(245,158,11,0.4);" onerror="this.style.display='none'">
+            <img src="images/app_hero_logo.svg" alt="EnglishMexa-TutorIA" style="width:40px; height:40px; border-radius:12px; border:1px solid rgba(245,158,11,0.4);" onerror="this.style.display='none'">
             <div>
-              <div style="font-weight:800; font-size:0.98rem;">MasterENG</div>
+              <div style="font-weight:800; font-size:0.98rem;">EnglishMexa-TutorIA</div>
               <div style="font-size:0.72rem; color:#94A3B8;">Estudio Resiliente Offline</div>
             </div>
           </div>
@@ -19749,7 +19966,7 @@ if (window._musicStageGuardInterval) {
     let summary = `Para usar el micrófono en <strong>${moduleLabel}</strong>, permite el acceso de voz en los ajustes de tu dispositivo.`;
     let stepsHtml = `
       <ol style="margin:0; padding-left:18px; font-size:0.83rem; color:#E2E8F0; line-height:1.55;">
-        <li>En tu celular Android: abre <strong>Ajustes → Aplicaciones → MasterENG (o Chrome) → Permisos → Micrófono</strong> y selecciona <strong>"Permitir mientras la app está en uso"</strong>.</li>
+        <li>En tu celular Android: abre <strong>Ajustes → Aplicaciones → EnglishMexa-TutorIA (o Chrome) → Permisos → Micrófono</strong> y selecciona <strong>"Permitir mientras la app está en uso"</strong>.</li>
         <li>En el navegador de PC: toca el ícono de <strong>candado o configuración</strong> junto a la barra de direcciones y activa <strong>Micrófono → Permitir</strong>.</li>
         <li>Si lo prefieres, puedes seguir practicando escribiendo manualmente con el teclado.</li>
       </ol>
