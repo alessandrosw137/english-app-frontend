@@ -2490,8 +2490,14 @@ window.logout = function() {
         dotsEl.style.setProperty('opacity', '1', 'important');
       }
       if (typeof document !== 'undefined' && document.body && document.body.classList) {
+        const authCheckEl = document.getElementById('view-auth');
+        const isAuthActive = Boolean(authCheckEl && !authCheckEl.classList.contains('hidden') && authCheckEl.style.display !== 'none');
         document.body.classList.remove('in-immersive-portal', 'view-worldtour-active', 'culinary-studio-active', 'hedbanz-3d-active', 'soccer-active');
-        document.body.classList.add('view-home-active');
+        if (!isAuthActive) {
+          document.body.classList.add('view-home-active');
+        } else {
+          document.body.classList.remove('view-home-active');
+        }
       }
 
       const curr = window.currentPortal;
@@ -9974,13 +9980,11 @@ window.logout = function() {
           window._gisInitializedClientId = clientId;
         }
 
-        // En navegador web (sin AndroidBridge): mostrar el selector rápido de credenciales GIS si está en el login
+        // En navegador web: registrar GIS en segundo plano y mostrar One-Tap solo cuando el usuario lo solicite explícitamente (forcePrompt === true)
         const isNativeAndroid = Boolean(window.AndroidBridge && typeof window.AndroidBridge.signInWithGoogle === 'function');
-        const authViewEl = typeof document !== 'undefined' ? document.getElementById('view-auth') : null;
-        const isAuthVisible = Boolean(authViewEl && !authViewEl.classList.contains('hidden') && authViewEl.style.display !== 'none');
         const alreadyAuthed = Boolean(typeof window.getAuthenticatedUser === 'function' && window.getAuthenticatedUser());
 
-        if (!isNativeAndroid && !alreadyAuthed && (forcePrompt || (isAuthVisible && !window._gisPromptedThisSession))) {
+        if (!isNativeAndroid && !alreadyAuthed && forcePrompt === true) {
           window._gisPromptedThisSession = true;
           try {
             window.google.accounts.id.prompt((notification) => {
@@ -10222,7 +10226,30 @@ window.logout = function() {
           });
         }
       } else {
+        if (document.body) {
+          document.body.classList.remove('view-home-active', 'in-immersive-portal');
+        }
         window.navigateTo('login');
+        const authEl = document.getElementById('view-auth');
+        if (authEl) {
+          authEl.classList.remove('hidden');
+          authEl.style.setProperty('display', 'flex', 'important');
+          authEl.style.setProperty('flex-direction', 'column', 'important');
+          authEl.style.setProperty('align-items', 'center', 'important');
+          authEl.style.setProperty('justify-content', 'center', 'important');
+          authEl.style.setProperty('visibility', 'visible', 'important');
+          authEl.style.setProperty('opacity', '1', 'important');
+          authEl.style.setProperty('pointer-events', 'auto', 'important');
+          authEl.style.setProperty('z-index', '10000', 'important');
+          const cardEl = authEl.querySelector('.login-card');
+          if (cardEl) {
+            cardEl.classList.remove('hidden');
+            cardEl.style.setProperty('display', 'block', 'important');
+            cardEl.style.setProperty('visibility', 'visible', 'important');
+            cardEl.style.setProperty('opacity', '1', 'important');
+            cardEl.style.setProperty('pointer-events', 'auto', 'important');
+          }
+        }
       }
     });
   
@@ -14338,17 +14365,24 @@ window.logout = function() {
           }
         });
       };
+      const shouldSyncInitialPortal = function() {
+        const homeEl = document.getElementById('view-home');
+        const authEl = document.getElementById('view-auth');
+        const authVisible = Boolean(authEl && !authEl.classList.contains('hidden') && authEl.style.display !== 'none');
+        const homeVisible = Boolean(homeEl && !homeEl.classList.contains('hidden') && homeEl.style.display !== 'none');
+        return !authVisible && homeVisible;
+      };
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function() {
           try {
-            if (typeof window.showPortal === 'function') window.showPortal(0);
+            if (shouldSyncInitialPortal() && typeof window.showPortal === 'function') window.showPortal(0);
             runDeferredAcademyInit();
           } catch (initErr) {
             console.error('Error en inicialización DOMContentLoaded:', initErr);
           }
         });
       } else {
-        if (typeof window.showPortal === 'function') window.showPortal(0);
+        if (shouldSyncInitialPortal() && typeof window.showPortal === 'function') window.showPortal(0);
         runDeferredAcademyInit();
       }
     } catch (e) {

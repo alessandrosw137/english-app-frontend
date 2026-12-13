@@ -835,13 +835,24 @@ body.theme-neon-light header {
       -webkit-user-select: text !important;
     }
 
-    #view-auth button,
-    .login-card button,
+    #view-auth button:not(.absolute),
+    .login-card button:not(.absolute),
     #authLoginSubmitBtn,
     #authTabBtnLogin,
     #authTabBtnRegister {
       position: relative !important;
       z-index: 10001 !important;
+      pointer-events: auto !important;
+      cursor: pointer !important;
+    }
+
+    #view-auth button.absolute,
+    .login-card button.absolute {
+      position: absolute !important;
+      right: 0.625rem !important;
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      z-index: 10005 !important;
       pointer-events: auto !important;
       cursor: pointer !important;
     }
@@ -1392,7 +1403,13 @@ textarea,
   display: none !important;
 }
 
+#view-auth:not(.hidden) .login-card,
 .login-card {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  z-index: 10002 !important;
   margin: 0 auto !important;
   max-width: 420px !important;
   width: 100% !important;
@@ -1402,6 +1419,7 @@ body:has(#view-auth:not(.hidden):not([style*="display: none"])) header,
 body:has(#login-view:not(.hidden):not([style*="display: none"])) header,
 body:has(#view-auth:not(.hidden):not([style*="display: none"])) #mainHeader,
 body:has(#login-view:not(.hidden):not([style*="display: none"])) #mainHeader,
+body:has(#view-auth:not(.hidden):not([style*="display: none"])) > .h-14,
 header.auth-hidden,
 #mainHeader.auth-hidden {
   display: none !important;

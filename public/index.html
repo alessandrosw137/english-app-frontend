@@ -61,7 +61,8 @@ body.user-guest #tutorRouletteDock,body.user-guest #draggableRobotWidget,body.us
 #glossaryModal.hidden,#learningMissionModal.hidden,#profileModal.hidden,#forceUpdateOverlay.hidden,#adminDashboardModal.hidden,#adminConfirmDeleteModal.hidden,#adminViewProgressModal.hidden,#headerAdminBtn.hidden,#rouletteModal.hidden,#musicWordModal.hidden,#settingsModal.hidden,#feedbackModal.hidden,#onboardingTourModal.hidden,#privacyPolicyModal.hidden,#termsOfUseModal.hidden,#deleteAccountModal.hidden{display:none !important;}
 #view-auth,.login-container,.login-card,#authLoginForm,#authRegisterForm{position:relative !important;z-index:10000 !important;pointer-events:auto !important;}
 #view-auth input,.login-card input,#authLoginIdentifier,#authLoginPassword,#authRegUsername,#authRegEmail,#authRegPassword,input[type="text"],input[type="password"],input[type="email"]{position:relative !important;z-index:10001 !important;pointer-events:auto !important;user-select:text !important;-webkit-user-select:text !important;}
-#view-auth button,.login-card button,#authLoginSubmitBtn,#authTabBtnLogin,#authTabBtnRegister{position:relative !important;z-index:10001 !important;pointer-events:auto !important;cursor:pointer !important;}
+#view-auth button:not(.absolute),.login-card button:not(.absolute),#authLoginSubmitBtn,#authTabBtnLogin,#authTabBtnRegister{position:relative !important;z-index:10001 !important;pointer-events:auto !important;cursor:pointer !important;}
+#view-auth button.absolute,.login-card button.absolute{position:absolute !important;right:0.625rem !important;top:50% !important;transform:translateY(-50%) !important;z-index:10005 !important;pointer-events:auto !important;cursor:pointer !important;}
 #portalStarsCanvas,.star-bg,.particle-overlay,.canvas-background,#world3dPortalParticlesCanvas,.world3d-particles-canvas{pointer-events:none !important;z-index:0 !important;}
 #view-worldtour canvas:not(#world3dPortalParticlesCanvas):not(.world3d-particles-canvas){pointer-events:auto !important;}
 
@@ -2297,9 +2298,33 @@ try{window.showPortal(window.currentPortalIdx||0);}catch(_){}
 }
 window.syncTopBackBtnVisibility(targetId);
 var isLogin=(targetId==='view-auth');
+var hdrEl=document.getElementById('mainHeader')||document.querySelector('header');
+if(hdrEl){
+  hdrEl.style.setProperty('display',isLogin?'none':'flex','important');
+  hdrEl.classList.toggle('auth-hidden',isLogin);
+}
 if(isLogin){
-var authEl=document.getElementById('view-auth');if(authEl)authEl.style.setProperty('z-index','10000','important');
-document.querySelectorAll('#view-auth .login-card, .login-container, #login-modal').forEach(function(c){c.style.setProperty('display','block','important');c.style.setProperty('visibility','visible','important');c.style.setProperty('pointer-events','auto','important');c.classList.remove('hidden');});
+  if(document.body)document.body.classList.remove('view-home-active','in-immersive-portal');
+  var authEl=document.getElementById('view-auth');
+  if(authEl){
+    authEl.classList.remove('hidden');
+    authEl.style.setProperty('display','flex','important');
+    authEl.style.setProperty('flex-direction','column','important');
+    authEl.style.setProperty('align-items','center','important');
+    authEl.style.setProperty('justify-content','center','important');
+    authEl.style.setProperty('visibility','visible','important');
+    authEl.style.setProperty('opacity','1','important');
+    authEl.style.setProperty('pointer-events','auto','important');
+    authEl.style.setProperty('z-index','10000','important');
+  }
+  document.querySelectorAll('#view-auth .login-card, #login-modal').forEach(function(c){
+    c.style.setProperty('display','block','important');
+    c.style.setProperty('visibility','visible','important');
+    c.style.setProperty('opacity','1','important');
+    c.style.setProperty('pointer-events','auto','important');
+    c.style.setProperty('z-index','10002','important');
+    c.classList.remove('hidden');
+  });
 }
 var isRegUser=false;try{var ur=JSON.parse(localStorage.getItem('mastereng_user')||'null');var role=localStorage.getItem('user_role');isRegUser=Boolean(ur&&ur.role!=='guest'&&ur.username!=='Invitado'&&role!=='guest'&&!localStorage.getItem('guest_user'));}catch(e){}
 if(document.body)document.body.classList.toggle('user-guest',!isRegUser);

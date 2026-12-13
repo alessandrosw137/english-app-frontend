@@ -598,7 +598,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
         // Only clear WebView cache when app asset revision changes (preserves V8 JS bytecode & HTTP cache for instant startup)
         val cachePrefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val currentAssetRev = 58
+        val currentAssetRev = 59
         if (cachePrefs.getInt("webview_asset_rev", 0) != currentAssetRev) {
             targetWebView.clearCache(true)
             cachePrefs.edit().putInt("webview_asset_rev", currentAssetRev).apply()

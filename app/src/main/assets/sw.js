@@ -1,5 +1,5 @@
-// mastereng-pwa-v52 Service Worker Stale-While-Revalidate + Offline App Shell
-const CACHE_NAME = 'mastereng-pwa-v52';
+// mastereng-pwa-v53 Service Worker Stale-While-Revalidate + Offline App Shell
+const CACHE_NAME = 'mastereng-pwa-v53';
 const OFFLINE_FALLBACK_URL = './offline.html';
 const CORE_ASSETS = [
   './',
